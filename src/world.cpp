@@ -958,6 +958,9 @@ static void cut_index() {
     }
     cur.release();
 }
+const double BED_NEAR = 4.0;                                     // (the bed under a place is the height of the tracks nearest it, those up to so much farther off than the nearest, by their nearness)
+static inline double bed_weight(double d) { return 1.0 / ((d + 1.0) * (d + 1.0)); }
+static inline double dug_bed(double rails, double d) { return rails - PLAIN_DROP + m_max(0.0, d - DUG_IN) * PLAIN_SLOPE; }      // (how high the ground may stand, d from the middle of a track in a cutting)
 static double track_cut(double x, double z, double y, bool held = false) {      // held: the place is on the line of an abutment's wall and is asked for as the bank's side of it (strip_net)
     cut_index();
     if (!CNDUG) return y;
@@ -978,7 +981,7 @@ static double track_cut(double x, double z, double y, bool held = false) {      
             const YardSeg& g = CSEG[CLIST[e]];
             const double dx = g.bx - g.ax, dz = g.bz - g.az, l2 = dx * dx + dz * dz, u = l2 > 1e-9 ? m_clamp(((x - g.ax) * dx + (z - g.az) * dz) / l2, 0, 1) : 0;
             const double ex = g.ax + dx * u - x, ez = g.az + dz * u - z, d = m_sqrt(ex * ex + ez * ez);
-            if (d < dmin + 4.0) { const double wgt = 1.0 / ((d + 1.0) * (d + 1.0)); sw += wgt; sy += (g.ay + (g.by - g.ay) * u) * wgt; }
+            if (d < dmin + BED_NEAR) { const double wgt = bed_weight(d); sw += wgt; sy += (g.ay + (g.by - g.ay) * u) * wgt; }
         }
         return sy / sw;
     };
@@ -996,7 +999,7 @@ static double track_cut(double x, double z, double y, bool held = false) {      
             y += (cap - y) * ((1 - ease((dg - CUT_FADE) / (CUT_OUT - CUT_FADE))) * ease((du - CUT_OWN) / CUT_OWN) * ease((dr - CUT_OWN) / CUT_OWN));
     }
     // another railroad's track in a cutting, far from our line
-    if (dd < DUG_OUT && !DUG_OFF && !WORLD_BED_OLD) y = m_min(y, bed(CNPLAIN, CNDUG, dd) - PLAIN_DROP + m_max(0.0, dd - DUG_IN) * PLAIN_SLOPE);
+    if (dd < DUG_OUT && !DUG_OFF && !WORLD_BED_OLD) y = m_min(y, dug_bed(bed(CNPLAIN, CNDUG, dd), dd));
     // another railroad's track near our line
     if (dp < PLAIN_OUT && !WORLD_BED_OLD) {
         const double cap = bed(CNLEV, CNPLAIN, dp) - PLAIN_DROP + m_max(0.0, dp - PLAIN_IN) * PLAIN_SLOPE;
@@ -10360,32 +10363,48 @@ static void build_tile(World& w, int ti, int tj) {
     };
     // The squares that a railroad's cutting runs through (track_cut, RAIL_DUG) are laid in DUG_N by DUG_N pieces: the square's own two triangles as its neighbours have them, with the cutting in them. Where it crosses a square's
     // edge the square beyond is laid so too, so no seam opens; the ground about it keeps its height, its light and its colour, and a field lies up to the cutting's rim.
-    const int DUG_N = 10; static Vec<int> DUGS; DUGS.n = 0; const double tx0 = LP[2 * M + 2].x, tz0 = LP[2 * M + 2].z, size = TILE_CELLS * rd.gstep; cut_index();
-    for (int k = CNPLAIN; k < CNDUG; k++) { const YardSeg& g = CSEG[k]; if (m_max(g.ax, g.bx) > tx0 - DUG_OUT && m_min(g.ax, g.bx) < tx0 + size + DUG_OUT && m_max(g.az, g.bz) > tz0 - DUG_OUT && m_min(g.az, g.bz) < tz0 + size + DUG_OUT) DUGS.push(k); }
+    // The depth of it is worked out once for the whole tile, on the net of those pieces and DUG_M more each way, track by track over the places each can reach: a yard of a dozen tracks asked for place by place took 80 ms.
+    const int DUG_N = 10, DUG_M = 3, DUG_W = TILE_CELLS * DUG_N + 1 + 2 * DUG_M; static float DUG_D[DUG_W * DUG_W], DUG_S[DUG_W * DUG_W], DUG_H[DUG_W * DUG_W];      // (how far the nearest track is, and then the depth; the weights; the heights)
+    const double tx0 = LP[2 * M + 2].x, tz0 = LP[2 * M + 2].z, size = TILE_CELLS * rd.gstep, st = rd.gstep / DUG_N; bool dug = false; cut_index();
+    for (int pass = 0; pass < 2; pass++)
+        for (int k = CNPLAIN; k < CNDUG; k++) {
+            const YardSeg& g = CSEG[k]; const double far = DUG_M * st + DUG_OUT;
+            if (m_max(g.ax, g.bx) < tx0 - far || m_min(g.ax, g.bx) > tx0 + size + far || m_max(g.az, g.bz) < tz0 - far || m_min(g.az, g.bz) > tz0 + size + far) continue;
+            if (!dug) { dug = true; for (int q = 0; q < DUG_W * DUG_W; q++) { DUG_D[q] = 1e9f; DUG_S[q] = DUG_H[q] = 0; } }
+            auto at = [&](double v, double o) { return m_clamp((v - o) / st + DUG_M, 0, DUG_W - 1); };
+            const int p0 = -(int)m_floor(-at(m_min(g.ax, g.bx) - DUG_OUT, tx0)), p1 = (int)m_floor(at(m_max(g.ax, g.bx) + DUG_OUT, tx0)), q0 = -(int)m_floor(-at(m_min(g.az, g.bz) - DUG_OUT, tz0)), q1 = (int)m_floor(at(m_max(g.az, g.bz) + DUG_OUT, tz0));
+            const double dx = g.bx - g.ax, dz = g.bz - g.az, l2 = dx * dx + dz * dz;
+            for (int q = q0; q <= q1; q++) for (int p = p0; p <= p1; p++) {
+                const double x = tx0 + (p - DUG_M) * st, z = tz0 + (q - DUG_M) * st, u = l2 > 1e-9 ? m_clamp(((x - g.ax) * dx + (z - g.az) * dz) / l2, 0, 1) : 0, ex = g.ax + dx * u - x, ez = g.az + dz * u - z, d = m_sqrt(ex * ex + ez * ez); const int c = q * DUG_W + p;
+                if (!pass) { if (d < DUG_D[c]) DUG_D[c] = (float)d; }
+                else if (d < DUG_D[c] + BED_NEAR) { const double wgt = bed_weight(d); DUG_S[c] += (float)wgt; DUG_H[c] += (float)((g.ay + (g.by - g.ay) * u - rd.gbase) * wgt); }
+            }
+        }
+    auto land = [&](int p, int q) {                                  // the squares' own height at a place of that net (beyond the tile's edge from the nodes beyond it)
+        const int i = (p + 2 * DUG_N - DUG_M) / DUG_N, j = (q + 2 * DUG_N - DUG_M) / DUG_N; const double u = (p + 2 * DUG_N - DUG_M) % DUG_N / (double)DUG_N, v = (q + 2 * DUG_N - DUG_M) % DUG_N / (double)DUG_N;
+        const int i1 = u > 0 ? i + 1 : i, j1 = v > 0 ? j + 1 : j; const double ha = LP[j * M + i].y, hb = LP[j * M + i1].y, hd = LP[j1 * M + i].y, he = LP[j1 * M + i1].y; return u >= v ? ha + (hb - ha) * u + (he - hb) * v : ha + (hd - ha) * v + (he - hd) * u;
+    };
+    if (dug) for (int q = 0; q < DUG_W; q++) for (int p = 0; p < DUG_W; p++) { float& d = DUG_D[q * DUG_W + p]; if (d >= DUG_OUT) { d = 0; continue; } const double h = land(p, q), y = dug_bed(DUG_H[q * DUG_W + p] / DUG_S[q * DUG_W + p] + rd.gbase, d); d = y < h ? (float)(y - h) : 0; }
     auto dug_square = [&](int i, int j, int la, int lb, int ld, int le) {                 // laid so: true; left to its two triangles: false
-        if (!DUGS.n || (watery && (LV[la] < 1e29f || LV[lb] < 1e29f || LV[ld] < 1e29f || LV[le] < 1e29f)) || lakeNode[la] || lakeNode[lb] || lakeNode[ld] || lakeNode[le]) return false;
-        const double x0 = LP[la].x, z0 = LP[la].z, st = rd.gstep / DUG_N; bool near = false;
-        for (int q = 0; q < DUGS.n && !near; q++) { const YardSeg& g = CSEG[DUGS[q]]; near = m_max(g.ax, g.bx) > x0 - DUG_OUT && m_min(g.ax, g.bx) < x0 + rd.gstep + DUG_OUT && m_max(g.az, g.bz) > z0 - DUG_OUT && m_min(g.az, g.bz) < z0 + rd.gstep + DUG_OUT; }
-        if (!near) return false;
-        const double ha = LP[la].y, hb = LP[lb].y, hd = LP[ld].y, he = LP[le].y; auto land = [&](double u, double v) { return u >= v ? ha + (hb - ha) * u + (he - hb) * v : ha + (hd - ha) * v + (he - hd) * u; };
-        double Y[DUG_N + 1][DUG_N + 1]; bool in[DUG_N + 1][DUG_N + 1], any = false;
-        for (int q = 0; q <= DUG_N; q++) for (int p = 0; p <= DUG_N; p++) { const double h = land((double)p / DUG_N, (double)q / DUG_N); Y[q][p] = track_cut(x0 + p * st, z0 + q * st, h); in[q][p] = Y[q][p] < h - 0.02; if (!in[q][p]) Y[q][p] = h; any = any || in[q][p]; }
+        if (!dug || (watery && (LV[la] < 1e29f || LV[lb] < 1e29f || LV[ld] < 1e29f || LV[le] < 1e29f)) || lakeNode[la] || lakeNode[lb] || lakeNode[ld] || lakeNode[le]) return false;
+        const int P0 = i * DUG_N + DUG_M, Q0 = j * DUG_N + DUG_M; auto deep = [&](int p, int q) { return (double)DUG_D[(Q0 + q) * DUG_W + P0 + p]; }; bool any = false;
+        for (int q = 0; q <= DUG_N && !any; q++) for (int p = 0; p <= DUG_N && !any; p++) any = deep(p, q) < -0.02;
         if (!any) return false;
+        const double x0 = LP[la].x, z0 = LP[la].z; double Y[DUG_N + 1][DUG_N + 1]; bool in[DUG_N + 1][DUG_N + 1];
+        for (int q = 0; q <= DUG_N; q++) for (int p = 0; p <= DUG_N; p++) { in[q][p] = deep(p, q) < -0.02; Y[q][p] = land(P0 + p, Q0 + q) + (in[q][p] ? deep(p, q) : 0); }
         const Vertex c4[4] = {mb.v[j * N + i], mb.v[j * N + i + 1], mb.v[(j + 1) * N + i], mb.v[(j + 1) * N + i + 1]}; const u32 v0 = (u32)mb.v.n;
         for (int q = 0; q <= DUG_N; q++) for (int p = 0; p <= DUG_N; p++) {
             const double u = (double)p / DUG_N, v = (double)q / DUG_N, w4[4] = {(1 - u) * (1 - v), u * (1 - v), (1 - u) * v, u * v}; double nn[3] = {0, 0, 0}, cc[3] = {0, 0, 0};
             for (int k = 0; k < 4; k++) for (int a = 0; a < 3; a++) { nn[a] += c4[k].n[a] * w4[k]; cc[a] += c4[k].c[a] * w4[k]; }
             V3 n = normalize(V3{nn[0], nn[1], nn[2]});
-            {                                                    // (the cutting's slopes on top of the land's own, taken over a few metres so that the light runs smoothly along its sides)
-                const double x = x0 + p * st, z = z0 + q * st; auto deep = [&](double ax, double az) { const double h = land((ax - x0) / rd.gstep, (az - z0) / rd.gstep); return m_min(0.0, track_cut(ax, az, h) - h); };
-                double gx = 0, gz = 0; const double E3[3] = {3.0, 5.0, 7.0}; for (int k = 0; k < 3; k++) { const double e = E3[k]; gx += (deep(x + e, z) - deep(x - e, z)) / (6 * e); gz += (deep(x, z + e) - deep(x, z - e)) / (6 * e); }
-                if (gx != 0 || gz != 0) { const double ny = m_max(n.y, 0.2); n = normalize(V3{n.x / ny - gx, 1, n.z / ny - gz}); }
-            }
+            // (the cutting's slopes on top of the land's own, taken over a few metres so that the light runs smoothly along its sides)
+            double gx = 0, gz = 0; for (int e = 1; e <= DUG_M; e++) { gx += (deep(p + e, q) - deep(p - e, q)) / (2 * e * st * DUG_M); gz += (deep(p, q + e) - deep(p, q - e)) / (2 * e * st * DUG_M); }
+            if (gx != 0 || gz != 0) { const double ny = m_max(n.y, 0.2); n = normalize(V3{n.x / ny - gx, 1, n.z / ny - gz}); }
             mb.vert(V3{x0 + p * st - t.anchor.x, Y[q][p] - rd.gbase, z0 + q * st - t.anchor.z}, n, Col{(u8)(cc[0] + 0.5), (u8)(cc[1] + 0.5), (u8)(cc[2] + 0.5), 255});
         }
         auto P = [&](int p, int q) { return V3{x0 + p * st, Y[q][p], z0 + q * st}; };
         for (int q = 0; q < DUG_N; q++) for (int p = 0; p < DUG_N; p++) for (int half = 0; half < 2; half++) {
-            const int c3[3][2] = {{p, q}, {half ? p : p + 1, half ? q + 1 : q + 1}, {half ? p + 1 : p + 1, half ? q + 1 : q}}; u32 ix[3]; V3 Q[3]; bool cut = false;
+            const int c3[3][2] = {{p, q}, {half ? p : p + 1, q + 1}, {p + 1, half ? q + 1 : q}}; u32 ix[3]; V3 Q[3]; bool cut = false;
             for (int k = 0; k < 3; k++) { ix[k] = v0 + (u32)(c3[k][1] * (DUG_N + 1) + c3[k][0]); Q[k] = P(c3[k][0], c3[k][1]); cut = cut || in[c3[k][1]][c3[k][0]]; }
             if (farm && !cut) field_tri(fm, ix, Q); else mb.tri(ix[0], ix[1], ix[2]);
         }
