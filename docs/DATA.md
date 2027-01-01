@@ -16371,3 +16371,22 @@ Wilmette, 1.2 at Highland Park and 1.1 at Lake Forest, 1.5 on average [from its 
 - **Pits of later years, to be filled:** Racine's quarry (-10466, -83675) and (-11258, -83631), 80 m deep today; every other closed hollow of 3 m and more is a flood basin or a borrow pit.
 - **How it would be drawn:** after the disc and the lake's sheet and before the landmarks beyond 4,500 m, so that a hill hides what lies behind it; what is nearer, in the near layer; a square of 400 m left out where its tile of the wide ground is
   loaded; the land cut along the shoreline, the lake's sheet under it; the disc let down to 175.0 m north of Howard Street; eased down to it over the last 1.3 km, so that no edge shows. Nothing upright to hide anything.
+
+## No tree in a landmark (1 January 2027; after 0.3.54)
+
+The owner, on the test version: "trees inside portland cement association". Sixteen trees had come up through the roofs of its laboratories in Skokie. The building is of 1950; the fields were traced from photographs taken before it, which
+have a grove where it stands, and a wood's trees are planted as the line is drawn. The scene's own trees had been kept out of the landmarks when the scene is made (`tools/build_scene.py`, `in_walls`: the kit's buildings only); the fields' trees,
+the farms' and the navy camps' were never asked about them.
+
+- **The landmarks' plans** (`src/skyline.cpp`, `plan_take`, `skyline_room`). As each landmark's far form is made, what of it lies overhead, 2.2 m and more over its ground (a roof, a deck, a canopy), is marked in squares of a metre (of a
+  two-hundredth of its length where it is longer than 200 m). So it holds for every landmark as it is modelled, the kit's, those with a model of their own and the plain ones, with all their wings; a court, a garden or a lawn is free ground.
+  `skyline_room(x, z, most)` says how far it is from a place to the nearest of them.
+- **One routine plants every tree** (`src/world.cpp`, `plant`): none in the water, none in a landmark; beside one it has grown no wider than the room it has there, and is left out where that leaves it under 4 m.
+- **What it changed.** Main line: 101 of 288,975 trees left out (59 stood under a roof, the rest within a step or two of a wall), 231 smaller, at 90 landmarks: the laboratories 18, the naval hospital at Great Lakes 11, the Art Institute 9, Nash
+  Motors 9, Central Station 6, the American Brass works 5, all others 4 or fewer. Evanston line 43 of 76,202, Ravenswood 41 of 56,184 (the same places downtown). The campuses, parks and courts kept theirs.
+- **The same question keeps out** the farms' buildings (14: the wings of Lake Forest's hospital and Crab Tree Farm's barns stood twice, as landmarks and as the farm buildings traced from the photographs before them), the farms' fences (26 m
+  of them) and the cars parked where a lot runs into a landmark (39 lots on the main line).
+- **Left as they are:** six houses of 109,679 that run into a landmark's corner, and 918 m of street under nine landmarks, most of it under the plain blocks that stand for the American Brass works and under Central Station's train shed.
+- **The cost:** 20 ms more as the 385 far forms are made; 50 ns a tree, a microsecond beside a landmark: no difference in planting all the trees of the line (2.0 s before and after).
+- **The test:** `build/test trees` (`check_planted`; in the quick check and in `ends` too) plants every tree of the three lines and looks for each under the far forms' own triangles, and does it again with the landmarks left out of it, to see that it
+  finds the 59, 20 and 20 that stood there.
