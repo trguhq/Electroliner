@@ -539,7 +539,6 @@ int main(int argc, char** argv) {
     { extern bool OTHER_CITY; if (getenv("OTHERCITY")) OTHER_CITY = atoi(getenv("OTHERCITY")) != 0; }      // 0: without the city about another line that is seen far off from this one (src/line.cpp, other_city)
     { extern double FAR_LAKE_UP; if (getenv("LAKEFRONT") && !atoi(getenv("LAKEFRONT"))) { far_area(&LAKEFRONT) = nullptr; FAR_LAKE_UP = -4.0; } }
     if (getenv("RAVENCITY") && !atoi(getenv("RAVENCITY"))) far_area(&FAR_RAVENSWOOD) = nullptr;
-    { extern bool FAR_LAND_DRAWN; if (getenv("FARLAND")) FAR_LAND_DRAWN = atoi(getenv("FARLAND")) != 0; }      // 0: without the band of far land before the lake (src/sim.cpp), as up to 0.3.48
     { extern bool (*WORLD_BUILDING_OUT)(const SceneBuilding&, const float*);      // (a building of the scene that stands where one of the lakefront's does is left out, as the scene builder does from its next run on: tools/lakefront.py, over)
       if (far_area(&LAKEFRONT) && !WORLD_BUILDING_OUT) WORLD_BUILDING_OUT = [](const SceneBuilding& b, const float* p) {
           if (p >= LAKEFRONT.bpts && p < LAKEFRONT.bpts + 100000) return false;

@@ -205,9 +205,6 @@ bool world_walled(const RouteData& rd, double s, int side);      // is the fill 
 bool world_has_ground(const RouteData& rd, double x, double z);
 double world_shore(const RouteData& rd, double z, bool* own = nullptr);      // where the lake begins at z for the great sheet out to the horizon (own: the wide grid has the shore there; not: a rough line)
 void world_shore_span(double& north, double& south);                           // from where to where (z) it is known
-// The highest ground between the line and that shore, beyond what is drawn of it, from south to north (src/gen/far_land.cpp, tools/far_land.py), a row every two kilometres: z and the place east (x) in tens of metres, the
-// height in decimetres (0: none; the drawn ground reaches the shore there, or nearly).
-extern const short FAR_LAND[][3]; extern const int FAR_LANDS;
 bool world_on_bridge(const RouteData& rd, double x, double z);        // between the two abutments of one of the line's bridges (their faces on the slant where the street below is)
 // whether the track at s is laid in a street's paving (Milwaukee, from Harrison Avenue): its surface is up at the rail heads
 bool world_track_paved(double s);
