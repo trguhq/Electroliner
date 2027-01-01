@@ -3,7 +3,7 @@
 * Bildschirmfoto
 * weitere in der Ferne sichtbare Gebiete ausgefüllt
 * Vergnügungspark Riverside in der Ferne
-* spielbarer Betrieb auf der Ravenswood-Linie
+* spielbarer Betrieb auf der Ravenswood-Linie; die Linien Evanston und Ravenswood sind noch nicht ausgefeilt; wir loten die Grenzen der Spiel-Engine aus
 
 # 30. Dezember 2026
 

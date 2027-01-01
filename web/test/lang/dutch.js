@@ -345,6 +345,7 @@ window.ElWords = {
   "rate.frames": "{n} beelden per seconde, het langste {ms} ms",
   "rate.work": "pagina {page} ms, grafische kaart {card} ms",
   "rate.work_page": "pagina {page} ms, grafische kaart onbekend",
-  "rate.drawn": "{n} tekenopdrachten, {m} mln. driehoeken, {size}"
+  "rate.drawn": "{n} tekenopdrachten, {m} mln. driehoeken, {size}",
+  "rate.memory": "geheugen {size}: programma {program}, grafische kaart {card}"
  }
 };
