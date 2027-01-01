@@ -1,9 +1,13 @@
+# 2027. január 1.
+Boldog új évet!
+
+* játszható járatok a Ravenswood vonalon; az Evanston és a Ravenswood vonal még csiszolatlan; kísérletezünk a játékmotor határaival
+
 # 2026. december 31.
 
 * képernyőkép
 * további, a távolban látható területek kitöltve
 * a Riverside vidámpark a távolban
-* játszható járatok a Ravenswood vonalon; az Evanston és a Ravenswood vonal még csiszolatlan; kísérletezünk a játékmotor határaival
 
 # 2026. december 30.
 

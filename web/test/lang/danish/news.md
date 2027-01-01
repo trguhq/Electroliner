@@ -1,9 +1,13 @@
+# 1. januar 2027
+Godt nytår!
+
+* spilbar togdrift på Ravenswood-linjen; Evanston- og Ravenswood-linjen er endnu ikke finpudset; vi afprøver spilmotorens grænser
+
 # 31. december 2026
 
 * skærmbillede
 * flere områder, der ses i det fjerne, er udfyldt
 * forlystelsesparken Riverside i det fjerne
-* spilbar togdrift på Ravenswood-linjen; Evanston- og Ravenswood-linjen er endnu ikke finpudset; vi afprøver spilmotorens grænser
 
 # 30. december 2026
 
