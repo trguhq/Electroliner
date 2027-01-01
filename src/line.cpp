@@ -5,6 +5,7 @@
 #include "nsl.h"
 #include "far_city.h"
 #include "shore_land.h"
+#include "fields.h"
 extern const RouteData route_evanston, route_ravenswood;      // src/gen
 
 extern const SceneRail BRANCH_RAILS_MAIN[]; extern const int NBRANCH_RAILS_MAIN;      // src/gen/branches.cpp
@@ -23,6 +24,9 @@ static const LineData* CUR = nullptr;          // the line in use, if not the ma
 static RouteData CRD; static SceneData CSC;    // the joined line
 static const LineData* ASK = nullptr;          // the line that is asked about: that one, or another while a LineAs stands (line.h)
 static void* OWNED[200]; static int NOWNED = 0; // what was allocated for it
+// The lines by their number (line.h): a line's own data; the rows of its scene that every other line shows; and those of the main line's that it does (src/gen/views_<line>.cpp)
+extern const LineView VIEW_OWN_EVANSTON, VIEW_OF_MAIN_EVANSTON, VIEW_OWN_RAVENSWOOD, VIEW_OF_MAIN_RAVENSWOOD;
+static const struct { const LineData* data; const LineView *own, *ofMain; } LINES[LINE_COUNT] = {{nullptr, nullptr, nullptr}, {&line_evanston, &VIEW_OWN_EVANSTON, &VIEW_OF_MAIN_EVANSTON}, {&line_ravenswood, &VIEW_OWN_RAVENSWOOD, &VIEW_OF_MAIN_RAVENSWOOD}};
 
 template <class T> static T* grab(long n) {
     T* p = (T*)el_alloc(sizeof(T) * (usize)(n > 0 ? n : 1));
@@ -237,35 +241,104 @@ static void join_courses(const LineData& L, const RouteData& R) {
     CTA_PATHS = COURSES; CTA_NPATHS = n;
 }
 
-// The city about another line, as far as it is seen from this one (far_city.h): an area of the far city made of the other line's own scene, which it goes on pointing into. The rows that are seen (LineView) are put in
-// order by the tiles of the wide ground, the buildings by the quarters of a tile. Four bytes a row and some fifty a tile, in hand until another line is chosen.
-static FarCity OTHER; static const SceneData* OTHER_SCENE = nullptr;
-const SceneData* line_other_scene() { return FAR_CITY[FAR_OTHER] ? OTHER_SCENE : nullptr; }
+// ---- The country about the other lines (far_city.h) ----
+// An area of the far city for every line but the one in use, made of that line's own scene, which it goes on pointing into. The rows that stand there (LineView) are put in order by the tiles of the wide ground, the buildings by the
+// quarters of a tile; and every tile that is laid about that line's own track when it is driven has a cell, whether anything stands on it or not. Four bytes a row and some seventy a tile, in hand until another line is chosen.
+static FarCity OTHER[FAR_OTHERS]; static_assert(FAR_OTHERS == LINE_COUNT - 1, "an area of the far city for every other line");
 bool OTHER_CITY = true;      // (for the tools: tools/shot.cpp, OTHERCITY=0)
-static const FarCity* other_city(const SceneData& sc, const LineView& V) {
-    if (!OTHER_CITY || sc.bldSec[sc.nsec] != V.n[0] || sc.roadSec[sc.nsec] != V.n[1] || sc.treeSec[sc.nsec] != V.n[2]) return nullptr;
-    const RouteData& rd = line_route(); const double side = TILE_CELLS * rd.gstep;
-    auto each = [&](int k, auto f) {      // the rows seen of the buildings (0), the streets, the trees: which row, and the tile and its quarter that the middle lies in
+const double OTHER_SEEN = 1200.0;      // m: a train sees something of it where houses of its stand no farther from the track than this
+static const FarCity* other_city(FarCity& O, int line) {
+    const LineData* L = LINES[line].data; const SceneData& sc = L ? *L->sc : scene_howard_dempster; const LineView& V = L ? *LINES[line].own : *LINES[LINE].ofMain;
+    const int* sec[5] = {sc.bldSec, sc.roadSec, sc.treeSec, sc.lotSec, sc.stoneSec}; for (int k = 0; k < 5; k++) if (sec[k][sc.nsec] != V.n[k]) return nullptr;      // (another scene than the rows were worked out for)
+    O = FarCity{0, nullptr, sc.blds, sc.bpts, sc.roads, sc.rpts, sc.trees, {0, 0, 0, 0, 0, nullptr, nullptr, false}, 0, -1, true, false, &sc}; O.line = line; O.off = V.off;
+    // its own track from where the two part; the main line's as far as its rows were taken
+    TrackPart& T = O.track; T = line_track(line); if (!L) { T.s0 = CUR->s0; T.first = (int)(T.s0 / T.rd->step + 0.5); T.n -= T.first; }
+    auto pt = [&](int i) { const double* p = T.rd->pts + (T.first + i) * 3; return V3{p[0], 0, p[2]}; };
+    if (V.limit < 1e8) { const RouteData& E = *CUR->rd; int last = 0; for (int i = 0; i < T.n; i += 40) { const V3 p = pt(i); for (int j = 0; j < E.n; j += 8) { const double x = E.pts[j * 3] - p.x, z = E.pts[j * 3 + 2] - p.z; if (x * x + z * z < V.limit * V.limit) { last = i; break; } } } T.n = last + 1; }
+    const RouteData& rd = line_route(); const double side = TILE_CELLS * rd.gstep, R = quality().farReach + 0.71 * side; auto tile = [&](double v, double o) { return (int)m_floor((v - o) / side); };
+    auto each = [&](int k, auto f) {      // the rows of the buildings (0), the streets, the trees, the parking lots, the grave markers: which row, and the tile and its quarter that the middle lies in
         for (int b = 0; b < V.bytes[k] * 8; b++) {
             if (!(V.show[k][b >> 3] >> (b & 7) & 1)) continue;
             const int i = V.first[k] + b; double x = 0, z = 0;
-            if (k == 2) { x = sc.trees[i].x; z = sc.trees[i].z; }
+            if (k > 1) { x = k == 2 ? sc.trees[i].x : k == 3 ? sc.lots[i].x : sc.stones[i].x; z = k == 2 ? sc.trees[i].z : k == 3 ? sc.lots[i].z : sc.stones[i].z; }
             else { const int n = k ? sc.roads[i].n : sc.blds[i].n; const float* q = k ? sc.rpts + sc.roads[i].first * 2 : sc.bpts + sc.blds[i].first * 2; for (int p = 0; p < n; p++) { x += q[p * 2] / n; z += q[p * 2 + 1] / n; } }
-            const double u = (x - rd.gx0) / side, v = (z - rd.gz0) / side; const int ti = (int)m_floor(u), tj = (int)m_floor(v); f(i, ti, tj, (u - ti >= 0.5 ? 1 : 0) + (v - tj >= 0.5 ? 2 : 0));
+            const int ti = tile(x, rd.gx0), tj = tile(z, rd.gz0); f(i, ti, tj, (x - rd.gx0 - ti * side >= side / 2 ? 1 : 0) + (z - rd.gz0 - tj * side >= side / 2 ? 2 : 0));
         }
     };
-    int i0 = 1 << 30, j0 = 1 << 30, i1 = -1, j1 = -1, all[3] = {0, 0, 0};
-    for (int k = 0; k < 3; k++) each(k, [&](int, int ti, int tj, int) { if (ti < i0) i0 = ti; if (ti > i1) i1 = ti; if (tj < j0) j0 = tj; if (tj > j1) j1 = tj; all[k]++; });
-    if (i1 < i0) return nullptr;
-    // how many of each lie in every tile of the rectangle about them; the tiles that have any; and each row in its place
-    const int W = i1 - i0 + 1, N = W * (j1 - j0 + 1); struct Count { int n[6], at[6]; }; Count* c = (Count*)el_alloc(sizeof(Count) * (usize)N); memset((void*)c, 0, sizeof(Count) * (usize)N);
-    for (int k = 0; k < 3; k++) each(k, [&](int, int ti, int tj, int q) { c[(tj - j0) * W + ti - i0].n[k ? 3 + k : q]++; });
-    int cells = 0, at[3] = {0, 0, 0}; for (int t = 0; t < N; t++) { bool any = false; for (int k = 0; k < 6; k++) { int& a = at[k < 4 ? 0 : k - 3]; c[t].at[k] = a; a += c[t].n[k]; any = any || c[t].n[k]; } cells += any; }
-    FarCell* C = grab<FarCell>(cells); int* ix[3]; for (int k = 0; k < 3; k++) ix[k] = grab<int>(all[k]);
-    int m = 0; for (int t = 0; t < N; t++) { const Count& q = c[t]; if (q.n[0] + q.n[1] + q.n[2] + q.n[3] + q.n[4] + q.n[5]) C[m++] = FarCell{i0 + t % W, j0 + t / W, q.at[0], {q.n[0], q.n[1], q.n[2], q.n[3]}, q.at[4], q.n[4], q.at[5], q.n[5]}; }
-    for (int k = 0; k < 3; k++) each(k, [&](int i, int ti, int tj, int q) { ix[k][c[(tj - j0) * W + ti - i0].at[k ? 3 + k : q]++] = i; });
-    el_free(c);
-    OTHER = FarCity{cells, C, sc.blds, sc.bpts, sc.roads, sc.rpts, sc.trees, {0, 0, 0, 0, 0, nullptr, nullptr, false}, V.seen, V.about, true, false, ix[0], ix[1], ix[2], V.off}; OTHER_SCENE = &sc; return &OTHER;
+    int i0 = 1 << 30, j0 = 1 << 30, i1 = -1, j1 = -1, all[5] = {0, 0, 0, 0, 0}; auto grow = [&](int a, int b) { if (a < i0) i0 = a; if (a > i1) i1 = a; if (b < j0) j0 = b; if (b > j1) j1 = b; };
+    for (int k = 0; k < 5; k++) each(k, [&](int, int ti, int tj, int) { grow(ti, tj); all[k]++; });
+    for (int i = 0; i < T.n; i += 10) { const V3 p = pt(i); grow(tile(p.x - R, rd.gx0), tile(p.z - R, rd.gz0)); grow(tile(p.x + R, rd.gx0), tile(p.z + R, rd.gz0)); }
+    // how many of each lie in every tile of the rectangle about them, and which tiles are its ground; the tiles there are; and each row in its place
+    const int W = i1 - i0 + 1, N = W * (j1 - j0 + 1); struct Count { int n[8], at[8]; bool land, more; }; Count* c = (Count*)el_alloc(sizeof(Count) * (usize)N); memset((void*)c, 0, sizeof(Count) * (usize)N);
+    for (int i = 0; i < T.n; i += 10) {
+        const V3 p = pt(i);
+        for (int tj = tile(p.z - R, rd.gz0); tj <= tile(p.z + R, rd.gz0); tj++) for (int ti = tile(p.x - R, rd.gx0); ti <= tile(p.x + R, rd.gx0); ti++) { const double x = rd.gx0 + (ti + 0.5) * side - p.x, z = rd.gz0 + (tj + 0.5) * side - p.z; if (x * x + z * z > R * R) continue; Count& o = c[(tj - j0) * W + ti - i0]; o.land = true; if (!L && x * x + z * z < 1300 * 1300 && fields_in(x + p.x - side / 2, z + p.z - side / 2, x + p.x + side / 2, z + p.z + side / 2)) o.more = true; }      // (the farm land, along the main line: world.cpp, far_green)
+    }
+    for (int k = 0; k < 5; k++) each(k, [&](int, int ti, int tj, int q) { Count& o = c[(tj - j0) * W + ti - i0]; o.n[k ? 3 + k : q]++; o.land = true; });
+    for (int i = 0; i < sc.ntowers; i++) { const int ti = tile(sc.towers[i].x, rd.gx0) - i0, tj = tile(sc.towers[i].z, rd.gz0) - j0; if (ti >= 0 && ti < W && tj >= 0 && tj * W + ti < N && c[tj * W + ti].land) c[tj * W + ti].more = true; }
+    int at[5] = {0, 0, 0, 0, 0}; for (int t = 0; t < N; t++) { for (int k = 0; k < 8; k++) { int& a = at[k < 4 ? 0 : k - 3]; c[t].at[k] = a; a += c[t].n[k]; } O.ncells += c[t].land; }
+    FarCell* C = grab<FarCell>(O.ncells); int* ix[5]; for (int k = 0; k < 5; k++) ix[k] = grab<int>(all[k]);
+    int m = 0; for (int t = 0; t < N; t++) { const Count& q = c[t]; if (q.land) C[m++] = FarCell{i0 + t % W, j0 + t / W, q.at[0], {q.n[0], q.n[1], q.n[2], q.n[3]}, q.at[4], q.n[4], q.at[5], q.n[5], q.at[6], q.n[6], q.at[7], q.n[7], q.more}; }
+    for (int k = 0; k < 5; k++) each(k, [&](int i, int ti, int tj, int q) { ix[k][c[(tj - j0) * W + ti - i0].at[k ? 3 + k : q]++] = i; });
+    el_free(c); O.cells = C; O.bix = ix[0]; O.rix = ix[1]; O.tix = ix[2]; O.lix = ix[3]; O.six = ix[4];
+    // where a train has it from: the stretch of the line in use, beyond the place where the two part, with houses of its within OTHER_SEEN; the middle of that, and how far from there a train may be (to the ends of it and 300 m more)
+    const double part = L && CUR ? m_min(L->s0, CUR->s0) : T.s0, end = route_length(rd); double a = 1e18, b = -1e18;
+    for (int k = 0; k < O.ncells; k++) for (int q = 0; q < 4; q++) if (C[k].nb[q]) {
+        double s, lat; route_locate(rd, rd.gx0 + (C[k].ti + (q & 1 ? 0.75 : 0.25)) * side, rd.gz0 + (C[k].tj + (q & 2 ? 0.75 : 0.25)) * side, s, lat); if (s < 0 || s > end || m_abs(lat) > OTHER_SEEN) continue;
+        const double l = m_sqrt(OTHER_SEEN * OTHER_SEEN - lat * lat); a = m_min(a, s - l); b = m_max(b, s + l);
+    }
+    a = m_max(a, part); b = m_min(b, end); if (b > a) { O.seen = (a + b) / 2; const V3 o = route_frame(rd, O.seen).p; for (double s = a; s <= b; s += 50) { const V3 p = route_frame(rd, s).p - o; O.about = m_max(O.about, m_sqrt(p.x * p.x + p.z * p.z) + 300); } }
+    return &O;
+}
+static void other_cities() {
+    for (int k = FAR_OTHER; k < NFAR_CITY; k++) FAR_CITY[k] = nullptr;
+    if (OTHER_CITY) for (int id = LINE_COUNT - 1, k = 0; id >= 0; id--) if (id != LINE) { FAR_CITY[FAR_OTHER + k] = other_city(OTHER[k], id); k++; }
+}
+
+// The areas (cemeteries, parks, waters, schools' yards, playing fields) of the other lines' scenes that the line in use's has not, after its own. The scenes take them from one map, so most of them are in both and the same there; a
+// water that the one has whole and the other in pieces (the North Shore Channel) is taken as far as it reaches beyond the line in use's own: outside the box about those of its that lie in it.
+static int OWN_AREAS = 0; static signed char* AREA_OF = nullptr;
+int line_areas() { return OWN_AREAS; }
+int line_area_of(int i) { return i < OWN_AREAS ? -1 : AREA_OF[i - OWN_AREAS]; }
+static void join_areas() {
+    const SceneData& own = CSC; Vec<SceneArea> A; Vec<float> P; Vec<signed char> of; OWN_AREAS = own.nareas; int np = 0; for (int i = 0; i < own.nareas; i++) { A.push(own.areas[i]); np = own.areas[i].first + own.areas[i].n > np ? own.areas[i].first + own.areas[i].n : np; }
+    for (int i = 0; i < np * 2; i++) P.push(own.apts[i]);
+    auto holds = [](const float* q, int n, double x, double z) { bool in = false; for (int k = 0, j = n - 1; k < n; j = k++) if ((q[k * 2 + 1] > z) != (q[j * 2 + 1] > z) && x < q[k * 2] + (z - q[k * 2 + 1]) * (q[j * 2] - q[k * 2]) / (q[j * 2 + 1] - q[k * 2 + 1])) in = !in; return in; };
+    auto add = [&](int kind, const float* q, int n, double least) {      // (none of a sliver: less than so wide on the average)
+        double x0 = 1e18, z0 = 1e18, x1 = -1e18, z1 = -1e18, a = 0, round = 1e-6; for (int k = 0, j = n - 1; k < n; j = k++) {
+            const double dx = q[k * 2] - q[j * 2], dz = q[k * 2 + 1] - q[j * 2 + 1]; round += m_sqrt(dx * dx + dz * dz); a += (double)q[j * 2] * q[k * 2 + 1] - (double)q[k * 2] * q[j * 2 + 1];
+            x0 = m_min(x0, q[k * 2]); x1 = m_max(x1, q[k * 2]); z0 = m_min(z0, q[k * 2 + 1]); z1 = m_max(z1, q[k * 2 + 1]);
+        }
+        if (n < 3 || m_abs(a) / round < least) return; A.push(SceneArea{P.n / 2, n, kind, (float)x0, (float)z0, (float)x1, (float)z1}); for (int k = 0; k < n * 2; k++) P.push(q[k]);
+    };
+    for (int f = FAR_OTHER; f < NFAR_CITY; f++) if (const FarCity* F = FAR_CITY[f]) {
+        const RouteData& rd = line_route(); const double side = TILE_CELLS * rd.gstep; const SceneData& sc = *F->scene; const int was = A.n; double b[4] = {1e18, 1e18, -1e18, -1e18};
+        for (int k = 0; k < F->ncells; k++) { const double x = rd.gx0 + F->cells[k].ti * side, z = rd.gz0 + F->cells[k].tj * side; b[0] = m_min(b[0], x); b[1] = m_min(b[1], z); b[2] = m_max(b[2], x + side); b[3] = m_max(b[3], z + side); }
+        for (int i = 0; i < sc.nareas; i++) {
+            const SceneArea& a = sc.areas[i]; const float* q = sc.apts + a.first * 2; if (a.n < 3 || a.x1 < b[0] || a.z1 < b[1] || a.x0 > b[2] || a.z0 > b[3]) continue;
+            bool same = false; double c[4] = {1e18, 1e18, -1e18, -1e18};      // c: the box about the waters here already that lie in it, or it in them
+            for (int k = 0; k < was && !same; k++) {
+                const SceneArea& o = A[k]; if (o.kind != a.kind || o.x0 > a.x1 || o.x1 < a.x0 || o.z0 > a.z1 || o.z1 < a.z0) continue;
+                same = o.n == a.n && m_abs(o.x0 - a.x0) + m_abs(o.z0 - a.z0) + m_abs(o.x1 - a.x1) + m_abs(o.z1 - a.z1) < 2; if (same || a.kind != 2) continue;
+                bool meet = false; const float* p = P.d + o.first * 2; for (int j = 0; j < o.n && !meet; j++) meet = holds(q, a.n, p[j * 2], p[j * 2 + 1]); for (int j = 0; j < a.n && !meet; j++) meet = holds(p, o.n, q[j * 2], q[j * 2 + 1]);
+                if (meet) { c[0] = m_min(c[0], o.x0); c[1] = m_min(c[1], o.z0); c[2] = m_max(c[2], o.x1); c[3] = m_max(c[3], o.z1); }
+            }
+            if (same) continue; if (c[2] < c[0]) { add(a.kind, q, a.n, 0); continue; }
+            // what of it lies north of that box, south of it, and between the two west and east of it: cut by one line after another
+            static const signed char CUT[4][3][2] = {{{1, -1}}, {{3, 1}}, {{0, -1}, {1, 1}, {3, -1}}, {{2, 1}, {1, 1}, {3, -1}}};      // (a side of the box, and which way from it: -1 the lesser x or z)
+            for (int w = 0; w < 4; w++) {
+                Vec<float> u, v; for (int k = 0; k < a.n * 2; k++) u.push(q[k]);
+                for (int e = 0; e < (w < 2 ? 1 : 3); e++) {
+                    const int s = CUT[w][e][0], d = CUT[w][e][1], ax = s & 1; const double at = c[s]; v.n = 0; auto off = [&](int k) { return (u[k * 2 + ax] - at) * d; };
+                    for (int k = 0, n = u.n / 2; k < n; k++) { const int j = (k + 1) % n; const double f0 = off(k), f1 = off(j); if (f0 >= 0) { v.push(u[k * 2]); v.push(u[k * 2 + 1]); } if ((f0 >= 0) != (f1 >= 0)) { const double r = f0 / (f0 - f1); v.push((float)(u[k * 2] + (u[j * 2] - u[k * 2]) * r)); v.push((float)(u[k * 2 + 1] + (u[j * 2 + 1] - u[k * 2 + 1]) * r)); } }
+                    u.n = 0; for (int k = 0; k < v.n; k++) u.push(v[k]);
+                }
+                add(a.kind, u.d, u.n / 2, 8); u.release(); v.release();
+            }
+        }
+        while (of.n < A.n - OWN_AREAS) of.push((signed char)f);
+    }
+    SceneArea* o = grab<SceneArea>(A.n); put(o, A.d, A.n); float* p = grab<float>(P.n); put(p, P.d, P.n); CSC.areas = o; CSC.nareas = A.n; CSC.apts = p; AREA_OF = grab<signed char>(of.n); put(AREA_OF, of.d, of.n); A.release(); P.release(); of.release();
 }
 
 // ---- The other lines' railways (line.h, OtherRailway) ----
@@ -278,7 +351,7 @@ static struct { int first, last; V3 at; } GIVEN[8]; static int NGIVEN = 0;      
 bool rail_given(int i) { for (int k = 0; k < NGIVEN; k++) if (i >= GIVEN[k].first && i <= GIVEN[k].last) return true; return false; }
 bool rail_cut(int i, V3& p) { for (int k = 0; k < NGIVEN; k++) if (i == GIVEN[k].first - 1) { p = GIVEN[k].at; return true; } return false; }
 const double RAIL_JOIN = 150.0, RAIL_ON = 0.7; const int RK_STEEL = 1, RK_BENT = 2, RK_YARD = 4, RK_FULL = 15 << 3, RK_ALONE = 256, RK_SPAN = 512, RK_WALLED = 1024, RK_GRADED = 8388608, RK_OWN_MAIN = 524288, RK_OWN_EVANSTON = 1048576, RK_THIRD_L = 2097152, RK_THIRD_R = 4194304, RK_DUG = 134217728;      // (a point's kind: scene.h, world.cpp)
-static const LineData* line_data(int id) { return id == LINE_EVANSTON ? &line_evanston : id == LINE_RAVENSWOOD ? &line_ravenswood : nullptr; }      // (null: the main line, which the others bring theirs to)
+static const LineData* line_data(int id) { return LINES[id].data; }      // (null: the main line, which the others bring theirs to)
 const short* line_rail_sec(int id) { const LineData* L = line_data(id); return L ? L->railSec : nullptr; }
 int line_used() { return CUR == &line_evanston ? LINE_EVANSTON : CUR == &line_ravenswood ? LINE_RAVENSWOOD : LINE_MAIN; }
 static double ground_from(const LineData* L) {     // LINE_GROUND on that line (line_use)
@@ -541,11 +614,10 @@ void line_use(int id) {
     NSL_PLATS = NSL_PLATS_MAIN; NNSL_PLATS = NNSL_PLATS_MAIN;
     CTA_PATHS = CTA_PATHS_MAIN; CTA_NPATHS = CTA_NPATHS_MAIN;
     one_timetable();
-    if (id == LINE_EVANSTON) CUR = &line_evanston;
-    if (id == LINE_RAVENSWOOD) CUR = &line_ravenswood;
+    if (id > LINE_MAIN && id < LINE_COUNT) CUR = LINES[id].data;
     ASK = CUR;
-    LINE_GROUND = ROUTE_HOWARD + 150; FAR_CITY[FAR_OTHER] = nullptr;
-    if (!CUR) { LINE = LINE_MAIN; FAR_CITY[FAR_OTHER] = other_city(*line_ravenswood.sc, *line_ravenswood.toMain); other_lines(); return; }
+    LINE_GROUND = ROUTE_HOWARD + 150;
+    if (!CUR) { LINE = LINE_MAIN; CSC = scene_howard_dempster; other_cities(); join_areas(); other_lines(); return; }
     if (CUR->s0 < ROUTE_HOWARD - 1000) {           // a line that leaves the 'L' well short of Howard: from the end of the structure it leaves it on
         LINE_GROUND = CUR->s0;
         for (int i = 0; i < CUR->rd->nspans; i++) if (CUR->rd->spans[i].s0 <= LINE_GROUND + 50) LINE_GROUND = m_max(LINE_GROUND, CUR->rd->spans[i].s1);
@@ -554,12 +626,13 @@ void line_use(int id) {
     BRANCH_SEC = CUR->railSec;                     // (the side tracks are the world's, one list: this line's sections for them)
     if (CUR->rails) join_rails(*CUR);
     if (CUR->course) join_courses(*CUR, CRD);
-    FAR_CITY[FAR_OTHER] = CUR->ofMain ? other_city(scene_howard_dempster, *CUR->ofMain) : other_city(*line_ravenswood.sc, *line_ravenswood.toMain);
+    other_cities(); join_areas();
     NSL_PLATS = CUR->plats; NNSL_PLATS = *CUR->nplats;
     other_lines();
 }
 const RouteData& line_route() { return CUR ? CRD : route_howard_dempster; }
-const SceneData& line_scene() { return CUR ? CSC : scene_howard_dempster; }
+TrackPart line_track(int id) { const LineData* L = LINES[id].data; return L ? TrackPart{L->rd, L->s0, 0, L->rd->n} : TrackPart{&route_howard_dempster, 0, 0, route_howard_dempster.n}; }
+const SceneData& line_scene() { return LINE_GEN ? CSC : scene_howard_dempster; }      // (before a line is chosen: the main line's)
 bool line_on_main(double s) { return !ASK || s < ASK->s0; }
 int line_streets(const float** runs) { *runs = ASK ? ASK->streets : nullptr; return ASK && ASK->streets ? *ASK->nstreets : 0; }
 double line_cta_end() { return ASK ? ASK->ctaEnd : 0; }

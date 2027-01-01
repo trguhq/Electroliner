@@ -1,4 +1,4 @@
-// The land between the lines' own ground and Lake Michigan, from North Avenue in Chicago to three miles past Milwaukee's terminal, and the lake's edge where it ran in June 1950 (1 January 2027; the owner: "i want to finish the land
+// The land between the lines' own ground and Lake Michigan, from 58th Street in Chicago to three miles past Milwaukee's terminal (but for the lakefront from the river's mouth to North Avenue: src/far_city.h), and the lake's edge where it ran in June 1950 (1 January 2027; the owner: "i want to finish the land
 // expansion but only to the shore, to accurate 1950 locations ... take it all the way down to chicago and stitch it in with the one beach resort and other completed land down there"); and on the line's other side, from Howard Street
 // on, two miles of it ("can you approx 2 mile of just land to the west as well?"), which goes over into the great plain there. It is the land alone, in plain colours: no street, house or tree stands on it. Its table is made by tools/shore_land.py (src/gen/shore_land.cpp) from the shore (data/shore_1950.json) and the survey's heights: a net of 25 m, numbered from the first corner of the main line's wide grid.
 // It is drawn in three grades, each a square mesh of 32 by 32 cells:
@@ -11,7 +11,7 @@
 extern const int SHORE_I0, SHORE_J0, SHORE_NI, SHORE_NJ, SHORE_NHEIGHTS, SHORE_NCUTS;
 struct ShorePier { int first, n; float width, top; };      // a breakwater or a pier: its middle line (SHORE_PIER_PTS), how wide, how high over the lake
 extern const float SHORE_PIER_PTS[]; extern const ShorePier SHORE_PIERS[]; extern const int SHORE_NPIERS;
-extern const double SHORE_ENDS[5];                          // where it ends, past Milwaukee (west, x; north, z) and west of the line (how far from the track; how far south, z), and over how many metres it eases into the plain from there
+extern const double SHORE_ENDS[6];                          // where it ends, past Milwaukee (west, x; north, z) and west of the line (how far from the track; how far south, z), and over how many metres it eases into the plain from there; and its last row in the south (z), which it eases to
 extern const int SHORE_NPLAIN; extern const float SHORE_PLAIN[][2]; extern const double SHORE_PLAIN_Z, SHORE_PLAIN_STEP;      // the plain west of it: shore_plain
 extern const unsigned SHORE_ROWS_AT[]; extern const unsigned short SHORE_RUNS[]; extern const signed char SHORE_HEIGHTS[]; extern const unsigned char SHORE_CUTS[], SHORE_OPEN[];
 enum { SHORE_NOT_KNOWN, SHORE_LAND, SHORE_LAKE };

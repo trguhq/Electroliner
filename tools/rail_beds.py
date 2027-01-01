@@ -19,9 +19,9 @@ import os, re, sys
 import numpy as np
 ROOT = os.environ.get('RB_ROOT') or os.path.dirname(os.path.dirname(os.path.abspath(__file__))); GEN = os.path.join(ROOT, 'src/gen/')
 # (src/world.cpp, rail_other: a track on the ground at a grade of its own, and not one whose height is wholly given)
-NOT = 1 | 4 | 1024 | 2048 | 4096 | 8192 | 16384 | 262144 | 524288 | 1048576 | 16777216
+NOT = 1 | 4 | 1024 | 2048 | 4096 | 8192 | 16384 | 262144 | 524288 | 1048576 | 16777216 | 268435456      # (the last: the ground is brought to it, cut or filled: BED_GRADED, tools/freight_tracks.py)
 DUG = 134217728                                                       # (src/world.cpp, RAIL_DUG)
-GIVEN, COVERS, NOT_GIVEN = 50.0, 0.42, 1 | 1024 | 2048 | 8192 | 262144 | 524288 | 1048576 | 16777216      # (a track whose height is given whole: from how far off our line, and by how much the land stands over its bed where it covers the rails; and what has ground of its own: steel, a walled fill, a tunnel, another line's own track, a levelled yard)
+GIVEN, COVERS, NOT_GIVEN = 50.0, 0.42, 1 | 1024 | 2048 | 8192 | 262144 | 524288 | 1048576 | 16777216 | 268435456      # (a track whose height is given whole: from how far off our line, and by how much the land stands over its bed where it covers the rails; and what has ground of its own: steel, a walled fill, a tunnel, another line's own track, a levelled yard)
 LEVELLED, FALLS = 16777216, 1.2                                        # (a freight yard's track on the yard's own level is no matter of this, but where it goes down under something: by so much within 60 m)
 NEAR, DROP, HALF, DEEP, STEEP, HUMP, TALL, CLEAR, OVER, FAR = 112.0, 0.45, 5.0, 0.35, 0.025, 260.0, 1.0, 6.4, 5.0, 3000.0      # (NEAR: the ground's detailed strip, 95 m, and the cutting's own width)
 
