@@ -46,16 +46,29 @@ struct LineData {
 };
 extern const LineData line_evanston, line_ravenswood;
 
-// Another line's railway, as it is seen from the one in use where the two run apart (the main line and the Evanston line see the Ravenswood, the Ravenswood the main line on to Howard and past it): its tracks, wherever the
-// list of side tracks (BRANCH_RAILS) has them not, made when the line is chosen out of that line's own route and laid on from the ends that list has; and the side tracks and yards beside it that the list has not. A list
-// of the same kind as that one, but apart from it, so that nothing about the line in use reads it: src/world.cpp draws it by squares of RAIL_CELL metres (a point's `sec` is its square), plainly far off and as every side
-// track near the eye. rd, sc: that line's route and scene from the start, distances its own; s0, s1: from where to where its stations and tracks stand here (none: rd is null).
-const double RAIL_CELL = 200.0; const int RAIL_SEC = 100000;      // (its squares are numbered from there on, clear of every line's sections)
-struct RailCell { int i, j; };              // a square: from i * RAIL_CELL on in x, and from j * RAIL_CELL on in z
-struct OtherRailway { const RouteData* rd; const SceneData* sc; double s0, s1; const SceneRail* rails; int n; const RailCell* cells; int ncells; const SceneCrossing* cross; int ncross; };      // cross: its level crossings there
+// The railways of the other lines, as they are seen from the one in use where they run apart from it (the world is one, whichever line is driven): each other line has its entry (OtherLine), and all of them one list of tracks. A line's
+// tracks, wherever the list of side tracks (BRANCH_RAILS) has them not, are made when the line in use is chosen, out of that line's own route, and laid on from the ends that list has; and with them come the side tracks and yards beside
+// it that the line in use has not. A list of the same kind as that one, but apart from it, so that nothing about the line in use reads it. src/world.cpp draws it part by part (RailCell; a point's `sec` is its part): plainly far off,
+// and in full near the eye.
+// own: from there on (north of Howard Street, a section boundary; 1e9: nowhere) a part is a section of that line's own, and is laid in full by the routines that lay the line in use, as it is on that line itself, with the side tracks
+// beside it (LineAs). Short of it a part is a square of RAIL_CELL metres, and its tracks are drawn as every side track is.
+const double RAIL_CELL = 200.0; const int RAIL_SEC = 100000;      // (the parts are numbered from there on, clear of every line's sections)
+struct RailCell { int of, i, j; };          // of -1: a square, from i * RAIL_CELL on in x and from j * RAIL_CELL on in z; else the i-th section of OtherRailway::of[of]
+// rd, sc: that line's route and scene from the start, distances its own; s0, s1: from where to where its stations and its tracks stand here; cross: its level crossings there
+struct OtherLine { int line; const RouteData* rd; const SceneData* sc; double s0, s1, own; const SceneCrossing* cross; int ncross; };
+struct OtherRailway { OtherLine of[LINE_COUNT - 1]; int lines; const SceneRail* rails; int n; const RailCell* cells; int ncells; };
 extern OtherRailway OTHER_RAIL;
+bool other_station(int k, const SceneStation& st);      // does a station of the k-th one's scene stand here: within what is seen of that line, and none that is there already (Howard Street's, which every line has)
+// Another line's own track on the list of side tracks (BRANCH_RAILS), past that line's `own`: it is laid with that line's sections, and not as a side track. rail_cut: the piece that runs on into it ends there, at p
+bool rail_given(int i); bool rail_cut(int i, V3& p);
+// The world's list of side tracks (src/gen/branches.cpp): the sections of a line for it (null: the list's own); and who has its i-th point: 1 the line in use (or it is a line's own track, which is laid by its route), 2 + k the k-th
+// other line, which lays it with its own sections, 0 neither
+extern const SceneRail BRANCH_RAILS_MAIN[]; extern const int NBRANCH_RAILS_MAIN; const short* line_rail_sec(int id); int rail_whose(int i);
 
 extern int LINE;                            // the line in use
+// While one of these stands, what is asked here about "the line" is answered for another one (LINE too): src/world.cpp lays a stretch of that line so. line_route and line_scene go on being those of the line in use, whose ground it is.
+struct LineAs { int was; double ground; explicit LineAs(int id); ~LineAs(); LineAs(const LineAs&) = delete; };
+int line_used();                            // the line in use, whatever is asked about
 void line_use(int id);                      // make it the one in use: before world_init and everything set up from the route
 const RouteData& line_route();
 const SceneData& line_scene();

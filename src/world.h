@@ -72,9 +72,9 @@ struct Tile { Mesh mesh; V3 anchor; bool loaded, near, bare; signed char reach; 
 // the sections' bands are, and with the streets their lamps' light (lamps, drawn after dark); from farther off the lamps of the four are lights alone, a run each of glows (gfirst, gcount; after dark, and only where the eye roams).
 struct FarPart { Mesh mesh, close[8], lamps[4], glows; V3 anchor; float lo[8][3], hi[8][3]; int first[8], count[8], gfirst[4], gcount[4]; bool loaded; float off; };      // off: how far its middle lies from the track (0: not measured)
 
-// Another line's railway (line.h, OtherRailway), by its squares of RAIL_CELL metres: a run (first, count) of the triangles of one plain mesh of all of it (World::railFar, from the first square's anchor), and where the free camera is near in its
-// place a mesh of the square's own, drawn as every side track is (near). lo, hi: its box, in the world.
-struct RailPart { Mesh near; V3 anchor; float lo[3], hi[3]; int first, count; bool built, beyond; };      // (beyond: farther from the track than a train has the city about it, FarCity::off: only the free camera has it)
+// The other lines' railways (line.h, OtherRailway), part by part (RailCell): a run (first, count) of the triangles of one plain mesh of all of them (World::railFar, from railAt), and where the eye is near in its place a mesh of the
+// part's own, in full (near). lo, hi: its box, in the world; off: how far it lies from the track of the line in use
+struct RailPart { Mesh near; V3 anchor; float lo[3], hi[3]; int first, count; float off; bool built; };
 
 struct World {
     const RouteData* route;
@@ -93,14 +93,20 @@ struct World {
     // much of the line on either side of the place nearest to it, more of it the way it looks. (Until 0.3.48 all of it went by that place on the line: from three kilometres off, what the eye flew at was not asked for until it was over it.)
     V3 roamAt; double along;
     double high;                    // how high over its rails the view beside a train stands (m): over the roofs the city beyond the bends shows from farther along the line
-    int nrail; RailPart* rail; Mesh railFar; bool railMade;      // another line's railway (none: 0)
+    int nrail; RailPart* rail; Mesh railFar; V3 railAt; bool railMade;      // the other lines' railways (none: 0)
+    bool busy;                      // the last world_update had something to build
     struct ShoreLand* shore;        // the land out to the lake (shore_land.h)
 };
 void world_roam(World& w, bool on);                         // set World::roam; a change drops every section so it is rebuilt
 // With World::roam: the buildings near the eye away from the line modelled in full, those it has left let go (at most
 // maxBuilds built per call; 0 = no limit). Returns how many it built.
 int world_eye(World& w, V3 eye, int maxBuilds);
-int world_rails_eye(World& w, V3 eye, int maxBuilds);       // ... and the squares of another line's railway near the eye, in the same way
+int world_rails_eye(World& w, V3 eye, int maxBuilds);       // ... and the parts of the other lines' railways near the eye, in the same way; of those that are laid as on that line itself (OtherLine::own) those near a train too
+// What is asked of this file and of line.h about the line (its bridges, its platforms, the streets that cross it, its side tracks, its scene and route in the World it hands to f) is answered for the k-th of the other lines
+// (line.h, OtherRailway) while f runs. The ground is the line in use's. For a line whose sections are laid so (OtherLine::own), and for what lies beyond that
+void world_as_call(const World& w, int k, void (*f)(const World&, void*), void* with);
+template <class F> void world_as(const World& w, int k, F f) { world_as_call(w, k, [](const World& v, void* g) { (*(F*)g)(v); }, &f); }
+bool world_rail_seen(const World& w, int part);             // is a part so near the track that it is drawn: the free camera has them all, a train what lies as near as the country about it, and more from high over it
 void world_set_season(World& w, Season s);                  // rebuilds everything that shows it
 void world_init(World& w, const RouteData& rd, const SceneData& sc);
 // Load what is needed around distance s. maxBuilds limits work per call (0 = no limit).

@@ -1221,16 +1221,17 @@ bool cta_car_route(const Cta& c, int train, int car, double& s, int& dir) {
     return true;
 }
 // Where train `train` is if it is on the driven line's own two tracks beyond where that line leaves the main one (the gates of its crossings and the vehicles in its streets go by it): its front along the line, the way it runs, its speed and length
-static bool on_tracks(const Cta& c, int train, double& front, int& dir, double& v, double& len, bool other) {
+// (line: another line than the one in use, by its own two tracks' numbers in the courses, cta_col; -1: the line in use)
+static bool on_tracks(const Cta& c, int train, int line, double& front, int& dir, double& v, double& len) {
     const CtaTrain& t = c.trains[train]; if (!c.on || !t.live || !t.line) return false;
-    const CtaPath& P = CTA_PATHS[t.line - 1]; len = tlen(t); v = t.v;
+    const CtaPath& P = CTA_PATHS[t.line - 1]; len = tlen(t); v = t.v; const int own = line == LINE_EVANSTON ? 5 : line == LINE_RAVENSWOOD ? 7 : 0;
     for (int e = 0; e < 2; e++) {      // by its front, or by its rear where the front has left the line
         const double at = e ? t.s - len : t.s; int k = (int)(at / P.step); k = k < 0 ? 0 : k > P.n - 2 ? P.n - 2 : k;
-        const CtaPathPt& a = P.pt[k]; const CtaPathPt& b = P.pt[k + 1]; const int col = other ? a.col - 7 : cta_col(a);
-        if (col < 0 || col > 1 || (other ? b.col - 7 : cta_col(b)) != col || (!other && line_on_main(a.s))) continue;
+        const CtaPathPt& a = P.pt[k]; const CtaPathPt& b = P.pt[k + 1]; const int col = line < 0 ? cta_col(a) : a.col - own;
+        if (col < 0 || col > 1 || (line < 0 ? cta_col(b) : b.col - own) != col || (line < 0 && line_on_main(a.s))) continue;
         dir = b.s >= a.s ? 1 : -1; front = a.s + (b.s - a.s) * (at / P.step - k) + (e ? dir * len : 0.0); return true;
     }
     return false;
 }
-bool cta_on_line(const Cta& c, int train, double& front, int& dir, double& v, double& len) { return on_tracks(c, train, front, dir, v, len, false); }
-bool cta_on_other(const Cta& c, int train, double& front, int& dir, double& v, double& len) { return !line_parted() && on_tracks(c, train, front, dir, v, len, true); }
+bool cta_on_line(const Cta& c, int train, double& front, int& dir, double& v, double& len) { return on_tracks(c, train, -1, front, dir, v, len); }
+bool cta_on_other(const Cta& c, int train, int line, double& front, int& dir, double& v, double& len) { return on_tracks(c, train, line, front, dir, v, len); }

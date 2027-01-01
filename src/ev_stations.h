@@ -38,7 +38,7 @@ bool ev_plan(int kind, double s, EvPlan& p, const RouteData* rd = nullptr);
 // returns how many buildings
 // (other: the stations of that line instead of the line in use's, on the ground as it lies here)
 struct OtherRailway;
-int ev_stations_build(const World& w, MeshBuilder& mb, MeshBuilder& lights, V3 anchor, EvBuilt* out, int max, const OtherRailway* other = nullptr);
+int ev_stations_build(const World& w, MeshBuilder& mb, MeshBuilder& lights, V3 anchor, EvBuilt* out, int max, int whose = -1, double after = -1e30, double upto = 1e30);
 // The bridges (world.cpp): no pier at s, where a station house stands under the deck and carries it
 bool ev_no_pier(const SceneData& sc, double s);
 // The steel structure (world.cpp): no column of a bent at s, where a house of L_STATIONS stands under it
