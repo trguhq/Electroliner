@@ -2,6 +2,7 @@
 Godt nytår!
 
 * spilbar togdrift på Ravenswood-linjen; Evanston- og Ravenswood-linjen er endnu ikke finpudset; vi afprøver spilmotorens grænser
+* nøjagtig kystlinje, og landet mellem sporet og søen er modelleret (ingen nye bygninger)
 
 # 31. december 2026
 

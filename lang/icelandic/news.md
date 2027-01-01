@@ -2,6 +2,7 @@
 Gleðilegt nýtt ár!
 
 * spilanlegar lestarferðir á Ravenswood-línunni; Evanston- og Ravenswood-línurnar eru enn ófágaðar; verið er að prófa þolmörk leikjavélarinnar
+* nákvæm strandlína, og landið milli brautarinnar og vatnsins hefur verið mótað (engar nýjar byggingar)
 
 # 31. desember 2026
 

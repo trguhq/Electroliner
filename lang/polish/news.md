@@ -2,6 +2,7 @@
 Szczęśliwego Nowego Roku!
 
 * grywalne kursy na linii Ravenswood; linie Evanston i Ravenswood nie są jeszcze dopracowane; sprawdzamy granice możliwości silnika gry
+* dokładna linia brzegowa i wymodelowany teren między torem a jeziorem (bez nowych budynków)
 
 # 31 grudnia 2026
 

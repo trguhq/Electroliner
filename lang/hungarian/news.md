@@ -2,6 +2,7 @@
 Boldog új évet!
 
 * játszható járatok a Ravenswood vonalon; az Evanston és a Ravenswood vonal még csiszolatlan; kísérletezünk a játékmotor határaival
+* pontos partvonal, és elkészült a pálya és a tó közötti terep modellje (új épületek nélkül)
 
 # 2026. december 31.
 

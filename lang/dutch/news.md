@@ -2,6 +2,7 @@
 Gelukkig nieuwjaar!
 
 * speelbare dienst op de Ravenswood-lijn; de lijnen Evanston en Ravenswood zijn nog niet afgewerkt; we verkennen de grenzen van de game-engine
+* nauwkeurige oeverlijn, en het land tussen het spoor en het meer is gemodelleerd (geen nieuwe gebouwen)
 
 # 31 december 2026
 
