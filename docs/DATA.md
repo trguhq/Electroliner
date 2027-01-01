@@ -4113,7 +4113,7 @@ its Apartments and the houses north of them. The world now lays that shore inste
   the same nodes). Beyond the stretch's ends the shore of 1950 goes over into today's: over 160 m north of v = -1060
   (Hollywood Avenue, where today's shore comes back to 1950's), over 60 m south of v = 220 (the beach by the fill).
 - **The far ground** (`src/sim.cpp`, `build_far_ground`): the far lake's shore is a rough line, good to a few hundred metres,
-  that runs 600-700 m east of the hotel and lies under the near ground there; it is left as it is.
+  that runs 600-700 m east of the hotel and lies under the near ground there; it is left as it is. (From 0.3.56 on the whole shore is that of 1950: `data/shore_1950.json`. This stretch keeps the table here, `SHORE50_BOX`.)
 - **What goes** (`tools/build_scene.py`, `on_shore50`, from the same table): roads and paths whose pieces lie east of the
   edge of the land of 1950 (the Drive and its ramps are not drawn as roads anyway; Bryn Mawr Avenue east of Sheridan Road,
   OSM 51761770, 90700105, 1002631538; the Lakefront Trail and the access paths of Berwyn, Bryn Mawr, Hollywood and Foster
@@ -16151,6 +16151,7 @@ Each node of the net has a byte that says what lies on it: nothing said, a share
 The great sheet of the lake had lain four metres under the great disc of the far land since it was made, and showed nowhere on the line: beyond the last tile of the ground the lake was green. It lies over the disc now, and begins at the shore that the wide ground has, read off it every 200 m (`world_shore`), where it was a rough line good to a few hundred metres. The tiles leave the open lake to it, for two sheets, one with the near haze and one with the far, showed every tile's edge as a step in the blue; a tile with a pit in its bed keeps its own whole. About an eye flown low over the lake lies a square of near water, because the far layer begins 120 m off.
 - **No land is stood up before it.** From 0.3.49 to 0.3.53, on the test page only, a strip stood on edge along the highest ground between the line and the shore, to hide the lake where the land does so from a train. From the air it was a green wall on the horizon, kilometres long (the owner, 1 January 2027, over National Avenue in Milwaukee: "what is
   this green wall in the distance??????", "why would we want to hide the lake. thats NOT the way to do"). It is out, with its table and its tool. So the lake shows from the train as a thin line also where a rise of the ground would hide it (22 to 30 and 84 to 89 miles): the far land is a flat disc.
+- **From 0.3.56 on** there is real land out to the lake, cut along the shore of 1950, and the sheet lies at the lake's own level under its edge ("The land out to the lake", the last chapter). The disc is gone.
 - **No flicker**: over fourteen pictures 1.2 m apart at five places the band about the horizon changes from one to the next by as many pixels as it did before. Nothing can stand behind the sheet that should be before it: it is drawn in the far layer, before all that is near.
 
 ### Checked, and what it costs
@@ -16373,23 +16374,6 @@ The owner, trying 0.3.54: "near northfield the ground cuts through the c&nw trac
 - **Checked.** `check_over_rails` (`build/test ends`, and the quick check) measures every side track north of Howard Street against the ground as drawn: none within 80 m of our line may be covered, and 18 places are left of the 825, all one spot by Kenosha 1.3 km off, where two tracks 4 m apart
   are given heights 4 m apart (-12646, -63012). No cutting touches a field. A section with a cutting in it takes 1 to 4 ms longer to build on the machine here.
 
-## Land out to the shore, and as far to the west: on hold (1 January 2027)
-
-Beyond the wide ground (1,250 m from the track) the country is one flat disc, 10 to 50 m under the land north of Howard Street. The owner asked for real land in its place, ground only, out to the lake and about 3 miles to the west,
-and then put it off until the North Shore's own Shore Line is laid, from Linden Avenue to Lake Bluff (that is the "south shore line expansion" of their message of the day). It runs through this very ground, 2.8 miles from our line at
-Wilmette, 1.2 at Highland Park and 1.1 at Lake Forest, 1.5 on average [from its stations' places, to a tenth of a mile]. Nothing of the land is in the program. What was found out, for whoever takes it up:
-
-- **The heights:** the survey's (USGS 3DEP, public domain), x -28,000 to 4,000 and z -122,000 to 3,200 in cells of 25 m, by eight requests of 1,280 by 626 cells to its image server (`exportImage`, 32-bit floats): a minute. The lake
-  stands at 175.1, 175.8, 176.6 or 176.9 m in them, by the year of each county's survey; it is told by being dead level and joined to the east edge.
-- **The size:** 266 km2 between our ground and the shore, 277 km2 as far to the west. On a net of 50 m 434,000 triangles for the whole line, 50,000 or so held at a time with coarser nets farther off; about 0.4 MB more to download.
-- **Heaps of later years, to be taken out** (x, z): landfills at Zion (-16754, -51521) and (-17918, -51956), Racine (-15630, -76486), Northbrook (-11798, -10089) and (-11212, -8002), Northfield (-6697, -8826) and Pleasant Prairie
-  (-18762, -58188) and (-18833, -57799); the Oak Creek power plant's ash (-12652, -90809), (-13093, -91938), (-13642, -92506), (-14373, -91808), (-13924, -90775), (-12514, -90434), (-13509, -91499) and (-14262, -98462); the coal and ash at
-  Waukegan's (-11500, -40046), (-11242, -40175) and (-11464, -40882); the tollway's banks (-18888, -30698); the heaps at Racine's quarry (-10792, -83647). The ravines' edges by the lake and the bluffs of the Root River look the same to such a
-  search and are real.
-- **Pits of later years, to be filled:** Racine's quarry (-10466, -83675) and (-11258, -83631), 80 m deep today; every other closed hollow of 3 m and more is a flood basin or a borrow pit.
-- **How it would be drawn:** after the disc and the lake's sheet and before the landmarks beyond 4,500 m, so that a hill hides what lies behind it; what is nearer, in the near layer; a square of 400 m left out where its tile of the wide ground is
-  loaded; the land cut along the shoreline, the lake's sheet under it; the disc let down to 175.0 m north of Howard Street; eased down to it over the last 1.3 km, so that no edge shows. Nothing upright to hide anything.
-
 ## No tree in a landmark (1 January 2027; after 0.3.54)
 
 The owner, on the test version: "trees inside portland cement association". Sixteen trees had come up through the roofs of its laboratories in Skokie. The building is of 1950; the fields were traced from photographs taken before it, which
@@ -16408,3 +16392,46 @@ the farms' and the navy camps' were never asked about them.
 - **The cost:** 20 ms more as the 385 far forms are made; 50 ns a tree, a microsecond beside a landmark: no difference in planting all the trees of the line (2.0 s before and after).
 - **The test:** `build/test trees` (`check_planted`; in the quick check and in `ends` too) plants every tree of the three lines and looks for each under the far forms' own triangles, and does it again with the landmarks left out of it, to see that it
   finds the 59, 20 and 20 that stood there.
+
+## The land out to the lake (1 January 2027; 0.3.56)
+
+Beyond the wide ground (1,250 m from the track) the country was one flat disc, 10 to 50 m under the land north of Howard Street, and the lake began at a rough line. The owner: "i want to finish the land expansion but only to the
+shore, to accurate 1950 locations ... take it all the way down to chicago and stitch it in with the one beach resort and other completed land down there. ok? try to do it efficiently." There is real land now from our ground to
+Lake Michigan, from North Avenue in Chicago, where the finished lakefront begins, to three miles past the terminal in Milwaukee, so that its bay closes: 257 km2. It is bare, in plain colours: no street, house or tree of its own.
+
+### The shore of June 1950 (`data/shore_1950.json`, 189 km in one line, and a lagoon)
+- **Traced** from ten of the U.S. Geological Survey's sheets at 1:24,000 of 1953 to 1960 (public domain): the lake by its tint, each sheet laid out by its own corners.
+- **Checked** against air photographs: Milwaukee County 1951, Lake County 1946, Cook County 1938-39: within 10 m of them where nothing had been built since. What is later than 1950 was taken out: the docks of the Oak Creek power
+  plant, the sewage works at South Milwaukee, the second pier on Jones Island, Milwaukee's park north of the field. Evanston's shore down to Hollywood Avenue, Bay View's, the inner end of Wilmette's harbor, two slips by the
+  Kinnickinnic and the lagoon in Juneau Park are off the photographs themselves. So Northwestern University's filled ground (1964), the island off Milwaukee (1991) and the marina at Winthrop Harbor (1989) are the lake again.
+- **From Waukegan's harbor to Winthrop Harbor** the beach had moved by up to 200 m between 1946 and 1960: 1946's line and a quarter of the way to 1960's [ESTIMATED].
+- **Breakwaters and piers**: 21, of Milwaukee, Racine, Kenosha, Waukegan, Great Lakes, Wilmette, Farwell Avenue and Montrose, by their middle lines; how wide and how high is ASSUMED, and their lights are not drawn.
+- Between Foster and Hollywood Avenues the table made for the Edgewater Beach Hotel stays (`src/shore1950.h`).
+
+### The land (`tools/shore_land.py` to `src/gen/shore_land.cpp`)
+- **Heights**: the survey's of today (USGS 3DEP, public domain) in cells of 25 m, fetched into `build/hills` (not committed). The lake stands at 175.1 to 176.9 m in them, by the year of each county's survey.
+- **Taken out**: fifteen landfills and heaps of ash and coal (`HEAPS`: Oak Creek, Waukegan, Racine's quarry, Northfield and others), every pit without an outlet of 3 m and more (Racine's quarry is 80 m deep today), and the narrow
+  banks of roads and railroads, but for the ravines and bluffs by the lake. Land where the lake is today is a low beach [ASSUMED].
+- **Kept** on the net of the wide grid, 25 m, numbered from its first corner: which corners are land, how high (to 0.2 m), and where between two corners the water's edge runs; whether the lake lies open there (then it is a beach)
+  or it is a harbour's or a river's bank. 0.18 MB packed.
+- **The lines' own ground** takes its shore from the same table (`wide_node`, `build_tile`): a square the shore runs through is cut along it. Until then the wide grid's last height was carried on over the water, and between Kenosha
+  and Racine and off Lincoln Park it stood out into the lake in slabs. Rivers within 450 m of our track stay as they were laid out with it. A mapped water body whose water the table has is the table's (`WBody::told`), and no later
+  outline of a harbour is drawn on land of 1950; any other, as the North Shore Channel or Lincoln Park's lagoons, is as mapped. Trees and walks of today's parks that would stand in the lake are left out. What stands by
+  the shore stands on those squares as they are drawn (`world_ground`, `shore_ground`), and a landmark beyond our ground on the new land.
+- **The north-west end**: past the terminal the land runs on to z -117,400 and 2 km south of the wide grid's first row along its western edge, x -21,575, where 74 houses of the scene stand beyond it; over the next 1,100 m it eases
+  down to the great plain and takes its colour (`SHORE_ENDS`).
+
+### How it is drawn (`src/shore_land.h`, `.cpp`)
+- **Three grades**: cells of 25 m within 1,400 m of the free camera, of 50 m within 4,200 m of any eye (2,600 m at Low), of 200 m for the whole coast, which is held from the start. A block of 400 m is left out where a tile of our own
+  ground lies, whose corners and colours it takes up at the edge: no step there is higher than a centimetre (`build/test water`, 4,093 corners).
+- **Far and near**: what lies beyond the near layer's reach is drawn before the far landmarks, so that a hill hides what stands behind it. Nothing upright stands anywhere to hide anything.
+- **The great sheets**: the plain runs to the horizon west of the lake, the lake at its own level (175.4 m, 4.4 m lower than it was drawn until then) east of its shore and 300 m under the land's edge; north of Howard Street the plain
+  goes down under that level over 8 km. A second sheet lies 3 m under the lake's, in its colour, so that no speck of sky shows where two rows of it meet.
+- **Sand** lies some 40 m wide on the open lake where no bluff stands, none in harbours and rivers, none under snow.
+- **What it takes**: at four places and two qualities up to 79 pieces held, 149 runs and 75,000 triangles drawn; 5 ms to make a piece at the most, one in a frame that has built nothing else.
+- **Looked at**: forty views from 90 m up, at ten places along the line in the four directions, and some sixty from over the lake, by day, at dusk, by night, in winter, at Low, and from each of the three lines.
+
+### To the west: on hold
+As far to the west (277 km2) the heights lie ready in the same files. The owner put it off until the North Shore's own Shore Line is laid, from Linden Avenue to Lake Bluff; that line runs through the land made here, 2.8 miles from ours at
+Wilmette, 1.2 at Highland Park and 1.1 at Lake Forest. Heaps to take out there (x, z): landfills at Zion (-16754, -51521) and (-17918, -51956), Racine (-15630, -76486), Northbrook (-11798, -10089) and (-11212, -8002), Pleasant Prairie
+(-18762, -58188) and (-18833, -57799); the tollway's banks (-18888, -30698).

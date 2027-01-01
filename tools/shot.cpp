@@ -482,7 +482,7 @@ static bool spot_png(const char* path, int W, int H) {
     printf("%s: %ld pixels where two faces lie on one another\n", path, n);
     return png_write(path, px.data(), W, H);
 }
-// LAKEFRONT=0: without the lakefront (src/gen/lakefront.cpp), and the far lake under the ground's disc as it was until 0.3.49: to compare.
+// LAKEFRONT=0: without the lakefront (src/gen/lakefront.cpp): to compare.
 // RAVENCITY=0: without the ground along the Ravenswood 'L' (src/gen/far_ravenswood.cpp): neither what of it stands beyond that line's own scene, nor its ground. OTHERCITY=0 leaves out what the other lines draw of that scene.
 static const FarCity*& far_area(const FarCity* c) { for (const FarCity*& p : FAR_CITY) if (p == c) return p; static const FarCity* none; none = nullptr; return none; }      // its place among the areas of the far city
 // EXTRA=<file>: buildings, streets and trees read from a plain text file and drawn as the city beyond the two bends of the 'L' is (src/far_city.h), in place of its table, wherever they stand: to look at a list
@@ -537,7 +537,7 @@ int main(int argc, char** argv) {
           return skyline_in_kit(x, z) >= 0; }; }
     { extern bool OTHER_TRACKS; if (getenv("OTHERTRACKS")) OTHER_TRACKS = atoi(getenv("OTHERTRACKS")) != 0; }      // 0: without that line's railway
     { extern bool OTHER_CITY; if (getenv("OTHERCITY")) OTHER_CITY = atoi(getenv("OTHERCITY")) != 0; }      // 0: without the city about another line that is seen far off from this one (src/line.cpp, other_city)
-    { extern double FAR_LAKE_UP; if (getenv("LAKEFRONT") && !atoi(getenv("LAKEFRONT"))) { far_area(&LAKEFRONT) = nullptr; FAR_LAKE_UP = -4.0; } }
+    if (getenv("LAKEFRONT") && !atoi(getenv("LAKEFRONT"))) far_area(&LAKEFRONT) = nullptr;
     if (getenv("RAVENCITY") && !atoi(getenv("RAVENCITY"))) far_area(&FAR_RAVENSWOOD) = nullptr;
     { extern bool (*WORLD_BUILDING_OUT)(const SceneBuilding&, const float*);      // (a building of the scene that stands where one of the lakefront's does is left out, as the scene builder does from its next run on: tools/lakefront.py, over)
       if (far_area(&LAKEFRONT) && !WORLD_BUILDING_OUT) WORLD_BUILDING_OUT = [](const SceneBuilding& b, const float* p) {
