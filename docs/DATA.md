@@ -16418,8 +16418,7 @@ Lake Michigan, from North Avenue in Chicago, where the finished lakefront begins
   and Racine and off Lincoln Park it stood out into the lake in slabs. Rivers within 450 m of our track stay as they were laid out with it. A mapped water body whose water the table has is the table's (`WBody::told`), and no later
   outline of a harbour is drawn on land of 1950; any other, as the North Shore Channel or Lincoln Park's lagoons, is as mapped. Trees and walks of today's parks that would stand in the lake are left out. What stands by
   the shore stands on those squares as they are drawn (`world_ground`, `shore_ground`), and a landmark beyond our ground on the new land.
-- **The north-west end**: past the terminal the land runs on to z -117,400 and 2 km south of the wide grid's first row along its western edge, x -21,575, where 74 houses of the scene stand beyond it; over the next 1,100 m it eases
-  down to the great plain and takes its colour (`SHORE_ENDS`).
+- **The northern end**: past the terminal the land runs on whole to z -117,400 and west to x -21,575; over the next 1,100 m it eases down to the great plain and takes its colour (`SHORE_ENDS`).
 
 ### How it is drawn (`src/shore_land.h`, `.cpp`)
 - **Three grades**: cells of 25 m within 1,400 m of the free camera, of 50 m within 4,200 m of any eye (2,600 m at Low), of 200 m for the whole coast, which is held from the start. A block of 400 m is left out where a tile of our own
@@ -16434,7 +16433,21 @@ Lake Michigan, from North Avenue in Chicago, where the finished lakefront begins
   held; a run ready 0.2 to 1 s later; the download 0.21 MB more, 16.5 in all.
 - **Looked at**: forty views from 90 m up, at ten places along the line in the four directions, and some sixty from over the lake, by day, at dusk, by night, in winter, at Low, and from each of the three lines.
 
-### To the west: on hold
-As far to the west (277 km2) the heights lie ready in the same files. The owner put it off until the North Shore's own Shore Line is laid, from Linden Avenue to Lake Bluff; that line runs through the land made here, 2.8 miles from ours at
-Wilmette, 1.2 at Highland Park and 1.1 at Lake Forest. Heaps to take out there (x, z): landfills at Zion (-16754, -51521) and (-17918, -51956), Racine (-15630, -76486), Northbrook (-11798, -10089) and (-11212, -8002), Pleasant Prairie
-(-18762, -58188) and (-18833, -57799); the tollway's banks (-18888, -30698).
+### Two miles to the west (0.3.57)
+The owner: "ok can you approx 2 mile of just land to the west as well? that's about how far the shore is right?" It is: north of Howard Street the shore of 1950 lies 2.0 miles from our track on the average, from half a mile to 4.
+Made by the same tool, in the same table, from the same heights, and drawn in the same way:
+- **Where**: from z 1,000, a little south of Howard Street, to past Milwaukee, to 3,219 m (`BAND`) from the track; over the next 1,100 m its rises and hollows ease off, and 600 m more lie level under the plain's edge. 427 km2 more, half of it
+  that easing edge. Nothing stands on it. Taken out of it: landfills at Zion, Racine, Northbrook and Pleasant Prairie and the tollway's banks (`HEAPS`); from half a mile past our ground on it is smoothed over 75 m, its ditches and cuttings with it.
+- **The plain** west of it lies as high as the land does on the average 2,700 to 4,300 m from the track, row by row and smoothed along the line (194 m at Skokie, 218 at Zion, 237 at Oak Creek): `SHORE_PLAIN`, `shore_plain`. Until then it was 10 to 60 m
+  under the land there. In the south it goes over into Chicago's (179.4 m), in the north into the low one. Under the land's edge a slope of 400 m joins it with the low sheet that lies behind everything. Close over it a square of it is
+  drawn under the free camera, as over the lake.
+- **Against our own ground**: in the west our tiles reach up to half a mile past the columns that the wide grid holds, and draw each row's last height there, 13 m more or 10 less than the land's own at the most. That is left as it is, with
+  all that stands on it (31,700 corners; kind 3 in the table, `CARRIED`), and the land goes over from it into its own height in 300 m: no step higher than a centimetre (4,666 corners, `build/test water`).
+- **Other railroads' tracks** that run on over it, as on the lake's side, keep their height, and the land is lowered to 0.6 m under their rails (361 corners; 71 of them our own tiles' outermost, which take the table's height there too, so that a
+  track's cutting goes on over the edge).
+- **Houses and streets** of the scene that stand past the grid's first column (912 houses in Milwaukee) stand on it now, not on the row's last height carried on.
+- **What it takes**: 0.13 MB of download; at six places up to 95 pieces held, 125 runs and 119,000 triangles drawn (149 runs in 0.3.56 for the lake's side alone: a block with nothing in it no longer ends a run).
+- ASSUMED: that nothing of it lay much otherwise in 1950 than in the survey of today, but for what is named above; water out there is not drawn (the Root River, the Des Plaines and the North Shore Channel end where our own ground does).
+
+Found with it, older: from the Ravenswood's line two strips of grass green lay beyond Kimball in the plain's olive, the outermost tiles of its ground, past the net that says what the ground is made of: the plain's colour goes on there
+now where that net's rim has it (`far_cover`).

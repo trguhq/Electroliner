@@ -339,7 +339,9 @@ int far_cover(double x, double z) {
     for (const FarCity* c : FAR_CITY) {
         if (!c || !c->ground.cover) continue;
         const FarGround& G = c->ground; const int i = (int)m_floor((x - G.x0) / G.step + 0.5), j = (int)m_floor((z - G.z0) / G.step + 0.5);
-        if (i < 0 || j < 0 || i >= G.nx || j >= G.nz || !G.cover[j * G.nx + i]) continue;
+        // (past the net's rim the plain's colour goes on where the rim has it: the outermost tiles of the Ravenswood's ground reach over it, and until 0.3.56 two strips of them stood out in grass green)
+        if (i < 0 || j < 0 || i >= G.nx || j >= G.nz) { const int a = i < 0 ? 0 : i >= G.nx ? G.nx - 1 : i, b = j < 0 ? 0 : j >= G.nz ? G.nz - 1 : j; if (m_max(m_abs(a - i), m_abs(b - j)) * G.step < 600 && G.cover[b * G.nx + a] == FAR_PLAIN_LAND) return FAR_PLAIN_LAND; continue; }
+        if (!G.cover[j * G.nx + i]) continue;
         bool in = false; for (int a = 0, b = G.ntown - 1; a < G.ntown; b = a++) { const float *p = G.town + a * 2, *q = G.town + b * 2; if ((p[1] > z) != (q[1] > z) && x < p[0] + (z - p[1]) * (q[0] - p[0]) / (q[1] - p[1])) in = !in; }
         return in ? 0 : G.cover[j * G.nx + i];
     }

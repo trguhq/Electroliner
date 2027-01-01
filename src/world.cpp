@@ -1079,9 +1079,10 @@ double world_ground(const RouteData& rd, double x, double z) {
     double s, lat;
     route_locate(rd, x, z, s, lat);
     if (s >= 0 && s <= strip_end(rd) && m_abs(lat) < STRIP_HALF) return yard_cap(x, z, strip_height(rd, s, lat));
-    // (beyond the columns the grid holds: the land out to the lake, shore_land.h; until 0.3.55 the row's last height carried on)
-    const int j = (int)m_clamp(m_floor((z - rd.gz0) / rd.gstep), 0, rd.gnz - 1); double y;
-    if ((x > rd.gx0 + (rd.grow0[j] + rd.grown[j] - 1) * rd.gstep || x < rd.gx0 || z < rd.gz0) && shore_land_at(x, z, y) == SHORE_LAND) return y;
+    // (beyond the columns the grid holds: the land out to the lake and in the west, shore_land.h; until 0.3.55 the row's last height carried on)
+    // (in the west the main line's tiles reach past those columns, with the row's last height: there it stays that one, cut down to other railroads' beds as the tiles are)
+    const int j = (int)m_clamp(m_floor((z - rd.gz0) / rd.gstep), 0, rd.gnz - 1); const bool main = &rd == &route_howard_dempster; double y; bool ours;
+    if ((x > rd.gx0 + (rd.grow0[j] + rd.grown[j] - 1) * rd.gstep || x < rd.gx0 + (main ? rd.grow0[j] * rd.gstep : 0) || z < rd.gz0) && shore_land_at(x, z, y, &ours) == SHORE_LAND && !(main && ours)) return main ? yard_cap(x, z, y) : y;
     return shore_ground(rd, x, z, y) ? y : yard_cap(x, z, grid_height(rd, x, z));
 }
 // Is a place on one of the line's bridges: between its two abutments, whose faces lie on the slant where the street
@@ -1340,7 +1341,7 @@ static void water_setup() {
     Vec<float> hs;
     for (int a = 0; a < sc.nareas; a++) {
         const SceneArea& A = sc.areas[a];
-        if (A.kind != 2 || A.n < 3) continue;
+        if (A.kind != 2 || A.n < 3 || A.x1 < rd.gx0 || A.z1 < rd.gz0) continue;      // (nor one that lies wholly outside the grid: no tile is there to have it, and the outermost one showed a corner of it)
         WBody B = {}; B.area = a; B.first = A.first; B.n = A.n; B.x0 = A.x0; B.z0 = A.z0; B.x1 = A.x1; B.z1 = A.z1;
         const float* q = sc.apts + A.first * 2;
         // the bands: across whichever way takes fewer entries
@@ -1603,7 +1604,8 @@ static V3 wide_node(const RouteData& rd, int gi, int gj, bool* lake) {
     Undug land;                                                  // (a railroad's cutting is cut into the squares, build_tile, not into their corners)
     const double x = rd.gx0 + gi * rd.gstep, z = rd.gz0 + gj * rd.gstep, g = grid_at(rd, gi, gj) * 0.1 + rd.gbase; double sw; shore1950_zone(x, z, &sw); if (far_ground_own(x, z)) sw = 1;
     // (the lake's edge of 1950, where it is told: shore_land.h. Until 0.3.55 it was today's, and between Kenosha and Racine the land's last height, carried on over the water, stood out into the lake)
-    double e = 0; const int k = shore_corner(x, z, e); const double h = k == SHORE_LAND ? m_max(g, e) : g;
+    // (past the columns that the main line's grid holds the table's own height, where it says one: it lies under other railroads' rails there)
+    double e = 0; const int k = shore_corner(x, z, e); const double h = k != SHORE_LAND ? g : &rd == &route_howard_dempster && !grid_stored(rd, gi, gj) ? e : m_max(g, e);
     const bool under = k == SHORE_LAKE || (k != SHORE_LAND && h < LAKE_LEVEL + (LAKE_SURFACE + 0.02 - LAKE_LEVEL) * sw); if (lake) *lake = under;
     return V3{x, under ? m_min(h, LAKE_SURFACE + 0.02 - 1.52 * (1 - sw)) : wide_dip(x, z, yard_cap(x, z, h)), z};
 }
@@ -11290,11 +11292,14 @@ Col world_land_colour(const RouteData& rd, double x, double z, double steep, dou
     // (the great plain's, a little lighter and darker in turn every few hundred metres, and browner where it falls steeply away, as the ground near the line is)
     auto tone = [&](double size, int seed) { const double fx = x / size, fz = z / size; const int i = (int)m_floor(fx), j = (int)m_floor(fz); auto e = [](double t) { return t * t * (3 - 2 * t); }; const double u = e(fx - i), v = e(fz - j); return (hash2(i + seed, j) * (1 - u) + hash2(i + 1 + seed, j) * u) * (1 - v) + (hash2(i + seed, j + 1) * (1 - u) + hash2(i + 1 + seed, j + 1) * u) * v; };
     const double g = 0.94 + 0.08 * tone(700, 11) + 0.05 * tone(260, 57); const Col plain = SE.snow ? rgb(0.84, 0.86, 0.90) : fields_far(), far = blend(SE.snow ? plain : rgb(plain.r / 255.0 * g, plain.g / 255.0 * g, plain.b / 255.0 * g), grass(0.4, 0.5, 1, 0), 0.55 * steep);
-    // (towards its last edge, past Milwaukee, the plain's own colour)
-    const double w = m_max(SHORE_ENDS[0] - x, 0), n = z < route_howard_dempster.gz0 ? m_max(SHORE_ENDS[1] - z, 0) : w > 0 ? m_max(z - SHORE_ENDS[2], 0) : 0, t = m_clamp(m_sqrt(w * w + n * n) / (0.85 * SHORE_ENDS[3]), 0, 1); auto last = [&](Col c) { return t > 0 ? blend(c, plain, t * t * (3 - 2 * t)) : c; };
     // (from where the farthest corner of a tile lies: of this line's own, or from another line of the main line's, whose ground is laid there as well)
-    double s, l; auto off = [&](const RouteData& r) { double lat, q; route_locate(r, x, z, q, lat); if (&r == &rd) s = q; const V3 p = route_frame(r, m_clamp(q, 0, route_length(r))).p; return m_sqrt((x - p.x) * (x - p.x) + (z - p.z) * (z - p.z)); };
-    l = off(rd); if (&rd != &route_howard_dempster) l = m_min(l, off(route_howard_dempster)); const double d = m_clamp((l - (quality().farReach + TILE_CELLS * rd.gstep * 1.42)) / 1100, 0, 1); if (d >= 1) return last(far);
+    const RouteData& M = route_howard_dempster; double s, lat, l; auto off = [&](const RouteData& r) { double q; route_locate(r, x, z, q, lat); if (&r == &rd) s = q; const V3 p = route_frame(r, m_clamp(q, 0, route_length(r))).p; return m_sqrt((x - p.x) * (x - p.x) + (z - p.z) * (z - p.z)); };
+    l = &rd != &M ? off(rd) : 1e9; const double m = off(M); l = m_min(l, m);
+    // (towards its last edge, west of the line and past Milwaukee, the plain's own colour: `past` of tools/shore_land.py)
+    auto hypot = [](double a, double b) { a = m_max(a, 0); b = m_max(b, 0); return m_sqrt(a * a + b * b); }; const bool north = z < route_frame(M, route_length(M)).p.z;
+    double past = lat < 0 || north ? hypot(m - SHORE_ENDS[2], z - SHORE_ENDS[3]) : 0; if (north) past = m_min(past, hypot(SHORE_ENDS[0] - x, SHORE_ENDS[1] - z));
+    const double t = m_clamp(past / (0.85 * SHORE_ENDS[4]), 0, 1); auto last = [&](Col c) { return t > 0 ? blend(c, plain, t * t * (3 - 2 * t)) : c; };
+    const double d = m_clamp((l - (quality().farReach + TILE_CELLS * rd.gstep * 1.42)) / 1100, 0, 1); if (d >= 1) return last(far);
     const int gi = (int)m_floor((x - rd.gx0) / rd.gstep + 0.5), gj = (int)m_floor((z - rd.gz0) / rd.gstep + 0.5); const Col near = ground_colour(x, z, s, hash2(gi, gj), hash2(gi / 3, gj / 3 + 9), steep);
     double sw; return last(blend(!SE.snow && shore1950_zone(x, z, &sw) >= 2 ? blend(near, beach_sand(hash2(gi, gj), over), sw) : near, far, d * d * (3 - 2 * d)));      // (the beach at Foster Avenue has its own sand, as in the wide ground)
 }

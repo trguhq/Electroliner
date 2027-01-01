@@ -1881,17 +1881,22 @@ static int station_marks(double* mark) {
 // until 0.3.55 a disc about the camera, and the lake's sheet 0.4 m over it: 4.4 m too high). The lake's runs on under the land
 // for SHEET_UNDER, so that no gap shows at its edge. The plain lies at PLAIN_TOP, a little under Chicago's streets, and from
 // north of Howard Street on under the lake's own level, where the land by it is cut to its edge.
+// West of the line, where two miles of land lie beyond its own ground (shore_land.h), the plain is as high as the land is there on
+// the average (shore_plain), from PLAIN_UNDER within that one's last edge on, and from there it goes down, under the land, to the low one.
 // Both are drawn with the horizon, from 120 m off (sim_draw): close about an eye that
-// is flown over the open lake a square of it lies at the lake's own level, NEAR_LAKE to each side.
-const double NEAR_LAKE = 450, SHEET_UNDER = 300, PLAIN_TOP = SKYLINE_GROUND - 1.2, PLAIN_LOW = LAKE_SURFACE - 0.5;
+// is flown over the open lake a square of it lies at the lake's own level, NEAR_LAKE to each side; over the western plain likewise.
+const double NEAR_LAKE = 450, SHEET_UNDER = 300, PLAIN_UNDER = 550, PLAIN_DOWN = 400, PLAIN_TOP = SKYLINE_GROUND - 1.2, PLAIN_LOW = LAKE_SURFACE - 0.5;
 static double plain_level(double z) { const double t = m_clamp((-2000 - z) / 8000, 0, 1); return PLAIN_TOP + (PLAIN_LOW - PLAIN_TOP) * t * t * (3 - 2 * t); }
 static void build_far_ground() {
-    if (g->farGround.id) { mesh_free(g->farGround); mesh_free(g->farLake); mesh_free(g->nearLake); }
+    if (g->farGround.id) { mesh_free(g->farGround); mesh_free(g->farLake); mesh_free(g->nearLake); mesh_free(g->nearPlain); }
     bool snow = g->world.season.snow;
     Col land = snow ? rgb(0.84, 0.86, 0.90) : fields_far(), water = snow ? rgb(0.695, 0.77, 0.81) : rgb(0.17, 0.31, 0.40);      // as world_water_colour()
     MeshBuilder mb, lk; double north, south; world_shore_span(north, south); const RouteData& rd = line_route(); const double WIDE = 70000;
     auto rows = [&](double z0, double x0, double z1, double x1) {
-        const double y0 = plain_level(z0) - PLAIN_TOP, y1 = plain_level(z1) - PLAIN_TOP; mb.quad(V3{-WIDE - 20000, y1, z1}, V3{x1, y1, z1}, V3{x0, y0, z0}, V3{-WIDE - 20000, y0, z0}, land);
+        const double y0 = plain_level(z0) - PLAIN_TOP, y1 = plain_level(z1) - PLAIN_TOP, FAR_W = -WIDE - 20000; double w0, w1; const double h0 = shore_plain(z0, &w0) - PLAIN_TOP, h1 = shore_plain(z1, &w1) - PLAIN_TOP; const bool two = m_max(w0, w1) < 1e8;
+        auto sheet = [&](double a0, double a1, double p0, double p1, double b0, double b1, double q0, double q1) { mb.quad(V3{a1, p1, z1}, V3{b1, q1, z1}, V3{b0, q0, z0}, V3{a0, p0, z0}, land); };
+        if (two) { w0 += PLAIN_UNDER; w1 += PLAIN_UNDER; sheet(FAR_W, FAR_W, h0, h1, w0, w1, h0, h1); sheet(w0, w1, h0, h1, w0 + PLAIN_DOWN, w1 + PLAIN_DOWN, y0, y1); }
+        sheet(two ? w0 + PLAIN_DOWN : FAR_W, two ? w1 + PLAIN_DOWN : FAR_W, y0, y1, x0, x1, y0, y1);
         lk.quad(V3{x1 - SHEET_UNDER, 0, z1}, V3{WIDE, 0, z1}, V3{WIDE, 0, z0}, V3{x0 - SHEET_UNDER, 0, z0}, water);
     };
     double x = shore_west(rd, north, north + 200); rows(north - WIDE, x, north, x);
@@ -1900,6 +1905,7 @@ static void build_far_ground() {
     g->farGround = mb.finish(); g->farLake = lk.finish();
     MeshBuilder nl; for (int k = 0; k < 2; k++) nl.quad(V3{-NEAR_LAKE, -2.0 * k, NEAR_LAKE}, V3{NEAR_LAKE, -2.0 * k, NEAR_LAKE}, V3{NEAR_LAKE, -2.0 * k, -NEAR_LAKE}, V3{-NEAR_LAKE, -2.0 * k, -NEAR_LAKE}, water);
     g->nearLake = nl.finish();
+    nl.quad(V3{0, 0, 1}, V3{1, 0, 1}, V3{1, 0, -1}, V3{0, 0, -1}, land); g->nearPlain = nl.finish();
 }
 // After dark, now and then, a woman in a long white dress in one of the cemeteries: pale and see-through, with a faint
 // blue-green light about her. Five strengths of each mesh, for fading her in and out.
@@ -2632,7 +2638,7 @@ static void init_tables() {
     g->skyAnchor = skyline_centre();
     g->nsky = skyline_count();
 }
-static double land_ground(double x, double z);
+static double land_ground(double x, double z, bool* known = nullptr);
 static double landmark_ground(double x, double z) { return world_ground(*g->world.route, x, z); }      // (skyline.h, skyline_ground_at)
 static void landmark_place(int b) {
     skyline_ground_at = landmark_ground;
@@ -2828,8 +2834,15 @@ static V3 look_level(V3 f) {         // the level direction of a view that looks
     const double c = m_cos(g->lookYaw), sn = m_sin(g->lookYaw); f = normalize(V3{f.x, 0, f.z});
     return V3{f.x * c - f.z * sn, 0, f.x * sn + f.z * c};
 }
-// How high the land lies anywhere: the line's own ground, and beyond it the land out to the lake (shore_land.h), or the lake
-static double land_ground(double x, double z) { const RouteData& rd = *g->world.route; double y; const int k = shore_land_at(x, z, y); if (world_has_ground(rd, x, z) && k != SHORE_LAKE) return world_ground(rd, x, z); return k == SHORE_LAND ? y : k == SHORE_LAKE ? LAKE_SURFACE : world_ground(rd, x, z); }
+// How high the land lies anywhere: the line's own ground, and beyond it the land out to the lake and in the west (shore_land.h), or the lake, or the great plain west of that land. known: false where there is none of them
+static double land_ground(double x, double z, bool* known) {
+    const RouteData& rd = *g->world.route; double y, west; const int k = shore_land_at(x, z, y); const bool own = world_has_ground(rd, x, z) && k != SHORE_LAKE; if (known) *known = true;
+    if (own) return world_ground(rd, x, z);
+    if (k) return k == SHORE_LAND ? y : LAKE_SURFACE;
+    const double plain = shore_plain(z, &west); if (west < 1e8 && x < west + PLAIN_UNDER) return plain;
+    if (known) *known = false;
+    return world_ground(rd, x, z);
+}
 static double cam_ground(V3 e) { return m_max(land_ground(e.x, e.z), LAKE_SURFACE); }      // what a camera that is flown is kept above
 // How fast the camera keys move the camera they are for (the free one, or the one flown beside the train) that stands at e and looks along h, level
 static void cam_pull(V3 e, V3 h, double dt) {
@@ -3949,10 +3962,10 @@ static V3 turned(V3 fwd, double yaw, double pitch, double up) {      // turned a
 // How high the eye is over the country about it: over the lowest ground under it and 100 m off on four sides (from a bank or the 'L' it looks out
 // over the plain below), over the level of the streets where nothing is mapped, and never less than 2 m
 double sim_eye_height(V3 eye) {
-    const RouteData& rd = *g->world.route; double low = 1e9;
+    double low = 1e9;
     for (int k = 0; k < 5; k++) {
         const double x = eye.x + (k == 1 ? 100 : k == 2 ? -100 : 0), z = eye.z + (k == 3 ? 100 : k == 4 ? -100 : 0);
-        double y; low = m_min(low, m_max(LAKE_SURFACE, world_has_ground(rd, x, z) || shore_land_at(x, z, y) ? land_ground(x, z) : SKYLINE_GROUND));
+        bool known; const double y = land_ground(x, z, &known); low = m_min(low, m_max(LAKE_SURFACE, known ? y : SKYLINE_GROUND));
     }
     return m_max(2.0, eye.y - low);
 }
@@ -4070,6 +4083,8 @@ void sim_draw(int w, int h) {
     }
     shore(false);
     if (eye.y < LAKE_SURFACE + 200 && eye.x > shore_west(rd, eye.z - NEAR_LAKE, eye.z + NEAR_LAKE) - NEAR_LAKE) draw(v, g->nearLake, Placement{V3{eye.x, LAKE_SURFACE, eye.z}, {1, 0, 0}, {0, 1, 0}, {0, 0, 1}}, false);
+    double west; const double plain = shore_plain(eye.z, &west); if (west < 1e8 && eye.x < west + PLAIN_UNDER + NEAR_LAKE && eye.y < plain + 200)
+        draw(v, g->nearPlain, Placement{V3{eye.x - NEAR_LAKE, plain, eye.z}, {m_min(2 * NEAR_LAKE, west + PLAIN_UNDER - eye.x + NEAR_LAKE), 0, 0}, {0, 1, 0}, {0, (shore_plain(eye.z + NEAR_LAKE) - shore_plain(eye.z - NEAR_LAKE)) / 2, NEAR_LAKE}}, false);
     // the city beyond the line's reach (far_city.h: at the two bends of the 'L', by the lake): whole, but for a quarter of a tile that the free camera is near and that is modelled in full (world_eye)
     SIM_DRAW_PART = 13;
     for (int i = 0; i < g->world.nfar; i++) {

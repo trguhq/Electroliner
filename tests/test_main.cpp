@@ -796,13 +796,14 @@ static void test_traffic_beyond() {
     sim_free_camera_off(); CHECK(!traffic_beyond(*s.traffic) && traffic_count(*s.traffic) == before, "with the free camera put away there are %d places for vehicles, %d before it", traffic_count(*s.traffic), before);
     WORLD_NO_BUILD = built;
 }
-// The land out to the lake and the lake's edge of 1950 (src/shore_land.h): places known to have been land then, or water; no house of any line in the lake; the land level with the line's own ground where the two meet, and the lake
-// at its foot; what it takes to draw and to make, at four places and two qualities; and all of it let go again
+// The land out to the lake, the lake's edge of 1950 and the two miles of land in the west (src/shore_land.h): places known to have been land then, or water; no house of any line in the lake; the land level with the line's own ground
+// where the two meet, and the lake at its foot; its western end a little under the plain that begins there; what it takes to draw and to make, at six places and two qualities; and all of it let go again
 static void test_shore() {
     const struct { const char* name; double x, z; int is; } PLACES[] = {
         {"the Baha'i temple", -878, -6081, SHORE_LAND}, {"Grosse Point lighthouse", -207, -4914, SHORE_LAND}, {"Wind Point", -7100, -84565, SHORE_LAND}, {"Jones Island", -18760, -111001, SHORE_LAND}, {"the Great Lakes training station", -13459, -32138, SHORE_LAND},
         {"the shore at Zion", -11100, -47244, SHORE_LAND}, {"Montrose Point", 3150, 6349, SHORE_LAND}, {"the lake off Evanston", 4600, -3370, SHORE_LAKE}, {"Milwaukee's bay", -17200, -113300, SHORE_LAKE}, {"Northwestern University's fill of 1964", 190, -3959, SHORE_LAKE},
-        {"Milwaukee's island of 1991", -18222, -112722, SHORE_LAKE}, {"Winthrop Harbor's marina of 1989", -10436, -52520, SHORE_LAKE}, {"Juneau Park's lagoon", -18150, -114150, SHORE_LAKE}, {"Wilmette Harbor", -820, -6350, SHORE_LAKE}, {"a slip by the Kinnickinnic", -19250, -111060, SHORE_LAKE}};
+        {"Milwaukee's island of 1991", -18222, -112722, SHORE_LAKE}, {"Winthrop Harbor's marina of 1989", -10436, -52520, SHORE_LAKE}, {"Juneau Park's lagoon", -18150, -114150, SHORE_LAKE}, {"Wilmette Harbor", -820, -6350, SHORE_LAKE}, {"a slip by the Kinnickinnic", -19250, -111060, SHORE_LAKE},
+        {"two miles west of Zion", -17450, -47901, SHORE_LAND}, {"two miles west of Oak Creek", -23350, -100846, SHORE_LAND}, {"the plain three miles west of Kenosha", -18900, -61884, SHORE_NOT_KNOWN}};
     for (int line = LINE_COUNT - 1; line >= LINE_MAIN; line--) {
         sim_line(line); sim_init(); const SceneData& sc = *sim_get().world.scene; int wet = 0; double y = 0, at[2] = {0, 0};
         for (int i = 0; i < sc.bldSec[sc.nsec]; i++) { const SceneBuilding& b = sc.blds[i]; const float* q = sc.bpts + b.first * 2; bool all = b.n > 0; for (int k = 0; k < b.n && all; k++) all = shore_corner(q[k * 2], q[k * 2 + 1], y) == SHORE_LAKE; if (all) { wet++; at[0] = q[0]; at[1] = q[1]; } }
@@ -810,18 +811,23 @@ static void test_shore() {
     }
     Sim& s = sim_get(); World& w = s.world; const RouteData& rd = *w.route; double y = 0;
     for (const auto& p : PLACES) { const int k = shore_land_at(p.x, p.z, y); CHECK(k == p.is, "%s is %s", p.name, k == SHORE_LAND ? "land" : k == SHORE_LAKE ? "in the lake" : "not told"); }
-    // along the eastern edge of the line's own ground, corner by corner
+    // along the eastern edge of the line's own ground, corner by corner, and along the western one from Howard Street on
     int met = 0, off = 0; double step = 0; V3 where = {};
-    for (int tj = 0; tj < w.ntz; tj++) {
-        int ti = w.ntx - 1; while (ti >= 0 && !world_tile_there(w, ti, tj)) ti--;
-        for (int q = 0; q < TILE_CELLS && ti >= 0; q++) {
-            V3 p; if (!world_corner_drawn(rd, (ti + 1) * TILE_CELLS, tj * TILE_CELLS + q, p) || p.z > 11400) continue;
-            const int k = shore_land_at(p.x + 0.01, p.z + 0.01, y); if (k != SHORE_LAND) { double e; off += shore_corner(p.x, p.z, e) == SHORE_NOT_KNOWN && k == SHORE_NOT_KNOWN; continue; }
-            met++; if (m_abs(y - p.y) > step) { step = m_abs(y - p.y); where = p; }
+    for (int side = 0; side < 2; side++) {
+        met = off = 0;
+        for (int tj = 0; tj < w.ntz; tj++) {
+            int ti = side ? 0 : w.ntx - 1; while (ti >= 0 && ti < w.ntx && !world_tile_there(w, ti, tj)) ti += side ? 1 : -1;
+            for (int q = 0; q < TILE_CELLS && ti >= 0 && ti < w.ntx; q++) {
+                V3 p; if (!world_corner_drawn(rd, (ti + !side) * TILE_CELLS, tj * TILE_CELLS + q, p) || p.z > (side ? 2400 : 11400)) continue;
+                const int k = shore_land_at(p.x + (side ? -0.01 : 0.01), p.z + 0.01, y); if (k != SHORE_LAND) { double e; off += shore_corner(p.x, p.z, e) == SHORE_NOT_KNOWN && k == SHORE_NOT_KNOWN; continue; }
+                met++; if (m_abs(y - p.y) > step) { step = m_abs(y - p.y); where = p; }
+            }
         }
+        CHECK(met > (side ? 4500 : 2500) && !off && step < 0.05, "where the land %s meets the line's own ground: %d corners, %d without land beyond, a step of up to %.2f m, at (%.0f, %.0f)", side ? "in the west" : "out to the lake", met, off, step, where.x, where.z);
     }
-    CHECK(met > 2500 && !off && step < 0.05, "where the land out to the lake meets the line's own ground: %d corners, %d without land beyond, a step of up to %.2f m, at (%.0f, %.0f)", met, off, step, where.x, where.z);
-    const double EYES[][2] = {{-17900, -112600}, {-9800, -78900}, {-900, -6900}, {3900, 8800}}; const int level = quality_level(), held = world_mesh_count(w); double worst = 0, most = 0; int parts = 0, runs = 0; static ShoreDraw D[SHORE_DRAWS];
+    int ends = 0; double over = 1e9, under = -1e9; for (double z = -117000; z < 1900; z += 100) { double west; const double plain = shore_plain(z, &west); if (west > 1e8) continue; ends++; for (double x = west + 350; x < west + 550; x += 50) { const int k = shore_land_at(x, z, y); if (k != SHORE_LAND) { ends = -100000; continue; } over = m_min(over, plain - y); under = m_max(under, plain - y); } ends -= shore_land_at(west - 400, z, y) != SHORE_NOT_KNOWN ? 100000 : 0; }
+    CHECK(ends > 1100 && over > 0.05 && under < 0.6, "where the land ends in the west it lies %.2f to %.2f m under the plain (%d rows)", over, under, ends);
+    const double EYES[][2] = {{-17900, -112600}, {-9800, -78900}, {-900, -6900}, {3900, 8800}, {-16000, -47900}, {-21500, -104000}}; const int level = quality_level(), held = world_mesh_count(w); double worst = 0, most = 0; int parts = 0, runs = 0; static ShoreDraw D[SHORE_DRAWS];
     for (int q = 0; q < 2; q++) {
         sim_quality(q ? level : 0); w.roam = true;
         for (const auto& e : EYES) {

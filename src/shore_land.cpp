@@ -3,7 +3,7 @@
 
 static const RouteData& MAIN = route_howard_dempster;
 const double CELL = 25.0, SHORE_Y = LAKE_SURFACE + 0.05;
-enum { NONE = SHORE_NOT_KNOWN, DRY = SHORE_LAND, WET = SHORE_LAKE };
+enum { NONE = SHORE_NOT_KNOWN, DRY = SHORE_LAND, WET = SHORE_LAKE, CARRIED = 3 };      // (the last in the table alone: land as high as the line's tiles carry their ground on there, past what the grid holds)
 // ---- the table, opened once ----
 static Vec<u32> RUN_H, CUTH, CUTV; static Vec<short> LAND_H, CUT_I, ROW_LAST; static Vec<float> ROW_WEST;      // where each run's heights begin; the cuts of each row, across and down, and the corner before each; each row's last corner, and the westernmost of its water (x)
 static void open_table() {
@@ -24,7 +24,7 @@ static void open_table() {
         }
         ROW_LAST.push((short)last);
     }
-    auto kinds = [&](int j, u8* k) { int i = 0; if (j < SHORE_NJ) for (u32 r = SHORE_ROWS_AT[j]; r < SHORE_ROWS_AT[j + 1]; r++) for (int n = SHORE_RUNS[r] & 16383; n > 0; n--) k[i++] = (u8)(SHORE_RUNS[r] >> 14); while (i < N) k[i++] = NONE; };
+    auto kinds = [&](int j, u8* k) { int i = 0; if (j < SHORE_NJ) for (u32 r = SHORE_ROWS_AT[j]; r < SHORE_ROWS_AT[j + 1]; r++) for (int n = SHORE_RUNS[r] & 16383; n > 0; n--) { const int q = SHORE_RUNS[r] >> 14; k[i++] = (u8)(q == CARRIED ? DRY : q); } while (i < N) k[i++] = NONE; };
     kinds(0, kind[0]); int c = 0;
     for (int j = 0; j < SHORE_NJ; j++) {
         const u8* a = kind[j & 1]; u8* b = kind[(j + 1) & 1]; kinds(j + 1, b); double west = 1e9; const double x0 = MAIN.gx0 + SHORE_I0 * CELL;
@@ -35,17 +35,17 @@ static void open_table() {
     CUTH.push((u32)c);
 }
 // A corner of the net (counted from the main line's first), by the table. (Between Foster and Hollywood Avenues the lake's edge of 1950 is in the wide grid already, with its beach: route.h, SHORE50_BOX.)
-static int told(int i, int j, double& y) {
+static int told(int i, int j, double& y, bool* carried = nullptr) {
     const int c = i - SHORE_I0, r = j - SHORE_J0; if (r < 0 || r >= SHORE_NJ || c < 0) return NONE;
     const double x = MAIN.gx0 + i * CELL, z = MAIN.gz0 + j * CELL; if (x >= SHORE50_BOX[0] && z >= SHORE50_BOX[1] && x <= SHORE50_BOX[2] && z <= SHORE50_BOX[3]) return NONE;
-    int a = 0; for (u32 k = SHORE_ROWS_AT[r]; k < SHORE_ROWS_AT[r + 1]; k++) { const int q = SHORE_RUNS[k] >> 14, n = SHORE_RUNS[k] & 16383; if (c < a + n) { if (q == DRY) y = 170 + LAND_H[(int)RUN_H[(int)k] + c - a] * 0.2; return q; } a += n; }
+    int a = 0; for (u32 k = SHORE_ROWS_AT[r]; k < SHORE_ROWS_AT[r + 1]; k++) { const int q = SHORE_RUNS[k] >> 14, n = SHORE_RUNS[k] & 16383; if (c < a + n) { if (q == DRY) y = 170 + LAND_H[(int)RUN_H[(int)k] + c - a] * 0.2; else if (q == CARRIED) { y = MAIN.gbase + grid_at(MAIN, i, j) * 0.1; if (carried) *carried = true; return DRY; } return q; } a += n; }
     return NONE;
 }
 int shore_corner(double x, double z, double& y) { open_table(); return told((int)m_floor((x - MAIN.gx0) / CELL + 0.5), (int)m_floor((z - MAIN.gz0) / CELL + 0.5), y); }
-// ... or by that line's own grid
-static int corner(int i, int j, double& y) {
-    const int c = i - SHORE_I0, r = j - SHORE_J0, k = told(i, j, y); const bool held = j >= 0 && j < MAIN.gnz && i >= MAIN.grow0[j] && i < MAIN.grow0[j] + MAIN.grown[j]; V3 p;
-    if (k) { if (k == DRY && held && world_corner_drawn(MAIN, i, j, p)) y = p.y; return k; }      // (at the very height its tiles have there, so that no gap opens where the two meet)
+// ... or by that line's own grid. ours: that line's tiles draw it, out of the grid or by what they carry on past it
+static int corner(int i, int j, double& y, bool* ours = nullptr) {
+    bool carried = false; const int c = i - SHORE_I0, r = j - SHORE_J0, k = told(i, j, y, &carried); const bool held = j >= 0 && j < MAIN.gnz && i >= MAIN.grow0[j] && i < MAIN.grow0[j] + MAIN.grown[j]; V3 p; if (ours) *ours = held || carried;
+    if (k) { if (k == DRY && (held || carried) && world_corner_drawn(MAIN, i, j, p)) y = p.y; return k; }      // (at the very height its tiles have there, so that no gap opens where the two meet)
     if (held) { if (!world_corner_drawn(MAIN, i, j, p)) return WET; y = p.y; return DRY; }
     if (r >= 0 && r < SHORE_NJ && ROW_LAST[r] >= 0) return c > ROW_LAST[r] ? WET : NONE;
     if (j >= 0 && j < MAIN.gnz && i >= MAIN.grow0[j] + MAIN.grown[j]) return world_corner_drawn(MAIN, MAIN.grow0[j] + MAIN.grown[j] - 1, j, p) ? NONE : WET;      // (the shore is within the grid there)
@@ -81,9 +81,10 @@ static double cut_side(int i, int j, bool down, int s, bool dryFirst, double yDr
     }
     const double f = m_clamp((yDry - SHORE_Y) / (yDry - SHORE_Y + 1.5), 0.05, 0.95); return dryFirst ? f : 1 - f;
 }
-int shore_land_at(double x, double z, double& y) {
+int shore_land_at(double x, double z, double& y, bool* ours) {
     open_table(); const double fx = (x - MAIN.gx0) / CELL, fz = (z - MAIN.gz0) / CELL; const int i = (int)m_floor(fx), j = (int)m_floor(fz); double h[4]; int k[4], dry = 0, wet = 0;
-    for (int q = 0; q < 4; q++) { h[q] = SHORE_Y; k[q] = corner(i + (q & 1), j + (q >> 1), h[q]); dry += k[q] == DRY; wet += k[q] == WET; }
+    bool mine, all = true; for (int q = 0; q < 4; q++) { h[q] = SHORE_Y; k[q] = corner(i + (q & 1), j + (q >> 1), h[q], &mine); all = all && mine; dry += k[q] == DRY; wet += k[q] == WET; }
+    if (ours) *ours = all;
     if (dry + wet < 4) return NONE;
     const double u = fx - i, v = fz - j; y = u >= v ? h[0] + u * (h[1] - h[0]) + v * (h[3] - h[1]) : h[0] + v * (h[2] - h[0]) + u * (h[3] - h[2]); return dry && y > SHORE_Y + 0.02 ? DRY : WET;
 }
@@ -94,6 +95,11 @@ bool shore_square(double x, double z, ShoreCut& c) {
     if (n == 0 || n == 4) return false;
     for (int e = 0; e < 4; e++) { const int f = (e + 1) & 3; c.cut[e] = -1; c.open[e] = false; if (c.dry[e] == c.dry[f]) continue; const bool first = A[e] < A[f] || B[e] < B[f]; const double t = cut_of(i + (first ? A[e] : A[f]), j + (first ? B[e] : B[f]), A[e] == A[f], &c.open[e]); c.cut[e] = t < 0 ? 0.5 : first ? t : 1 - t; }
     return true;
+}
+double shore_plain(double z, double* west) {
+    const double f = m_clamp((z - SHORE_PLAIN_Z) / SHORE_PLAIN_STEP, 0, SHORE_NPLAIN - 1); const int k = m_min((int)f, SHORE_NPLAIN - 2); const float *a = SHORE_PLAIN[k], *b = SHORE_PLAIN[k + 1];
+    if (west) *west = m_max(a[0], b[0]) > 1e8f ? 1e9 : a[0] + (b[0] - a[0]) * (f - k);
+    return a[1] + (b[1] - a[1]) * (f - k);
 }
 double shore_west(const RouteData& rd, double z0, double z1) {
     open_table(); double w = 1e9; bool any = false;
@@ -242,7 +248,8 @@ int shore_land_draws(const World& w, V3 eye, double layer, ShoreDraw* out) {
             const Part& P = p[k]; if (!P.mesh.id || (grade == 2 && away(2, P.ti, P.tj, eye) > 40000)) continue;
             int run0 = -1, run1 = 0; bool far = false;
             for (int b = 0; b <= BLOCKS * BLOCKS; b++) {
-                bool show = b < BLOCKS * BLOCKS && P.count[b] > 0, back = grade == 2;
+                if (b < BLOCKS * BLOCKS && !P.count[b]) continue;      // (an empty block does not end a run)
+                bool show = b < BLOCKS * BLOCKS, back = grade == 2;
                 if (show) {
                     const int bx = b & 3, bz = b >> 2;
                     if (grade == 2) { const int q = slot(P.ti * 4 + bx, P.tj * 4 + bz); show = q >= 0 && L.state[q] != 1 && !has(L.middle, L.nmiddle, P.ti * 4 + bx, P.tj * 4 + bz); }
