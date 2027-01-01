@@ -11,10 +11,21 @@ railway does not bridge them, and they make no crossing).
  - North Chicago, west of the yard: Greenfield Lane, Neil Lane and Cable Place, a loop of today's laid out on the site
    of the wartime housing there. The photograph of 1946 has other drives on that ground and none of these; with
    Commonwealth Avenue gone from the yard (the yard's outline takes it) they were a road from nowhere to nowhere.
+ - Waters of later years on Chicago's south lakefront (relations of the map: tools/build_scene.py has them with a minus and two noughts): the lagoon dug in
+   Northerly Island in 2015, where Meigs Field lay, and the harbor of 2012 at 31st Street.
+ - Milwaukee, Chase Yard (90.45 to 90.65 mi): West Rosedale Avenue from South 6th Street to Chase Avenue, laid since in the
+   place of the Chicago & North Western's two tracks along the Kinnickinnic, and South 5th Court, laid since across its yard
+   (data/chase_yard_1950.json). The county's photograph of 1951 has the tracks and neither street; west of South 6th Street
+   nothing goes on from them. The owner, 1 January 2027: "you can make that wonky street a train track with yard for the
+   roundhouse".
 """
 WAYS_NOT_IN_1950 = {21822942, 21857266, 187355540, 582944125, 582944138, 696077244,
                     1267964956, 1267964957, 1267964958, 1267964959, 1267964960, 1267964961,
-                    21879948, 21854596, 21832178}
+                    21879948, 21854596, 21832178,
+                    18991525, 683587809, 18996960,
+                    -2105424200, -1777901500}
+# ... of which these lie in the place of a railroad that passed under our line in 1950: our bridge there was over its tracks, and stands (tools/build_route.py)
+RAILROAD_IN_1950 = {18991525}
 # ... and the streets laid out since over farm land whose fields have been traced from the period photograph (tools/trace_fields.py)
 import json as _json, math as _math, os as _os
 _D = lambda f: _json.load(open(_os.path.join(_os.path.dirname(_os.path.abspath(__file__)), '..', 'data', f)))

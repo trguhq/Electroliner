@@ -248,20 +248,20 @@ void sound_update(Sim& S, V3 ear, V3 right, V3 up, double dt) {
     };
     auto nsl = [&](int k, double tv, int flags) {
         Train e = {}; int a, b;
-        if (const int n = nsl_freight(S.nsl, k)) { int m; const FreightCar* f = freight_run_cars(S.nsl.trains[k].freight - 1, &m); train(100 + k, n, 900, tv, flags, LOCO_COUNTS, [&](int i) { const Placement p = nsl_freight_car(S.nsl, rd, k, i, &a, &b, nullptr); return car_at(p, f[i].truckC, freight_pull(a)); }); }
-        else if (nsl_electroliner(S.nsl, k, &e.s, &e.dir)) train(100 + k, TRAIN_TRUCKS, 900, tv, flags, TRAIN_TRUCKS - 1, [&](int i) { return car_at(train_truck_placement(e, rd, i), 0, truck_pull(i)); });
-        else { const int c = nsl_car_count(S.nsl, k); train(100 + k, c, 900, tv, flags, c, [&](int i) { const Placement p = nsl_car_placement(S.nsl, rd, k, i, &a); return car_at(p, NSL_TRUCK_C, coach_pull(a)); }); }
+        if (const int n = nsl_freight(S.nsl, k)) { int m; const FreightCar* f = freight_run_cars(S.nsl.trains[k].freight - 1, &m); train(100 + k, n, 900, tv, flags, LOCO_COUNTS, [&](int i) { const Placement p = nsl_freight_car(S.nsl, k, i, &a, &b, nullptr); return car_at(p, f[i].truckC, freight_pull(a)); }); }
+        else if (nsl_electroliner(S.nsl, k, &e.s, &e.dir)) train(100 + k, TRAIN_TRUCKS, 900, tv, flags, TRAIN_TRUCKS - 1, [&](int i) { return car_at(train_truck_placement(e, line_route_of(S.nsl.trains[k].way), i), 0, truck_pull(i)); });
+        else { const int c = nsl_car_count(S.nsl, k); train(100 + k, c, 900, tv, flags, c, [&](int i) { const Placement p = nsl_car_placement(S.nsl, k, i, &a); return car_at(p, NSL_TRUCK_C, coach_pull(a)); }); }
     };
     for (int k = 0; k < NSL_MAX_TRAINS && S.nsl.on; k++) {
-        double f, tv, tl; int d;
-        if (!nsl_train(S.nsl, k, f, d, tv, tl)) {
+        double f, tv, tl; int d; const int way = S.nsl.trains[k].way;      // (each on its own line, whichever is driven)
+        if (!nsl_train(S.nsl, k, f, d, tv, tl, way)) {
             V3 mp; double mv;      // (after 0.2.82) a freight on the yards' tracks: its gong going while it moves
             if (nsl_on_move(S.nsl, k, &mp, &mv)) nsl(k, m_abs(mv), m_abs(mv) > 0.3 ? SND_F_BELL : 0);
             continue;
         }
-        if (m_abs(f - d * tl / 2 - es) > 1500) continue;
-        int fl = S.nsl.trains[k].electro ? SND_F_HORN_TYPE : 0;
-        if (crossing_whistle(sc, f, d, m_abs(tv))) fl |= SND_F_HORN;
+        if (length(route_frame(line_route_of(way), f - d * tl / 2).p - ear) > 1500) continue;
+        const LineAs as(way); int fl = S.nsl.trains[k].electro ? SND_F_HORN_TYPE : 0;
+        if (crossing_whistle(line_scene_of(way), f, d, m_abs(tv))) fl |= SND_F_HORN;
         if ((f > ROUTE_STREET0 - 60 || world_track_paved(f)) && m_abs(tv) > 0.5) fl |= SND_F_BELL;                 // in Milwaukee's streets (and Greenleaf Avenue) the gong is kept going
         nsl(k, m_abs(tv), fl);
     }
@@ -290,11 +290,7 @@ void sound_update(Sim& S, V3 ear, V3 right, V3 up, double dt) {
         const MotorSet m = sets[b]; sets[b] = sets[q]; sets[q] = m;
         if ((int)o[SND_MOTORS] + m.n <= SND_MOTOR_MAX) motors(m);
     }
-    for (int i = 0; i < sc.ncross && i < MAX_CROSSINGS; i++) {
-        if (!S.crossings[i].active || m_abs(sc.cross[i].s - es) > 900) continue;
-        Frame fr = route_frame(rd, sc.cross[i].s);
-        add(1000 + i, SND_CROSSING, fr.p + fr.r * 7.0 + V3{0, 3, 0}, 600, 1, 0);
-    }
+    for (int i = 0; i < MAX_CROSSINGS; i++) { Frame fr; if (S.crossings[i].active && sim_crossing(i, fr)) add(1000 + i, SND_CROSSING, fr.p + fr.r * 7.0 + V3{0, 3, 0}, 600, 1, 0); }
     if (S.traffic) for (int i = 0, nc = traffic_count(*S.traffic); i < nc; i++) {
         int k = traffic_siren(*S.traffic, i);
         if (!k || m_abs(traffic_car_s(*S.traffic, i) - es) > 900) continue;

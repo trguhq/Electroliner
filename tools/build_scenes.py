@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Rebuild the scenes of every line at once, then the name boards that read them.
+"""Rebuild the scenes of every line at once, then what reads them: which rows of each the other lines show (tools/line_views.py), and the name boards.
 
 A line that leaves the main line has a scene of its own (LINE=... tools/build_scene.py), and what it leaves out is what the
 main line's finished scene has before the place where they part. So the scenes used to be built one after the other. Here
@@ -36,5 +36,5 @@ def main(argv):
         time.sleep(0.5)
     if os.path.exists(done): os.remove(done)
     if failed: return 1
-    return subprocess.call([sys.executable, '-B', os.path.join(ROOT, 'tools/build_placards.py')], cwd=ROOT)
+    return any(subprocess.call([sys.executable, '-B', os.path.join(ROOT, 'tools', f)], cwd=ROOT) for f in ('line_views.py', 'build_placards.py'))      # (the second only when the first went well)
 if __name__ == '__main__': sys.exit(main(sys.argv[1:]))

@@ -2,6 +2,7 @@
 Un an nou fericit!
 
 * curse jucabile pe linia Ravenswood; liniile Evanston și Ravenswood nu sunt încă finisate; testăm limitele motorului de joc
+* linie exactă a țărmului, iar terenul dintre cale și lac este modelat (fără clădiri noi)
 
 # 31 decembrie 2026
 

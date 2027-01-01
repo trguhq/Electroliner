@@ -2,6 +2,7 @@
 Hyvää uutta vuotta!
 
 * pelattava Ravenswoodin linjan liikenne; Evanstonin ja Ravenswoodin linjat ovat vielä viimeistelemättä; kokeillaan pelimoottorin rajoja
+* tarkka rantaviiva, ja radan ja järven välinen maa on mallinnettu (ei uusia rakennuksia)
 
 # 31. joulukuuta 2026
 

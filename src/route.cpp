@@ -320,7 +320,7 @@ int bank_node(const RouteData& rd, double x, double z, int stored) {
     k = Kept{(float)x, (float)z, (float)rd.gbase, stored, out + 100000}; return out;
 }
 
-const FarCity* FAR_CITY[NFAR_CITY] = {&FAR_RAVENSWOOD, &FAR_BENDS, &LAKEFRONT, nullptr};      // (the first before the second: its net has the other's levels where the two lie over one another, but for Riverview's)
+const FarCity* FAR_CITY[NFAR_CITY] = {&FAR_RAVENSWOOD, &FAR_BENDS, &LAKEFRONT};      // (the first before the second: its net has the other's levels where the two lie over one another, but for Riverview's)
 bool far_ground_at(double x, double z, double& level, bool over) {
     for (const FarCity* c : FAR_CITY) {
         if (!c || c->ground.nx < 2 || (over && !c->ground.over)) continue;
@@ -339,7 +339,9 @@ int far_cover(double x, double z) {
     for (const FarCity* c : FAR_CITY) {
         if (!c || !c->ground.cover) continue;
         const FarGround& G = c->ground; const int i = (int)m_floor((x - G.x0) / G.step + 0.5), j = (int)m_floor((z - G.z0) / G.step + 0.5);
-        if (i < 0 || j < 0 || i >= G.nx || j >= G.nz || !G.cover[j * G.nx + i]) continue;
+        // (past the net's rim the plain's colour goes on where the rim has it: the outermost tiles of the Ravenswood's ground reach over it, and until 0.3.56 two strips of them stood out in grass green)
+        if (i < 0 || j < 0 || i >= G.nx || j >= G.nz) { const int a = i < 0 ? 0 : i >= G.nx ? G.nx - 1 : i, b = j < 0 ? 0 : j >= G.nz ? G.nz - 1 : j; if (m_max(m_abs(a - i), m_abs(b - j)) * G.step < 600 && G.cover[b * G.nx + a] == FAR_PLAIN_LAND) return FAR_PLAIN_LAND; continue; }
+        if (!G.cover[j * G.nx + i]) continue;
         bool in = false; for (int a = 0, b = G.ntown - 1; a < G.ntown; b = a++) { const float *p = G.town + a * 2, *q = G.town + b * 2; if ((p[1] > z) != (q[1] > z) && x < p[0] + (z - p[1]) * (q[0] - p[0]) / (q[1] - p[1])) in = !in; }
         return in ? 0 : G.cover[j * G.nx + i];
     }
@@ -364,17 +366,19 @@ void route_locate(const RouteData& rd, double x, double z, double& s, double& la
     // (2) That short list is kept for each 48 m cell of ground (a query anywhere in the cell
     // adds at most twice the cell's half-diagonal, 34 m, to the bound). (3) Every fourth
     // point round each of the listed ones.
-    const int C = 64, NC = 6, TAB = 16384; const double CELL = 48.0, HD = 34.0;
-    struct Cell { int cx, cz; short n; int c[NC]; };
-    static Cell tab[TAB]; static const RouteData* tabFor = nullptr; static int tabGen = -1;
-    if (tabFor != &rd || tabGen != LINE_GEN) { for (int i = 0; i < TAB; i++) tab[i].n = -2; tabFor = &rd; tabGen = LINE_GEN; }
+    const int C = 64, NC = 6, TAB = 16384, NR = 4; const double CELL = 48.0, HD = 34.0;
+    struct Cell { int cx, cz; short n, of; int c[NC]; };                // of: which route it was asked of (the line in use's, or that of another line that is seen from it: each keeps its cells while the other is asked)
+    static Cell tab[TAB]; static const RouteData* tabFor[NR]; static int tabs = 0, tabGen = -1;
+    int of = 0; while (of < tabs && tabFor[of] != &rd) of++;
+    if (tabGen != LINE_GEN || (of == tabs && tabs == NR)) { for (int i = 0; i < TAB; i++) tab[i].n = -2; tabs = of = 0; tabGen = LINE_GEN; }
+    if (of == tabs) tabFor[tabs++] = &rd;
     int cx = (int)m_floor(x / CELL), cz = (int)m_floor(z / CELL);
-    Cell& ce = tab[((unsigned)(cx * 73856093) ^ (unsigned)(cz * 19349663)) & (TAB - 1)];
-    if (ce.n == -2 || ce.cx != cx || ce.cz != cz) {
+    Cell& ce = tab[((unsigned)(cx * 73856093) ^ (unsigned)(cz * 19349663) ^ (unsigned)(of * 5923)) & (TAB - 1)];
+    if (ce.n == -2 || ce.cx != cx || ce.cz != cz || ce.of != of) {
         double mx = (cx + 0.5) * CELL, mz = (cz + 0.5) * CELL, bc = 1e30;
         for (int i = 0; i < rd.n; i += C) { double dx = rd.pts[i * 3] - mx, dz = rd.pts[i * 3 + 2] - mz, d = dx * dx + dz * dz; if (d < bc) bc = d; }
         double lim = m_sqrt(bc) + C * rd.step * 0.5 + 2 * HD + 10; lim *= lim;
-        ce.cx = cx; ce.cz = cz; ce.n = 0;
+        ce.cx = cx; ce.cz = cz; ce.of = (short)of; ce.n = 0;
         for (int i = 0; i < rd.n; i += C) {
             double dx = rd.pts[i * 3] - mx, dz = rd.pts[i * 3 + 2] - mz;
             if (dx * dx + dz * dz > lim) continue;
@@ -410,4 +414,9 @@ void route_locate(const RouteData& rd, double x, double z, double& s, double& la
             lat = ((x - ax) * -ez + (z - az) * ex) / l;           // right of travel is (-ez, ex)
         }
     }
+}
+double track_off(const TrackPart& T, double x, double z, double& s) {
+    const double* p = T.rd->pts + T.first * 3; double best = 1e30; int at = 0;
+    for (int i = 0; i < T.n; i += 8) { const double dx = p[i * 3] - x, dz = p[i * 3 + 2] - z, d = dx * dx + dz * dz; if (d < best) { best = d; at = i; } }
+    s = T.s0 + at * T.rd->step; return m_sqrt(best);
 }

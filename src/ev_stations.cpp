@@ -1346,7 +1346,7 @@ bool modelled(int kind) { return kind != EV_ISABELLA; }
 }
 
 int ev_station(const char* name, double s, const RouteData* rd) {
-    if (!rd && LINE == LINE_EVANSTON && !line_on_main(s)) {
+    if (LINE == LINE_EVANSTON && !line_on_main(s)) {             // (the line that is asked about: line.h, LineAs)
         for (const Def& d : DEFS) if (same(name, d.name)) return modelled(d.kind) ? d.kind : -1;
         return -1;
     }
@@ -1390,12 +1390,13 @@ bool ev_no_pier(const SceneData& sc, double s) {
 // Avenue and 4th Street, where the scene has the building as it stands today, a store: the house is drawn at its platform's head.
 namespace {
 struct Clear { double x, z, ax, az, hu, hv; };
-Clear CLEARS[32]; int NCLEARS = -1, CLEAR_GEN = -1;
+Clear CLEARS[64]; int NCLEARS = -1, CLEAR_GEN = -1;
 double HOUSED[24][2]; int NHOUSED = 0;      // (the houses of L_STATIONS that stand under the tracks: from where to where along the line)
-void clears_init(const RouteData& rd, const SceneData& sc) {
-    NCLEARS = 0; NHOUSED = 0; CLEAR_GEN = LINE_GEN;
-    for (int i = 0; i < sc.nstations && NCLEARS < 28; i++) {
-        const int k = ev_station(sc.stations[i].name, sc.stations[i].s); const double st = sc.stations[i].s;
+// whose: the line in use's stations (-1), or those of the whose-th of the other lines that are laid as on that line itself (line.h, OtherRailway; its country is there as well)
+void clears_add(const RouteData& rd, const SceneData& sc, int whose) {
+    for (int i = 0; i < sc.nstations && NCLEARS < 60; i++) {
+        if (whose >= 0 && (sc.stations[i].s < OTHER_RAIL.of[whose].own || !other_station(whose, sc.stations[i]))) continue;
+        const int k = ev_station(sc.stations[i].name, sc.stations[i].s, whose < 0 ? nullptr : &rd); const double st = sc.stations[i].s;
         if (k >= EV_KINDS) {
             const LStation& q = L_STATIONS[k - EV_KINDS];
             const LHouse* hs[2] = {&q.house, &q.wing};
@@ -1417,7 +1418,7 @@ void clears_init(const RouteData& rd, const SceneData& sc) {
         if (k == EV_DAVIS) add(DAVIS_H.u0, DAVIS_H.u1, DAVIS_H.v0, DAVIS_H.v1);
         if (k == EV_FOSTER) add(FOSTER_H.u0, FOSTER_H.cu1, FOSTER_H.v0, FOSTER_H.v1);
         if (k == EV_NOYES) add(NOYES_H.u0, NOYES_H.u1, NOYES_H.v0, NOYES_H.v1);
-        if (k == EV_LINDEN && NCLEARS < 16) CLEARS[NCLEARS++] = Clear{LINDEN_MID[0], LINDEN_MID[1], LINDEN_AXIS[0], LINDEN_AXIS[1], 9.4, 6.9};      // the house's own place
+        if (k == EV_LINDEN) CLEARS[NCLEARS++] = Clear{LINDEN_MID[0], LINDEN_MID[1], LINDEN_AXIS[0], LINDEN_AXIS[1], 9.4, 6.9};      // the house's own place
         for (int j = 0; j < nb; j++) {
             const double um = st + (box2[j][0] + box2[j][1]) / 2, vm = (box2[j][2] + box2[j][3]) / 2;
             Frame f = route_frame(rd, m_min(um, route_length(rd))); V3 p = f.p + f.t * (um - m_min(um, route_length(rd))) + f.r * vm;
@@ -1425,14 +1426,17 @@ void clears_init(const RouteData& rd, const SceneData& sc) {
         }
     }
 }
+void clears_init(const RouteData& rd, const SceneData& sc) {
+    const LineAs use(line_used()); NCLEARS = 0; NHOUSED = 0; CLEAR_GEN = LINE_GEN; if (LINE != LINE_MAIN) clears_add(rd, sc, -1);
+    for (int k = 0; k < OTHER_RAIL.lines; k++) { const OtherLine& O = OTHER_RAIL.of[k]; if (O.own < O.s1 && O.line != LINE_MAIN) { const LineAs as(O.line); clears_add(*O.rd, *O.sc, k); } }
+}
 }
 bool ev_no_column(const RouteData& rd, const SceneData& sc, double s) {
-    if (NCLEARS < 0 || CLEAR_GEN != LINE_GEN) clears_init(rd, sc);
-    for (int i = 0; i < NHOUSED; i++) if (s > HOUSED[i][0] && s < HOUSED[i][1]) return true;
+    if (NCLEARS < 0 || CLEAR_GEN != LINE_GEN) clears_init(line_route(), line_scene());
+    (void)rd; (void)sc; for (int i = 0; i < NHOUSED; i++) if (s > HOUSED[i][0] && s < HOUSED[i][1]) return true;
     return false;
 }
 bool ev_clears(const RouteData& rd, const SceneData& sc, double x, double z) {
-    if (LINE == LINE_MAIN) return false;
     if (NCLEARS < 0 || CLEAR_GEN != LINE_GEN) clears_init(rd, sc);
     for (int i = 0; i < NCLEARS; i++) {
         const Clear& c = CLEARS[i]; double dx = x - c.x, dz = z - c.z, l = m_sqrt(c.ax * c.ax + c.az * c.az), ax = c.ax / l, az = c.az / l;
@@ -1442,12 +1446,12 @@ bool ev_clears(const RouteData& rd, const SceneData& sc, double x, double z) {
     return false;
 }
 
-int ev_stations_build(const World& w, MeshBuilder& mb, MeshBuilder& lights, V3 anchor, EvBuilt* out, int max, const OtherRailway* other) {
-    const RouteData& rd = other ? *other->rd : *w.route; const SceneData& sc = other ? *other->sc : *w.scene;
+int ev_stations_build(const World& w, MeshBuilder& mb, MeshBuilder& lights, V3 anchor, EvBuilt* out, int max, int whose, double after, double upto) {
+    const OtherLine* other = whose < 0 ? nullptr : &OTHER_RAIL.of[whose]; const RouteData& rd = other ? *other->rd : *w.route; const SceneData& sc = other ? *other->sc : *w.scene;
     SNOW = w.season.snow;
     int n = 0;
     for (int i = 0; i < sc.nstations && n < max; i++) {
-        const SceneStation& st = sc.stations[i]; if (other && (st.s < other->s0 || st.s > other->s1)) continue;
+        const SceneStation& st = sc.stations[i]; if (other && (st.s < after || st.s >= upto || !other_station(whose, st))) continue;
         int kind = ev_station(st.name, st.s, other ? other->rd : nullptr);
         if (kind < 0) continue;
         if (kind >= EV_KINDS) {                                                      // a station from its record

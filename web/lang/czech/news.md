@@ -2,6 +2,7 @@
 Šťastný nový rok!
 
 * hratelný provoz na lince Ravenswood; linky Evanston a Ravenswood zatím nejsou vyladěné; zkoušíme, kde má herní engine své meze
+* přesná linie břehu a vymodelovaná krajina mezi tratí a jezerem (bez nových budov)
 
 # 31. prosince 2026
 

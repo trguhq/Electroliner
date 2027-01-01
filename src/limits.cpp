@@ -107,15 +107,20 @@ double limit_curve(double dx, double dz) {
 
 // ---- the line's own running tracks, by the 5 m ----
 // Cell i of a track holds the lowest of what is found at 5 i, 5 i + 2.5 and 5 i + 5 m: a figure asked for anywhere in it
-// is never above the restriction there. Worked out a stretch at a time as trains come to it, for the line in use.
+// is never above the restriction there. Worked out a stretch at a time as trains come to it.
 const double CELL = 5.0; const int CHUNK = 256, NCHUNK = 160;
-// (Two sets of them on a line that the North Shore's and the North-South trains pass by (line.h, line_parted): the driven line's, and the main line's for those trains.)
-static float* CACHE[2][2][2][NCHUNK]; static int CACHE_GEN = -1;
+// (One set for each line: whichever is driven, the computer's trains run on all of them, each by its own line's figures. whose_track: which line's the track is that is asked about, line.h, line_route_of)
+static float* CACHE[LINE_COUNT][2][2][NCHUNK]; static int CACHE_GEN = -1;
+static int whose_track(const RouteData& rd) {
+    static const RouteData* was = nullptr; static int id = 0, gen = -1; if (was == &rd && gen == LINE_GEN) return id;
+    was = &rd; gen = LINE_GEN; id = line_used(); for (int k = 0; k < LINE_COUNT; k++) if (&line_route_of(k) == &rd) id = k;
+    return id;
+}
 static double raw_line(const RouteData& rd, double s, int dir, int cls) {
-    s = m_clamp(s, 0.0, route_length(rd));
+    const LineAs as(whose_track(rd)); s = m_clamp(s, 0.0, route_length(rd));
     double l = sim_line_limit(rd, s, dir, cls);
     Frame f; if (!(dir < 0 && route_alt_frame(rd, s, f))) { f = route_frame(rd, s); if (dir < 0) f.p = f.p + f.r * route_southbound(rd, s); }
-    return m_min(l, limit_place(line_parted() && &rd != &route_howard_dempster && !line_on_main(s) ? line_course() : "", f.p.x, f.p.z, true));      // (a line's own service: as its trains the computer runs, over the junction it turns off by)
+    return m_min(l, limit_place(line_parted() && !line_on_main(s) ? line_course() : "", f.p.x, f.p.z, true));      // (a line's own service: as its trains the computer runs, over the junction it turns off by)
 }
 double limit_line(const RouteData& rd, double s, int dir, int cls) {
     if (LIMITS_FREE) return LIM_NONE;
@@ -125,7 +130,7 @@ double limit_line(const RouteData& rd, double s, int dir, int cls) {
     }
     int i = (int)(m_clamp(s, 0.0, route_length(rd)) / CELL), c = i / CHUNK;
     if (c >= NCHUNK) return raw_line(rd, s, dir, cls);
-    float*& p = CACHE[LINE != LINE_MAIN && &rd == &route_howard_dempster][cls == LIM_CTA][dir > 0][c];
+    float*& p = CACHE[whose_track(rd)][cls == LIM_CTA][dir > 0][c];
     if (!p) {
         p = (float*)el_alloc(sizeof(float) * CHUNK);
         double at = c * CHUNK * CELL, prev = raw_line(rd, at, dir, cls);

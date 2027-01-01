@@ -1424,6 +1424,8 @@ if _am2:
         runs = tower18.crossovers(runs, {'line': line, 'tracks': TRACKS_ROUTE, 'right': right_, 'STEP': STEP, 'PITCH': PITCH,
                                          'alt_y': lambda q_: _A[_at.query(np.asarray(q_, float).reshape(-1, 2))[1], 1]}, _G18)
 if JUNCTION8: runs = runs + JUNCTION8['new']      # Tower 8's own tracks (tools/tower8.py): last in the list, their timbers giving way to those of the tracks they leave, cross and join
+# A place whose file says "last": true (tools/freight_tracks.py) has its tracks at the very end: every other track keeps its number in the list, by which the C&NW's trains find their way and the ballast has its mottle.
+runs = [r_ for r_ in runs if not getattr(r_, 'last', False)] + [r_ for r_ in runs if getattr(r_, 'last', False)]
 if not LINE: print('Harrison Street yard: %d points of track under its own overhead, on its own level' % harrison_yard.finish(runs, _HY))
 rows = []; sec_ev = []
 _allp = np.vstack([r_[0] for r_ in runs]); _own = np.concatenate([np.full(len(r_[0]), i_) for i_, r_ in enumerate(runs)]); _alltree = cKDTree(_allp)

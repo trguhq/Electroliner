@@ -2,6 +2,7 @@
 Chúc mừng năm mới!
 
 * chuyến tàu tuyến Ravenswood có thể lái; tuyến Evanston và Ravenswood chưa được trau chuốt; đang thử giới hạn của engine trò chơi
+* đường bờ hồ chính xác; vùng đất giữa đường ray và hồ đã được dựng mô hình (không có tòa nhà mới)
 
 # Ngày 31 tháng 12 năm 2026
 

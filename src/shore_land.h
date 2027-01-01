@@ -1,6 +1,6 @@
-// The land between the lines' own ground and Lake Michigan, from North Avenue in Chicago to three miles past Milwaukee's terminal, and the lake's edge where it ran in June 1950 (1 January 2027; the owner: "i want to finish the land
-// expansion but only to the shore, to accurate 1950 locations ... take it all the way down to chicago and stitch it in with the one beach resort and other completed land down there"). It is the land alone, in plain colours: no street,
-// house or tree stands on it. Its table is made by tools/shore_land.py (src/gen/shore_land.cpp) from the shore (data/shore_1950.json) and the survey's heights: a net of 25 m, numbered from the first corner of the main line's wide grid.
+// The land between the lines' own ground and Lake Michigan, from 58th Street in Chicago to three miles past Milwaukee's terminal (but for the lakefront from the river's mouth to North Avenue: src/far_city.h), and the lake's edge where it ran in June 1950 (1 January 2027; the owner: "i want to finish the land
+// expansion but only to the shore, to accurate 1950 locations ... take it all the way down to chicago and stitch it in with the one beach resort and other completed land down there"); and on the line's other side, from Howard Street
+// on, two miles of it ("can you approx 2 mile of just land to the west as well?"), which goes over into the great plain there. It is the land alone, in plain colours: no street, house or tree stands on it. Its table is made by tools/shore_land.py (src/gen/shore_land.cpp) from the shore (data/shore_1950.json) and the survey's heights: a net of 25 m, numbered from the first corner of the main line's wide grid.
 // It is drawn in three grades, each a square mesh of 32 by 32 cells:
 //   the fine one, cells of 25 m, by the free camera alone;
 //   the middle one, cells of 50 m, in sixteen blocks of 400 m each: within a few kilometres of the eye. A block is left out where the fine one lies, or a tile of the line's own wide ground (whose corners and colours it takes up at its edge);
@@ -11,8 +11,9 @@
 extern const int SHORE_I0, SHORE_J0, SHORE_NI, SHORE_NJ, SHORE_NHEIGHTS, SHORE_NCUTS;
 struct ShorePier { int first, n; float width, top; };      // a breakwater or a pier: its middle line (SHORE_PIER_PTS), how wide, how high over the lake
 extern const float SHORE_PIER_PTS[]; extern const ShorePier SHORE_PIERS[]; extern const int SHORE_NPIERS;
+extern const double SHORE_ENDS[6];                          // where it ends, past Milwaukee (west, x; north, z) and west of the line (how far from the track; how far south, z), and over how many metres it eases into the plain from there; and its last row in the south (z), which it eases to
+extern const int SHORE_NPLAIN; extern const float SHORE_PLAIN[][2]; extern const double SHORE_PLAIN_Z, SHORE_PLAIN_STEP;      // the plain west of it: shore_plain
 extern const unsigned SHORE_ROWS_AT[]; extern const unsigned short SHORE_RUNS[]; extern const signed char SHORE_HEIGHTS[]; extern const unsigned char SHORE_CUTS[], SHORE_OPEN[];
-extern const double SHORE_ENDS[4];      // where the land ends and eases down to the great plain: west of x, north of z, west of the wide grid's columns south of z, and over how far
 enum { SHORE_NOT_KNOWN, SHORE_LAND, SHORE_LAKE };
 // The shore in the lines' own wide ground (src/world.cpp, wide_node and build_tile): what one of its corners is by the table, at most 13 m from the place (land at y); and a square of 25 m, by its north-western corner, that the
 // shore runs through: its corners in the order north-west, south-west, south-east, north-east (dry: land), and where the water's edge cuts the side from each to the next, from 0 to 1 (less than 0: nowhere).
@@ -21,7 +22,8 @@ struct ShoreCut { bool dry[4], open[4]; double cut[4]; };      // (open: on the 
 bool shore_square(double x, double z, ShoreCut& c);
 bool shore_near(double x, double z);                        // may the edge of its water pass there: the quick question before those above
 bool shore_beach(double x, double z, int n, float* away);      // how far the corners of a net of n by n squares' sides of 25 m, from that place on, lie from the edge of the open lake, in metres (no more than 50 told); false: none of them near it
-int shore_land_at(double x, double z, double& y);           // what lies at a place by that net, or by the main line's wide grid where it has the ground: land (at y), the lake, or neither is known there (west of the lines)
+int shore_land_at(double x, double z, double& y, bool* ours = nullptr);         // what lies at a place by that net, or by the main line's wide grid where it has the ground: land (at y), the lake, or neither is known there (the great plain in the west)
+double shore_plain(double z, double* west = nullptr);       // how high the great plain lies west of the land at a row, and where the land ends there (x; 1e9: there is none on that side, and the plain is the low one that goes on to the lake)
 double shore_west(const RouteData& rd, double z0, double z1);          // the westernmost of the lake's water between two rows, its harbours and rivers with it: as far as there the great sheet must lie under the land
 struct ShoreDraw { const Mesh* mesh; V3 anchor; int first, count; bool far; };       // one run of triangles to draw; far: behind everything near
 const int SHORE_DRAWS = 400;

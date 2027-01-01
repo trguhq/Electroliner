@@ -3,7 +3,7 @@
 // data/skyline.json).
 #pragma once
 #include "gfx.h"
-enum { TIER_BOX, TIER_OCTAGON, TIER_CYLINDER, TIER_PYRAMID, TIER_SPIRE, TIER_DOME, TIER_BALLPARK, TIER_DEPOT, TIER_TERMINAL, TIER_GASHOLDER, TIER_WATERTOWER, TIER_CHURCH, TIER_MODEL, TIER_CAMPUS, TIER_GASTANK };     // ballpark: Wrigley Field, src/wrigley.cpp; depot: a North Shore Line station building, src/depot.cpp; terminal: its Milwaukee head house, the same; gasholder: src/gasholder.cpp; model: a landmark modelled in its own right (src/uptown.cpp)
+enum { TIER_BOX, TIER_OCTAGON, TIER_CYLINDER, TIER_PYRAMID, TIER_SPIRE, TIER_DOME, TIER_BALLPARK, TIER_DEPOT, TIER_TERMINAL, TIER_GASHOLDER, TIER_WATERTOWER, TIER_CHURCH, TIER_MODEL, TIER_CAMPUS, TIER_GASTANK = 18 };     // ballpark: Wrigley Field, src/wrigley.cpp; depot: a North Shore Line station building, src/depot.cpp; terminal: its Milwaukee head house, the same; gasholder: src/gasholder.cpp; model: a landmark modelled in its own right (src/uptown.cpp)
 struct SkyTier {
     float x, z;             // centre: metres east and south of the route's origin
     float y0, y1;           // above the ground
@@ -14,7 +14,7 @@ struct SkyTier {
     u8 shops;               // 1: a business building, with shop windows along the street; 0: windows like the rest down to the ground
     u8 smoke;               // a chimney drawn as a plain tier: what comes out of its top (smoke.h; 0 nothing)
 };
-enum { TIER_HIP = 14, TIER_GABLE, TIER_MANSARD, TIER_GABLE_ACROSS };      // roofs over a long plan, drawn by the general tier code (src/skyline.cpp): hipped, gabled (the ridge along the longer side), a mansard, gabled with the ridge along the shorter side
+enum { TIER_HIP = 14, TIER_GABLE, TIER_MANSARD, TIER_GABLE_ACROSS };      // (14 to 17: the numbers of the shapes above go round them. From 0.3.47 to 0.3.56 a gas tank had 14 as well, and stood in Central Station's and the Pullman Building's roofs) roofs over a long plan, drawn by the general tier code (src/skyline.cpp): hipped, gabled (the ridge along the longer side), a mansard, gabled with the ridge along the shorter side
 extern const SkyTier SKYLINE[];
 extern const int NSKYLINE;
 extern const unsigned short SKYLINE_SRC[];    // per building: what it rests on, the scene's SRC_* tags (scene.h)

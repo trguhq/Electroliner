@@ -77,6 +77,33 @@ static const SideCut SIDE_CUTS[] = {
     {-19933.38f, -112264.11f, -19933.39f, -112304.11f, "b0b2b4b7g0g2h0h1h2r1t1", 5, 15},      // valley_1951, Milwaukee Road, Reed Street yard, third track
     {-19917.80f, -112291.39f, -19917.74f, -112331.39f, "b0b2b4b7g0g2h0h1h2r1t1", 2, 7},      // valley_1951, Milwaukee Road, Reed Street yard, fourth track
     {-19900.08f, -112291.42f, -19899.38f, -112331.41f, "b0b2b4b7g0g2h0h1h2r1t1", 3, 9},      // valley_1951, Milwaukee Road, Reed Street yard, fifth track
+    {-20173.60f, -107974.49f, -20151.47f, -108007.81f, "b0b1b3g1h0b5b8r0g0b2", 4, 8},      // chase_yard_1950, chase_south_1
+    {-20175.39f, -107957.68f, -20153.27f, -107991.00f, "h0h1h2h0h3g0b4b7h1h2g2", 6, 10},      // chase_yard_1950, chase_south_2
+    {-20170.81f, -107954.64f, -20148.69f, -107987.96f, "b1b2a0b6b8b0r1a1b3b5g1t0", 7, 11},      // chase_yard_1950, chase_south_3
+    {-20166.90f, -107952.04f, -20144.77f, -107985.36f, "b7b3h0g2b1b9r2b2h4g0", 4, 9},      // chase_yard_1950, chase_south_4
+    {-20074.28f, -108081.40f, -20052.17f, -108114.73f, "g0g1g2h2f0", 2, 5},      // chase_yard_1950, chase_body_5
+    {-20038.15f, -108128.23f, -20016.03f, -108161.56f, "b2b0h1b5b3a2b8g1r0", 5, 9},      // chase_yard_1950, chase_body_7
+    {-20060.43f, -108087.80f, -20038.30f, -108121.12f, "h2h0h1h3h4h0g1h2h1", 7, 11},      // chase_yard_1950, chase_body_8
+    {-19903.50f, -108317.30f, -19881.37f, -108350.63f, "b3b6a0b1f1", 2, 5},      // chase_yard_1950, chase_body_8b
+    {-20073.46f, -108054.44f, -20051.33f, -108087.77f, "b0b4b2g2r1b7t1b1a3b9", 7, 11},      // chase_yard_1950, chase_body_9
+    {-19947.90f, -108243.56f, -19925.77f, -108276.88f, "b5b8h1b3b6g0b2", 4, 8},      // chase_yard_1950, chase_body_9
+    {-20121.18f, -107975.70f, -20099.05f, -108009.02f, "b6b1b0r2b3b7a1g1b4t2", 6, 10},      // chase_yard_1950, chase_body_10
+    {-20019.41f, -108128.99f, -19997.28f, -108162.31f, "h1h3g0h0b2h2h4", 4, 8},      // chase_yard_1950, chase_body_10
+    {-20118.01f, -107973.60f, -20095.89f, -108006.92f, "b9r0r1r2b8b0r1b5r0", 7, 11},      // chase_yard_1950, chase_body_11
+    {-19976.96f, -108186.04f, -19954.84f, -108219.36f, "b2b4b1a0t0b6g2b3", 5, 9},      // chase_yard_1950, chase_body_11
+    {-19963.98f, -108254.23f, -19941.85f, -108287.55f, "b1g1b3h0b5", 3, 6},      // chase_yard_1950, chase_mid_3
+    {-19962.64f, -108262.94f, -19940.51f, -108296.26f, "g0g2g1f0f2h3", 3, 6},      // chase_yard_1950, chase_mid_2
+    {-19963.50f, -108268.32f, -19941.37f, -108301.65f, "b0b7a2b2", 2, 4},      // chase_yard_1950, chase_mid_1
+    {-20038.64f, -108168.17f, -20016.52f, -108201.49f, "b3b2h1b6b0g1", 4, 8},      // chase_yard_1950, chase_west_6
+    {-20048.92f, -108159.38f, -20026.79f, -108192.71f, "h0h2g0b1h1h3", 4, 8},      // chase_yard_1950, chase_west_5
+    {-20080.76f, -108118.11f, -20058.64f, -108151.43f, "r0b9r1b8b4r2b5b1", 6, 10},      // chase_yard_1950, chase_west_4
+    {-20102.10f, -108092.66f, -20079.98f, -108125.99f, "b8b0b2g2b3a1b6b7", 5, 9},      // chase_yard_1950, chase_west_3
+    {-20054.84f, -108170.53f, -20032.72f, -108203.85f, "t0t1t3b5", 2, 4},      // chase_yard_1950, chase_west_2
+    {-20088.34f, -108126.75f, -20066.22f, -108160.07f, "b4b1r0b2b9h0", 4, 8},      // chase_yard_1950, chase_west_1
+    {-20159.43f, -108165.01f, -20134.51f, -108196.30f, "h0h1g0h2g1", 3, 5},      // chase_yard_1950, chase_engine_1
+    {-20000.86f, -108296.77f, -19970.89f, -108323.26f, "h0h1h2h3", 1, 3},      // chase_yard_1950, chase_coal
+    {-20171.09f, -108092.97f, -20186.50f, -108111.00f, "h1g0", 0, 1},      // chase_yard_1950, chase_open_6
+    {-20153.80f, -108120.44f, -20181.50f, -108121.41f, "g1h3h0", 1, 1},      // chase_yard_1950, chase_open_8
     {0, 0, 0, 0, "", 0, 0}
 };
-static const int NSIDE_CUTS = 75;
+static const int NSIDE_CUTS = 102;

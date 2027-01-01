@@ -2,6 +2,7 @@
 Gott nytt år!
 
 * spelbar trafik på Ravenswoodlinjen; Evanston- och Ravenswoodlinjerna är ännu inte finslipade; vi prövar spelmotorns gränser
+* exakt strandlinje, och marken mellan spåret och sjön är modellerad (inga nya byggnader)
 
 # 31 december 2026
 

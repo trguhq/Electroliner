@@ -5397,8 +5397,8 @@ osm_way,lat,lon,year_built,assessor_class,type,levels,area_m2,confidence,status,
 1463228390,42.058641,-87.683471,,,garage,1,49,0,"dropped: nearer than 1.5 m to a track of the 'L', or between its tracks",
 1463228396,42.053724,-87.683681,,EX,garage,1,51,0,"dropped: nearer than 1.5 m to a track of the 'L', or between its tracks",
 1463233896,42.049823,-87.683737,,,garage,1,25,0,"dropped: the railway's own of today, beside its tracks (the stations of 1950 are modelled)",
-1463267787,42.048309,-87.685152,,,garage,1,15,0,"dropped: no year, hard by a track, and not looked for on a photograph of the period yet",
-1463267810,42.047782,-87.684791,,,garage,1,15,0,"dropped: no year, hard by a track, and not looked for on a photograph of the period yet",
+1463267787,42.048309,-87.685152,,,garage,1,15,0,dropped: nearer than 3 m to a track on the ground,
+1463267810,42.047782,-87.684791,,,garage,1,15,0,dropped: nearer than 3 m to a track on the ground,
 1463267818,42.047216,-87.684144,,RR,garage,1,39,2,kept,district+outline-today+record-type
 1464436664,42.032100,-87.679463,,RR,garage,1,14,0,"dropped: the railway's own of today, beside its tracks (the stations of 1950 are modelled)",
 1464436679,42.031433,-87.680008,,EX,civic,2,1084,1,kept,district+outline-today+record-type
