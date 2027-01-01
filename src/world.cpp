@@ -1189,7 +1189,7 @@ double world_ground(const RouteData& rd, double x, double z) {
     // (beyond the columns the grid holds: the land out to the lake and in the west, shore_land.h; until 0.3.55 the row's last height carried on)
     // (in the west the main line's tiles reach past those columns, with the row's last height: there it stays that one, cut down to other railroads' beds as the tiles are)
     const int j = (int)m_clamp(m_floor((z - rd.gz0) / rd.gstep), 0, rd.gnz - 1); const bool main = &rd == &route_howard_dempster; double y; bool ours;
-    if ((x > rd.gx0 + (rd.grow0[j] + rd.grown[j] - 1) * rd.gstep || x < rd.gx0 + (main ? rd.grow0[j] * rd.gstep : 0) || z < rd.gz0) && shore_land_at(x, z, y, &ours) == SHORE_LAND && !(main && ours)) return main ? yard_cap(x, z, y) : y;
+    if ((x > rd.gx0 + (rd.grow0[j] + rd.grown[j] - 1) * rd.gstep || x < rd.gx0 + (main ? rd.grow0[j] * rd.gstep : 0) || z < rd.gz0) && shore_land_at(x, z, y, &ours) == SHORE_LAND && !(main && ours)) return yard_cap(x, z, y);
     return shore_ground(rd, x, z, y) ? y : yard_cap(x, z, grid_height(rd, x, z));
 }
 // Is a place on one of the line's bridges: between its two abutments, whose faces lie on the slant where the street

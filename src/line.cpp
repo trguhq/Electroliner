@@ -486,7 +486,7 @@ static void other_sections(int of) {
     const short* sec = line_rail_sec(O.line);
     for (int i = 0; i < NBRANCH_RAILS_MAIN; i++) {
         const SceneRail& p = BRANCH_RAILS_MAIN[i]; if (WHOSE[i] != 2 + of) continue;
-        auto add = [&](int k, int at, bool on) { const SceneRail& r = BRANCH_RAILS_MAIN[k]; ORAIL.push(SceneRail{r.x, r.z, r.y, on ? ORAIL.n + 1 : -1, RAIL_SEC + c0 + (sec ? sec[at] : BRANCH_RAILS_MAIN[at].sec) - k0, r.kind & RK_YARD ? r.kind & ~(RK_GRADED | RK_FULL) : r.kind}); };
+        auto add = [&](int k, int at, bool on) { const SceneRail& r = BRANCH_RAILS_MAIN[k]; ORAIL.push(SceneRail{r.x, r.z, r.y, on ? ORAIL.n + 1 : -1, RAIL_SEC + c0 + (sec ? sec[at] : BRANCH_RAILS_MAIN[at].sec) - k0, r.kind}); };
         const bool on = p.next == i + 1, was = i && BRANCH_RAILS_MAIN[i - 1].next == i && WHOSE[i - 1] == 2 + of; if (on || was) add(i, i, on);
         if (on && WHOSE[i + 1] != 2 + of) add(i + 1, i, false);      // (on to the first point that another has)
     }
@@ -581,9 +581,10 @@ static void other_lines() {
         if (L && L->course) join_courses(*L, *o.rd);
         el_free(LAID); LAID = nullptr; other_sections(k);
     }
-    // Where the land stands over a track's bed it lies in a cutting (src/world.cpp, RAIL_DUG): the line in use's ground is not cut down to the other lines' tracks as their own is. Not on a bridge, nor where the height is given by the ground
+    // Where the land stands over a track's bed it lies in a cutting (src/world.cpp, RAIL_DUG): the line in use's ground is not cut down to the other lines' tracks as their own is. Not on a bridge, nor in a yard whose tracks lie on the
+    // ground as it is (none of whose height is given)
     const double BED = 0.45, OVER = 0.20;      // (m: as high over the bed the land may lie, and the ties still stand out of it)
-    for (int i = 0; i < ORAIL.n; i++) { SceneRail& p = ORAIL[i]; if (!(p.kind & (RK_STEEL | RK_YARD | 8192)) && grid_height(line_route(), p.x, p.z) > p.y - BED + OVER) p.kind |= RK_DUG; }
+    for (int i = 0; i < ORAIL.n; i++) { SceneRail& p = ORAIL[i]; if (!(p.kind & (RK_STEEL | 8192)) && (!(p.kind & RK_YARD) || (p.kind & RK_FULL)) && grid_height(line_route(), p.x, p.z) > p.y - BED + OVER) p.kind |= RK_DUG; }
     SceneRail* r = grab<SceneRail>(ORAIL.n + 1); put(r, ORAIL.d, ORAIL.n); r[ORAIL.n] = SceneRail{0, 0, 0, -1, -1, 0}; RailCell* c = grab<RailCell>(OCELL.n); put(c, OCELL.d, OCELL.n);
     A.rails = r; A.n = ORAIL.n; A.cells = c; A.ncells = OCELL.n; ORAIL.release(); OCELL.release();
 }

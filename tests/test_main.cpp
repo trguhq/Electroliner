@@ -1167,7 +1167,8 @@ static void check_planted(int line) {
     CHECK(in[1] >= 10, "line %d: with no landmark asked about %d trees would stand in them", line, in[1]); printf("line %d: %d trees, %d of them in a landmark (%d of %d with the landmarks not asked about)\n", line, all[0], in[0], in[1], all[1]);
 }
 // One world, whichever line is driven (the owner, 1 January 2027: "i mean everything about it should be shared right?"): from each line every other line's railway is there as that line itself has it, as far as it is seen (line.h, OtherLine).
-//   Its own tracks: every one that it has in its own world, at the place and the height it has there to a few centimetres; no end of one but at another track or where its data ends; and nowhere under the ground of the line in use.
+//   Its own tracks: every one that it has in its own world, at the place and the height it has there to a few centimetres; no end of one but at another track or where its data ends. And nowhere under the ground of the line in use, they or
+//   the side tracks beside them.
 //   Its trains: the same ones at the same places by the clock from the main line as from the Evanston line; the Evanston's run to Linden Avenue and from there, and the North Shore's on past Howard Street on both lines.
 //   Its level crossings: their gates are down whenever a train is on one, and up between trains.
 static void test_other_lines() {
@@ -1189,8 +1190,9 @@ static void test_other_lines() {
             }
         }
         for (int j = 0; j < O.n; j++) {
-            const SceneRail& a = O.rails[j]; if (!(a.kind & (OWN[0] | OWN[1]))) continue; const bool on = a.next == j + 1, before = j && O.rails[j - 1].next == j;
-            if (!(a.kind & OFF) && world_ground(rd, a.x, a.z) > a.y - 0.12) { under++; CHECK(false, "line %d: the ground lies %.2f m over the bed of another line's track at (%.0f, %.0f)", line, world_ground(rd, a.x, a.z) - a.y + 0.45, a.x, a.z); }
+            const SceneRail& a = O.rails[j]; const bool own = a.kind & (OWN[0] | OWN[1]), on = a.next == j + 1, before = j && O.rails[j - 1].next == j;
+            if (!(a.kind & (OFF | 4096)) && (own || ((a.kind >> 3) & 15) == 15) && world_ground(rd, a.x, a.z) > a.y - 0.12) { under++; CHECK(false, "line %d: the ground lies %.2f m over the bed of another line's %s at (%.0f, %.0f)", line, world_ground(rd, a.x, a.z) - a.y + 0.45, own ? "track" : "side track", a.x, a.z); }
+            if (!own) continue;
             if (on == before || (a.kind & ALONE)) continue;
             ends++; double best = 1e9; const V3 p = {a.x, a.y, a.z};
             auto near_ = [&](const SceneRail& c, const SceneRail& b) { const double dx = b.x - c.x, dz = b.z - c.z, u = fmax(0, fmin(1, ((p.x - c.x) * dx + (p.z - c.z) * dz) / fmax(dx * dx + dz * dz, 1e-9))); if (fabs(c.y + (b.y - c.y) * u - p.y) < 0.6) best = fmin(best, hypot(c.x + dx * u - p.x, c.z + dz * u - p.z)); };
