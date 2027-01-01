@@ -16358,7 +16358,8 @@ The owner, on 0.3.51's test page: "19.75 north of racine, tracks going off to ea
 ## Land out to the shore, and as far to the west: on hold (1 January 2027)
 
 Beyond the wide ground (1,250 m from the track) the country is one flat disc, 10 to 50 m under the land north of Howard Street. The owner asked for real land in its place, ground only, out to the lake and about 3 miles to the west,
-and then put it off ("just hold off on the land for now. maybe we will do it for the south shore line expansion after Fable resets"). Nothing of it is in the program. What was found out, for whoever takes it up:
+and then put it off until the North Shore's own Shore Line is laid, from Linden Avenue to Lake Bluff (that is the "south shore line expansion" of their message of the day). It runs through this very ground, 2.8 miles from our line at
+Wilmette, 1.2 at Highland Park and 1.1 at Lake Forest, 1.5 on average [from its stations' places, to a tenth of a mile]. Nothing of the land is in the program. What was found out, for whoever takes it up:
 
 - **The heights:** the survey's (USGS 3DEP, public domain), x -28,000 to 4,000 and z -122,000 to 3,200 in cells of 25 m, by eight requests of 1,280 by 626 cells to its image server (`exportImage`, 32-bit floats): a minute. The lake
   stands at 175.1, 175.8, 176.6 or 176.9 m in them, by the year of each county's survey; it is told by being dead level and joined to the east edge.
