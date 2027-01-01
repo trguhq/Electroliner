@@ -1145,7 +1145,7 @@ void b_roofs(MeshBuilder& mb) {
     for (int k = 0; k < 4; k++) tri(mb, P(q[k].u, q[k].v, B_CT + 0.45), P(q[(k + 1) % 4].u, q[(k + 1) % 4].v, B_CT + 0.45), top, sky, H((q[k].u + q[(k + 1) % 4].u) / 2, (q[k].v + q[(k + 1) % 4].v) / 2 - 8.6) + UP * 2.0);
     if (CLOSE) for (int k = 0; k < 4; k++) strut(mb, P(q[k].u, q[k].v, B_CT + 0.45), top, 0.04, B_VERD);
     box(mb, -1.6, 2.4, -6.0, -2.8, y, 26.4, B_COMMON, scale(TAR, 1.1));          // the elevators' penthouse
-    box(mb, -5.75, -4.75, BCN, BCN + 1.0, B_CT, 26.2, B_COMMON, K(0.15, 0.14, 0.13)); smoke_from(P(-5.25, BCN + 0.5, 26.2), 0.42, SMOKE_HOUSE);     // the boiler's chimney in the court's corner
+    box(mb, -5.75, -4.75, BCN, BCN + 1.0, B_CT, 26.2, B_COMMON, K(0.15, 0.14, 0.13)); smoke_from(P(-5.25, BCN + 0.5, 26.2), 0.42, SMOKE_BOILER);     // the boiler's chimney in the court's corner
 }
 
 // (far off the same parts, each in its plainer form: the walls unbroken, the windows panes on them, the ornament left out)

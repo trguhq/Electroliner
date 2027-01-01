@@ -626,7 +626,7 @@ void mundelein(MeshBuilder& mb, const SkyCampus& s) {
         merlons(mb, wS(A30, RA0, B1), 0, RA0 - A30, P3, 0.7, 0.55, 0.62, T, ST); merlons(mb, wS(RA1, A31, B1), 0, A31 - RA1, P3, 0.7, 0.55, 0.62, T, ST);
         // the metal hip roof over the top, and a chimney
         hip(mb, A30 + 0.6, A31 - 0.6, B30 + 0.6, B1 - 0.6, Y3 + 0.75, 60.4 - (Y3 + 0.75), 0, ROOF, ROOF, 0.6);
-        box(mb, -7.6, -6.4, 21.4, 22.6, Y3, 59.6, scale(ST, 0.9), TAR); smoke_from(P(-7.0, 22.0, 59.6), 0.50, SMOKE_HOUSE);
+        box(mb, -7.6, -6.4, 21.4, 22.6, Y3, 59.6, scale(ST, 0.9), TAR); smoke_from(P(-7.0, 22.0, 59.6), 0.50, SMOKE_BOILER);
     }
     // ---- the wing behind: the gymnasium and the pool, the auditorium, the deck over them; the west door in its notch ----
     {

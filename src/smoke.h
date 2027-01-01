@@ -2,7 +2,9 @@
 // stacks that are on landmark models ... have them go in the direction and strength of prevailing wind for the time of year"; and on 1 January
 // 2027: "i just dont want anything that is not an actual chimney or smoke stack smoking. there could be some smoke from anything with a
 // chimney"). So a real chimney may smoke, whatever stands under it, and nothing else does: no ventilator, tank, turret or mast. A factory's or a
-// power house's smoke is dark and thick; a hotel's, a school's, a church's, a station's or a house's (SMOKE_HOUSE) is thin and gray.
+// power house's smoke is dark and thick; any other building's is light and gray, and goes by the season (the owner, the same day: "small chimneys
+// for heating for fireplaces might not smoke in summer"): a large building's boiler (SMOKE_BOILER) makes the hot water too and smokes a little
+// all the year, a stove or a fireplace (SMOKE_HOUSE) only heats and is out from the end of May to the middle of September.
 // A chimney is told once, by the routine that builds it (smoke_from), so that a new building's smokes without more being done.
 // Nothing is kept from frame to frame: where every puff is follows from the time alone (smoke.cpp), so a pause holds the smoke still, a
 // run begins with it already drawn out over the roofs, and how much of it is drawn can go by the distance without any of it jumping.
@@ -13,7 +15,8 @@ enum { SMOKE_NONE,
        SMOKE_POWER,             // a power house's, a large place's boiler house's, or a works' that never stops: day and night
        SMOKE_FLUE,              // a smokehouse's: thin and bluish
        SMOKE_JACK,              // a roundhouse's roof jack: smokes while an engine stands under it, about one in five
-       SMOKE_HOUSE,             // any other building's own chimney, over its boiler or its stove: light, most of it in the cold and in the morning
+       SMOKE_BOILER,            // any other large building's (a hotel's, an office building's, a hospital's, a school's): light, all the year, most of it in the cold and in the morning
+       SMOKE_HOUSE,             // a small chimney's, about 1.2 m across and less (a house's, a station's, a church's, a shop's): lighter yet, and only in the heating season
        SMOKE_KINDS };
 // The stacks of one landmark, told while it is built: made at the start of the building of one of its forms and gone at the end.
 struct SmokeNotes { explicit SmokeNotes(int landmark); ~SmokeNotes(); };

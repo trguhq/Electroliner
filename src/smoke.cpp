@@ -101,15 +101,18 @@ static const Sort SORT[SMOKE_KINDS] = {
     {8.5, 0.34, 3.8, 1.30, {0.100, 0.094, 0.088}, {0.28, 0.270, 0.26}, 1, 9, 1},    // a power house's
     {2.5, 0.12, 1.3, 0.90, {0.40, 0.42, 0.45}, {0.52, 0.54, 0.58}, 1, 9, 1},        // a smokehouse's flue
     {2.2, 0.20, 2.4, 0.90, {0.140, 0.134, 0.128}, {0.34, 0.330, 0.32}, 1, 9, 1},    // a roundhouse's jack
-    {3.2, 0.24, 2.0, 0.85, {0.27, 0.262, 0.255}, {0.44, 0.436, 0.43}, 0.42, 0.85, 1.25},      // any other building's: a wide chimney holds several flues, of which one or two are in use
+    {3.2, 0.24, 2.0, 0.72, {0.32, 0.313, 0.306}, {0.48, 0.476, 0.47}, 0.6, 0.85, 1.25},      // any other large building's: a wide chimney holds several flues, of which one or two are in use
+    {3.0, 0.20, 1.5, 0.90, {0.33, 0.323, 0.316}, {0.49, 0.486, 0.48}, 0.6, 0.35, 1.25},      // a small chimney's: one flue, a wisp of some thirty metres
 };
 // how hard a stack smokes at this day and hour, 0 to 1
 static double strength(const Stack& s, const SmokeFrame& f) {
     const double h = f.clock / 3600, work = f.weekday >= 1 && f.weekday <= 5 ? smooth(5.6, 6.6, h) * (1 - smooth(17.2, 18.4, h)) : f.weekday == 6 ? smooth(5.6, 6.6, h) * (1 - smooth(12, 13, h)) : 0;
     const u32 seed = (u32)(int)(s.mouth.x * 8) * 7919u + (u32)(int)(s.mouth.z * 8) * 104729u + (u32)s.of * 613u;
     switch (s.kind) {
-        case SMOKE_HOUSE: {      // its fire is made up early, kept through the day and banked for the night; in summer it only heats the water, and a small one is all but out
-            const double fire = 0.45 + 0.55 * smooth(4.8, 6, h) - 0.30 * smooth(8.5, 10.5, h) + 0.15 * smooth(16, 17.5, h) - 0.40 * smooth(21, 23, h), least = 0.12 + 0.30 * smooth(0.35, 0.75, s.r);
+        // the fire is made up early, kept through the day, made up again in the evening and banked for the night. A large building's boiler heats the water in summer too; a stove or a
+        // fireplace only heats: cold() is nothing from 28 May to 17 September, little in May and early October, and the most in January
+        case SMOKE_BOILER: case SMOKE_HOUSE: {
+            const double fire = 0.45 + 0.55 * smooth(4.8, 6, h) - 0.30 * smooth(8.5, 10.5, h) + 0.20 * smooth(16, 17.5, h) - 0.45 * smooth(21, 23, h), least = s.kind == SMOKE_BOILER ? 0.55 : 0;
             return fire * (least + (1 - least) * cold(f.day)); }
         case SMOKE_WORKS: return 0.16 + 0.84 * work;
         case SMOKE_POWER: return 0.72 + 0.28 * work;
@@ -149,7 +152,7 @@ int smoke_fill(const SmokeFrame& f, const V3* place, int nplace, GpuVertex* out,
     for (int o = 0; o < n && puffs < f.most; o++) {
         const Stack& s = HELD[order[o]]; const Sort& k = SORT[s.kind]; const double force = strength(s, f), reach = f.reach * k.seen;
         // (the ordinary chimneys' smoke, the nearest first, has a third of the room and no more: a city's many of them never take it from a power house's behind them, and the farthest fade before it is gone)
-        const double spare = s.kind == SMOKE_HOUSE ? 1 - smooth(0.24, 0.34, (double)light / f.most) : 1;
+        const double spare = s.kind >= SMOKE_BOILER ? 1 - smooth(0.24, 0.34, (double)light / f.most) : 1;
         const double fade = 1 - smooth(0.72 * reach, reach, away[o]), thick = k.thick * force * fade * spare;
         if (thick < 0.05) continue;
         const V3 mouth = place[s.of] + s.mouth - f.eye; const double r0 = m_clamp(s.r, 0.18, k.most), t = f.time;
@@ -190,7 +193,7 @@ int smoke_fill(const SmokeFrame& f, const V3* place, int nplace, GpuVertex* out,
             p.turn = a6 + (a3 - 0.5) * 0.9 * age / (1 + 0.12 * age); p.shape = h; m++;
         }
         if (!m) continue;
-        if (s.kind == SMOKE_HOUSE) light += m;
+        if (s.kind >= SMOKE_BOILER) light += m;
         // from the near end of the plume to the far one, each before the last in the row of them all
         const bool ends = m > 1 && length(row[m - 1].at) > length(row[0].at);      // (its old end is the farther)
         double nearest = 1e9; for (int q = 0; q < m; q++) nearest = m_min(nearest, length(row[q].at) - row[q].r);

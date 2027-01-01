@@ -1093,8 +1093,15 @@ static void test_smoke() {
     const Wind jan = smoke_wind(0, 1950, 14, 43200), jul = smoke_wind(0, 1950, 195, 43200); CHECK(jan.to.x > 0.5 && jul.to.z < -0.3, "from the west in January, from the south-west in July (%.0f and %.0f degrees)", jan.from, jul.from);
     int kinds[SMOKE_KINDS] = {}, best = -1; double tall = 0; const int ns = smoke_stacks();
     for (int i = 0; i < ns; i++) { int of, kind; V3 m; double r; if (!smoke_stack(i, &of, &m, &r, &kind)) continue; kinds[kind]++; if (kind == SMOKE_WORKS && m.y > tall) { tall = m.y; best = i; } }
-    printf("  smoke: %d stacks (%d works', %d power and boiler houses', %d smokehouses', %d roundhouse jacks)\n", ns, kinds[SMOKE_WORKS], kinds[SMOKE_POWER], kinds[SMOKE_FLUE], kinds[SMOKE_JACK]);
-    CHECK(kinds[SMOKE_WORKS] >= 10 && kinds[SMOKE_POWER] >= 5, "the works and the power houses smoke");
+    printf("  smoke: %d chimneys (%d works', %d power and boiler houses', %d smokehouses', %d roundhouse jacks, %d other boilers', %d stoves' and fireplaces')\n", ns, kinds[SMOKE_WORKS], kinds[SMOKE_POWER], kinds[SMOKE_FLUE], kinds[SMOKE_JACK], kinds[SMOKE_BOILER], kinds[SMOKE_HOUSE]);
+    CHECK(kinds[SMOKE_WORKS] >= 10 && kinds[SMOKE_POWER] >= 5 && kinds[SMOKE_BOILER] >= 20 && kinds[SMOKE_HOUSE] >= 20 && ns <= SMOKE_RUNS * 3 / 4, "the works and the power houses smoke, and the other buildings' chimneys; there is room for more (%d of %d)", ns, SMOKE_RUNS);
+    int school = -1;
+    {   // whose: St. Edward's has a boiler house's chimney; the Allerton's hidden in its lantern is none to the eye, and Marywood's tower is an observatory
+        int edward = -1; bool wrong = false; auto is = [](const char* q, const char* name) { while (*q && *q == *name) { q++; name++; } return *q == *name; };
+        for (int i = 0; i < ns; i++) { int of; if (!smoke_stack(i, &of, nullptr, nullptr, nullptr) || !skyline_model(of) || skyline_model(of)->kind < MODEL_KIT) continue;
+            const char* name = KIT_NAMES[skyline_model(of)->kind - MODEL_KIT]; if (is(name, "st_edward_racine")) edward = i; wrong = wrong || is(name, "allerton_hotel") || is(name, "marywood_academy"); }
+        CHECK(edward >= 0 && !wrong, "St. Edward's chimney smokes, and no lantern or tower does"); school = edward;
+    }
     {   // the navy's camps at Great Lakes, drawn section by section with the line: their boiler houses' stacks smoke too, from the tops of the stacks as they are drawn
         int nb = 0, ns2 = 0; double off = 0; for (int i = 0; i < NCAMPS; i++) nb += CAMPS[i].kind == CAMP_BOILER;
         for (int i = 0; i < ns; i++) { int of, kind; V3 m; double r; if (!smoke_stack(i, &of, &m, &r, &kind) || !skyline_model(of) || skyline_model(of)->kind != MODEL_NAVY_CAMPS) continue; ns2++;
@@ -1116,6 +1123,21 @@ static void test_smoke() {
     CHECK(n > 10 && n < ROOM && dot(a, w.to) > 20 && fabs(dot(a, V3{-w.to.z, 0, w.to.x})) < 0.5 * dot(a, w.to) && a.y > 0, "a works' plume of %d puffs lies downwind of its stack and over it (%.0f m along the wind, %.0f up)", n, dot(a, w.to), a.y);
     CHECK(fa < 1500 && abs(n2 - n) <= 1 && length(b - a) < 0.6, "it keeps within bounds (%.0f m) and goes on evenly from one frame to the next (%.2f m, %d puffs and %d)", fa, length(b - a), n, n2);
     CHECK(middle(1000, 500, 10, &c, &fb) == 0, "none is made for a stack out of reach");
+    // any other building's chimney: lighter than a works', most of it in the cold, and seen from nearer; a small one's fire is out in summer
+    auto plume = [&](int i, int day, double away, double* dense) {
+        int o, k; V3 m; double rr; smoke_stack(i, &o, &m, &rr, &k); for (int q = 0; q < SKYLINE_MAX; q++) place[q] = V3{1e6 + q * 1e4, 0, 0}; place[o] = V3{0, 0, 0};
+        SmokeFrame f; f.wind = smoke_wind(0, 1950, day, 36000); const V3 side = {-f.wind.to.z, 0, f.wind.to.x}; f.eye = side * away + V3{0, m.y, 0}; f.b = side; f.u = V3{0, 1, 0}; f.r = cross(f.u, f.b); f.tanW = 2; f.tanH = 1.2;
+        f.light = light; f.lightDir = V3{0, 1, 0}; f.time = 1000; f.day = day; f.weekday = 3; f.clock = 36000; f.reach = 4000; f.share = 1; f.most = 1 << 20;
+        const int np = smoke_fill(f, place, SKYLINE_MAX, row, ROOM, nullptr, nullptr); *dense = 0; for (int q = 0; q < np; q++) *dense = m_max(*dense, row[(ROOM - np + q) * SMOKE_PUFF_V].c[3] / 255.0);
+        return np;
+    };
+    int house = -1; double widest = 0; for (int i = 0; i < ns; i++) { double rr; int k; smoke_stack(i, nullptr, nullptr, &rr, &k); if (k == SMOKE_HOUSE && rr > widest) { widest = rr; house = i; } }
+    if (house < 0 || school < 0) return;
+    double dw, dj, du, dh, dd; const int nw = plume(best, 15, 300, &dw), nj = plume(school, 15, 300, &dj), nu = plume(school, 182, 300, &du), nh = plume(house, 15, 300, &dh);
+    CHECK(nj > 5 && nu > 5 && nw > 5 && dj < 0.85 * dw && du < 0.8 * dj && du > 0.08, "St. Edward's smoke is lighter than a works' (%.2f at the densest, %.2f) and lighter yet on the first of July (%.2f); %d, %d and %d puffs", dj, dw, du, nj, nw, nu);
+    int out = 0; for (int d = 150; d <= 258; d += 6) out += plume(house, d, 300, &dd) == 0;
+    CHECK(nh > 5 && dh < dj && plume(house, 182, 300, &dd) == 0 && out == 19 && plume(house, 110, 300, &dd) > 0 && plume(house, 295, 300, &dd) > 0, "a small chimney smokes in the heating season (%d puffs on 15 January, %.2f at the densest) and not in summer (%d of 19 days without)", nh, dh, out);
+    CHECK(plume(school, 15, 2600, &dd) == 0 && plume(best, 15, 2600, &dd) > 0, "it is seen from nearer than a works'");
 }
 static void test_kit() {
     static MeshBuilder mb; long sum[3] = {0, 0, 0}; int plain = 0;

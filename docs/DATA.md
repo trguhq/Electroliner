@@ -15728,10 +15728,10 @@ green-blue (#1f7d62).
 
 The owner: "let's try to add (with option under graphics) well-executed blended smoke coming off any smoke stacks that are on landmark models ... default to on. have them go in the direction and strength
 of prevailing wind for the time of year etc."; "it should be fairly dark and thick i think, this was pre environmental controls"; and, seeing it over a hotel and a school, that only factories and industrial
-buildings have it, or the boiler houses of large places.
+buildings have it, or the boiler houses of large places (until 1 January 2027: see the other chimneys, below).
 
 - **Which stacks** (`src/smoke.h`, `smoke_from`): each is told by the routine that builds it. Works (by day on working days, a wisp from the banked fire at other hours), power houses and boiler houses (day and
-  night), Oscar Mayer's smokehouse flues (thin and bluish) and a roundhouse's jacks (one in five at a time, where an engine stands under it): 79 stacks on 33 landmarks. In a file of the kit: docs/KIT.md, `stack`; in
+  night), Oscar Mayer's smokehouse flues (thin and bluish) and a roundhouse's jacks (one in five at a time, where an engine stands under it): 96 stacks, and since 1 January 2027 76 other chimneys (below). In a file of the kit: docs/KIT.md, `stack`; in
   the older records a tier's `"smoke"`. How hard each smokes at which hour is ASSUMED.
 - **The wind** (`smoke_wind`): the prevailing quarter and the mean speed of each month as recorded, at [O'Hare, 1961-1990](https://www.isws.illinois.edu/statecli/Roses/ord_freq_01.pdf) and
   [Milwaukee, 1948-1990](https://www.aos.wisc.edu/oldsco/clim-history/stations/mke/milwind.html), and between the two along the line; each day its own within 25 degrees and 0.75 to 1.3 of the speed, stronger in the afternoon
@@ -15745,6 +15745,21 @@ buildings have it, or the boiler houses of large places.
   of that is the farther smoke drawn coarser. The most any view from the cab asks for: 1,625 at Ultra, 927 at Low. Also a puff faded to nothing over a wide margin about the eye (from 48 m off for one of 20 m); now it
   thins to a third, within a third more than its own radius, and is gone only as its middle passes the eye. `SMOKEEVEN="from,to,mph,side,up"` with the render tool goes along the track and tells every sudden change of
   the smoke in the picture and every puff wrongly left out (none in 110,000 frames).
+- **The other chimneys** (1 January 2027; for the version after 0.3.54). The owner: "st edwards church and school has a smokestack but no smoke"; "i just dont want anything that is not an actual chimney or smoke
+  stack smoking. there could be some smoke from anything with a chimney"; "small chimneys for heating for fireplaces might not smoke in summer". So every real chimney of a landmark smokes, whatever stands under
+  it, and nothing else does. What is no factory's and no power house's smokes lightly, in gray, by one of two rules. A large building's boiler (`SMOKE_BOILER`: hotels, office buildings, schools, hospitals,
+  theaters; 34 chimneys) makes the hot water too: a thin plume all the year, clearly more in the cold. A small chimney (`SMOKE_HOUSE`, up to 1.35 m across, and the churches': stoves, fireplaces, small furnaces; 42)
+  only heats: nothing from 28 May to 17 September, little in May and early October, the most in January, by the mean temperature of the day; a wisp of some thirty metres. Both are strongest early and in
+  the evening and low at night [the hours' share ASSUMED]. They are drawn to six tenths of the distance of the works' stacks, and have at most a third of the room for puffs, the nearest first, so that a city's many small plumes never
+  take it from the big ones. Of a house with many chimneys the widest smokes and every third of the rest.
+  - Which: gone through one by one, the 156 `stack` entries of the kit by their shape, their notes and their sources, the chimneys drawn as plain boxes (Mecca Flats, the Hotel Roosevelt, Wilmette's Village Hall, the First Presbyterian
+    Church, the Finchley Building, the Jefferson pumping station; Milprint's as a works'), and those of the models built by hand (the Howard and Norshore Theatres, Belmont-Sheffield, McJunkin, Wirt Dexter, Isabella, the Pittsfield's
+    boiler stack, open at the top of its lantern, Mundelein College, Loyola's mansion, Niles Township High School, the shops at Harrison Street and Wilson Avenue, five stations of the line).
+  - Left without: the Allerton's (hidden in its lantern, which to the eye is no chimney), the Sheraton's (a minaret under a closed cap), the second stack of Montgomery Ward's (out of use, ASSUMED), ventilators, tanks, silos, masts, turrets
+    and pipes under 0.65 m; the navy's barracks (heated from their boiler houses, which smoke); and the chimneys that are drawn with the line and not with a landmark: switch towers, the Evanston line's stations, and the
+    ordinary houses.
+  - What it costs: round the Loop the most any view asks for went from 355 puffs to 917 at Ultra (22,000 triangles, 0.4 ms) and from 98 to 304 at Low; on the whole line from 1,655 to 1,883 at Ultra (of 16,000) and from 885 to 889 at Low (of
+    2,000). `SMOKECOST=step,from,to` measures between two miles; `test kit` has the rules (St. Edward's in January and July, a small chimney in neither June nor September).
 - Settings, Graphics: "Smoke from smokestacks", on by default. `SMOKELIST=1` with the render tool lists the stacks and the year's winds; `CLIP=frames,seconds,first` draws a run of pictures.
 
 ### Snow on the landmarks' roofs (30 December 2026; for the version after 0.3.38)

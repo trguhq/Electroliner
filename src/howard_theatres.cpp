@@ -955,7 +955,7 @@ void h_aud(MeshBuilder& mb) {
     const P2 rf[4] = {p[HA_G], p[HA_H], p[HA_C], p[HA_D]};
     lid(mb, rf, 4, H_FLY - 0.4, scale(TAR, 1.08));
     // the chimney over the boiler room under the stage; ventilators on the auditorium's roof
-    box(mb, 33.0, 35.0, 25.5, 27.5, H_FLY - 0.4, H_CHIMNEY, K(0.42, 0.30, 0.25), K(0.10, 0.10, 0.10)); smoke_from(P(34.0, 26.5, H_CHIMNEY), 0.84, SMOKE_HOUSE);
+    box(mb, 33.0, 35.0, 25.5, 27.5, H_FLY - 0.4, H_CHIMNEY, K(0.42, 0.30, 0.25), K(0.10, 0.10, 0.10)); smoke_from(P(34.0, 26.5, H_CHIMNEY), 0.84, SMOKE_BOILER);
     if (!CLOSE) return;
     box(mb, 32.8, 35.2, 25.3, 27.7, H_CHIMNEY - 0.9, H_CHIMNEY - 0.5, K(0.46, 0.33, 0.27), K(0.40, 0.30, 0.25));
     for (int i = 0; i < 3; i++) { const double u = 16.0 + i * 7.0, v = -9.0 + i * 5.0; box(mb, u - 0.8, u + 0.8, v - 0.8, v + 0.8, H_AUD - 0.4, H_AUD + 0.9, K(0.42, 0.42, 0.40), K(0.36, 0.36, 0.34)); }

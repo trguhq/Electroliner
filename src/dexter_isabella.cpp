@@ -675,7 +675,7 @@ void build(MeshBuilder& mb) {
     dormer(mb, wn, wn.len / 2, 1.55, 39); dormer(mb, ws, ws.len / 2, 1.55, 41);
     // the boiler's flue up the east slope (the photograph of 1893)
     const double fr[3] = {0.3, 0.3, 0.42}, fy[3] = {EAVE + 2.6, PEAK + 0.2, PEAK + 0.7};
-    lathe(mb, UE - 2.2, 4.6, fr, fy, 3, CLOSE ? 8 : 5, IRON); smoke_from(P(UE - 2.2, 4.6, PEAK + 0.7), 0.35, SMOKE_HOUSE);
+    lathe(mb, UE - 2.2, 4.6, fr, fy, 3, CLOSE ? 8 : 5, IRON); smoke_from(P(UE - 2.2, 4.6, PEAK + 0.7), 0.35, SMOKE_BOILER);
 }
 }   // namespace isa
 }   // namespace

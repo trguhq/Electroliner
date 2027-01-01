@@ -426,7 +426,7 @@ void roof(MeshBuilder& mb) {
     for (int i = 0; i + 1 < n; i++) tri(mb, c, rim[i], rim[i + 1], GRAVEL, UP);
     tri(mb, c, rim[n - 1], rim[0], GRAVEL, UP);
     // the chimney (the lidar's one tall point on the roof, 18 m; a stack's long shadow on the 1938 air photograph)
-    box(mb, 0.7, 1.9, -6.2, -5.0, RF, 18.0, scale(COMMON, 0.9), Col{22, 20, 19, 255}); smoke_from(P(1.3, -5.6, 18.0), 0.50, SMOKE_HOUSE);
+    box(mb, 0.7, 1.9, -6.2, -5.0, RF, 18.0, scale(COMMON, 0.9), Col{22, 20, 19, 255}); smoke_from(P(1.3, -5.6, 18.0), 0.50, SMOKE_BOILER);
     if (CLOSE) for (int k = 0; k < 4; k++) box(mb, 2.0 + (k % 2) * 4.0, 3.6 + (k % 2) * 4.0, -45.0 + k * 31.0, -43.0 + k * 31.0, RF, RF + 0.9, K(0.50, 0.50, 0.49), K(0.36, 0.37, 0.38));     // skylights [ASSUMED]
 }
 void build(MeshBuilder& mb, int id) {

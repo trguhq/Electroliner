@@ -3426,17 +3426,17 @@ int main(int argc, char** argv) {
         return 0;
     }
     if (getenv("SMOKELIST")) {       /* every stack that smokes (src/smoke.h): its landmark, its mouth's height over the ground, its radius, its kind; and the wind at both ends of the line through the year */
-        static const char* const KIND[SMOKE_KINDS] = {"nothing", "works", "power", "flue", "jack", "house"};
+        static const char* const KIND[SMOKE_KINDS] = {"nothing", "works", "power", "flue", "jack", "boiler", "house"};
         auto KITNAME = [](int b) { const SkyModel* m = skyline_model(b); static char t[64]; if (m && m->kind >= MODEL_KIT) return KIT_NAMES[m->kind - MODEL_KIT]; snprintf(t, sizeof t, "landmark %d", b); return (const char*)t; };
         for (int i = 0, b, k; i < smoke_stacks(); i++) { V3 m; double r; smoke_stack(i, &b, &m, &r, &k); printf("stack %3d  %-60.60s %6.1f m  r %.2f  %s\n", i, KITNAME(b), m.y, r, KIND[k]); }
         for (int d = 1; d < 366; d += 7) { const Wind c = smoke_wind(0, 1950, d, 14 * 3600), w = smoke_wind(1, 1950, d, 14 * 3600); printf("day %3d  Chicago from %3.0f at %.1f m/s   Milwaukee from %3.0f at %.1f m/s\n", d, c.from, c.speed, w.from, w.speed); }
         return 0;
     }
-    if (getenv("SMOKECOST")) {       /* SMOKECOST=step: what the smoke costs a frame, from the track every so many metres and all round: the puffs drawn and the time they take to make, the dearest places first (QUALITY=0..3) */
-        const double step = m_max(50, atof(getenv("SMOKECOST"))); struct Cost { double s, ms; int puffs, turn; }; static Cost top[8]; int nt = 0; double sum = 0, puffs = 0; long views = 0; int thin = 0;
+    if (getenv("SMOKECOST")) {       /* SMOKECOST=step[,from,to]: what the smoke costs a frame, from the track every so many metres (from one mile to another) and all round: the puffs drawn and the time they take to make, the dearest places first (QUALITY=0..3) */
+        double step = 50, from = 0, to = 1e6; sscanf(getenv("SMOKECOST"), "%lf,%lf,%lf", &step, &from, &to); step = m_max(50, step); struct Cost { double s, ms; int puffs, turn; }; static Cost top[8]; int nt = 0; double sum = 0, puffs = 0; long views = 0; int thin = 0;
         auto clock = [] { timespec t; clock_gettime(CLOCK_MONOTONIC, &t); return t.tv_sec * 1e3 + t.tv_nsec * 1e-6; };
         const int ROOM = 40000; static GpuVertex room[ROOM * SMOKE_PUFF_V]; sim_configure(0, 3, 1950, spots_doy(), 10 * 3600, spots_dst(spots_doy())); s.camera = CAM_CAB; sim_step(0.001); sim_draw(W, H); const Quality& Q = quality();
-        for (double at = 0; at < route_length(*s.world.route); at += step) {
+        for (double at = from * 1609.344; at < m_min(to * 1609.344, route_length(*s.world.route)); at += step) {
             const Frame fr = route_frame(*s.world.route, at);
             for (int turn = 0; turn < 12; turn++) {
                 const double a = turn * PI / 6; SmokeFrame f = {}; f.eye = fr.p + V3{0, 3.3, 0}; f.u = {0, 1, 0}; f.b = {-m_sin(a), 0, m_cos(a)}; f.r = {m_cos(a), 0, m_sin(a)}; f.tanH = 0.5; f.tanW = 0.5 * 16 / 9; f.light = s.light; f.lightDir = s.lightDir; f.wind = sim_wind(f.eye);

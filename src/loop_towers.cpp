@@ -623,7 +623,7 @@ void pittsfield(MeshBuilder& mb) {
         }
         // the lantern: a square stack of copper with buttresses at its corners and pinnacles over them, open at the top
         const double lw = 1.5, ly1 = P_TIP - 2.2;
-        box(mb, -lw, lw, KVC - lw, KVC + lw, P_PYR - 0.3, ly1, PCOP, K(0.10, 0.10, 0.10)); smoke_from(P(0, KVC, ly1), 0.84, SMOKE_HOUSE);
+        box(mb, -lw, lw, KVC - lw, KVC + lw, P_PYR - 0.3, ly1, PCOP, K(0.10, 0.10, 0.10)); smoke_from(P(0, KVC, ly1), 0.84, SMOKE_BOILER);
         for (int k = 0; k < 4; k++) {
             const double su = k == 1 || k == 2 ? 1 : -1, sv = k >= 2 ? 1 : -1;
             box(mb, su * lw - 0.25, su * lw + 0.25, KVC + sv * lw - 0.25, KVC + sv * lw + 0.25, P_PYR - 0.3, ly1 + 0.2, scale(PCOP, 1.08), scale(PCOP, 1.1));
