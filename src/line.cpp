@@ -398,11 +398,14 @@ static void other_sections(int of) {
     for (int k = k0; k < k1; k++) OCELL.push(RailCell{of, k, 0});
     const double st = SECTION_LEN / P; const BankOver over = bank_over(rd, O.own, 2 * st); const bool cut = O.s1 < route_length(rd) - 10;      // (cut: the line goes on, out of sight)
     for (int t = 0; t <= ROUTE_TRACKS; t++) {
-        bool on = false;                                         // (the point before is there and runs on to this one)
+        bool on = false; V3 was = {0, 0, 0};                     // (the point before is there and runs on to this one)
         for (int j = 0; j <= last; j++) {
             const double s = m_min(O.own + j * st, O.s1); const bool end = s >= O.s1 || j == last; V3 p, along;
-            if (!track_at(rd, s, t, p, along)) { if (on) ORAIL[ORAIL.n - 1].next = -1; on = false; }
-            else { ORAIL.push(SceneRail{(float)p.x, (float)p.z, (float)p.y, end ? -1 : ORAIL.n + 1, RAIL_SEC + c0 + (j < last ? j / P : k1 - k0 - 1), own_kind(rd, s, j, t, over) | own_flag(O.line) | RK_FULL | (end && cut ? RK_ALONE : 0)}); on = true; }
+            if (!track_at(rd, s, t, p, along)) {                 // (it ends; or the route goes on with it as another of its tracks: on to where that begins)
+                if (!on) continue; on = false; ORAIL[ORAIL.n - 1].next = -1;
+                for (int o = 1; o <= ROUTE_TRACKS; o++) { V3 q; if (o == t || !track_at(rd, s, o, q, along) || track_at(rd, s - st, o, p, along) || m_abs((q.x - was.x) * along.z - (q.z - was.z) * along.x) > 0.8) continue; const SceneRail& a = ORAIL[ORAIL.n - 1]; ORAIL[ORAIL.n - 1].next = ORAIL.n; ORAIL.push(SceneRail{(float)q.x, (float)q.z, (float)q.y, -1, a.sec, a.kind}); break; }
+            }
+            else { ORAIL.push(SceneRail{(float)p.x, (float)p.z, (float)p.y, end ? -1 : ORAIL.n + 1, RAIL_SEC + c0 + (j < last ? j / P : k1 - k0 - 1), own_kind(rd, s, j, t, over) | own_flag(O.line) | RK_FULL | (end && cut ? RK_ALONE : 0)}); on = true; was = p; }
             if (end) break;
         }
     }
@@ -469,7 +472,7 @@ static double own_from(int id) {
     }
     return (m_floor(last / SECTION_LEN) + 1) * SECTION_LEN;
 }
-const double OTHER_SEEN = 12600;      // m: the free camera flies 6 km off the line in use (src/sim.cpp, FREE_REACH) and sees the ground as far as 6.6 km off (src/world.cpp): another line is there as near as this to the one in use
+const double RAILS_SEEN = 12600;      // m: the free camera flies 6 km off the line in use (src/sim.cpp, FREE_REACH) and sees the ground as far as 6.6 km off (src/world.cpp): another line is there as near as this to the one in use
 static void other_lines() {
     for (int id = 1; id < LINE_COUNT; id++) if (id != LINE) join_track(*line_data(id), ORD[id]);
     OTHER_RAIL = OtherRailway{}; NGIVEN = 0; WHOSE = nullptr; if (!OTHER_CITY || !OTHER_TRACKS) return;
@@ -478,7 +481,7 @@ static void other_lines() {
         if (id == LINE) continue;
         const LineData* L = line_data(id); OtherLine& o = A.of[A.lines++]; o = OtherLine{id, &line_route_of(id), L ? L->sc : &scene_howard_dempster, L ? L->s0 : CUR->s0, 0, own_from(id), nullptr, 0}; o.s1 = route_length(*o.rd) - 0.5;
         if (!L) {                                                // (the main line goes on to Milwaukee: as far as the last of its sections that is near enough to this line's own track)
-            const RouteData& E = *CUR->rd; double far = o.s0; for (double s = o.s0; s < o.s1; s += SECTION_LEN) { const V3 p = route_frame(*o.rd, s).p; for (int j = 0; j < E.n; j += 8) { const double x = E.pts[j * 3] - p.x, z = E.pts[j * 3 + 2] - p.z; if (x * x + z * z < OTHER_SEEN * OTHER_SEEN) { far = s + SECTION_LEN; break; } } }
+            const RouteData& E = *CUR->rd; double far = o.s0; for (double s = o.s0; s < o.s1; s += SECTION_LEN) { const V3 p = route_frame(*o.rd, s).p; for (int j = 0; j < E.n; j += 8) { const double x = E.pts[j * 3] - p.x, z = E.pts[j * 3 + 2] - p.z; if (x * x + z * z < RAILS_SEEN * RAILS_SEEN) { far = s + SECTION_LEN; break; } } }
             o.s1 = m_min(o.s1, far);
         }
         int c0 = 0, c1; while (c0 < o.sc->ncross && o.sc->cross[c0].s < o.s0) c0++; c1 = c0; while (c1 < o.sc->ncross && o.sc->cross[c1].s < o.s1) c1++; o.cross = o.sc->cross + c0; o.ncross = c1 - c0;

@@ -2717,7 +2717,7 @@ static double road_ground_plain(const World& w, double x, double z, bool crosses
 static double pave_road_level(const RouteData& rd, double x, double z, double& k, int only);
 // Where a street crosses another line's railway on the level (line.h, OtherRailway): between that line's two tracks at the rails' height as they are drawn here; the street's way, square to the tracks; half its width; how far right and left of
 // the place the paving lies level with the rails. Beyond that it comes down to the street over OX_RAMP metres.
-struct OtherX { V3 c, u, r; double hw, out; int cell; }; static OtherX OX[64]; static int NOX = 0; const double OX_RAMP = 7.0;      // (cell: the part it is laid with)
+struct OtherX { V3 c, u, r; double hw, out; int cell; Col col; }; static OtherX OX[64]; static int NOX = 0; const double OX_RAMP = 7.0;      // (cell: the part it is laid with)
 static double other_crossing_level(double x, double z, double g) {
     for (int i = 0; i < NOX; i++) {
         const OtherX& o = OX[i]; const double dx = x - o.c.x, dz = z - o.c.z; if (dx * dx + dz * dz > 40 * 40 || m_abs(dx * o.u.z - dz * o.u.x) > o.hw + 1.5) continue;
@@ -11134,17 +11134,28 @@ static void other_crossings_init(const World& w) {
         const OtherLine& L = O.of[l]; const SceneCrossing& C = L.cross[k]; const Frame f = route_frame(*L.rd, C.s); const double left = route_southbound(*L.rd, C.s); OtherX& o = OX[NOX]; o.c = f.p + f.r * (left / 2); o.r = normalize(V3{f.r.x, 0, f.r.z}); o.u = normalize(V3{C.ux, 0, C.uz});
         double y = -1e9; for (int i = 0; i < O.n; i++) { const SceneRail& p = O.rails[i]; if (m_abs(p.x - o.c.x) < 12 && m_abs(p.z - o.c.z) < 12) y = m_max(y, branch_height(rd, p)); } if (y < -1e8 || m_abs(dot(o.u, o.r)) < 0.3) continue;
         o.cell = -1; for (int c = 0; c < O.ncells && o.cell < 0; c++) { const RailCell& q = O.cells[c]; if (C.s >= L.own ? q.of == l && q.i == (int)(C.s / SECTION_LEN) : q.of < 0 && q.i == (int)m_floor(o.c.x / RAIL_CELL) && q.j == (int)m_floor(o.c.z / RAIL_CELL)) o.cell = c; }
-        o.c.y = (C.s >= L.own ? f.p.y : y) - 0.02; o.hw = C.width / 2; o.out = -left / 2 + 2.3; NOX++;
+        o.c.y = (C.s >= L.own ? f.p.y : y) - 0.02; o.hw = C.width / 2; o.out = -left / 2 + 2.3; o.col = snowed(rgb(0.42, 0.415, 0.405), 0.32); NOX++;
+        // (its roadway is that of the street it lies in, by that line's scene: its line, its width and its surface)
+        const SceneData& sc = *L.sc; const int sec = (int)(C.s / SECTION_LEN); bool found = false;
+        for (int s = sec > 0 ? sec - 1 : 0; s <= sec + 1 && s < sc.nsec && !found; s++) for (int r = sc.roadSec[s]; r < sc.roadSec[s + 1] && !found; r++) {
+            const SceneRoad& R = sc.roads[r]; if (R.kind > 3 || (R.flags & (ROAD_BRIDGE | ROAD_TUNNEL | ROAD_WITH_TRACK))) continue; const float* q = sc.rpts + R.first * 2;
+            for (int i = 0; i + 1 < R.n && !found; i++) {
+                const double dx = q[i * 2 + 2] - q[i * 2], dz = q[i * 2 + 3] - q[i * 2 + 1], l2 = m_max(dx * dx + dz * dz, 1e-6), u = m_clamp(((o.c.x - q[i * 2]) * dx + (o.c.z - q[i * 2 + 1]) * dz) / l2, 0, 1), x = q[i * 2] + dx * u - o.c.x, z = q[i * 2 + 1] + dz * u - o.c.z;
+                if (x * x + z * z > 36 || m_abs(dx * o.u.x + dz * o.u.z) < 0.9 * m_sqrt(l2)) continue;
+                const double l = m_sqrt(l2), over = f.t.x * dz / l - f.t.z * dx / l, a = m_abs(over) > 0.3 ? (x * dz / l - z * dx / l) / over : 0;      // (how far along the track its middle lies from the crossing's)
+                found = true; o.col = roadway_colour(R, r); o.hw = R.width / 2; o.c.x += f.t.x * a; o.c.z += f.t.z * a; o.u = normalize(V3{dx, 0, dz});
+            }
+        }
     }
 }
 static void rails_crossings(MeshBuilder& mb, const World& w, int c, V3 anchor) {
-    const RouteData& rd = *w.route; const Col road = snowed(rgb(0.42, 0.415, 0.405), 0.32), side = snowed(rgb(0.50, 0.49, 0.46), 0.3);
+    const RouteData& rd = *w.route; const Col side = snowed(rgb(0.50, 0.49, 0.46), 0.3);
     for (int k = 0; k < NOX; k++) {
         const OtherX& o = OX[k]; if (o.cell != c) continue;
         const double ur = dot(o.u, o.r); const V3 n = {-o.u.z, 0, o.u.x};
         auto at = [&](int e, double l, bool down) { const V3 k0 = o.c + n * (e * o.hw); V3 p = k0 + o.u * ((l - dot(k0 - o.c, o.r)) / ur); if (down) p.y = world_ground(rd, p.x, p.z) + 0.16; return p - anchor; };      // (a kerb's place l metres to the right)
         const double L[4] = {-o.out - OX_RAMP, -o.out, o.out, o.out + OX_RAMP}; const V3 dn = {0, -0.7, 0};
-        for (int s = 0; s < 3; s++) { const V3 a = at(-1, L[s], s == 0), b = at(1, L[s], s == 0), d = at(1, L[s + 1], s == 2), e = at(-1, L[s + 1], s == 2); mb.quad(a, b, d, e, road, false, true); mb.quad(a, e, e + dn, a + dn, side, false, true); mb.quad(b, d, d + dn, b + dn, side, false, true); }
+        for (int s = 0; s < 3; s++) { const V3 a = at(-1, L[s], s == 0), b = at(1, L[s], s == 0), d = at(1, L[s + 1], s == 2), e = at(-1, L[s + 1], s == 2); mb.quad(a, b, d, e, o.col, false, true); mb.quad(a, e, e + dn, a + dn, side, false, true); mb.quad(b, d, d + dn, b + dn, side, false, true); }
     }
 }
 // (the bridge of such a line's over the C&NW's bank is drawn with the square its middle lies in)

@@ -19,8 +19,7 @@
 // (see cta.h) Tracks 5 and 6 are the Evanston line's own, beyond the junction: the driven line's tracks 0 and 1 on that line. 7 and 8 are those of a line that
 // leaves the main line short of Howard (the Ravenswood's), which has the main line's own up to there only.
 int cta_col(const CtaPathPt& a) { return LINE <= LINE_EVANSTON ? (a.col < 5 ? a.col : LINE == LINE_EVANSTON && a.col < 7 ? a.col - 5 : -1) : a.col < 5 ? (line_on_main(a.s) ? a.col : -1) : a.col - 7; }
-// Which track of its own line a course's point lies on, whichever line is driven (-1: none), and that line: what our trains do goes by this, so that they are the same trains seen from every line
-static int track_col(const CtaPathPt& a) { return a.col < 5 ? a.col : (a.col - 5) & 1; }
+// The line whose track a course's point lies on, whichever is driven (a.col -1: none's): what our trains do goes by this, so that they are the same trains seen from every line
 static int track_line(const CtaPathPt& a) { return a.col < 5 ? LINE_MAIN : a.col < 7 ? LINE_EVANSTON : LINE_RAVENSWOOD; }
 
 const double CAR_L = 14.63, CAR_W = 2.65, CAR_GAP = 0.55, TRUCK_C = 10.26;
@@ -482,6 +481,18 @@ static int NMARK_GEN = -1;
 // where a Ravenswood train held 35 m short of the southbound track and a North-South train each stood in the other's
 // way and neither could move (5:36 p.m., and every northbound train behind them for an hour).
 const int NXING_MAX = 8, NZONE_MAX = 48;
+// Which track a point of a course lies on, for where a train may stand (TRACK, made with the marks): a point of the main line's by its own number, 0 to 4; one of another line's own track by the ground, as long as it still lies on one of
+// the main line's or crosses it (a line turns off over a switch, and over the tracks beside it, which its own course does not say), and beyond by its number, 5 and on. -1: none.
+static signed char* TRACK[CTA_MAX_PATHS]; static int NTRACK[CTA_MAX_PATHS];
+static void tracks_of(int p) {
+    const CtaPath& P = CTA_PATHS[p]; const RouteData& rd = line_route_of(LINE_MAIN);
+    if (TRACK[p] && NTRACK[p] < P.n) { el_free(TRACK[p]); TRACK[p] = nullptr; } if (!TRACK[p]) { TRACK[p] = (signed char*)el_alloc((usize)P.n); NTRACK[p] = P.n; }
+    for (int k = 0; k < P.n; k++) {
+        const CtaPathPt& a = P.pt[k]; TRACK[p][k] = a.col; if (a.col < 5 || m_abs(a.s - line_shared(LINE_MAIN, track_line(a))) > 600) continue;
+        double s, lat; route_locate(rd, a.x, a.z, s, lat); if (s < 1 || s > route_length(rd) - 1 || m_abs(route_frame(rd, s).p.y - a.y) > 2) continue;
+        for (int t = 0; t <= ROUTE_TRACKS; t++) { const double l = t ? route_track(rd, s, t - 1) : 0; if (l < TRACK_ABSENT && m_abs(lat - l) < 0.7) { TRACK[p][k] = (signed char)t; break; } }
+    }
+}
 struct Marks { signed char* trk[CTA_MAX_PATHS]; float* at[CTA_MAX_PATHS]; int n[CTA_MAX_PATHS]; float xing[CTA_MAX_PATHS][NXING_MAX][3]; int nxing[CTA_MAX_PATHS]; float zone[2][NZONE_MAX][2]; int nzone[2]; double reach; };
 static Marks MARKS[LINE_COUNT];      // (trk null: no train of theirs runs on that line)
 // first: the main line's own measure of each course's points, kept for the lines after it, which are one track with it as far as they go together (line_shared): five numbers a point, the last where along the line it lies
@@ -534,7 +545,7 @@ static void marks_of(int line, float** first) {
             const bool crossing = a > 0 && b < P.n - 1 && b - a <= 15;
             if (crossing && M.nxing[p] < NXING_MAX) {
                 int e = (int)((fa * P.step - 35 + 12) / P.step), tries = 0;
-                for (; e > 40 && tries < 300; e--, tries++) { const int c0 = track_col(P.pt[e]); bool same = true; for (int k = e - 37; k < e && same; k++) same = track_col(P.pt[k]) == c0; if (same) break; }
+                for (; e > 40 && tries < 300; e--, tries++) { const int c0 = TRACK[p][e]; bool same = true; for (int k = e - 37; k < e && same; k++) same = TRACK[p][k] == c0; if (same) break; }
                 if (e <= 40 || tries >= 300) e = (int)((fa * P.step - 35 + 12) / P.step);
                 float* x = M.xing[p][M.nxing[p]++]; x[0] = fa * P.step; x[1] = fb * P.step; x[2] = (float)(e * P.step - 12);
             }
@@ -552,7 +563,7 @@ static void marks_of(int line, float** first) {
 }
 static void nsl_marks() {
     if (NMARK_GEN == LINE_GEN) return;
-    NMARK_GEN = LINE_GEN; float* first[CTA_MAX_PATHS] = {};
+    NMARK_GEN = LINE_GEN; float* first[CTA_MAX_PATHS] = {}; for (int p = 0; p < CTA_NPATHS && p < CTA_MAX_PATHS; p++) tracks_of(p);
     for (int w = LINE_MAIN; w < LINE_COUNT; w++) if (line_timetabled(w)) marks_of(w, first);
     for (float* d : first) if (d) el_free(d);
 }
@@ -831,10 +842,10 @@ static void step_path(Cta& c, int i, double dt) {
     const double stopIn = t.v * t.v / (2 * BRAKE);     // the least I can stop in
     auto holdAt = [&](double dist) {
         int kc = k0 + (int)(dist / P.step); if (kc > P.n - 1) kc = P.n - 1;
-        const int c0 = track_col(P.pt[k0]);
+        const signed char* on = NMARK_GEN == LINE_GEN ? TRACK[t.line - 1] : nullptr; const int c0 = on ? on[k0] : -1;
         if (c0 >= 0)
             for (int k = k0 + 1; k <= kc; k++)
-                if (track_col(P.pt[k]) != c0) { double h = (k - k0) * P.step - 12.0; return h < stopIn - 3.0 ? dist - 35 : m_min(h, dist - 35); }
+                if (on[k] != c0) { double h = (k - k0) * P.step - 12.0; return h < stopIn - 3.0 ? dist - 35 : m_min(h, dist - 35); }
         return dist - 35;
     };
     for (int j = 0; j < CTA_MAX_TRAINS; j++) {
@@ -1242,7 +1253,7 @@ int cta_car_route(const Cta& c, int train, int car, double& s, int& dir) {
     const CtaPath& P = CTA_PATHS[t.line - 1];
     double f = (t.s - mid) / P.step; if (f < 0) f = 0; if (f > P.n - 2.001) f = P.n - 2.001;
     int i = (int)f; const CtaPathPt& a = P.pt[i]; const CtaPathPt& b = P.pt[i + 1];
-    if (track_col(a) < 0 || track_col(a) > 1 || b.col != a.col) return -1;
+    if (a.col < 0 || (a.col > 1 && a.col < 5) || b.col != a.col) return -1;
     s = a.s + (b.s - a.s) * (f - i); dir = b.s >= a.s ? 1 : -1;
     return track_line(a);
 }

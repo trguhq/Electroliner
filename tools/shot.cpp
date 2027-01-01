@@ -2905,13 +2905,14 @@ int main(int argc, char** argv) {
         static V3 nb[60000], sb[60000]; int nn = 0;
         for (double q = 0; q < L && q < 59990 && nn < 60000; q += 1.0, nn++) { Frame f = route_frame(rd, q); nb[nn] = f.p; Frame a; sb[nn] = route_alt_frame(rd, q, a) ? a.p : f.p + f.r * route_southbound(rd, q); }
         printf("the line by Wells and Van Buren Streets: s %.1f to %.1f\n", rd.altS0, rd.altS1);
-        /* as src/cta.cpp marks them for the North Shore's trains (measured for the line in use): each course's stretches on the two tracks, its crossings, and the junctions on each track */
+        /* as src/cta.cpp marks them for the North Shore's trains (on the line in use, or the main line where none run on that): each course's stretches on the two tracks, its crossings, and the junctions on each track */
+        const int WAY = line_timetabled(LINE) ? LINE : LINE_MAIN;
         for (int pi = 0; pi < CTA_NPATHS; pi++) { const CtaPath& P = CTA_PATHS[pi]; int run = -9, k0 = 0; double s0 = 0, sv = 0, sp = 0; bool any = false;
-            for (int k = 0; k <= P.n; k++) { const int m = k < P.n ? cta_mark(LINE, pi, k, &sv) : -9;
+            for (int k = 0; k <= P.n; k++) { const int m = k < P.n ? cta_mark(WAY, pi, k, &sv) : -9;
                 if (m != run) { if (run >= 0) { if (!any) printf("%s, as marked for the North Shore's trains:\n", P.name); any = true; printf("   %s the %s track: course %6.0f to %6.0f m, line s %7.0f to %7.0f\n", run < 2 ? "on" : "in the way of", run & 1 ? "southbound" : "northbound", k0 * (double)P.step, (k - 1) * (double)P.step, s0, sp); } run = m; k0 = k; s0 = sv; }
                 sp = sv; }
-            const float (*x)[3]; const int nx = cta_crossings(LINE, pi, &x); for (int q = 0; q < nx; q++) printf("   a crossing: course %.0f to %.0f m; its trains wait at %.0f m\n", x[q][0], x[q][1], x[q][2]); }
-        for (int K = 0; K < 2; K++) { const float (*z)[2]; const int nz = cta_junctions(LINE, K, &z); printf("junctions on the %s track:", K ? "southbound" : "northbound"); for (int q = 0; q < nz; q++) printf("  %.0f-%.0f", z[q][0], z[q][1]); printf("\n"); }
+            const float (*x)[3]; const int nx = cta_crossings(WAY, pi, &x); for (int q = 0; q < nx; q++) printf("   a crossing: course %.0f to %.0f m; its trains wait at %.0f m\n", x[q][0], x[q][1], x[q][2]); }
+        for (int K = 0; K < 2; K++) { const float (*z)[2]; const int nz = cta_junctions(WAY, K, &z); printf("junctions on the %s track:", K ? "southbound" : "northbound"); for (int q = 0; q < nz; q++) printf("  %.0f-%.0f", z[q][0], z[q][1]); printf("\n"); }
         if (getenv("TRACKMEET")[0] == '2') return 0;
         for (int pi = 0; pi < CTA_NPATHS; pi++) {
             const CtaPath& P = CTA_PATHS[pi]; printf("%s (%d points, turn %.0f, fork %.0f, crossovers %.0f-%.0f %.0f-%.0f):\n", P.name, P.n, P.turn, P.fork, P.xo[0], P.xo[1], P.xo[2], P.xo[3]);
