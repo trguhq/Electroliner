@@ -1135,8 +1135,8 @@ static void streets_join(Traffic& t, const World& w, Vec<Street>& out) {
                 if (len >= 40) {
                     const int me = P.n; P.push(StreetPiece{q + a * 3, b - a + 1, p.kind, p.density, c0, oc - c0, at, len, who, {-1, -1}, false});
                     for (int k = a; k < b; k++) lay(q[k * 3], q[k * 3 + 1], q[k * 3 + 3], q[k * 3 + 4], me);
-                    for (int e = 0; e < 2; e++) {               // where it goes on as a street of this line's: with the nearer end of that
-                        const int k = e ? b + 1 : a - 1; if (k < 0 || k >= p.n || on[k] < 0) continue;
+                    for (int e = 0; e < 2; e++) {               // where it goes on as a street of this line's: with the nearer end of that (two of one list that meet end on their own, as they do on their line)
+                        const int k = e ? b + 1 : a - 1; if (k < 0 || k >= p.n || on[k] < 0 || P[on[k]].of == who) continue;
                         const StreetPiece& o = P[on[k]]; const float* v = q + (e ? b : a) * 3; double d[2]; for (int f = 0; f < 2; f++) { const float* g = o.q + (f ? o.n - 1 : 0) * 3; d[f] = m_sqrt((g[0] - v[0]) * (g[0] - v[0]) + (g[1] - v[1]) * (g[1] - v[1])); }
                         const int f = d[1] < d[0]; if (d[f] > 35 || o.link[f] >= 0) continue;
                         P[me].link[e] = on[k] * 2 + f; P[on[k]].link[f] = me * 2 + e;

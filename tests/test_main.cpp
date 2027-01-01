@@ -771,11 +771,14 @@ static void test_lit_seen() {
 // its place beside the moving train, round curves too, above the ground and within its reach. While it is flown the train keeps its lever and answers to none of its own keys; afterwards it is driven from there, and the view is one
 // more in the camera key's round. Begun again it is where it was left.
 // The free camera has traffic where it can fly to: on the streets of the city about another line and on the far city's own main streets, none where no street is drawn, none that jumps where one list of streets runs on into
-// another; and a train's streets are what they were when it is put away (the owner, 31 December 2026: "theres no car traffic in free caemra mode out along the new part")
-static void test_traffic_beyond() {
-    sim_init(); Sim& s = sim_get(); const RouteData& rd = *s.world.route; const SceneData& sc = *s.world.scene; const bool built = WORLD_NO_BUILD; WORLD_NO_BUILD = true; const int before = traffic_count(*s.traffic);
-    static const double AT[][2] = {{-3000, 6200}, {-900, 6000}, {-300, 7000}, {700, 11000}}; static V3 was[400000]; static bool had[400000]; double st[18];
-    for (const auto& at : AT) {
+// another; and a train's streets are what they were when it is put away (the owner, 31 December 2026: "theres no car traffic in free caemra mode out along the new part"). The same from every line over the others' country: Evanston
+// and the city along the Ravenswood from the main line, Skokie from Evanston's.
+static void test_traffic_beyond(int line) {
+    static const double PLACES[][3] = {{0, -3000, 6200}, {0, -900, 6000}, {0, -300, 7000}, {0, 700, 11000}, {0, -900, -3100}, {0, -1300, -5200}, {1, -6300, -1500}, {1, -3000, 6200}, {2, 0, -300}}; static V3 was[400000]; static bool had[400000]; double st[18];
+    sim_line(line); sim_init(); Sim& s = sim_get(); const RouteData& rd = *s.world.route; const SceneData& sc = *s.world.scene; const bool built = WORLD_NO_BUILD; WORLD_NO_BUILD = true; const int before = traffic_count(*s.traffic);
+    for (const auto& place : PLACES) {
+        if (place[0] != line) continue;
+        const double* at = place + 1;
         double ss, lat; route_locate(rd, at[0], at[1], ss, lat); sim_free_camera(ss, 1950, 157, 16 * 3600, 1); s.freeEye = V3{at[0], 210, at[1]}; const Traffic& t = *s.traffic; const int n = traffic_count(t); CHECK(n < 400000 && traffic_beyond(t), "%d places for vehicles", n);
         traffic_about(*s.traffic, s.freeEye); int out = 0, lost = 0, jumps = 0; for (int i = 0; i < n; i++) had[i] = false;
         for (int f = 0; f < 300; f++) {
@@ -791,10 +794,10 @@ static void test_traffic_beyond() {
                 lost += d2 > 100;
             }
         }
-        CHECK(out > 40 && !lost && !jumps, "about (%.0f, %.0f) the free camera has %d vehicles within 900 m, %d of them on no street, %d that jump", at[0], at[1], out, lost, jumps);
+        CHECK(out > 40 && !lost && !jumps, "line %d: about (%.0f, %.0f) the free camera has %d vehicles within 900 m, %d of them on no street, %d that jump", line, at[0], at[1], out, lost, jumps);
     }
     sim_free_camera_off(); CHECK(!traffic_beyond(*s.traffic) && traffic_count(*s.traffic) == before, "with the free camera put away there are %d places for vehicles, %d before it", traffic_count(*s.traffic), before);
-    WORLD_NO_BUILD = built;
+    WORLD_NO_BUILD = built; sim_line(LINE_MAIN);
 }
 // The land out to the lake, the lake's edge of 1950 and the two miles of land in the west (src/shore_land.h): places known to have been land then, or water; no house of any line in the lake; the land level with the line's own ground
 // where the two meet, and the lake at its foot; its western end a little under the plain that begins there; what it takes to draw and to make, at six places and two qualities; and all of it let go again
@@ -855,6 +858,40 @@ static void test_one_ground() {
     for (int a = 0; a < 3; a++) for (int b = a + 1; b < 3; b++) {
         int n = 0, off = 0; double most = 0; for (int i = 0; i < NX * NZ; i++) { if (by[i] || !(has(*G[a], -5491 + i % NX * 25, -8994 + i / NX * 25) || has(*G[b], -5491 + i % NX * 25, -8994 + i / NX * 25)) || !(own[a][i] || own[b][i])) continue; n++; const double d = fabs(h[a][i] - h[b][i]); off += d > 0.1; most = most > d ? most : d; }
         CHECK(n > 40000 && off * 100 < n, "the ground of lines %d and %d: %d of %d places more than 0.1 m apart, the most %.1f m", a, b, off, n, most); printf("the ground of lines %d and %d: %d of %d places more than 0.1 m apart\n", a, b, off, n);
+    }
+}
+// The world is one, whichever line is driven (src/far_city.h, FAR_OTHER; src/line.cpp, other_city; tools/line_views.py): every house, street and tree of each line's own scene stands in the world of the others as well, as far out as
+// its rows were taken for them, and none of them twice. (Beside a line's own track its own scene says what stands there: 840 m to either side of the main line's, 520 m in the city, 650 m of another's.) (The owner, 1 January 2027: "the different lines should share all the terrain together not multiple copies"; "i mean everything about it should be shared right?")
+static void test_one_country() {
+    extern const SceneData scene_evanston, scene_ravenswood; const SceneData* SC[LINE_COUNT] = {&scene_howard_dempster, &scene_evanston, &scene_ravenswood}; static const char* const WHAT[3] = {"houses", "streets", "trees"};
+    struct At { float x, z; int of, next; }; const int SIZE = 1 << 18; static Vec<At> A; static Vec<int> head; for (int i = head.n; i < SIZE; i++) head.push(-1);
+    auto middle = [](const SceneData& s, int k, int i, double& x, double& z) {      // of a house (0), a street (1), a tree (2)
+        x = z = 0; if (k == 2) { x = s.trees[i].x; z = s.trees[i].z; return; }
+        const int n = k ? s.roads[i].n : s.blds[i].n; const float* q = k ? s.rpts + s.roads[i].first * 2 : s.bpts + s.blds[i].first * 2; for (int p = 0; p < n; p++) { x += q[p * 2] / n; z += q[p * 2 + 1] / n; }
+    };
+    auto rows = [](const SceneData& s, int k) { return (k == 0 ? s.bldSec : k == 1 ? s.roadSec : s.treeSec)[s.nsec]; }; auto slot = [](int i, int j) { return (i * 73856093 ^ j * 19349663) & (SIZE - 1); };
+    for (int line = LINE_COUNT - 1; line >= LINE_MAIN; line--) {
+        sim_line(line); sim_init(); const RouteData& rd = line_route(); const SceneData& here = line_scene();
+        for (int k = 0; k < 3; k++) {
+            A.n = 0; for (int i = 0; i < SIZE; i++) head[i] = -1;
+            auto put = [&](const SceneData& s, int i, int of) { double x, z; middle(s, k, i, x, z); const float fx = (float)x, fz = (float)z; int& h = head[slot((int)floorf(fx), (int)floorf(fz))]; A.push(At{fx, fz, of, h}); h = A.n - 1; };
+            auto count = [&](double x, double z, int but) { int n = 0; for (int i = -1; i < 2; i++) for (int j = -1; j < 2; j++) { const int ci = (int)floor(x) + i, cj = (int)floor(z) + j; for (int a = head[slot(ci, cj)]; a >= 0; a = A[a].next) n += A[a].of != but && (int)floor(A[a].x) == ci && (int)floor(A[a].z) == cj && fabs(A[a].x - x) < 0.3 && fabs(A[a].z - z) < 0.3; } return n; };
+            for (int i = 0; i < rows(here, k); i++) put(here, i, 0);
+            for (int a = 0; a < NFAR_CITY; a++) if (const FarCity* F = FAR_CITY[a]) if (F->scene) for (int c = 0; c < F->ncells; c++) { const FarCell& C = F->cells[c]; const int n = k == 0 ? C.nb[0] + C.nb[1] + C.nb[2] + C.nb[3] : k == 1 ? C.nroad : C.ntree, first = k == 0 ? C.bld : k == 1 ? C.road : C.tree; for (int i = first; i < first + n; i++) put(*F->scene, (k == 0 ? F->bix : k == 1 ? F->rix : F->tix)[i], a); }
+            int twice = 0; for (int a = 0; a < A.n; a++) twice += count(A[a].x, A[a].z, A[a].of) > 0;
+            for (int o = 0; o < LINE_COUNT; o++) if (o != line) {
+                int n = 0, lost = 0; double x, z, s, lat;
+                for (int i = 0; i < rows(*SC[o], k); i++) {
+                    if (k == 1 && (SC[o]->roads[i].kind == 4 || (SC[o]->roads[i].flags & 6))) continue;      // (no street: a channel; one that the track lies in or that runs in a tunnel)
+                    middle(*SC[o], k, i, x, z); if (track_off(line_track(o ? LINE_MAIN : line), x, z, s) < (o ? z > 53 ? 520 : 840 : 650)) continue;
+                    route_locate(rd, x, z, s, lat); const V3 p = route_frame(rd, m_clamp(s, 0, route_length(rd))).p; if (hypot(x - p.x, z - p.z) > 11500) continue;
+                    n++; lost += !count(x, z, -1);
+                }
+                // (one in a hundred or two is there as another scene or a table of the far city has it: a street cut in other lengths, a house in another outline)
+                CHECK(n > 900 && lost * (k == 1 ? 50 : 200) < n, "from line %d, of %d %s of line %d's own scene %d are not there", line, n, WHAT[k], o, lost); printf("from line %d: %d %s of line %d's, %d of them not there\n", line, n, WHAT[k], o, lost);
+            }
+            CHECK(!twice, "from line %d, %d %s stand in two scenes at one place", line, twice, WHAT[k]);
+        }
     }
 }
 static void test_flying() {
@@ -1375,19 +1412,24 @@ static void test_clear_of_tracks() {
 // nearest to it lies miles from there. (The owner, 31 December 2026, coming back from Riverview: "the new land/buildings didnt draw until i was over top of it")
 static void test_camera_from_afar() {
     if (!far_cells()) return;
-    Sim& s = sim_get(); const RouteData& rd = *s.world.route; const V3 from = {-1495, 330, 8650}, to = {2130, 330, 12039}; const V3 way = to - from; const double L = length(way), pace = 480; const V3 u = way * (1 / L);
-    double at, lat; route_locate(rd, 1681, 8865, at, lat); sim_free_camera(at, 1950, 157, 10 * 3600, 1); CHECK(s.freeCam && s.world.roam, "the free camera is not out");
-    int late = 0, looked = 0, held = 0; const double size = TILE_CELLS * rd.gstep;
-    for (double d = 0; d <= L; d += pace / 60) {      // (as fast as it goes, sixty pictures a second)
-        s.freeEye = from + u * d; s.freeVel = V3{0, 0, 0}; s.freeFwd = u; s.lookYaw = 0; sim_step(1 / 60.0); const V3 e = s.freeEye;
-        for (int i = 0; i < s.world.nfar; i++) {
-            const FarCell& C = *far_ref(i).cell; const V3 q = {rd.gx0 + (C.ti + 0.5) * size - e.x, 0, rd.gz0 + (C.tj + 0.5) * size - e.z}; if (length(q) > 2500 || dot(q, u) < 0) continue;
-            looked++; late += !s.world.far[i].loaded || !s.world.tiles[C.tj * s.world.ntx + C.ti].loaded;
+    Sim& s = sim_get(); const RouteData& rd = *s.world.route; const double size = TILE_CELLS * rd.gstep, pace = 480;
+    static const struct { const char* what; double x0, z0, x1, z1, lineX, lineZ; } FLIGHTS[] = {{"from Riverview to the bends", -1495, 8650, 2130, 12039, 1681, 8865}, {"from Skokie to Evanston", -5900, -900, -900, -3100, -5900, -900}};      // (and where on the line it was left from)
+    for (const auto& F : FLIGHTS) {
+        const V3 from = {F.x0, 330, F.z0}, way = V3{F.x1, 330, F.z1} - from; const double L = length(way); const V3 u = way * (1 / L);
+        double at, lat; route_locate(rd, F.lineX, F.lineZ, at, lat); sim_free_camera(at, 1950, 157, 10 * 3600, 1); CHECK(s.freeCam && s.world.roam, "the free camera is not out");
+        int late = 0, looked = 0, held = 0;
+        for (double d = 0; d <= L; d += pace / 60) {      // (as fast as it goes, sixty pictures a second)
+            s.freeEye = from + u * d; s.freeVel = V3{0, 0, 0}; s.freeFwd = u; s.lookYaw = 0; sim_step(1 / 60.0); const V3 e = s.freeEye;
+            for (int i = 0; i < s.world.nfar; i++) {
+                const FarCell& C = *far_ref(i).cell; const V3 q = {rd.gx0 + (C.ti + 0.5) * size - e.x, 0, rd.gz0 + (C.tj + 0.5) * size - e.z}; if (length(q) > 2500 || dot(q, u) < 0) continue;
+                looked++; late += !(s.world.far[i].loaded || far_bare(C)) || !s.world.tiles[C.tj * s.world.ntx + C.ti].loaded;
+            }
         }
+        for (int i = 0; i < s.world.nfar; i++) held += s.world.far[i].loaded;
+        printf("  the free camera %s: %d of %d tiles within 2.5 km ahead not there in time, %d held at the end\n", F.what, late, looked, held); CHECK(looked > 1000 && late == 0, "%s: %d of %d tiles late", F.what, late, looked);
+        sim_free_camera_off();
     }
-    for (int i = 0; i < s.world.nfar; i++) held += s.world.far[i].loaded;
-    printf("  the free camera from afar: %d of %d tiles within 2.5 km ahead not there in time, %d held at the end\n", late, looked, held); CHECK(looked > 1000 && late == 0, "%d of %d tiles of the city beyond the bends late", late, looked);
-    sim_free_camera_off(); sim_configure(0, 3, 1950, 157, 10 * 3600, 1);
+    sim_configure(0, 3, 1950, 157, 10 * 3600, 1);
 }
 // A landmark's moving parts (skyline.h): nothing jumps from one tenth of a second to the next, nothing moves out of season or in the night, and none asks for a mesh it has not or for more room than there is.
 // And a landmark whose near form begins nearer than the others' (skyline_nearer) has none made for a train on the line, at the highest quality either.
@@ -1798,7 +1840,8 @@ int main(int argc, char** argv) {
     if (argc > 1 && argv[1][0] == 'c') { sim_init(); test_controls(); test_handles_in_hand(); printf("%d checks, %d failed (controls)\n", checks, fails); return fails ? 1 : 0; }      // `test controls`: the train's two handles only, in a few seconds
     if (argc > 1 && argv[1][0] == 'd') { sim_init(); test_light(); printf("%d checks, %d failed (the light and the sky)\n", checks, fails); return fails ? 1 : 0; }      // `test dusk`
     if (argc > 1 && argv[1][0] == 't') { for (int line = LINE_COUNT - 1; line >= LINE_MAIN; line--) { sim_line(line); sim_init(); check_planted(line); } printf("%d checks, %d failed (trees)\n", checks, fails); return fails ? 1 : 0; }      // `test trees`: no tree in a landmark
-    if (argc > 1 && argv[1][0] == 'o') { test_one_ground(); printf("%d checks, %d failed (one ground)\n", checks, fails); return fails ? 1 : 0; }      // `test one`: the ground is one for all lines
+    if (argc > 1 && argv[1][0] == 'o') { test_one_ground(); test_one_country(); printf("%d checks, %d failed (one ground)\n", checks, fails); return fails ? 1 : 0; }      // `test one`: the ground and all that stands on it are one for all lines
+    if (argc > 1 && argv[1][0] == 'b') { for (int line = LINE_COUNT - 1; line >= LINE_MAIN; line--) test_traffic_beyond(line); sim_init(); test_camera_from_afar(); printf("%d checks, %d failed (beyond the line)\n", checks, fails); return fails ? 1 : 0; }      // `test beyond`: the free camera over the other lines' country
     if (argc > 1 && argv[1][0] == 'w') { test_shore(); printf("%d checks, %d failed (the shore)\n", checks, fails); return fails ? 1 : 0; }      // `test water`: the land out to the lake, and its edge
     if (argc > 1 && argv[1][0] == 'l') { sim_init(); test_clear_of_tracks(); printf("%d checks, %d failed (landmarks and tracks)\n", checks, fails); return fails ? 1 : 0; }      // `test l`
     if (argc > 1 && argv[1][0] == 'e') { for (int line = LINE_COUNT - 1; line >= LINE_MAIN; line--) { sim_line(line); sim_init(); check_track_ends(line); check_houses_off_track(line); check_lots(line); check_planted(line); if (line == LINE_MAIN) { check_rail_beds(); check_over_rails(); } } printf("%d checks, %d failed (the ends of the tracks)\n", checks, fails); return fails ? 1 : 0; }      // `test ends`
@@ -1810,7 +1853,7 @@ int main(int argc, char** argv) {
     }
     const int half = argc > 2 && argv[1][0] == 'h' ? atoi(argv[2]) : 0;      // `test half 1` and `test half 2`: the full run in two, to be run side by side
     if (argc > 1 && !half) {
-        test_route(); test_fences(); test_standing(); test_by_pieces(); test_culverts(); test_under_the_viaduct(); test_only_what_is_seen(); test_flying(); test_traffic_beyond(); test_shore(); test_one_ground(); test_restrictions_shown(); test_dynamics(); test_articulation(); test_crossing_signals(); test_signals_behind_train(); test_roosevelt_turn(); test_change_ends(); test_controls(); test_handles_in_hand(); test_field_shunts(); test_far_landmarks(); test_snow(); test_smoke(); test_kit(); test_moving_parts(); test_camera_from_afar(); test_clear_of_tracks(); test_last_signal(); test_gauge_hud(); test_reservoir(); test_sound(); test_lit_seen(); test_branches(); test_short_run(); test_cta_loop(); test_light(); test_out_of_the_way();
+        test_route(); test_fences(); test_standing(); test_by_pieces(); test_culverts(); test_under_the_viaduct(); test_only_what_is_seen(); test_flying(); for (int line = LINE_COUNT - 1; line >= LINE_MAIN; line--) test_traffic_beyond(line); test_shore(); test_one_ground(); test_one_country(); test_restrictions_shown(); test_dynamics(); test_articulation(); test_crossing_signals(); test_signals_behind_train(); test_roosevelt_turn(); test_change_ends(); test_controls(); test_handles_in_hand(); test_field_shunts(); test_far_landmarks(); test_snow(); test_smoke(); test_kit(); test_moving_parts(); test_camera_from_afar(); test_clear_of_tracks(); test_last_signal(); test_gauge_hud(); test_reservoir(); test_sound(); test_lit_seen(); test_branches(); test_short_run(); test_cta_loop(); test_light(); test_out_of_the_way();
         printf("%d checks, %d failed (quick)\n", checks, fails);
         return fails ? 1 : 0;
     }
