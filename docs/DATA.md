@@ -16396,7 +16396,7 @@ the farms' and the navy camps' were never asked about them.
 
 Beyond the wide ground (1,250 m from the track) the country was one flat disc, 10 to 50 m under the land north of Howard Street, and the lake began at a rough line. The owner: "i want to finish the land expansion but only to the
 shore, to accurate 1950 locations ... take it all the way down to chicago and stitch it in with the one beach resort and other completed land down there. ok? try to do it efficiently." There is real land now from our ground to
-Lake Michigan, from North Avenue in Chicago, where the finished lakefront begins, to three miles past the terminal in Milwaukee, so that its bay closes: 257 km2. It is bare, in plain colours: no street, house or tree of its own.
+Lake Michigan, from North Avenue in Chicago, where the finished lakefront begins, to three miles past the terminal in Milwaukee, so that its bay closes: 257 km2 (and south of the river since 0.3.57, below). It is bare, in plain colours: no street, house or tree of its own.
 
 ### The shore of June 1950 (`data/shore_1950.json`, 189 km in one line, and a lagoon)
 - **Traced** from ten of the U.S. Geological Survey's sheets at 1:24,000 of 1953 to 1960 (public domain): the lake by its tint, each sheet laid out by its own corners.
@@ -16451,6 +16451,19 @@ Made by the same tool, in the same table, from the same heights, and drawn in th
 Found with it, older: from the Ravenswood's line two strips of grass green lay beyond Kimball in the plain's olive, the outermost tiles of its ground, past the net that says what the ground is made of: the plain's colour goes on there
 now where that net's rim has it (`far_cover`).
 
+### South of the river: the harbor, Northerly Island, Burnham Park (0.3.57)
+The owner, over a picture of the Adler Planetarium in the open lake: "what's that out in the lake?" South of the river's mouth the real land stopped 1,500 m from the track, and the great plain's sheet lay in the lake in three flat slabs where Northerly
+Island was. The land and its shore of June 1950 go on there now to 58th Street, where the main line's own ground ends (the same tool, table and drawing):
+- **The shore** (`shore_south` in `data/shore_1950.json`, 29 km with the harbors): off the U.S. Geological Survey's sheets Chicago Loop and Jackson Park of 1953, by the lake's tint, by hand north of Congress Street, where names and depth lines lie over it; moved by 8 m to fit
+  the Cook County photograph of 29 November 1938, on which it then lies within about 10 m. Two things are newer than that photograph and taken as done by June 1950 [ASSUMED]: the eastern third of Northerly Island, filled for Meigs Field, which opened in December
+  1948, and the corner south of the river's mouth.
+- **Walls and stone**, not sand, but for three places (`beaches_south`): the 12th Street Beach behind the planetarium, 31st Street, and the sand that the sheet has by 47th Street.
+- **Breakwaters**: the inner one from the lock on, the wall from the Naval Armory to it, the southerly one off the Shedd Aquarium, and the southern half of the outer one.
+- **Later waters** of today's map are out of the scene (`tools/ways_not_in_1950.py`): the lagoon dug in Northerly Island in 2015 and the harbor of 2012 at 31st Street.
+- **Green ground** (`data/grantpark.json`): the point about the planetarium with the causeway's southern side, the island's southern half about the runway, and Burnham Park between the Illinois Central and the lake, both lawn with few trees [ASSUMED]; until then the city's gray. The runway, the causeway's drive and the field's
+  buildings are not drawn.
+- Towards its last row the land goes over into the plain in 1,100 m, as in the north and the west; the lake's rough edge beyond (`SHORE_ROUGH`) follows the same sheet to 79th Street.
+
 ### One ground for all lines (0.3.57)
 The owner: "is the new ground merged with the evanston ground? there's supposed to be only one copy of any terrain right?", and, told that it was not: "i mean everything about it should be shared right?" ... "what about the new ravenswood line..." ...
 "this duplication of terrain is the bigger problem". Until then each line's file held its own net of heights, and where two lines run near each other both had them, made at different times from different surveys; the land out to the lake
@@ -16489,3 +16502,62 @@ was nothing beyond Howard Street to the west: no Skokie, no Channel, no farm.
 - **Left**: along the seam by Calvary and South Boulevard some 40 houses and garages, and nine flats by Main Street, are in one scene and not in the other (each line shows its own scene's); seven streets by Irving Park Road, 650 m north of the Ravenswood's track, have a gap of 50 to 120 m from that line; south of Howard Street there is no land table, so the Channel has
   no water between z 1,575 and the Ravenswood's ground, and the plain begins there with an edge; the crops standing in rows are drawn beside the line in use only. And the line in use has its own houses only some 3 km along its track from the place nearest to the free camera, as ever. Evanston's Main Street (z -1,585) is in no scene, though the map's extract has it (`build/evanston/tiles/roads_1_1.json`): on its own line too the streets end on both sides of it.
 - **ASSUMED**: nothing new.
+
+## Chase Yard, Milwaukee: the railroad by the river, its yard and its engine terminal (1 January 2027)
+
+South of Milwaukee, at 90.45 to 90.65 mi, a street of today, West Rosedale Avenue, wandered past the roundhouse under our line. The owner: "you can make that wonky street a train track with yard for the roundhouse". It is the
+Chicago & North Western's Chase Yard now, as the county's air photograph of 1951 has it (`data/chase_yard_1950.json`: 75 tracks, 17.3 km; 102 cuts of cars in all the yards instead of 75).
+
+### What the photograph shows, and what was laid
+- **The running line**, two tracks 4 m apart on a bank along the south side of the Kinnickinnic: under our line, over Chase Avenue, then north on the bank east of the river. Laid from the New Line (x -20640), over South 6th Street,
+  under our bridge at 90.63 mi, over Chase Avenue, Lincoln Avenue, Becher Street, the river and South Kinnickinnic Avenue to the Milwaukee Road's west track: 2,489 and 2,478 m.
+- **The yard**: one lead off the south track, over Chase Avenue on a bridge of its own, and 22 tracks (210 to 636 m, 8.5 km) in the order of the photograph: a west ladder with eleven tracks off it and beside it, an east fan of six, and a
+  south-west ladder with three. 108 to 198 cars stand on them and in the engine terminal, about half of what the photograph shows, on the tracks it shows them on.
+- **The engine terminal**: four tracks past the coaling tower (no. 2036 of `data/south_milwaukee_1951.json`) and a stub to it; the turntable at (-20195.8, -108121.9), its pit 28.5 m wide, the bridge 27.2 m long as the roundhouse's model
+  has it; 35 tracks from the pit to the stalls' doors, 6.04 degrees apart as the model's doors are, and nine in the open; and a track round the west side of the house to the New Line.
+- **Heights of the rails**: 188.5 m west of our bridge, 188.3 under it (ours 196.1), 185.2 over Chase Avenue, 184.0 to 183.65 beyond, 184.5 over the river. The yard 185.2 at its throat and 186.4 at its south-west ends, 560 m on. The
+  turntable 188.67, its tracks falling to the throat at 0.9 in 100.
+
+### Under our bridge
+The bridge at 90.63 mi was laid over the street of today and lies 26 m south of where the two tracks passed in 1951. It stays: the tracks are bent to its opening, by 26 m at our line, 20 m at x -20180, 8 m at x -20100 and nothing from x -20025
+on. With the street gone the bridge would have taken another form, that of one over a railroad: `KEPT_BRIDGES` (`src/world.cpp`) keeps it the street's walls, bents and girders. The next laying of the route would have lost it altogether, for
+it is found from the streets that meet the line: `RAILROAD_IN_1950` in `tools/ways_not_in_1950.py` names the street that lies in a railroad's place.
+
+### The ground (`src/world.cpp`, flag 268435456, `BED_GRADED`; "bed" in the yard's file)
+- The wide ground's points lie 25 m apart: between the last on the yard's floor and the first on the land it ran up over the outer tracks. So the squares about such tracks are laid in pieces of 2.5 m, as they are about a cutting
+  (`RAIL_DUG`), cut or filled: 0.60 m under the rails for 5 m to either side, 8.7 m where the land is higher, then up to it in an even S, six metres out for each one up; where it is lower, a bank of 1 in 1.5. Between two tracks up to 24 m
+  apart the floor goes on from the one to the other, with no hollow (less and less of that to 35 m).
+- Nearer our own line than 25 m nothing of it holds, all of it from 31 m on. The streets and the ground's table do not know of it. Under the detailed strip along our line the wide ground lies 1.6 m lower within 45 m of such a track (as
+  ever from 75 m on): the two nets cut its banks up differently, and the one came through the other in brown shards.
+- By the river the bank goes on down under the water. For its light the river's bed, which the model has very deep close behind the bank, counts as a shelf a little under the surface.
+- These tracks' beds go over into the ground's own colours, without an edge: the two ends of each length are asked for what lies beside them, the mottle of the ballast is by the place and not by the length of track, and a cinder
+  track goes over to the ballast of the one it leaves in 60 m instead of 30.
+- **The turntable's pit** (`src/turntables.h`, from the yard's file; `build_turn_pits`): a hole in the pieces, an apron over its edge, a concrete ring, the rail the bridge's ends run on, the pivot, the girders under the model's deck.
+- **Measured** on the ground as it is drawn, each 1.5 m of the new tracks within 1.5 m of their middle: it lies 0.60 m under the rails in the yard and nowhere nearer than 0.29 m. The roundhouse's walls stand 2.86 m and more from the
+  middle of the engine tracks, 1.76 m from the stub along its south end, where no car stands. The busiest square of 400 m takes 7 ms to make in the render tool, others 1 to 5.
+
+### The tools
+`tools/freight_tracks.py` has new words for a place's file: heights given along a track or by a slope across the whole yard ("planes" along "axes"), "railroad" for another railroad's running track, "bed", "edge" (an end cut off at a wall or
+a pit), "turntable", and "last": true, which puts a place at the very end of the lists, so that no other track changes its number and no other cars change. `tools/freight_design.py` lays out a track from the place's axes or along another one.
+
+### The street
+West Rosedale Avenue from South 6th Street to Chase Avenue (ways 18991525, 683587809) and South 5th Court across the yard (18996960) are left out (`tools/ways_not_in_1950.py`). West of South 6th Street nothing went on from them. The
+yard's outline keeps today's trees, undated buildings and car lots off it.
+
+### ESTIMATED and ASSUMED
+- ESTIMATED: every course, by eye on the enlarged photograph: about half a metre across, switches to 15 m, dead ends to 10 m. The body's tracks lie 3.7 to 3.8 m apart, where the photograph has 3.3 to 4.2. Of the tracks in the long shadows of
+  standing cars three are seen in part only (body_5, body_7, body_8b) and one doubtfully (west_0). North of z -109160 the photograph's sheets lie 4 m apart, and the course is on the crest that is left of the old bank.
+- ASSUMED: the bend to our bridge; where the two tracks end in the north (in 1951 they ran on, 12 m west of the Milwaukee Road's); the swing bridge as plain girders; every height. The yard lay lower in 1958 (under 182.9 m, in a
+  hollow filled since); it is laid at half of that, so that its floor still joins the roundhouse's, whose model stands at 187.8 m. The track under the coaling tower is laid in two pieces, one to each side, as the model's tower is solid.
+- Left out: the spur to the power house, the ash and sand houses, the yard office, the sheds at the throat, a second lead and a crossover north-east of Chase Avenue, the signals.
+
+### What else changed
+Of the 78,486 points of the old list every one has its place, height and kind, but for one at Kenosha that is 1 cm lower (191.445 m before it is rounded, which falls to either side). The C&NW's freight trains run over the same points.
+Pictures from before and after of Howard Yard, Oakton Street, Northfield, Pettibone Yard, Nash, Racine and the cuttings at 40.5 and 43.1 mi are the same to the last pixel. The poles of our line next to the bridge at 90.63 mi stand a few metres
+on, clear of the new tracks, by the rule there was.
+
+### Noticed, and left
+- The rule for graded yards (`yard_grade`, flag 8388608) stands down everywhere today: its tracks lie spread over the whole line, and it gives up where they cover more than 6 km2.
+- The running lines at x -19,500 to -19,860 south of Chase Yard are the Milwaukee Road's, not the C&NW's.
+- At our bridges over other railroads (89.83 and 90.47 mi) the outside girders are left out over the tracks that pass below, as if those crossed on our level.
+- The Kinnickinnic north of Chase Avenue is drawn with gaps.
