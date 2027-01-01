@@ -345,6 +345,7 @@ window.ElWords = {
   "rate.frames": "{n} billeder i sekundet, det længste {ms} ms",
   "rate.work": "side {page} ms, grafik {card} ms",
   "rate.work_page": "side {page} ms, grafik ikke oplyst",
-  "rate.drawn": "{n} tegnekald, {m} mio. trekanter, {size}"
+  "rate.drawn": "{n} tegnekald, {m} mio. trekanter, {size}",
+  "rate.memory": "hukommelse {size}: program {program}, grafik {card}"
  }
 };

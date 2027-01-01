@@ -345,6 +345,7 @@ window.ElWords = {
   "rate.frames": "{n} καρέ το δευτερόλεπτο, το πιο αργό {ms} ms",
   "rate.work": "σελίδα {page} ms, κάρτα γραφικών {card} ms",
   "rate.work_page": "σελίδα {page} ms, κάρτα γραφικών χωρίς στοιχεία",
-  "rate.drawn": "{n} σχεδιάσεις, {m} εκατ. τρίγωνα, {size}"
+  "rate.drawn": "{n} σχεδιάσεις, {m} εκατ. τρίγωνα, {size}",
+  "rate.memory": "μνήμη {size}: πρόγραμμα {program}, κάρτα γραφικών {card}"
  }
 };

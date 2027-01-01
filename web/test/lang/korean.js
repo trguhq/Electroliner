@@ -345,6 +345,7 @@ window.ElWords = {
   "rate.frames": "초당 {n}프레임, 최장 {ms} ms",
   "rate.work": "페이지 {page} ms, 그래픽 {card} ms",
   "rate.work_page": "페이지 {page} ms, 그래픽은 알 수 없음",
-  "rate.drawn": "그리기 {n}회, 삼각형 {m} M, {size}"
+  "rate.drawn": "그리기 {n}회, 삼각형 {m} M, {size}",
+  "rate.memory": "메모리 {size}: 프로그램 {program}, 그래픽 {card}"
  }
 };

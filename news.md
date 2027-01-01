@@ -1,9 +1,13 @@
+# January 1, 2027
+Happy New Year!
+
+* playable Ravenswood line service; Evanston and Ravenwood lines are unpolished; experimenting with limits of engine
+
 # December 31, 2026
 
 * screenshot
 * filled in additional areas visible in the distance
 * Riverside amusement park in distance
-* playable Ravenswood line service; Evanston and Ravenwood lines are unpolished; experimenting with limits of engine
   
 # December 30, 2026
 
