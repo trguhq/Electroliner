@@ -20,7 +20,9 @@ struct RouteData {
     int nstops; const RouteStop* stops;
     // the wide ground: heights on a square grid, decimetres above gbase
     // Each row holds only the columns near the line: row j has grown[j] values from column
-    // grow0[j], starting at grid[growoff[j]]. Outside them the row's end value carries on.
+    // grow0[j], starting at grid[growoff[j]] (none, perhaps, in another line's than the main
+    // one: what the main line holds is in no other's, tools/one_ground.py). Outside them the
+    // ground is another line's, if one holds it, and else the row's end value carries on.
     double gx0, gz0, gstep; int gnx, gnz; double gbase; const short* grid; const int* growoff; const short* grow0; const short* grown;
     // Other tracks beside ours, as lateral offsets (negative: to the left), three per
     // station, TRACK_ABSENT where there is none: the second track of the Skokie Valley
@@ -106,12 +108,15 @@ int far_ground_node(const RouteData& rd, double x, double z, int stored, bool ov
 extern const double FAR_EAST[3];      // x from, z from and to
 extern const double FAR_PARK[4];      // x and z from, x and z to: about Riverview Park that net's level holds for every line, whatever the line's own grid has there: the park brings its own ground, which stands 0.7 m over it (src/riverview.cpp)
 bool far_ground_own(double x, double z);      // a node whose level is that net's: it is the lake where it lies under the lake's surface as drawn, and land, a beach, from there up
-// one node of the wide grid (decimetres above gbase), clamped to what is stored
+// The ground is held once for all lines (tools/one_ground.py): the height at a corner that this line's own rows do not hold and another line's do, decimetres above this one's gbase (false: none holds it). src/line.cpp
+bool ground_elsewhere(const RouteData& rd, double x, double z, int& h);
+// one node of the wide grid (decimetres above gbase): this line's own, or another line's, or the nearest that is stored in the row
 inline int grid_at(const RouteData& rd, int i, int j) {
     const double x = rd.gx0 + i * rd.gstep, z = rd.gz0 + j * rd.gstep;
     j = j < 0 ? 0 : j > rd.gnz - 1 ? rd.gnz - 1 : j;
-    int k = i - rd.grow0[j]; const bool west = k < 0; k = west ? 0 : k > rd.grown[j] - 1 ? rd.grown[j] - 1 : k;
-    int h = rd.grid[rd.growoff[j] + k]; if (west || (x >= FAR_PARK[0] && z >= FAR_PARK[1] && x <= FAR_PARK[2] && z <= FAR_PARK[3])) h = far_ground_node(rd, x, z, h); else if (x >= FAR_EAST[0] && z >= FAR_EAST[1] && z <= FAR_EAST[2]) h = far_ground_node(rd, x, z, h, true);
+    int k = i - rd.grow0[j]; const bool west = k < 0, out = west || k > rd.grown[j] - 1; k = west ? 0 : out ? rd.grown[j] - 1 : k;
+    int h = rd.grid[rd.growoff[j] + k]; const bool park = x >= FAR_PARK[0] && z >= FAR_PARK[1] && x <= FAR_PARK[2] && z <= FAR_PARK[3];
+    if (out && !park && ground_elsewhere(rd, x, z, h)) {} else if (west || park) h = far_ground_node(rd, x, z, h); else if (x >= FAR_EAST[0] && z >= FAR_EAST[1] && z <= FAR_EAST[2]) h = far_ground_node(rd, x, z, h, true);
     if (x >= BANK_BOX[0] && z >= BANK_BOX[1] && x <= BANK_BOX[2] && z <= BANK_BOX[3]) return bank_node(rd, x, z, h);
     if (x >= SUBWAY_BOX[0] && z >= SUBWAY_BOX[1] && x <= SUBWAY_BOX[2] && z <= SUBWAY_BOX[3]) return subway_node(rd, x, z, h);
     if (x < SHORE50_BOX[0] || z < SHORE50_BOX[1] || x > SHORE50_BOX[2] || z > SHORE50_BOX[3]) return h;

@@ -9,7 +9,7 @@ import sys; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import landmarks, churches
 data = landmarks.load(ROOT)
 coslat = math.cos(math.radians(meta['lat0']))
-SHAPES = {'box': 0, 'octagon': 1, 'cylinder': 2, 'pyramid': 3, 'spire': 4, 'dome': 5, 'ballpark': 6, 'depot': 7, 'terminal': 8, 'gasholder': 9, 'watertower': 10, 'church': 11, 'model': 12, 'campus': 13, 'gastank': 14}      # ballpark: Wrigley Field, a model of its own (src/wrigley.cpp); depot: a North Shore Line station building (src/depot.cpp); model: a landmark modelled in its own right ("model" in its record, src/uptown.cpp)
+SHAPES = {'box': 0, 'octagon': 1, 'cylinder': 2, 'pyramid': 3, 'spire': 4, 'dome': 5, 'ballpark': 6, 'depot': 7, 'terminal': 8, 'gasholder': 9, 'watertower': 10, 'church': 11, 'model': 12, 'campus': 13, 'gastank': 18}      # ballpark: Wrigley Field, a model of its own (src/wrigley.cpp); depot: a North Shore Line station building (src/depot.cpp); model: a landmark modelled in its own right ("model" in its record, src/uptown.cpp)
 MODEL_KIND = {'aragon': 0, 'bank': 1, 'riviera': 2, 'dyche': 3, 'bahai': 4, 'calvary_gate': 5, 'calvary_station': 6, 'orrington': 7,
               'mart': 8, 'auditorium': 9, 'pittsfield': 10, 'carbide': 11, 'granada': 12, 'uptown_theatre': 13, 'edgewater': 14, 'nash': 15, 'oscar_mayer': 16, 'field_gardens': 17, 'bryn_mawr': 18, 'belle_shore': 19,
               'wrigley': 20, 'jewelers': 21, 'tribune': 22, 'palmolive': 23, 'board_of_trade': 24, 'chicago_temple': 25,
@@ -27,7 +27,7 @@ assert max(MODEL_KIND.values()) + 1 == KIT_FIRST
 def col(c): return [max(0, min(255, int(round(float(v) * 255)))) for v in c[:3]]
 # roofs over a long plan, for the buildings drawn from their tiers alone (TIER_HIP, TIER_GABLE, TIER_MANSARD in src/skyline.h):
 # the ridge runs along the tier's longer side (gable_across: along the shorter, as over a portico's pediment); a mansard's sides rise steeply to a flat top
-SHAPES.update({'hip': 14, 'gable': 15, 'mansard': 16, 'gable_across': 17})
+SHAPES.update({'hip': 14, 'gable': 15, 'mansard': 16, 'gable_across': 17}); assert len(set(SHAPES.values())) == len(SHAPES), 'two shapes with one number'
 # Researched positions are good to ten metres or so, and several of these buildings stood hard
 # against the 'L'. None may stand on the tracks: one that overlaps them is moved straight away
 # from the line, on the side its centre lies, until it clears them by CLEAR.

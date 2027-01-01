@@ -16060,6 +16060,7 @@ The owner: "go ahead and model what you can of the park just as a novelty." The 
 ## The great gas holder on Division Street, and the waterless holder's form (31 December 2026; 0.3.47)
 
 The owner: "Model the gas holder." Peoples Gas's waterless holder at 1241 W. Division Street stood 1.3 km south-west of the 'L' at the bends (8.8 mi), taller than anything between the river and the railroads: from over the cab it stands well above the roofs from 8.2 to 9 miles. The record is in `data/prominent.json`, its particulars under `tank`; the form is `gastank` in `src/gasholder.cpp`, which the Public Service Company's holder at Oakton Street and McCormick Boulevard has too (`SkyTank`, `src/skyline.h`; `tools/build_skyline.py` writes the table).
+(0.3.47 gave this shape the number 14, which the hipped roof had already: until 0.3.57 Central Station's and the Pullman Building's roofs were drawn as gas tanks; the owner: "why does central station have an oil tank in it?" It is 18 now, and `tools/build_skyline.py` stops if two shapes share a number.)
 
 - **MEASURED on a picture of the works taken from the air after the expressway beside them was opened in November 1960** (City of Chicago; wbez.org): 24 flat sides with a post at each corner (the side turned to the camera is 0.1325 of the breadth), the posts' bearings, five walkways 19.1 m apart, the shell 98 m high against its breadth, a domed roof 5.5 m high with a ventilator, the lift in its mast at the west side. **On the Cook County photograph of 1938-39** (Illinois State Geological Survey): the circle its wall stands on, 66.8 m across; the lift's mast, a white line up the wall, bearing 259 degrees; the gas main's place, 213 degrees; the pavement round it; its shadow, 97 to 107 m. The camera of the later picture looked 11 degrees west of north; both pictures put the lift on the same post.
 - **The marker for pilots on its roof** is on the photograph of 1938-39, legible: CHICAGO MUNICIPAL, an arrow across the whole roof, AIRPORT, 10 MILES. Its letters stand 8 to 9 m high. The arrow bears 216 degrees; the airport's middle lies at 212 degrees, 9.3 miles off. The letters' places, heights and lengths are the photograph's (`LINE`).
@@ -16451,3 +16452,17 @@ Made by the same tool, in the same table, from the same heights, and drawn in th
 
 Found with it, older: from the Ravenswood's line two strips of grass green lay beyond Kimball in the plain's olive, the outermost tiles of its ground, past the net that says what the ground is made of: the plain's colour goes on there
 now where that net's rim has it (`far_cover`).
+
+### One ground for all lines (0.3.57)
+The owner: "is the new ground merged with the evanston ground? there's supposed to be only one copy of any terrain right?", and, told that it was not: "i mean everything about it should be shared right?" ... "what about the new ravenswood line..." ...
+"this duplication of terrain is the bigger problem". Until then each line's file held its own net of heights, and where two lines run near each other both had them, made at different times from different surveys; the land out to the lake
+was a third copy. The North Shore's world and the Evanston line's lay more than 5 cm apart at 22 of every 100 places that both draw, more than half a metre at 9 (20 m by the channel); and in 0.3.56 the new land's copy had raised the Evanston line's own
+ground wherever it was the higher one, by up to 6 m.
+- **Each corner is stored once** (`tools/one_ground.py`, which `tools/build_line.py` calls at its end). All nets fall on the same corners, 25 m apart. What the main line's file has is in no other's: 23,568 corners are out of the Evanston's, 15,796 out of the Ravenswood's.
+- **Whichever line is in use**, the height at a corner is the main line's where that holds it, else that of the line that does (`ground_elsewhere`, src/line.cpp; asked by `grid_at`, src/route.h), else the far city's net or the bare land's. So the ground along the
+  Ravenswood is its own 25 m net from the North Shore's trains too, in place of the one of 100 m.
+- **The bare land's table** keeps no height where a line holds the ground: it says so (kind 3) and the line's own is drawn, 63,099 corners, 31,420 of them another line's than the main one; the land beyond goes over into it in 300 m. The bed of the North Shore
+  Channel is the Evanston line's.
+- **What is left**, farther than 110 m from every track: 0.5 places in 100 between the North Shore's world and the Evanston's, 1.0 between it and the Ravenswood's, at the outermost squares of a line's tiles, which go over into what lies beyond. Within that distance
+  a line digs its own cuttings and streets. (`build/test one`: no corner in two files, and 99 places in 100 of any two lines within 10 cm.)
+- The same rule is meant for everything else that stands out there: streets, houses, trees, tracks, stations and trains (src/far_city.h, src/line.h).

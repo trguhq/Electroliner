@@ -606,3 +606,4 @@ with open(os.path.join(ROOT, 'src/gen/line_%s.cpp' % LINE), 'w') as f:
             % (LINE, LINE, LINE, LINE, U, U, U, U, U, U, U, U, ', '.join('%.1ff, %.1ff, %.2ff, %d' % st_ for st_ in STREETS) or '0', len(STREETS),
                LINE, C['title'], S0, LINE, LINE, U, U, U, U, U, U, U, U, CTA_END)))
 print('wrote src/gen/route_%s.cpp, src/gen/line_%s.cpp and build/line_%s/' % (LINE, LINE, LINE))
+import one_ground; one_ground.main(False)          # (the ground is held once: what the main line's file has of it is taken out of this one's again; tools/shore_land.py then, whose table says which corners a line holds)
