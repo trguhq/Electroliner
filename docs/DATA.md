@@ -15728,10 +15728,10 @@ green-blue (#1f7d62).
 
 The owner: "let's try to add (with option under graphics) well-executed blended smoke coming off any smoke stacks that are on landmark models ... default to on. have them go in the direction and strength
 of prevailing wind for the time of year etc."; "it should be fairly dark and thick i think, this was pre environmental controls"; and, seeing it over a hotel and a school, that only factories and industrial
-buildings have it, or the boiler houses of large places.
+buildings have it, or the boiler houses of large places (until 1 January 2027: see the other chimneys, below).
 
 - **Which stacks** (`src/smoke.h`, `smoke_from`): each is told by the routine that builds it. Works (by day on working days, a wisp from the banked fire at other hours), power houses and boiler houses (day and
-  night), Oscar Mayer's smokehouse flues (thin and bluish) and a roundhouse's jacks (one in five at a time, where an engine stands under it): 79 stacks on 33 landmarks. In a file of the kit: docs/KIT.md, `stack`; in
+  night), Oscar Mayer's smokehouse flues (thin and bluish) and a roundhouse's jacks (one in five at a time, where an engine stands under it): 96 stacks, and since 1 January 2027 76 other chimneys (below). In a file of the kit: docs/KIT.md, `stack`; in
   the older records a tier's `"smoke"`. How hard each smokes at which hour is ASSUMED.
 - **The wind** (`smoke_wind`): the prevailing quarter and the mean speed of each month as recorded, at [O'Hare, 1961-1990](https://www.isws.illinois.edu/statecli/Roses/ord_freq_01.pdf) and
   [Milwaukee, 1948-1990](https://www.aos.wisc.edu/oldsco/clim-history/stations/mke/milwind.html), and between the two along the line; each day its own within 25 degrees and 0.75 to 1.3 of the speed, stronger in the afternoon
@@ -15745,6 +15745,21 @@ buildings have it, or the boiler houses of large places.
   of that is the farther smoke drawn coarser. The most any view from the cab asks for: 1,625 at Ultra, 927 at Low. Also a puff faded to nothing over a wide margin about the eye (from 48 m off for one of 20 m); now it
   thins to a third, within a third more than its own radius, and is gone only as its middle passes the eye. `SMOKEEVEN="from,to,mph,side,up"` with the render tool goes along the track and tells every sudden change of
   the smoke in the picture and every puff wrongly left out (none in 110,000 frames).
+- **The other chimneys** (1 January 2027; for the version after 0.3.54). The owner: "st edwards church and school has a smokestack but no smoke"; "i just dont want anything that is not an actual chimney or smoke
+  stack smoking. there could be some smoke from anything with a chimney"; "small chimneys for heating for fireplaces might not smoke in summer". So every real chimney of a landmark smokes, whatever stands under
+  it, and nothing else does. What is no factory's and no power house's smokes lightly, in gray, by one of two rules. A large building's boiler (`SMOKE_BOILER`: hotels, office buildings, schools, hospitals,
+  theaters; 34 chimneys) makes the hot water too: a thin plume all the year, clearly more in the cold. A small chimney (`SMOKE_HOUSE`, up to 1.35 m across, and the churches': stoves, fireplaces, small furnaces; 42)
+  only heats: nothing from 28 May to 17 September, little in May and early October, the most in January, by the mean temperature of the day; a wisp of some thirty metres. Both are strongest early and in
+  the evening and low at night [the hours' share ASSUMED]. They are drawn to six tenths of the distance of the works' stacks, and have at most a third of the room for puffs, the nearest first, so that a city's many small plumes never
+  take it from the big ones. Of a house with many chimneys the widest smokes and every third of the rest.
+  - Which: gone through one by one, the 156 `stack` entries of the kit by their shape, their notes and their sources, the chimneys drawn as plain boxes (Mecca Flats, the Hotel Roosevelt, Wilmette's Village Hall, the First Presbyterian
+    Church, the Finchley Building, the Jefferson pumping station; Milprint's as a works'), and those of the models built by hand (the Howard and Norshore Theatres, Belmont-Sheffield, McJunkin, Wirt Dexter, Isabella, the Pittsfield's
+    boiler stack, open at the top of its lantern, Mundelein College, Loyola's mansion, Niles Township High School, the shops at Harrison Street and Wilson Avenue, five stations of the line).
+  - Left without: the Allerton's (hidden in its lantern, which to the eye is no chimney), the Sheraton's (a minaret under a closed cap), the second stack of Montgomery Ward's (out of use, ASSUMED), ventilators, tanks, silos, masts, turrets
+    and pipes under 0.65 m; the navy's barracks (heated from their boiler houses, which smoke); and the chimneys that are drawn with the line and not with a landmark: switch towers, the Evanston line's stations, and the
+    ordinary houses.
+  - What it costs: round the Loop the most any view asks for went from 355 puffs to 917 at Ultra (22,000 triangles, 0.4 ms) and from 98 to 304 at Low; on the whole line from 1,655 to 1,883 at Ultra (of 16,000) and from 885 to 889 at Low (of
+    2,000). `SMOKECOST=step,from,to` measures between two miles; `test kit` has the rules (St. Edward's in January and July, a small chimney in neither June nor September).
 - Settings, Graphics: "Smoke from smokestacks", on by default. `SMOKELIST=1` with the render tool lists the stacks and the year's winds; `CLIP=frames,seconds,first` draws a run of pictures.
 
 ### Snow on the landmarks' roofs (30 December 2026; for the version after 0.3.38)
@@ -16374,3 +16389,22 @@ Wilmette, 1.2 at Highland Park and 1.1 at Lake Forest, 1.5 on average [from its 
 - **Pits of later years, to be filled:** Racine's quarry (-10466, -83675) and (-11258, -83631), 80 m deep today; every other closed hollow of 3 m and more is a flood basin or a borrow pit.
 - **How it would be drawn:** after the disc and the lake's sheet and before the landmarks beyond 4,500 m, so that a hill hides what lies behind it; what is nearer, in the near layer; a square of 400 m left out where its tile of the wide ground is
   loaded; the land cut along the shoreline, the lake's sheet under it; the disc let down to 175.0 m north of Howard Street; eased down to it over the last 1.3 km, so that no edge shows. Nothing upright to hide anything.
+
+## No tree in a landmark (1 January 2027; after 0.3.54)
+
+The owner, on the test version: "trees inside portland cement association". Sixteen trees had come up through the roofs of its laboratories in Skokie. The building is of 1950; the fields were traced from photographs taken before it, which
+have a grove where it stands, and a wood's trees are planted as the line is drawn. The scene's own trees had been kept out of the landmarks when the scene is made (`tools/build_scene.py`, `in_walls`: the kit's buildings only); the fields' trees,
+the farms' and the navy camps' were never asked about them.
+
+- **The landmarks' plans** (`src/skyline.cpp`, `plan_take`, `skyline_room`). As each landmark's far form is made, what of it lies overhead, 2.2 m and more over its ground (a roof, a deck, a canopy), is marked in squares of a metre (of a
+  two-hundredth of its length where it is longer than 200 m). So it holds for every landmark as it is modelled, the kit's, those with a model of their own and the plain ones, with all their wings; a court, a garden or a lawn is free ground.
+  `skyline_room(x, z, most)` says how far it is from a place to the nearest of them.
+- **One routine plants every tree** (`src/world.cpp`, `plant`): none in the water, none in a landmark; beside one it has grown no wider than the room it has there, and is left out where that leaves it under 4 m.
+- **What it changed.** Main line: 101 of 288,975 trees left out (59 stood under a roof, the rest within a step or two of a wall), 231 smaller, at 90 landmarks: the laboratories 18, the naval hospital at Great Lakes 11, the Art Institute 9, Nash
+  Motors 9, Central Station 6, the American Brass works 5, all others 4 or fewer. Evanston line 43 of 76,202, Ravenswood 41 of 56,184 (the same places downtown). The campuses, parks and courts kept theirs.
+- **The same question keeps out** the farms' buildings (14: the wings of Lake Forest's hospital and Crab Tree Farm's barns stood twice, as landmarks and as the farm buildings traced from the photographs before them), the farms' fences (26 m
+  of them) and the cars parked where a lot runs into a landmark (39 lots on the main line).
+- **Left as they are:** six houses of 109,679 that run into a landmark's corner, and 918 m of street under nine landmarks, most of it under the plain blocks that stand for the American Brass works and under Central Station's train shed.
+- **The cost:** 20 ms more as the 385 far forms are made; 50 ns a tree, a microsecond beside a landmark: no difference in planting all the trees of the line (2.0 s before and after).
+- **The test:** `build/test trees` (`check_planted`; in the quick check and in `ends` too) plants every tree of the three lines and looks for each under the far forms' own triangles, and does it again with the landmarks left out of it, to see that it
+  finds the 59, 20 and 20 that stood there.

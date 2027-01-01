@@ -136,7 +136,7 @@ def around(pts):      # the line round a set of points
 NO_SHOPS = re.compile(r'church|cathedral|school|college|seminary|institute|courthouse|city hall(?! square)|federal building|post office|hospital|station|depot|terminal|museum|aquarium|library|stadium|peristyle|coliseum|naval|'
                       r'plant\b|works\b|brewery|warehouse|elevator|laborator|mail order|administration building', re.I)
 # What comes out of a chimney drawn as a plain tier ("smoke" in the tier; src/smoke.h, SMOKE_*); a chimney of a building modelled in detail says it itself.
-SMOKE = {'works': 1, 'power': 2, 'flue': 3, 'jack': 4}
+SMOKE = {'works': 1, 'power': 2, 'flue': 3, 'jack': 4, 'boiler': 5, 'house': 6}
 def shops(b): return int(b['shops'] if 'shops' in b else not NO_SHOPS.search(b['name']))
 rows = []; models = []
 for bi, b in enumerate(data):

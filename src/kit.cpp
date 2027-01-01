@@ -572,7 +572,9 @@ void thing(MeshBuilder& mb, const KitThing& t) {
     case KT_STATUE: if (!far) { const double h = v[3]; drum(mb, v[0], v[1], h * 0.17, h * 0.13, 6, v[2], v[2] + h * 0.8, c, true); drum(mb, v[0], v[1], h * 0.05, h * 0.08, 6, v[2] + h * 0.8, v[2] + h * 0.9, c, false); drum(mb, v[0], v[1], h * 0.08, h * 0.02, 6, v[2] + h * 0.9, v[2] + h, c, true); } break;
     case KT_CROSS: if (!far) { const double h = v[3], q = h * 0.05; box(mb, v[0] - q, v[0] + q, v[1] - q, v[1] + q, v[2], v[2] + h, c, c); box(mb, v[0] - h * 0.28, v[0] + h * 0.28, v[1] - q, v[1] + q, v[2] + h * 0.62, v[2] + h * 0.72, c, c); } break;
     case KT_FLAGPOLE: if (!far) { bar(mb, P(v[0], v[1], v[2]), P(v[0], v[1], v[2] + v[3]), 0.09, c); drum(mb, v[0], v[1], 0.2, 0.02, 5, v[2] + v[3], v[2] + v[3] + 0.3, Col{186, 150, 66, 255}, false); } break;
-    case KT_BOX: box(mb, v[0], v[2], v[1], v[3], v[4] < 0.5 ? -FOOT : v[4], v[5], c, scale(c, 0.7)); if (close && v[4] > 0.5) foot_of(mb, v[0], v[2], v[1], v[3], v[4] + 0.012, scale(c, 0.8)); break;      // x0, z0, x1, z1, y0, y1
+    case KT_BOX: box(mb, v[0], v[2], v[1], v[3], v[4] < 0.5 ? -FOOT : v[4], v[5], c, scale(c, 0.7)); if (close && v[4] > 0.5) foot_of(mb, v[0], v[2], v[1], v[3], v[4] + 0.012, scale(c, 0.8));      // x0, z0, x1, z1, y0, y1; form: a chimney's smoke
+        if (t.form) smoke_from(P((v[0] + v[2]) / 2, (v[1] + v[3]) / 2, v[5]), 0.42 * m_sqrt((v[2] - v[0]) * (v[3] - v[1])), t.form);
+        break;
     case KT_BRIDGE: {                                               // from x, z to x, z, y0, y1, w: a covered way over a street
         const V3 a = P(v[0], v[1], 0), b = P(v[2], v[3], 0); const double L = length(b - a), hw = v[6] / 2; if (L < 0.5) break; const V3 tt = normalize(b - a), q = normalize(cross(tt, UP));
         for (int e = -1; e <= 1; e += 2) { const Wall s = {(e < 0 ? b : a) + q * (hw * e) - UP * 0.0, e < 0 ? tt * -1.0 : tt, q * (double)e, L}; Wall s2 = s; if (dot(cross(s.t, UP), s.n) < 0) { s2.o = s.o + s.t * L; s2.t = s.t * -1.0; }

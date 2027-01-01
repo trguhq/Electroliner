@@ -13,6 +13,7 @@
 // floors at the top of Mundelein) than in the classrooms.
 #include "skyline.h"
 #include "lettering.h"
+#include "smoke.h"
 
 namespace {
 const V3 UP = {0, 1, 0};
@@ -625,7 +626,7 @@ void mundelein(MeshBuilder& mb, const SkyCampus& s) {
         merlons(mb, wS(A30, RA0, B1), 0, RA0 - A30, P3, 0.7, 0.55, 0.62, T, ST); merlons(mb, wS(RA1, A31, B1), 0, A31 - RA1, P3, 0.7, 0.55, 0.62, T, ST);
         // the metal hip roof over the top, and a chimney
         hip(mb, A30 + 0.6, A31 - 0.6, B30 + 0.6, B1 - 0.6, Y3 + 0.75, 60.4 - (Y3 + 0.75), 0, ROOF, ROOF, 0.6);
-        box(mb, -7.6, -6.4, 21.4, 22.6, Y3, 59.6, scale(ST, 0.9), TAR);
+        box(mb, -7.6, -6.4, 21.4, 22.6, Y3, 59.6, scale(ST, 0.9), TAR); smoke_from(P(-7.0, 22.0, 59.6), 0.50, SMOKE_BOILER);
     }
     // ---- the wing behind: the gymnasium and the pool, the auditorium, the deck over them; the west door in its notch ----
     {
@@ -1464,7 +1465,7 @@ void piper(MeshBuilder& mb, const SkyCampus& s) {
     // the chimneys, and dormers in the roof
     const double ch[3][2] = {{-7.0, -4.0}, {9.0, -2.5}, {-5.0, 9.0}};
     for (int i = 0; i < 3; i++) {
-        box(mb, ch[i][0] - 0.7, ch[i][0] + 0.7, ch[i][1] - 0.45, ch[i][1] + 0.45, YE, 15.6, MB, TAR);
+        box(mb, ch[i][0] - 0.7, ch[i][0] + 0.7, ch[i][1] - 0.45, ch[i][1] + 0.45, YE, 15.6, MB, TAR); if (i == 0) smoke_from(P(ch[i][0], ch[i][1], 15.6), 0.45, SMOKE_HOUSE);      // (one of the three in use)
         if (NEAR) box(mb, ch[i][0] - 0.82, ch[i][0] + 0.82, ch[i][1] - 0.57, ch[i][1] + 0.57, 15.2, 15.5, TR, TR);
     }
     if (NEAR) {

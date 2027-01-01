@@ -82,9 +82,11 @@ For a round-house or another ring: a mass with `"ring": {"at":[x,z],"r0":20,"r1"
 
 ## Things
 Each `{"k": kind, ...}`. Those on a wall say `"on": ["mass id", "E"]` and `s` = metres from that wall's left end.
-- `tank`: a roof tank on legs: x, z, y0 (the roof), legs (their height), d, h, col, text (painted round it twice, a '/' between two lines), letter (their height), reads (the side one reads it from: N, E, S, W; and the opposite one), board (the letters' colour). `stack`: a chimney: x, z, y0, y1, d0 (foot), d1 (top), col, square (true/false), text. Smoke comes only from factories' chimneys (the works
-  are listed in `tools/build_kit.py`, `SMOKE_WORKS`) and from the free-standing stack of a large place's boiler house (25 m and more, from the ground up); `"smoke"`: "works", "power", "jack" (a
-  roundhouse's) or "none" says otherwise. A hotel's, a school's, a church's, a station's or a house's chimney does not smoke.
+- `tank`: a roof tank on legs: x, z, y0 (the roof), legs (their height), d, h, col, text (painted round it twice, a '/' between two lines), letter (their height), reads (the side one reads it from: N, E, S, W; and the opposite one), board (the letters' colour). `stack`: a chimney: x, z, y0, y1, d0 (foot), d1 (top), col, square (true/false), text. Every real chimney
+  smokes, and nothing else does (`tools/build_kit.py`, `smoke`): a works' chimneys (the works are listed there, `SMOKE_WORKS`) and the free-standing stack of a big boiler house (25 m and more, from the
+  ground up) dark and thick; any other lightly, one of more than 1.35 m across as a large building's boiler (a little all the year), a smaller one as a stove or a fireplace (none in summer). A tank, a silo, a
+  ventilator, a thin pipe and a turret drawn as a `stack` are told by their shape. `"smoke"`: "works", "power", "boiler", "house", "jack" (a roundhouse's) or "none" says otherwise, and is how a chimney drawn as a
+  plain `box` says it is one. Of a house with many chimneys the widest smokes, and every third of the rest.
 - `sign`: text, on + s (its middle) + y (the letters' foot), h (letter height), w (the whole line's length, where it was measured: the letters are set as wide as that), col, board (a colour, or none), lit ("no", "neon", "bulbs"), form: "wall", "roof" (letters on an open frame over the roof: give x, z, face
   instead of on), "blade" (a sign standing out from the wall, read downwards: y0, y1, out). Only what was there about 1950, and only firms' names that are the building's own.
 - `clock`: on, s, y, d, lit, form "wall" or "bracket". `marquee`: on, s0, s1, y, h, out, col, text, lit. `canopy`: on, s0, s1, y, out, col.

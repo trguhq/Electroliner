@@ -499,7 +499,7 @@
   {"k": "box", "rect": [-3.3, -8.65, -1.4, -7.76], "y0": 0, "y1": 0.2, "col": "trim"},
   {"k": "box", "rect": [-3.2, -8.38, -1.5, -7.76], "y0": 0.2, "y1": 0.42, "col": "trim"},
   {"k": "box", "rect": [-3.1, -8.1, -1.6, -7.76], "y0": 0.42, "y1": 0.65, "col": "trim"},
-  {"k": "stack", "x": 2.989, "z": -4.491, "y0": 12.4, "y1": 13.45, "d0": 0.75, "d1": 0.72, "col": "common", "square": true, "smoke": "none"},
+  {"k": "stack", "x": 2.989, "z": -4.491, "y0": 12.4, "y1": 13.45, "d0": 0.75, "d1": 0.72, "col": "common", "square": true},
   {"k": "box", "rect": [-3.7, -2.0, -2.5, 0.4], "y0": 11.55, "y1": 12.2, "col": "iron"}
  ],
  "description": "Greystone flat building of 1894 by Frommann & Jebsen, three storeys on a raised basement, on a plan cut off slantwise by the 'L', whose four tracks were bent round it in 1900 because its owners would not sell: grey limestone front with bays of green copper, an arched doorway lettered VAUTRAVERS and a little turret set cornerwise on the west corner; common brick, windows under low arches and one more copper bay on the slanted side by the trains.",

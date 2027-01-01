@@ -4198,7 +4198,8 @@
    ],
    "y0": 13.9,
    "y1": 15.4,
-   "col": "chimney"
+   "col": "chimney",
+   "smoke": "house"
   },
   {
    "k": "box",
@@ -4210,7 +4211,8 @@
    ],
    "y0": 13.9,
    "y1": 15.4,
-   "col": "chimney"
+   "col": "chimney",
+   "smoke": "house"
   },
   {
    "k": "box",
@@ -4222,7 +4224,8 @@
    ],
    "y0": 13.9,
    "y1": 15.4,
-   "col": "chimney"
+   "col": "chimney",
+   "smoke": "house"
   },
   {
    "k": "box",
@@ -4234,7 +4237,8 @@
    ],
    "y0": 13.9,
    "y1": 15.4,
-   "col": "chimney"
+   "col": "chimney",
+   "smoke": "house"
   },
   {
    "k": "box",
@@ -4246,7 +4250,8 @@
    ],
    "y0": 13.9,
    "y1": 15.4,
-   "col": "chimney"
+   "col": "chimney",
+   "smoke": "house"
   },
   {
    "k": "box",
@@ -4258,7 +4263,8 @@
    ],
    "y0": 13.9,
    "y1": 15.4,
-   "col": "chimney"
+   "col": "chimney",
+   "smoke": "house"
   },
   {
    "k": "box",
@@ -4270,7 +4276,8 @@
    ],
    "y0": 13.9,
    "y1": 15.4,
-   "col": "chimney"
+   "col": "chimney",
+   "smoke": "house"
   },
   {
    "k": "box",
@@ -4282,7 +4289,8 @@
    ],
    "y0": 13.9,
    "y1": 15.4,
-   "col": "chimney"
+   "col": "chimney",
+   "smoke": "house"
   }
  ],
  "description": "A four-storey apartment house of brown Roman brick round two long glass-roofed courts, put up by Edbrooke and Burnham in 1891-92 as a hotel for the Fair: canted bays up to a wide flat cornice, round-headed windows on the top floor, arched doorways on State and Dearborn streets. By 1950 the best-known tenement of the South Side, run down and crowded, its fate argued over with the Institute of Technology that owned it.",

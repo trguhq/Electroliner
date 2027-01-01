@@ -485,7 +485,7 @@ void store_house(MeshBuilder& mb, double share, double fl) {
     }
     face(mb, P(u0 - 0.3, v0 - 0.5, ye - 0.2), P(u1 + 0.3, v0 - 0.5, ye - 0.2), P(u1 + 0.3, vm, yr), P(u0 - 0.3, vm, yr), ROOF, UP + S * -1.0);
     face(mb, P(u0 - 0.3, vm, yr), P(u1 + 0.3, vm, yr), P(u1 + 0.3, v1 + 0.5, ye - 0.2), P(u0 - 0.3, v1 + 0.5, ye - 0.2), scale(ROOF, 0.9), UP + S);
-    box(mb, -8.0, -6.8, 55.0, 56.2, yr - 1.2, yr + 1.0, BRICK2, K(0.12, 0.12, 0.12));                    // the stove's chimney
+    box(mb, -8.0, -6.8, 55.0, 56.2, yr - 1.2, yr + 1.0, BRICK2, K(0.12, 0.12, 0.12)); smoke_from(P(-7.4, 55.6, yr + 1.0), 0.40, SMOKE_HOUSE);      // the stove's chimney
     if (!CLOSE) return;
     // the trim: corner boards, the fascia and gutter along each eave and their downspouts, the ridge's cap, a louvre in each gable
     const Col tr = K(0.80, 0.79, 0.74), gut = K(0.36, 0.36, 0.34);
@@ -592,7 +592,7 @@ void west_buildings(MeshBuilder& mb, double share) {
         face(mb, d, a, r0, r1, ROOF, E * -1.0 + UP); face(mb, bb, c, r1, r0, scale(ROOF, 0.9), E + UP);
         tri(mb, a, bb, r0, scale(ROOF, 0.95), S * -1.0 + UP); tri(mb, c, d, r1, scale(ROOF, 0.85), S + UP);
         if (CLOSE) lid(mb, u0 - ox, u1 + ox, v0 - ox, v1 + ox, ye - 0.01, scale(ROOF, 0.5));
-        box(mb, um - 0.5, um + 0.5, -104.5, -103.5, ye + 1.0, ye + 3.2, BRICK2, K(0.12, 0.12, 0.12));      // the chimney
+        box(mb, um - 0.5, um + 0.5, -104.5, -103.5, ye + 1.0, ye + 3.2, BRICK2, K(0.12, 0.12, 0.12)); smoke_from(P(um, -104.0, ye + 3.2), 0.40, SMOKE_HOUSE);      // the chimney
     }
     // the freight shed: a dock, a roof on posts, the west wall boarded
     const double gs = m_min(m_min(gy(u0, v1), gy(u1, v1)), m_min(gy(u0, vs), gy(u1, vs))), dock = m_max(gs, g - 0.3) + 1.0, ys = dock + 2.8;

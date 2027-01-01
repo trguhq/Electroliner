@@ -129,6 +129,10 @@ struct World; void world_switches(World& w, double from, double to);
 // a stretch, for word of each mesh as it begins, tiles as well as sections, and for the rows of its crops)
 void world_audit(World& w, double from = -1e30, double to = 1e30);
 extern void (*WORLD_AUDIT_MESH)(int kind, int which); extern void (*WORLD_AUDIT_ROWS)(const MeshBuilder& crops, V3 anchor, bool stands);      // kind: 0 a section, 1 a tile
+// (the tests' count of the trees) While WORLD_TREE is set, every tree that is planted is told to it: where, how high, how far its crown goes to either side, and whether it has the far city's plain form. world_plant plants those of
+// one section, or after the sections of one tile of the far city, by themselves and keeps none. WORLD_TREES_ANYWHERE: landmarks or no (as it was until 0.3.54).
+extern void (*WORLD_TREE)(double x, double z, double H, double reach, bool far); extern bool WORLD_TREES_ANYWHERE;
+int world_plantings(const World& w); void world_plant(const World& w, int k);
 int world_mesh_count(const World& w);                       // meshes the world holds now, for leak checks
 // one high-tension tower of form k (0 the first, 1 the second: src/world.cpp, TowerForm) at the origin, its arms along x:
 // its legs and insulators into mb, the tower as drawn near into nb, the plain one into fb (the renderer tool's TOWERFORM)

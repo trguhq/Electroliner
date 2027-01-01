@@ -24,6 +24,7 @@
 // Detail is geometry and vertex colour only. After dark some windows light one by one (an opaque vertex's alpha is a lamp's
 // threshold, gfx.h), the shop windows at dusk; nothing is floodlit.
 #include "skyline.h"
+#include "smoke.h"
 
 namespace {
 const V3 UP = {0, 1, 0};
@@ -503,7 +504,7 @@ void roof(MeshBuilder& mb) {
     }
     box(mb, 7.0, 12.6, VS - 3.3, VS - 0.32, RF, RF + 2.7, COMMON, GRAVEL);         // the stair's bulkhead
     box(mb, -9.5, -6.0, VS - 3.0, VS - 0.32, RF, RF + 2.2, COMMON, GRAVEL);        // over the stack of closets
-    box(mb, UW + 0.5, UW + 1.5, 2.6, 3.6, RF, PARR + 2.3, scale(COMMON, 0.85), Col{20, 18, 17, 255});     // the chimney
+    box(mb, UW + 0.5, UW + 1.5, 2.6, 3.6, RF, PARR + 2.3, scale(COMMON, 0.85), Col{20, 18, 17, 255}); smoke_from(P(UW + 1.0, 3.1, PARR + 2.3), 0.42, SMOKE_HOUSE);     // the chimney
 }
 void build(MeshBuilder& mb) { front(mb); rear(mb); sides(mb); roof(mb); }
 }   // namespace dx
@@ -674,7 +675,7 @@ void build(MeshBuilder& mb) {
     dormer(mb, wn, wn.len / 2, 1.55, 39); dormer(mb, ws, ws.len / 2, 1.55, 41);
     // the boiler's flue up the east slope (the photograph of 1893)
     const double fr[3] = {0.3, 0.3, 0.42}, fy[3] = {EAVE + 2.6, PEAK + 0.2, PEAK + 0.7};
-    lathe(mb, UE - 2.2, 4.6, fr, fy, 3, CLOSE ? 8 : 5, IRON);
+    lathe(mb, UE - 2.2, 4.6, fr, fy, 3, CLOSE ? 8 : 5, IRON); smoke_from(P(UE - 2.2, 4.6, PEAK + 0.7), 0.35, SMOKE_BOILER);
 }
 }   // namespace isa
 }   // namespace

@@ -94,7 +94,7 @@
    "faces": {"W": [{"kind": "open", "n": 1, "h": 5.0, "row": [{"bays": 2, "win": 1}], "arch": "segment"}], "E": "=W", "*": [{"kind": "blank", "n": 1, "h": 5.0}]}
   }
  ],
- "things": [{"k": "box", "rect": [2.4, 31.0, 4.6, 33.2], "y0": 8.0, "y1": 14.5, "col": "brick"}, {"k": "stack", "x": 27.4, "z": 37.5, "y0": 14.3, "y1": 16.7, "d0": 2.2, "d1": 2.2, "col": "brick", "square": true}],
+ "things": [{"k": "box", "rect": [2.4, 31.0, 4.6, 33.2], "y0": 8.0, "y1": 14.5, "col": "brick"}, {"k": "stack", "x": 27.4, "z": 37.5, "y0": 14.3, "y1": 16.7, "d0": 2.2, "d1": 2.2, "col": "brick", "square": true, "smoke": "house"}],
  "description": "The church's parish house, in yellow brick and grey stone under red tile: a gabled front with a canted three-storey bay window and a pierced parapet on it, a gabled wing to its south, and behind them a big flat-roofed hall; an open arcade of two arches joins it to the church.",
  "sources": [
   "Cook County lidar surface 2022 (IL_Cook_DSM_2022, IL_Cook_DTM_2022)",

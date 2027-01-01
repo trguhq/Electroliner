@@ -257,7 +257,7 @@
   {"k": "sign", "text": "GARLAND BUILDING", "on": ["body", "7"], "s": 3.27, "y": 3.35, "h": 0.34, "w": 2.7, "col": "letter", "lit": "no", "form": "wall"},
   {"k": "sign", "text": "GARLAND", "form": "roof", "x": 21.8, "z": -0.7, "y": 87.2, "h": 2.6, "w": 17, "face": "E", "col": "letter", "lit": "neon"},
   {"k": "sign", "text": "BUILDING", "form": "roof", "x": 21.8, "z": -0.7, "y": 83.8, "h": 2.3, "w": 17, "face": "E", "col": "letter", "lit": "neon"},
-  {"k": "stack", "x": 12.3, "z": -11.2, "y0": 87.6, "y1": 92.8, "d0": 2.1, "d1": 2.1, "col": "stackcol", "smoke": "none"}
+  {"k": "stack", "x": 12.3, "z": -11.2, "y0": 87.6, "y1": 92.8, "d0": 2.1, "d1": 2.1, "col": "stackcol"}
  ],
  "description": "Christian A. Eckstorm's office tower of 1915 for the real-estate firm Heyworth & Graham (opticians, jewellers and druggists on the street, Lane Bryant's at the corner by 1945), sixteen storeys at first and raised to twenty-one in the 1920s: the old frieze storey still runs round it as a pale belt between two mouldings, five storeys below the roof. Tan brick and terra cotta over a granite base, two wings about a deep court open to Washington Street, a fire escape down each long front, and its name on the roof towards the lake.",
  "sources": [

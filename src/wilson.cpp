@@ -453,7 +453,7 @@ void wilson_shops(MeshBuilder& mb) {
             lathe(mb, c.u, c.v, rr, yy, 6, 8, K(0.36, 0.37, 0.36));
         }
         // small chimneys along the ridge (the shop's stoves: the photographs of the 1910s and 1940s)
-        if (CLOSE) for (int k = 0; k < 5; k++) { const double d = OFF_D + 14.0 + k * 22.0; box(mb, RU - 4.6 - U0 - 0.45, RU - 4.6 - U0 + 0.45, D0 - d - 0.45, D0 - d + 0.45, RIDGE - 1.0, RIDGE + 1.6, BRICK_D, K(0.15, 0.14, 0.13)); }
+        if (CLOSE) for (int k = 0; k < 5; k++) { const double d = OFF_D + 14.0 + k * 22.0; box(mb, RU - 4.6 - U0 - 0.45, RU - 4.6 - U0 + 0.45, D0 - d - 0.45, D0 - d + 0.45, RIDGE - 1.0, RIDGE + 1.6, BRICK_D, K(0.15, 0.14, 0.13)); if (k % 3 == 1) smoke_from(P(RU - 4.6 - U0, D0 - d, RIDGE + 1.6), 0.38, SMOKE_HOUSE); }
     }
     // ---- the office block over the south end: three storeys, the main line's corner rounded ----
     {
@@ -501,7 +501,7 @@ void wilson_shops(MeshBuilder& mb) {
         lid(mb, ob, n, OFF_TOP + 0.1, ROOF);
         // the stack over the boiler (a steel pipe beside the office storeys: photographs of the 1910s and 1940s) [its height ESTIMATED]
         const P2 sk = q2(21.5, -42.0); stack(mb, sk.u, sk.v, 0.55, RIDGE - 1.0, DECK + 27.0, K(0.17, 0.16, 0.15));
-        if (CLOSE) { const P2 c2 = q2(13.0, -50.0); box(mb, c2.u - 0.6, c2.u + 0.6, c2.v - 0.4, c2.v + 0.4, OFF_TOP, OFF_TOP + 1.8, BRICK_D, K(0.15, 0.14, 0.13)); }
+        if (CLOSE) { const P2 c2 = q2(13.0, -50.0); box(mb, c2.u - 0.6, c2.u + 0.6, c2.v - 0.4, c2.v + 0.4, OFF_TOP, OFF_TOP + 1.8, BRICK_D, K(0.15, 0.14, 0.13)); smoke_from(P(c2.u, c2.v, OFF_TOP + 1.8), 0.40, SMOKE_HOUSE); }
     }
     // the shop's floor between the tracks (the tracks' own decks are the world's), and its underside over the dark below
     {

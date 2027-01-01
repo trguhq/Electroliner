@@ -46,7 +46,7 @@
   {"k": "arch", "on": ["wing", "S"], "s": 7.35, "w": 3.4, "y0": 5.4, "y1": 10.4, "form": "pointed", "deep": 0.3, "col": "trim", "fill": "glass"},
   {"k": "arch", "on": ["porch", "S"], "s": 1.9, "w": 2.0, "y0": 4.0, "y1": 6.6, "form": "pointed", "deep": 0.2, "col": "trim", "fill": "glass"},
   {"k": "arch", "on": ["porch", "S"], "s": 1.9, "w": 2.0, "y0": 0.6, "y1": 3.2, "form": "flat", "deep": 0.4, "col": "trim", "fill": "door"},
-  {"k": "stack", "x": -24.9, "z": -14.2, "y0": 9.0, "y1": 19.7, "d0": 1.6, "d1": 1.6, "col": "brick", "square": true}
+  {"k": "stack", "x": -24.9, "z": -14.2, "y0": 9.0, "y1": 19.7, "d0": 1.6, "d1": 1.6, "col": "brick", "square": true, "smoke": "house"}
  ],
  "description": "The parish wing of the First Baptist Church: a gabled two-storey hall across the church's west end, its gable with a great pointed window on Lake Street and a small gabled porch in the corner, in the same cream-grey stucco with yellow stone dressings.",
  "sources": [

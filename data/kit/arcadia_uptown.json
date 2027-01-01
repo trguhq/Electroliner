@@ -121,8 +121,8 @@
  ],
  "things": [
   {"k": "dome", "x": 5.225, "z": 40.1, "y0": 5.5, "y1": 10.9, "d": 11.4, "sides": 16, "col": "felt"},
-  {"k": "stack", "x": 5.225, "z": 49.7, "y0": 0, "y1": 18.1, "d0": 2.4, "d1": 2.3, "col": "common", "square": true, "smoke": "none"},
-  {"k": "stack", "x": 6.925, "z": -20.0, "y0": 16.2, "y1": 18.0, "d0": 0.9, "d1": 0.9, "col": "common", "square": true, "smoke": "none"},
+  {"k": "stack", "x": 5.225, "z": 49.7, "y0": 0, "y1": 18.1, "d0": 2.4, "d1": 2.3, "col": "common", "square": true},
+  {"k": "stack", "x": 6.925, "z": -20.0, "y0": 16.2, "y1": 18.0, "d0": 0.9, "d1": 0.9, "col": "common", "square": true},
   {"k": "sign", "text": "ARCADIA", "on": ["hall", "S"], "s": 16.0, "y": 13.6, "h": 1.6, "col": [0.3, 0.26, 0.22], "form": "wall", "lit": "bulbs"},
   {"k": "arch", "on": ["hall", "N"], "s": 16.0, "w": 6.6, "y0": 7.4, "y1": 12.8, "form": "round", "deep": 0.2, "col": "boards", "fill": "glass"},
   {"k": "sign", "text": "ROLLER SKATING", "form": "roof", "x": 21.6, "z": 54.6, "y": 6.0, "face": "E", "h": 0.7, "col": "white", "lit": "neon"},

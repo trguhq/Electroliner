@@ -448,7 +448,7 @@
   {"k": "panel", "on": ["hall", "17"], "s0": 12.95, "s1": 13.35, "y0": 10.1, "y1": 10.5, "out": 0.24, "col": "pipe"},
   {"k": "panel", "on": ["hall", "1"], "s0": 4.38, "s1": 4.52, "y0": 1.4, "y1": 10.1, "out": 0.16, "col": "pipe"},
   {"k": "panel", "on": ["hall", "1"], "s0": 4.25, "s1": 4.65, "y0": 10.1, "y1": 10.5, "out": 0.24, "col": "pipe"},
-  {"k": "box", "rect": [-10.1, -9.5, -8.75, -8.2], "y0": 4, "y1": 13.25, "col": "brick"},
+  {"k": "box", "rect": [-10.1, -9.5, -8.75, -8.2], "y0": 4, "y1": 13.25, "col": "brick", "smoke": "house"},
   {"k": "box", "rect": [-10.18, -9.58, -8.67, -8.12], "y0": 13.25, "y1": 13.45, "col": "terra"},
   {"k": "arch", "on": ["office", "S"], "s": 1.1, "w": 1.12, "y0": 0.15, "y1": 2.75, "form": "round", "col": "terra", "fill": "door"},
   {"k": "panel", "on": ["office", "S"], "s0": 0.13, "s1": 2.2, "y0": 3.55, "y1": 3.85, "out": 0.22, "col": "terra"},
@@ -526,6 +526,6 @@
  "seen": "from the 'L' at a few metres: the back wall from the rails' height to 11.35 m, the roof light and ventilators over it; from Western station's platform and from the east the hall's sides above the wings, with the cornice's return. The front only from Eastwood Avenue",
  "special": [
   "PLACE: the back wall is 2.2 m from the middle of the inbound track, as in life; if the game's structure reaches further south than 1.9 m from that track's middle it will cut into the wall",
-  "the station was never worked by steam: no smoke; the chimney is the heating boiler's",
+  "the station was never worked by steam: the chimney is the heating boiler's, and its smoke light",
   "the shields on the parapet and the crests over the windows are made of steps (the kit has no curved ornament on a wall); the painted lunette is blocks of colour behind the lettering; no flag on the pole"]
 }

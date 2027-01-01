@@ -134,7 +134,7 @@
   {"k": "box", "rect": [3.864, 12.173, 4.364, 12.643], "y0": 7.83, "y1": 8.77, "col": "stone"},
   {"k": "box", "rect": [6.607, -12.643, 7.107, -12.173], "y0": 7.83, "y1": 8.77, "col": "stone"},
   {"k": "box", "rect": [6.607, 12.173, 7.107, 12.643], "y0": 7.83, "y1": 8.77, "col": "stone"},
-  {"k": "box", "rect": [1.53, -3.86, 2.59, -3.16], "y0": 10.9, "y1": 18.3, "col": "stack"},
+  {"k": "box", "rect": [1.53, -3.86, 2.59, -3.16], "y0": 10.9, "y1": 18.3, "col": "stack", "smoke": "house"},
   {"k": "stack", "x": 6.0, "z": 1.15, "y0": 10.9, "y1": 11.86, "d0": 0.55, "d1": 0.55, "col": "gravel"}
  ],
  "description": "The village hall of 1910 by Henry J. Schlacks: a Greek temple without a gable, 32 smooth round columns of limestone standing right round a hall of buff brick (ten along each side, eight across each end) on four steps in a lawn with elms. After the tornado of Palm Sunday 1920 took its roof off it was given a second storey, set back in pale stone behind a parapet with a square pier over every column, and a tall brick chimney. It stood in the point between Wilmette and Central Avenues, one long side with a door towards the North Shore Line's track; pulled down in 1975 for the present hall.",
