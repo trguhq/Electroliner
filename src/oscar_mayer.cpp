@@ -573,7 +573,7 @@ void main_block(MeshBuilder& mb) {
     }
     if (!CLOSE) return;
     // on the roof: a chimney pot on the south parapet, a round ventilator, and the flagpole at the south-west corner with the flag
-    box(mb, 21.6, 22.6, 30.6, 31.6, D_H, D_PAR + 1.5, scale(BRICK, 0.9), SOOT);
+    box(mb, 21.6, 22.6, 30.6, 31.6, D_H, D_PAR + 1.5, scale(BRICK, 0.9), SOOT); smoke_from(P(22.1, 31.1, D_PAR + 1.5), 0.42, SMOKE_HOUSE);
     {
         const double rr[5] = {0.5, 0.5, 0.75, 0.2, 0.0}, yy[5] = {D_H, D_H + 1.4, D_H + 1.6, D_H + 2.1, D_H + 2.15};
         lathe(mb, 28.0, 20.0, rr, yy, 5, 8, TIN);

@@ -64,7 +64,7 @@
   {"k": "arch", "on": ["front", "W"], "s": 1.5, "w": 0.92, "y0": 7.3, "y1": 8.7, "form": "flat", "deep": 0.1, "col": "brick", "fill": "glass"},
   {"k": "arch", "on": ["front", "W"], "s": 19.55, "w": 0.92, "y0": 3.85, "y1": 6.2, "form": "flat", "deep": 0.1, "col": "brick", "fill": "glass"},
   {"k": "arch", "on": ["front", "W"], "s": 19.55, "w": 0.92, "y0": 7.3, "y1": 8.7, "form": "flat", "deep": 0.1, "col": "brick", "fill": "glass"},
-  {"k": "stack", "x": 4.3, "z": -8.0, "y0": 9.5, "y1": 12.6, "d0": 0.9, "d1": 0.9, "square": true, "col": "common", "smoke": "none"}
+  {"k": "stack", "x": 4.3, "z": -8.0, "y0": 9.5, "y1": 12.6, "d0": 0.9, "d1": 0.9, "square": true, "col": "common"}
  ],
  "description": "The mother church of the Church of God in Christ in northern Illinois, one storey of 1922 raised in 1927 by a big sanctuary: a plain dark brick front under one flat curve, with two groups of three tall narrow windows over the double doors, a vaulted roof behind it. Five years after 1950 Emmett Till's funeral was held here.",
  "sources": [

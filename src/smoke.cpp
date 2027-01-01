@@ -91,20 +91,29 @@ static const double STIR_T[4] = {2.3, 5.1, 12.7, 31}, STIR[4] = {0.50, 0.62, 0.5
 static double stirred(double born, double phase) { double s = 0; for (int k = 0; k < 4; k++) s += STIR[k] * wave(born / STIR_T[k] + phase * (2 * k + 1)); return s; }
 // How cold a day is, 0 in summer to 1 in the depth of winter (the mean temperature of the day at Chicago as a cosine, -5 C in late January to 23 C in late July)
 static double cold(int day) { return m_clamp((17 - (9 - 14 * m_cos(2 * PI * (day - 22) / 365.25))) / 22, 0, 1); }
-struct Sort { double exit, heat, thick, reach, young[3], old[3]; };      // m/s out of the stack; the share of the air's weight its heat takes off; how dense at the mouth (optical depth); how far it is seen; its colour at the mouth and when thinned
+// m/s out of the stack; the share of the air's weight its heat takes off; how dense at the mouth (optical depth); how long its plume is; its colour at the mouth and when thinned;
+// as far as what share of the picture's reach it is drawn at all; its widest flue, m (half across); how much coarser its puffs are
+struct Sort { double exit, heat, thick, reach, young[3], old[3], seen, most, coarse; };
 // Soft coal, fired by hand and by stoker, and nothing to clean the smoke: dark, and thick for a long way (the owner, the same day: "it should be fairly dark and thick i think, this was pre environmental controls").
 static const Sort SORT[SMOKE_KINDS] = {
-    {0, 0, 0, 0, {0, 0, 0}, {0, 0, 0}},
-    {7.0, 0.34, 4.2, 1.25, {0.085, 0.080, 0.075}, {0.25, 0.240, 0.23}},    // a works'
-    {8.5, 0.34, 3.8, 1.30, {0.100, 0.094, 0.088}, {0.28, 0.270, 0.26}},    // a power house's
-    {2.5, 0.12, 1.3, 0.90, {0.40, 0.42, 0.45}, {0.52, 0.54, 0.58}},        // a smokehouse's flue
-    {2.2, 0.20, 2.4, 0.90, {0.140, 0.134, 0.128}, {0.34, 0.330, 0.32}},    // a roundhouse's jack
+    {0, 0, 0, 0, {0, 0, 0}, {0, 0, 0}, 0, 9, 1},
+    {7.0, 0.34, 4.2, 1.25, {0.085, 0.080, 0.075}, {0.25, 0.240, 0.23}, 1, 9, 1},    // a works'
+    {8.5, 0.34, 3.8, 1.30, {0.100, 0.094, 0.088}, {0.28, 0.270, 0.26}, 1, 9, 1},    // a power house's
+    {2.5, 0.12, 1.3, 0.90, {0.40, 0.42, 0.45}, {0.52, 0.54, 0.58}, 1, 9, 1},        // a smokehouse's flue
+    {2.2, 0.20, 2.4, 0.90, {0.140, 0.134, 0.128}, {0.34, 0.330, 0.32}, 1, 9, 1},    // a roundhouse's jack
+    {3.2, 0.24, 2.0, 0.72, {0.32, 0.313, 0.306}, {0.48, 0.476, 0.47}, 0.6, 0.85, 1.25},      // any other large building's: a wide chimney holds several flues, of which one or two are in use
+    {3.0, 0.20, 1.5, 0.90, {0.33, 0.323, 0.316}, {0.49, 0.486, 0.48}, 0.6, 0.35, 1.25},      // a small chimney's: one flue, a wisp of some thirty metres
 };
 // how hard a stack smokes at this day and hour, 0 to 1
 static double strength(const Stack& s, const SmokeFrame& f) {
     const double h = f.clock / 3600, work = f.weekday >= 1 && f.weekday <= 5 ? smooth(5.6, 6.6, h) * (1 - smooth(17.2, 18.4, h)) : f.weekday == 6 ? smooth(5.6, 6.6, h) * (1 - smooth(12, 13, h)) : 0;
     const u32 seed = (u32)(int)(s.mouth.x * 8) * 7919u + (u32)(int)(s.mouth.z * 8) * 104729u + (u32)s.of * 613u;
     switch (s.kind) {
+        // the fire is made up early, kept through the day, made up again in the evening and banked for the night. A large building's boiler heats the water in summer too; a stove or a
+        // fireplace only heats: cold() is nothing from 28 May to 17 September, little in May and early October, and the most in January
+        case SMOKE_BOILER: case SMOKE_HOUSE: {
+            const double fire = 0.45 + 0.55 * smooth(4.8, 6, h) - 0.30 * smooth(8.5, 10.5, h) + 0.20 * smooth(16, 17.5, h) - 0.45 * smooth(21, 23, h), least = s.kind == SMOKE_BOILER ? 0.55 : 0;
+            return fire * (least + (1 - least) * cold(f.day)); }
         case SMOKE_WORKS: return 0.16 + 0.84 * work;
         case SMOKE_POWER: return 0.72 + 0.28 * work;
         case SMOKE_FLUE: return 0.25 + 0.75 * work;
@@ -129,7 +138,7 @@ int smoke_fill(const SmokeFrame& f, const V3* place, int nplace, GpuVertex* out,
     for (int i = 0; i < nheld; i++) {
         if (HELD[i].of >= nplace) continue;
         const V3 d = place[HELD[i].of] + HELD[i].mouth - f.eye; const double a = length(d);
-        if (a > f.reach) continue;
+        if (a > f.reach * SORT[HELD[i].kind].seen) continue;
         int j = n++; while (j > 0 && away[j - 1] > a) { away[j] = away[j - 1]; order[j] = order[j - 1]; j--; }
         away[j] = a; order[j] = (short)i;
     }
@@ -139,19 +148,21 @@ int smoke_fill(const SmokeFrame& f, const V3* place, int nplace, GpuVertex* out,
     auto lit = [&](V3 n, int c) { return mid[c] + lift[c] * n.y + sun[c] * (0.5 + 0.5 * dot(n, f.lightDir)); };
     signed char nb[4]; { const double v[3] = {f.lightDir.x, f.lightDir.y, f.lightDir.z}; for (int c = 0; c < 3; c++) nb[c] = (signed char)(v[c] * 127 + (v[c] < 0 ? -0.5 : 0.5)); nb[3] = 32; }      // (32: a plain surface, of length 1: gfx.h)
     const V3 way = f.wind.to, side = {-way.z, 0, way.x}; const double chill = cold(f.day);
-    static Puff row[ROW_MAX]; int puffs = 0, nr = 0;
+    static Puff row[ROW_MAX]; int puffs = 0, nr = 0, light = 0;      // light: the ordinary chimneys' puffs among them
     for (int o = 0; o < n && puffs < f.most; o++) {
-        const Stack& s = HELD[order[o]]; const Sort& k = SORT[s.kind]; const double force = strength(s, f);
-        const double fade = 1 - smooth(0.72 * f.reach, f.reach, away[o]), thick = k.thick * force * fade;
+        const Stack& s = HELD[order[o]]; const Sort& k = SORT[s.kind]; const double force = strength(s, f), reach = f.reach * k.seen;
+        // (the ordinary chimneys' smoke, the nearest first, has a third of the room and no more: a city's many of them never take it from a power house's behind them, and the farthest fade before it is gone)
+        const double spare = s.kind >= SMOKE_BOILER ? 1 - smooth(0.24, 0.34, (double)light / f.most) : 1;
+        const double fade = 1 - smooth(0.72 * reach, reach, away[o]), thick = k.thick * force * fade * spare;
         if (thick < 0.05) continue;
-        const V3 mouth = place[s.of] + s.mouth - f.eye; const double r0 = m_max(0.18, s.r), t = f.time;
+        const V3 mouth = place[s.of] + s.mouth - f.eye; const double r0 = m_clamp(s.r, 0.18, k.most), t = f.time;
         const u32 seed = scramble((u32)(int)(s.mouth.x * 8) * 7919u + (u32)(int)(s.mouth.z * 8) * 104729u + (u32)s.of * 613u);
         // the wind at the stack's height, and what comes of it: the rise at a second's age, the second it takes the smoke along
         const double u = m_max(1.2, f.wind.speed) * m_exp(0.22 * m_log(m_clamp(s.mouth.y, 5, 120) / 10)), heat = 9.8 * k.exit * r0 * r0 * k.heat;
         const double rise = 1.6 * root3(heat / u), start = m_pow(2 * rise / (3 * k.exit), 3) + 0.004, bend = 1.5 * r0 / u + 0.25, start23 = root3(start) * root3(start);
         const double far = 270 * k.reach * m_exp(1.15 * m_log(r0)) * (r0 < 0.6 ? r0 / 0.6 : 1.0) * (0.45 + 0.55 * force), life = m_clamp(far / u, 5, 75), levels = life * 1.6;
         const V3 there = place[s.of] + s.mouth; const double ph = (seed & 1023) / 1024.0, along = -dot(there, way) / (6.0 * 29.0) + dot(there, side) * 0.0011;      // (the same gusts, later downwind)
-        const double every = 0.30 * r0 / k.exit, fine = (0.30 / f.share) * m_clamp(away[o] / 420, 1, 2.6) * (1 + 3 * smooth(0.6, 1, (double)puffs / f.most));
+        const double every = 0.30 * r0 / k.exit, fine = (0.30 / f.share) * k.coarse * m_clamp(away[o] / 420, 1, 2.6) * (1 + 3 * smooth(0.6, 1, (double)puffs / f.most));
         int m = 0;
         for (int i = (int)m_floor(t / every);;) {
             const double age = t - i * every; if (age > life || m >= ROW_MAX) break;
@@ -182,6 +193,7 @@ int smoke_fill(const SmokeFrame& f, const V3* place, int nplace, GpuVertex* out,
             p.turn = a6 + (a3 - 0.5) * 0.9 * age / (1 + 0.12 * age); p.shape = h; m++;
         }
         if (!m) continue;
+        if (s.kind >= SMOKE_BOILER) light += m;
         // from the near end of the plume to the far one, each before the last in the row of them all
         const bool ends = m > 1 && length(row[m - 1].at) > length(row[0].at);      // (its old end is the farther)
         double nearest = 1e9; for (int q = 0; q < m; q++) nearest = m_min(nearest, length(row[q].at) - row[q].r);

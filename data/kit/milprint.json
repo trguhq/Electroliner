@@ -1225,7 +1225,8 @@
    "rect": [-8.3, 28.1, -6.0, 30.0],
    "y0": 27.3,
    "y1": 32.2,
-   "col": "stack"
+   "col": "stack",
+   "smoke": "works"
   },
   {
    "k": "escape",

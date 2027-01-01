@@ -78,6 +78,10 @@ extern const SkyDepot SKYLINE_DEPOT[];
 extern const int NSKYLINE_DEPOT;
 const SkyDepot* skyline_depot(int building);                 // null if it is not a depot
 int skyline_in_kit(double x, double z, double over = 0);   // the building of the kit in whose ground plan (x, z) lies, or -1 (the tests, the render tool); over: in a block of it that stands higher than that
+// How much room there is at (x, z) before the nearest landmark begins, metres, and `most` where there is that much (16 m at the most may be asked for): 0 under a roof of one. It goes by every landmark as it is modelled, the
+// kit's, those with a model of their own and the plain ones alike: what of its far form lies overhead, 2.2 m and more over its ground, is its plan (skyline.cpp, plan_take; made with the far forms, in squares of a metre, of up to
+// a two-hundredth of its length where it is longer than 200 m). A court, a garden or a lawn of its own is free ground.
+double skyline_room(double x, double z, double most, int* building = nullptr);
 bool skyline_kit_station_near(double x, double z, double r); // a station's building of the kit (KIT_STATION) stands within r of (x, z)
 bool skyline_depot_near(double x, double z, double r);       // a depot stands within r of (x, z): that station has a building of its own
 const SkyDepot* skyline_station_near(double x, double z, double r, V3* at);   // one of the line's other stations (a depot of style 1 to 4) within r, and where

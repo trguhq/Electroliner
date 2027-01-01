@@ -128,7 +128,7 @@
    }}
  ],
  "things": [
-  {"k": "stack", "x": -24.2, "z": -6.05, "y0": 7.0, "y1": 18.8, "d0": 1.15, "d1": 1.0, "col": "stone", "smoke": "none"},
+  {"k": "stack", "x": -24.2, "z": -6.05, "y0": 7.0, "y1": 18.8, "d0": 1.15, "d1": 1.0, "col": "stone"},
   {"k": "arch", "on": ["N_arm", "N"], "s": 6.65, "w": 5.9, "y0": 8.0, "y1": 16.6, "form": "pointed", "deep": 0.4, "col": "trim", "fill": "glass"},
   {"k": "arch", "on": ["N_aisle_front", "E"], "s": 3.95, "w": 1.7, "y0": 5.8, "y1": 7.7, "form": "pointed", "deep": 0.25, "col": "trim", "fill": "glass"},
   {"k": "arch", "on": ["N_porch", "E"], "s": 1.65, "w": 1.9, "y0": 0.6, "y1": 3.7, "form": "pointed", "deep": 0.4, "col": "trim", "fill": "door"},

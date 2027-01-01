@@ -274,7 +274,7 @@
   {"k": "finial", "x": -6.62, "z": -9.1, "y": 69, "h": 0.8, "col": "copper"},
   {"k": "finial", "x": 4.5, "z": -11.95, "y": 61.2, "h": 1.1, "col": "copper"},
   {"k": "box", "rect": [-9.09, -6.05, -8.75, 2.04], "y0": 59.6, "y1": 60.8, "col": "brick"},
-  {"k": "box", "rect": [-8.6, -5.6, -7.7, -4.7], "y0": 59.3, "y1": 63, "col": "brick"},
+  {"k": "box", "rect": [-8.6, -5.6, -7.7, -4.7], "y0": 59.3, "y1": 63, "col": "brick", "smoke": "boiler"},
   {"k": "escape", "on": ["body", "5"], "s": 6.6, "w": 2.4, "y0": 26, "y1": 56, "step": 3.71, "col": "iron"}
  ],
  "description": "Alfred S. Alschuler's Tudor front for a men's clothier from New York, fifteen storeys on a lot 19 m wide. A limestone arcade with a pierced balustrade stands at the street; behind it the wall is stone to the fifth storey and half-timber above, where a gabled bay on consoles starts at the ninth. Two bay windows, one of stone and one of timber, hang beside it, and at the alley corner a battlemented tower turns octagonal and ends in a copper cone. Dentists and clothiers had the upper floors.",

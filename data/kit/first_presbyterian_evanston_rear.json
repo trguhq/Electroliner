@@ -56,7 +56,7 @@
    }
   }
  ],
- "things": [{"k": "arch", "on": ["block", "N"], "s": 12.0, "w": 1.9, "y0": 0.4, "y1": 3.7, "form": "round", "deep": 0.5, "col": "trim", "fill": "door"}, {"k": "box", "rect": [19.5, 1.2, 20.9, 4.6], "y0": 13.5, "y1": 17.9, "col": "stone"}],
+ "things": [{"k": "arch", "on": ["block", "N"], "s": 12.0, "w": 1.9, "y0": 0.4, "y1": 3.7, "form": "round", "deep": 0.5, "col": "trim", "fill": "door"}, {"k": "box", "rect": [19.5, 1.2, 20.9, 4.6], "y0": 13.5, "y1": 17.9, "col": "stone", "smoke": "house"}],
  "description": "The two-storey block across the church's back end on Lake Street, of the same rock-faced buff limestone under a hipped red-tile roof as high as the church's own: pairs of round-headed windows above, square-headed below, and an arched side door.",
  "sources": [
   "Cook County lidar surface 2022 (IL_Cook_DSM_2022, IL_Cook_DTM_2022)",

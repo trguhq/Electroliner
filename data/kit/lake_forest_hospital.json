@@ -528,8 +528,7 @@
    "d0": 1.5,
    "d1": 1.4,
    "square": true,
-   "col": "brick",
-   "smoke": "none"
+   "col": "brick"
   },
   {
    "k": "stack",
@@ -540,8 +539,7 @@
    "d0": 1.5,
    "d1": 1.4,
    "square": true,
-   "col": "brick",
-   "smoke": "none"
+   "col": "brick"
   },
   {
    "k": "stack",
@@ -552,8 +550,7 @@
    "d0": 1.5,
    "d1": 1.4,
    "square": true,
-   "col": "brick",
-   "smoke": "none"
+   "col": "brick"
   },
   {
    "k": "lantern",

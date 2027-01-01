@@ -15728,10 +15728,10 @@ green-blue (#1f7d62).
 
 The owner: "let's try to add (with option under graphics) well-executed blended smoke coming off any smoke stacks that are on landmark models ... default to on. have them go in the direction and strength
 of prevailing wind for the time of year etc."; "it should be fairly dark and thick i think, this was pre environmental controls"; and, seeing it over a hotel and a school, that only factories and industrial
-buildings have it, or the boiler houses of large places.
+buildings have it, or the boiler houses of large places (until 1 January 2027: see the other chimneys, below).
 
 - **Which stacks** (`src/smoke.h`, `smoke_from`): each is told by the routine that builds it. Works (by day on working days, a wisp from the banked fire at other hours), power houses and boiler houses (day and
-  night), Oscar Mayer's smokehouse flues (thin and bluish) and a roundhouse's jacks (one in five at a time, where an engine stands under it): 79 stacks on 33 landmarks. In a file of the kit: docs/KIT.md, `stack`; in
+  night), Oscar Mayer's smokehouse flues (thin and bluish) and a roundhouse's jacks (one in five at a time, where an engine stands under it): 96 stacks, and since 1 January 2027 76 other chimneys (below). In a file of the kit: docs/KIT.md, `stack`; in
   the older records a tier's `"smoke"`. How hard each smokes at which hour is ASSUMED.
 - **The wind** (`smoke_wind`): the prevailing quarter and the mean speed of each month as recorded, at [O'Hare, 1961-1990](https://www.isws.illinois.edu/statecli/Roses/ord_freq_01.pdf) and
   [Milwaukee, 1948-1990](https://www.aos.wisc.edu/oldsco/clim-history/stations/mke/milwind.html), and between the two along the line; each day its own within 25 degrees and 0.75 to 1.3 of the speed, stronger in the afternoon
@@ -15745,6 +15745,21 @@ buildings have it, or the boiler houses of large places.
   of that is the farther smoke drawn coarser. The most any view from the cab asks for: 1,625 at Ultra, 927 at Low. Also a puff faded to nothing over a wide margin about the eye (from 48 m off for one of 20 m); now it
   thins to a third, within a third more than its own radius, and is gone only as its middle passes the eye. `SMOKEEVEN="from,to,mph,side,up"` with the render tool goes along the track and tells every sudden change of
   the smoke in the picture and every puff wrongly left out (none in 110,000 frames).
+- **The other chimneys** (1 January 2027; for the version after 0.3.54). The owner: "st edwards church and school has a smokestack but no smoke"; "i just dont want anything that is not an actual chimney or smoke
+  stack smoking. there could be some smoke from anything with a chimney"; "small chimneys for heating for fireplaces might not smoke in summer". So every real chimney of a landmark smokes, whatever stands under
+  it, and nothing else does. What is no factory's and no power house's smokes lightly, in gray, by one of two rules. A large building's boiler (`SMOKE_BOILER`: hotels, office buildings, schools, hospitals,
+  theaters; 34 chimneys) makes the hot water too: a thin plume all the year, clearly more in the cold. A small chimney (`SMOKE_HOUSE`, up to 1.35 m across, and the churches': stoves, fireplaces, small furnaces; 42)
+  only heats: nothing from 28 May to 17 September, little in May and early October, the most in January, by the mean temperature of the day; a wisp of some thirty metres. Both are strongest early and in
+  the evening and low at night [the hours' share ASSUMED]. They are drawn to six tenths of the distance of the works' stacks, and have at most a third of the room for puffs, the nearest first, so that a city's many small plumes never
+  take it from the big ones. Of a house with many chimneys the widest smokes and every third of the rest.
+  - Which: gone through one by one, the 156 `stack` entries of the kit by their shape, their notes and their sources, the chimneys drawn as plain boxes (Mecca Flats, the Hotel Roosevelt, Wilmette's Village Hall, the First Presbyterian
+    Church, the Finchley Building, the Jefferson pumping station; Milprint's as a works'), and those of the models built by hand (the Howard and Norshore Theatres, Belmont-Sheffield, McJunkin, Wirt Dexter, Isabella, the Pittsfield's
+    boiler stack, open at the top of its lantern, Mundelein College, Loyola's mansion, Niles Township High School, the shops at Harrison Street and Wilson Avenue, five stations of the line).
+  - Left without: the Allerton's (hidden in its lantern, which to the eye is no chimney), the Sheraton's (a minaret under a closed cap), the second stack of Montgomery Ward's (out of use, ASSUMED), ventilators, tanks, silos, masts, turrets
+    and pipes under 0.65 m; the navy's barracks (heated from their boiler houses, which smoke); and the chimneys that are drawn with the line and not with a landmark: switch towers, the Evanston line's stations, and the
+    ordinary houses.
+  - What it costs: round the Loop the most any view asks for went from 355 puffs to 917 at Ultra (22,000 triangles, 0.4 ms) and from 98 to 304 at Low; on the whole line from 1,655 to 1,883 at Ultra (of 16,000) and from 885 to 889 at Low (of
+    2,000). `SMOKECOST=step,from,to` measures between two miles; `test kit` has the rules (St. Edward's in January and July, a small chimney in neither June nor September).
 - Settings, Graphics: "Smoke from smokestacks", on by default. `SMOKELIST=1` with the render tool lists the stacks and the year's winds; `CLIP=frames,seconds,first` draws a run of pictures.
 
 ### Snow on the landmarks' roofs (30 December 2026; for the version after 0.3.38)
@@ -16339,3 +16354,57 @@ The owner, on 0.3.51's test page: "19.75 north of racine, tracks going off to ea
 - **Tested** by `check_rail_beds` (`./build/test ends`, and in the quick check): no track of another railroad north of Howard Street is drawn more than 0.5 m over its grade (0.23 m now) or lies under the ground but for a few places, no cutting runs through a field, no street without a bridge hangs over one; and by `check_lots`, no parking lot is drawn on a track, on any line.
 - **Not right yet.** Dips and steps steeper than 3 in 100 remain in the given grades at 61, 79, 87 and 91.5 to 93 mi, a few pieces of 15 m each. South of Howard Street nothing was done: 1 km or so still rides over the land by more than
   1 m, and 5.9 km of yards' tracks lie under it (4 to 9 mi); tried, the same rule cut trenches of 4 to 6 m into the ground about downtown, which stands today where the yards were, and left three streets hanging. ASSUMED: that the land beside those lines was the survey's of today but for the humps, and the slope of the cuttings' sides.
+
+### The same beside our own line, 50 m out and more (1 January 2027; for 0.3.55 or after)
+
+The owner, trying 0.3.54: "near northfield the ground cuts through the c&nw track". It did, and had since the track was laid there (0.3.14): north of Willow Road, 26.05 to 26.12 mi, 62 m west of our line, a rise of the land of a metre lay over the rails for 75 m.
+
+- **Why.** Within 95 m of our line the ground is cut down to the other railroads' tracks by a rule of the program's own (PLAIN_NEAR, `src/world.cpp`), and beyond 112 m by the cuttings above; but neither took in a track whose height is *given whole* (weight 15) and that lies
+  nearer than 112 m: the Chicago & North Western's track beside ours, taken from the 1950 record; the North Shore's own Shore Line and Mundelein branch, which the cuttings left out at any distance; some of Milwaukee's yards. Measured on the triangles as they are drawn, each
+  1.5 m of all side tracks north of Howard Street, 825 places of 251,789 had the ground over the rails: 75 m at Northfield, 200 m and up to 3.2 m deep at North Chicago Junction, where the Shore Line went into the grass either side of the bridge, 45 m of the Mundelein branch at
+  40.16 mi, and 16 pieces of yard track at Milwaukee.
+- **Now.** `tools/rail_beds.py` marks such a track from 50 m out (GIVEN), where the land would cover its rails (COVERS, 0.42 m over its bed), and a freight yard's levelled track where it goes down a ramp (the loop under the 'L' in Howard Street's yard). 796 points more, 6,543 in all; no
+  rail was moved by it. The strip beside our line has its points 10 m apart along it and 15 to 20 m across out there, too far to follow a bed 10 m wide, so the cells a cutting runs through are laid in pieces of 2.5 m with the cutting in them (StripDug), by the same routine as the wide
+  ground's squares (dug_lay). The two overlap from 55 m to 95 m out: there the wide ground's cutting lies 15 cm under the strip's, and a square half under the strip's inner part is left to the strip.
+- **The cinders' stain** beside a track in a cutting ends at the foot of its side; laid on up the side and over its rim it came and went in patches. The North Shore's own lines have the same shoulder in a cutting as the other railroads' (by the old rule their bank ran out under the floor and
+  a pale band lay two metres off it in the grass).
+- **Streets.** A street that crosses a track in a cutting on the level comes to the rails (dug_crossing): its surface 4 to 6 cm under their heads for 2.6 m either way, and its own again 7 m out, for its traffic as well. Before, the two by Northfield lay over the rails, by 16 cm at 25.52 mi and by
+  26 cm at Willow Road, and ten farther out had the track's bed lying across them as a bank. 64 of the line's 512,505 street points changed. Two that lie more than 0.45 m lower are left as they were (40.15 and 93.56 mi).
+- **Checked.** `check_over_rails` (`build/test ends`, and the quick check) measures every side track north of Howard Street against the ground as drawn: none within 80 m of our line may be covered, and 18 places are left of the 825, all one spot by Kenosha 1.3 km off, where two tracks 4 m apart
+  are given heights 4 m apart (-12646, -63012). No cutting touches a field. A section with a cutting in it takes 1 to 4 ms longer to build on the machine here.
+
+## Land out to the shore, and as far to the west: on hold (1 January 2027)
+
+Beyond the wide ground (1,250 m from the track) the country is one flat disc, 10 to 50 m under the land north of Howard Street. The owner asked for real land in its place, ground only, out to the lake and about 3 miles to the west,
+and then put it off until the North Shore's own Shore Line is laid, from Linden Avenue to Lake Bluff (that is the "south shore line expansion" of their message of the day). It runs through this very ground, 2.8 miles from our line at
+Wilmette, 1.2 at Highland Park and 1.1 at Lake Forest, 1.5 on average [from its stations' places, to a tenth of a mile]. Nothing of the land is in the program. What was found out, for whoever takes it up:
+
+- **The heights:** the survey's (USGS 3DEP, public domain), x -28,000 to 4,000 and z -122,000 to 3,200 in cells of 25 m, by eight requests of 1,280 by 626 cells to its image server (`exportImage`, 32-bit floats): a minute. The lake
+  stands at 175.1, 175.8, 176.6 or 176.9 m in them, by the year of each county's survey; it is told by being dead level and joined to the east edge.
+- **The size:** 266 km2 between our ground and the shore, 277 km2 as far to the west. On a net of 50 m 434,000 triangles for the whole line, 50,000 or so held at a time with coarser nets farther off; about 0.4 MB more to download.
+- **Heaps of later years, to be taken out** (x, z): landfills at Zion (-16754, -51521) and (-17918, -51956), Racine (-15630, -76486), Northbrook (-11798, -10089) and (-11212, -8002), Northfield (-6697, -8826) and Pleasant Prairie
+  (-18762, -58188) and (-18833, -57799); the Oak Creek power plant's ash (-12652, -90809), (-13093, -91938), (-13642, -92506), (-14373, -91808), (-13924, -90775), (-12514, -90434), (-13509, -91499) and (-14262, -98462); the coal and ash at
+  Waukegan's (-11500, -40046), (-11242, -40175) and (-11464, -40882); the tollway's banks (-18888, -30698); the heaps at Racine's quarry (-10792, -83647). The ravines' edges by the lake and the bluffs of the Root River look the same to such a
+  search and are real.
+- **Pits of later years, to be filled:** Racine's quarry (-10466, -83675) and (-11258, -83631), 80 m deep today; every other closed hollow of 3 m and more is a flood basin or a borrow pit.
+- **How it would be drawn:** after the disc and the lake's sheet and before the landmarks beyond 4,500 m, so that a hill hides what lies behind it; what is nearer, in the near layer; a square of 400 m left out where its tile of the wide ground is
+  loaded; the land cut along the shoreline, the lake's sheet under it; the disc let down to 175.0 m north of Howard Street; eased down to it over the last 1.3 km, so that no edge shows. Nothing upright to hide anything.
+
+## No tree in a landmark (1 January 2027; after 0.3.54)
+
+The owner, on the test version: "trees inside portland cement association". Sixteen trees had come up through the roofs of its laboratories in Skokie. The building is of 1950; the fields were traced from photographs taken before it, which
+have a grove where it stands, and a wood's trees are planted as the line is drawn. The scene's own trees had been kept out of the landmarks when the scene is made (`tools/build_scene.py`, `in_walls`: the kit's buildings only); the fields' trees,
+the farms' and the navy camps' were never asked about them.
+
+- **The landmarks' plans** (`src/skyline.cpp`, `plan_take`, `skyline_room`). As each landmark's far form is made, what of it lies overhead, 2.2 m and more over its ground (a roof, a deck, a canopy), is marked in squares of a metre (of a
+  two-hundredth of its length where it is longer than 200 m). So it holds for every landmark as it is modelled, the kit's, those with a model of their own and the plain ones, with all their wings; a court, a garden or a lawn is free ground.
+  `skyline_room(x, z, most)` says how far it is from a place to the nearest of them.
+- **One routine plants every tree** (`src/world.cpp`, `plant`): none in the water, none in a landmark; beside one it has grown no wider than the room it has there, and is left out where that leaves it under 4 m.
+- **What it changed.** Main line: 101 of 288,975 trees left out (59 stood under a roof, the rest within a step or two of a wall), 231 smaller, at 90 landmarks: the laboratories 18, the naval hospital at Great Lakes 11, the Art Institute 9, Nash
+  Motors 9, Central Station 6, the American Brass works 5, all others 4 or fewer. Evanston line 43 of 76,202, Ravenswood 41 of 56,184 (the same places downtown). The campuses, parks and courts kept theirs.
+- **The same question keeps out** the farms' buildings (14: the wings of Lake Forest's hospital and Crab Tree Farm's barns stood twice, as landmarks and as the farm buildings traced from the photographs before them), the farms' fences (26 m
+  of them) and the cars parked where a lot runs into a landmark (39 lots on the main line).
+- **Left as they are:** six houses of 109,679 that run into a landmark's corner, and 918 m of street under nine landmarks, most of it under the plain blocks that stand for the American Brass works and under Central Station's train shed.
+- **The cost:** 20 ms more as the 385 far forms are made; 50 ns a tree, a microsecond beside a landmark: no difference in planting all the trees of the line (2.0 s before and after).
+- **The test:** `build/test trees` (`check_planted`; in the quick check and in `ends` too) plants every tree of the three lines and looks for each under the far forms' own triangles, and does it again with the landmarks left out of it, to see that it
+  finds the 59, 20 and 20 that stood there.

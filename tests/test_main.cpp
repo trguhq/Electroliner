@@ -969,7 +969,7 @@ static void check_houses_off_track(int line) {
 // the farms' fields and under the streets' bridges.
 static void check_rail_beds() {
     const Sim& s = sim_get(); const RouteData& rd = *s.world.route; const SceneData& sc = *s.world.scene; const int DUG = 134217728, NOT = 1 | 4 | 1024 | 2048 | 4096 | 8192 | 16384 | 262144 | 524288 | 1048576 | 16777216;
-    int n = 0, dug = 0, fields = 0, streets = 0, bridges = 0, under = 0; double most = 0; struct At { float x, z, y; int next; }; static At at[16384]; static int head[4096]; int m = 0; const double C = 12; for (int& h : head) h = -1;
+    int n = 0, dug = 0, fields = 0, streets = 0, bridges = 0, under = 0, flush = 0; double most = 0; struct At { float x, z, y; int next; }; static At at[16384]; static int head[4096]; int m = 0; const double C = 12; for (int& h : head) h = -1;
     auto cell = [&](double x, double z) { return (int)(((unsigned)(int)floor(x / C) * 73856093u ^ (unsigned)(int)floor(z / C) * 19349663u) & 4095u); };
     for (int i = 0; i + 1 < NBRANCH_RAILS; i++) {
         const SceneRail &p = BRANCH_RAILS[i], &q = BRANCH_RAILS[i + 1]; if (p.z > 0 || !rail_here(i)) continue; double ss, l; route_locate(rd, p.x, p.z, ss, l);
@@ -979,16 +979,54 @@ static void check_rail_beds() {
         dug++; if (m < 16384) { const int c = cell(p.x, p.z); at[m] = At{p.x, p.z, p.y, head[c]}; head[c] = m++; }
         if (p.next != i + 1) continue;
         const double tx = q.x - p.x, tz = q.z - p.z, d = hypot(tx, tz); if (d < 0.1) continue;
-        for (int o = -24; o <= 24; o += 3) { const double x = p.x - tz / d * o, z = p.z + tx / d * o; if (field_at(x, z) && grid_height(rd, x, z) - world_ground(rd, x, z) > 0.1) { fields++; CHECK(false, "the cutting at (%.0f, %.0f) runs through a field %d m from the track", p.x, p.z, o); } }
+        for (int o = -24; o <= 24; o += 3) { const double x = p.x - tz / d * o, z = p.z + tx / d * o, y = world_ground(rd, x, z); if (field_at(x, z) && grid_height(rd, x, z) - y > 0.1 && (fabs(l) > 120 || fabs(y - (p.y - 0.45 + fmax(0, abs(o) - 5) / 1.5)) < 0.08)) {      // (in the strip beside our line the ground is not the wide grid's: there only what lies on the cutting's own side)
+            fields++; CHECK(false, "the cutting at (%.0f, %.0f) runs through a field %d m from the track", p.x, p.z, o); } }
     }
     for (int r = 0; r < sc.roadSec[sc.nsec]; r++) {
         const SceneRoad& R = sc.roads[r]; if (R.kind > 3) continue; const float* q = sc.rpts + R.first * 2;
         for (int i = 0; i + 1 < R.n; i++) { const double dx = q[i * 2 + 2] - q[i * 2], dz = q[i * 2 + 3] - q[i * 2 + 1]; const int k = (int)(hypot(dx, dz) / 3) + 1; if (q[i * 2 + 1] > 0) continue;
             for (int j = 0; j < k; j++) { const double x = q[i * 2] + dx * j / k, z = q[i * 2 + 1] + dz * j / k; bool hit = false;
-                for (int a = -1; a <= 1 && !hit; a++) for (int b = -1; b <= 1 && !hit; b++) for (int e = head[cell(x + a * C, z + b * C)]; e >= 0; e = at[e].next) if (hypot(at[e].x - x, at[e].z - z) < 5) { hit = true; streets++; const double y = world_road_ground(s.world, x, z) - at[e].y; bridges += R.flags & 1; CHECK((R.flags & 1) || y < 0.6, "a street at (%.0f, %.0f) lies %.1f m over a track in a cutting and has no bridge", x, z, y); break; }
+                for (int a = -1; a <= 1 && !hit; a++) for (int b = -1; b <= 1 && !hit; b++) for (int e = head[cell(x + a * C, z + b * C)]; e >= 0; e = at[e].next) if (hypot(at[e].x - x, at[e].z - z) < 5) { hit = true; streets++; const double y = world_road_ground(s.world, x, z) - at[e].y; bridges += R.flags & 1; if (!(R.flags & 1) && hypot(at[e].x - x, at[e].z - z) < 2) { flush++; CHECK(y < -0.12, "a street at (%.0f, %.0f) lies %.2f m over the rails it crosses", x, z, y + 0.15); } CHECK((R.flags & 1) || y < 0.6, "a street at (%.0f, %.0f) lies %.1f m over a track in a cutting and has no bridge", x, z, y); break; }
             } }
     }
-    CHECK(n > 10000 && dug > 4000, "other railroads' tracks: %d places, %d in a cutting", n, dug); CHECK(under < 60, "%d places of a track, a yard's too, lie 0.3 m and more under the ground", under); printf("other railroads' beds: %d places, drawn at most %.2f m over their grade; %d in a cutting, %d of them in a field, %d places of a street over one, %d of them on its bridge; %d places under the ground\n", n, most, dug, fields, streets, bridges, under);
+    CHECK(n > 10000 && dug > 4000, "other railroads' tracks: %d places, %d in a cutting", n, dug); CHECK(under < 60, "%d places of a track, a yard's too, lie 0.3 m and more under the ground", under); printf("other railroads' beds: %d places, drawn at most %.2f m over their grade; %d in a cutting, %d of them in a field, %d places of a street over one, %d of them on its bridge, %d right on the rails; %d places under the ground\n", n, most, dug, fields, streets, bridges, flush, under);
+}
+// The ground as it is drawn, the strip's own triangles and the wide ground's, lies over no rail of a side track north of Howard Street (the owner, 1 January 2027: "near northfield the ground cuts through the c&nw track": for 75 m, and the
+// Shore Line by North Chicago Junction for 200 m). Every piece of side track on the ground is looked at each 1.5 m, at both rails and between them.
+namespace over_rails {
+struct Face { float p[9]; int next; }; static Vec<Face> FACE; static Vec<int> HEAD; static const int SIZE = 1 << 17; static const double C = 16; static Vec<int> KEY;      // the cells of 16 m that have a rail in them, and the triangles over each
+static int cell(int i, int j, bool make) {
+    const int key = (i + 20000) * 40000 + j + 20000; unsigned h = (unsigned)key * 2654435761u >> 15;
+    for (;; h = (h + 1) & (SIZE - 1)) { if (KEY[(int)h] == key) return (int)h; if (KEY[(int)h] == -1) { if (!make) return -1; KEY[(int)h] = key; return (int)h; } }
+}
+static void face(V3 a, V3 b, V3 c, Col, Col, Col, int kind) {
+    if (kind) return; const double x0 = fmin(a.x, fmin(b.x, c.x)), x1 = fmax(a.x, fmax(b.x, c.x)), z0 = fmin(a.z, fmin(b.z, c.z)), z1 = fmax(a.z, fmax(b.z, c.z));
+    for (int j = (int)floor(z0 / C); j <= (int)floor(z1 / C); j++) for (int i = (int)floor(x0 / C); i <= (int)floor(x1 / C); i++) { const int k = cell(i, j, false); if (k < 0) continue; FACE.push(Face{{(float)a.x, (float)a.y, (float)a.z, (float)b.x, (float)b.y, (float)b.z, (float)c.x, (float)c.y, (float)c.z}, HEAD[k]}); HEAD[k] = FACE.n - 1; }
+}
+static double top(double x, double z) {
+    const int k = cell((int)floor(x / C), (int)floor(z / C), false); double y = -1e9; if (k < 0) return y;
+    for (int f = HEAD[k]; f >= 0; f = FACE[f].next) {
+        const float* p = FACE[f].p; const double d = (double)(p[3] - p[0]) * (p[8] - p[2]) - (double)(p[6] - p[0]) * (p[5] - p[2]); if (fabs(d) < 1e-9) continue;
+        const double u = ((x - p[0]) * (p[8] - p[2]) - (p[6] - p[0]) * (z - p[2])) / d, v = ((p[3] - p[0]) * (z - p[2]) - (x - p[0]) * (p[5] - p[2])) / d; if (u >= -1e-4 && v >= -1e-4 && u + v <= 1.0001) y = fmax(y, p[1] + u * (p[4] - p[1]) + v * (p[7] - p[1]));
+    }
+    return y;
+}
+}
+static void check_over_rails() {
+    Sim& s = sim_get(); const RouteData& rd = *s.world.route; using namespace over_rails; const int OFF = 1 | 8192; int n = 0, over = 0, near_ = 0; double most = 0, mx = 0, mz = 0;
+    for (int k = 0; k < SIZE; k++) { KEY.push(-1); HEAD.push(-1); }
+    auto each = [&](auto&& f) { for (int i = 0; i < NBRANCH_RAILS; i++) { const SceneRail& p = BRANCH_RAILS[i]; if (p.next < 0 || p.z > 0 || !rail_here(i) || (p.kind & OFF)) continue; const SceneRail& q = BRANCH_RAILS[p.next]; const double L = hypot(q.x - p.x, q.z - p.z); if (L > 0.3) f(i, p, q, L); } };
+    each([&](int, const SceneRail& p, const SceneRail& q, double L) { const int k = (int)(L / 6) + 1; for (int j = 0; j <= k; j++) { const double x = p.x + (q.x - p.x) * j / k, z = p.z + (q.z - p.z) * j / k; for (int a = -1; a <= 1; a += 2) for (int b = -1; b <= 1; b += 2) cell((int)floor((x + a) / C), (int)floor((z + b) / C), true); } });
+    WORLD_AUDIT_TRI = face; world_audit(s.world, ROUTE_HOWARD, route_length(rd)); WORLD_AUDIT_TRI = nullptr;
+    each([&](int i, const SceneRail& p, const SceneRail& q, double L) {
+        const double ya = world_side_rail_height(rd, i), yb = world_side_rail_height(rd, p.next); const int k = (int)ceil(L / 1.5);
+        for (int j = 0; j < k; j++) {
+            const double t = (j + 0.5) / k, x = p.x + (q.x - p.x) * t, z = p.z + (q.z - p.z) * t, y = ya + (yb - ya) * t; double up = -9; for (int o = -1; o <= 1; o++) up = fmax(up, top(x - (q.z - p.z) / L * o * 0.72, z + (q.x - p.x) / L * o * 0.72) - y);
+            n++; if (up <= 0) continue; over++; double ss, l; route_locate(rd, x, z, ss, l); near_ += fabs(l) < 80; if (up > most) { most = up; mx = x; mz = z; } CHECK(fabs(l) >= 80, "the ground lies %.2f m over a track's rails at (%.0f, %.0f), %.0f m from our line, %.2f mi", up, x, z, l, ss / 1609.344);
+        }
+    });
+    CHECK(n > 100000 && over < 60, "%d places of %d where the ground lies over a side track's rails", over, n); printf("the ground over side tracks' rails, north of Howard Street: %d places of %d, none of them (%d) within 80 m of our line; the most %.2f m at (%.0f, %.0f)\n", over, n, near_, most, mx, mz);
+    KEY.release(); HEAD.release(); FACE.release();
 }
 // No parking lot that is drawn has a railroad's track on the ground running through it (src/world.cpp, lot_on_track).
 static void check_lots(int line) {
@@ -999,6 +1037,32 @@ static void check_lots(int line) {
         for (int l = 0; l < n; l++) { const SceneLot& L = sc.lots[l]; const double dx = p.x - L.x, dz = p.z - L.z; if (fabs(dx) + fabs(dz) > 400 || fabs(dx * L.ux + dz * L.uz) > L.hl || fabs(dz * L.ux - dx * L.uz) > L.hw || world_lot_on_track(s.world, l)) continue; bad++; CHECK(false, "line %d: a parking lot at (%.0f, %.0f) lies on a track", line, L.x, L.z); }
     }
     CHECK(n > 10 && off < n / 5, "line %d: %d of %d parking lots left out", line, off, n); printf("line %d: %d parking lots, %d left out for a track through them, %d drawn on one\n", line, n, off, bad);
+}
+// No tree of the world stands in a landmark, on any line: every one that is planted (the scene's, the fields' woods and rows, the farms', the navy camps', the far city's: src/world.cpp, plant) against what of each landmark's
+// far form lies overhead there, triangle by triangle; and none has its crown in a wall. Then the same with the landmarks left out of it, as it was until 0.3.54, to see that this finds them. (The owner, 1 January 2027: "trees inside
+// portland cement association": sixteen had come up through its roofs, of a wood that stood there before it was built.)
+struct Planted { float x, z, reach; }; static Planted* PLANTED; static int NPLANTED, PLANTED_ROOM;
+static void check_planted(int line) {
+    const Sim& s = sim_get(); const World& w = s.world; int all[2], in[2] = {0, 0}, crowns = 0;
+    WORLD_TREE = [](double x, double z, double, double reach, bool) { if (NPLANTED == PLANTED_ROOM) { PLANTED_ROOM = PLANTED_ROOM ? PLANTED_ROOM * 2 : 400000; PLANTED = (Planted*)realloc(PLANTED, sizeof(Planted) * (size_t)PLANTED_ROOM); } PLANTED[NPLANTED++] = {(float)x, (float)z, (float)reach}; };
+    for (int pass = 0; pass < 2; pass++) {
+        WORLD_TREES_ANYWHERE = pass; NPLANTED = 0; for (int k = 0; k < world_plantings(w); k++) world_plant(w, k);
+        all[pass] = NPLANTED; if (!pass) for (int i = 0; i < NPLANTED; i++) crowns += skyline_room(PLANTED[i].x, PLANTED[i].z, PLANTED[i].reach) < PLANTED[i].reach - 0.01;
+        for (int b = 0; b < s.nsky; b++) {
+            const int nc = soft_mesh_corners(s.skyFar[b].id); const V3 c = s.skyPos[b]; double R = 0; if (nc < 3) continue;
+            static float over[60000][6]; int no = 0; for (int i = 0; i + 2 < nc && no < 60000; i += 3) {
+                float p[3][3]; for (int k = 0; k < 3; k++) soft_mesh_corner(s.skyFar[b].id, i + k, p[k]); if (fmin(p[0][1], fmin(p[1][1], p[2][1])) < 2.2) continue;
+                for (int k = 0; k < 3; k++) { over[no][k * 2] = p[k][0]; over[no][k * 2 + 1] = p[k][2]; R = fmax(R, hypot(p[k][0], p[k][2])); } if (fabs((p[1][0] - p[0][0]) * (p[2][2] - p[0][2]) - (p[1][2] - p[0][2]) * (p[2][0] - p[0][0])) > 0.1) no++;
+            }
+            for (int i = 0; i < NPLANTED; i++) {
+                const double x = PLANTED[i].x - c.x, z = PLANTED[i].z - c.z; if (fabs(x) > R || fabs(z) > R) continue;
+                for (int t = 0; t < no; t++) { int pos = 0, neg = 0; for (int k = 0; k < 3; k++) { const float *a = over[t] + k * 2, *e = over[t] + (k + 1) % 3 * 2; const double d = (e[0] - a[0]) * (z - a[1]) - (e[1] - a[1]) * (x - a[0]); pos += d > 0; neg += d < 0; }
+                    if (pos && neg) continue; in[pass]++; CHECK(pass, "line %d: a tree stands in landmark %d at (%.1f, %.1f)", line, b, PLANTED[i].x, PLANTED[i].z); break; }
+            }
+        }
+    }
+    WORLD_TREES_ANYWHERE = false; WORLD_TREE = nullptr; CHECK(all[0] > 20000 && all[0] > all[1] - 400, "line %d: %d trees of %d stand", line, all[0], all[1]); CHECK(!crowns, "line %d: %d trees have their crowns in a landmark's wall", line, crowns);
+    CHECK(in[1] >= 10, "line %d: with no landmark asked about %d trees would stand in them", line, in[1]); printf("line %d: %d trees, %d of them in a landmark (%d of %d with the landmarks not asked about)\n", line, all[0], in[0], in[1], all[1]);
 }
 static void check_track_ends(int line) {
     static const struct { const char* what; double x, z, r; } KNOWN[] = {
@@ -1050,7 +1114,7 @@ static void test_far_landmarks() {
             CHECK(fabs(p.y - SKYLINE_LEVEL[b].ground) < (own || SKYLINE_LEVEL[b].over ? 0.01 : 4.0), "line %d: landmark %d stands at %.1f, the survey has %.1f there", line, b, p.y, SKYLINE_LEVEL[b].ground);
         }
         CHECK(off >= 3, "line %d: some stand beyond its map (%d)", line, off);
-        check_track_ends(line); check_houses_off_track(line); check_lots(line); if (line == LINE_MAIN) check_rail_beds();
+        check_track_ends(line); check_houses_off_track(line); check_lots(line); check_planted(line); if (line == LINE_MAIN) { check_rail_beds(); check_over_rails(); }
     }
     const Sim& s = sim_get(); const RouteData& rd = *s.world.route;
     for (double mi : places) for (int lamps = 0; lamps < 2; lamps++) {
@@ -1093,8 +1157,15 @@ static void test_smoke() {
     const Wind jan = smoke_wind(0, 1950, 14, 43200), jul = smoke_wind(0, 1950, 195, 43200); CHECK(jan.to.x > 0.5 && jul.to.z < -0.3, "from the west in January, from the south-west in July (%.0f and %.0f degrees)", jan.from, jul.from);
     int kinds[SMOKE_KINDS] = {}, best = -1; double tall = 0; const int ns = smoke_stacks();
     for (int i = 0; i < ns; i++) { int of, kind; V3 m; double r; if (!smoke_stack(i, &of, &m, &r, &kind)) continue; kinds[kind]++; if (kind == SMOKE_WORKS && m.y > tall) { tall = m.y; best = i; } }
-    printf("  smoke: %d stacks (%d works', %d power and boiler houses', %d smokehouses', %d roundhouse jacks)\n", ns, kinds[SMOKE_WORKS], kinds[SMOKE_POWER], kinds[SMOKE_FLUE], kinds[SMOKE_JACK]);
-    CHECK(kinds[SMOKE_WORKS] >= 10 && kinds[SMOKE_POWER] >= 5, "the works and the power houses smoke");
+    printf("  smoke: %d chimneys (%d works', %d power and boiler houses', %d smokehouses', %d roundhouse jacks, %d other boilers', %d stoves' and fireplaces')\n", ns, kinds[SMOKE_WORKS], kinds[SMOKE_POWER], kinds[SMOKE_FLUE], kinds[SMOKE_JACK], kinds[SMOKE_BOILER], kinds[SMOKE_HOUSE]);
+    CHECK(kinds[SMOKE_WORKS] >= 10 && kinds[SMOKE_POWER] >= 5 && kinds[SMOKE_BOILER] >= 20 && kinds[SMOKE_HOUSE] >= 20 && ns <= SMOKE_RUNS * 3 / 4, "the works and the power houses smoke, and the other buildings' chimneys; there is room for more (%d of %d)", ns, SMOKE_RUNS);
+    int school = -1;
+    {   // whose: St. Edward's has a boiler house's chimney; the Allerton's hidden in its lantern is none to the eye, and Marywood's tower is an observatory
+        int edward = -1; bool wrong = false; auto is = [](const char* q, const char* name) { while (*q && *q == *name) { q++; name++; } return *q == *name; };
+        for (int i = 0; i < ns; i++) { int of; if (!smoke_stack(i, &of, nullptr, nullptr, nullptr) || !skyline_model(of) || skyline_model(of)->kind < MODEL_KIT) continue;
+            const char* name = KIT_NAMES[skyline_model(of)->kind - MODEL_KIT]; if (is(name, "st_edward_racine")) edward = i; wrong = wrong || is(name, "allerton_hotel") || is(name, "marywood_academy"); }
+        CHECK(edward >= 0 && !wrong, "St. Edward's chimney smokes, and no lantern or tower does"); school = edward;
+    }
     {   // the navy's camps at Great Lakes, drawn section by section with the line: their boiler houses' stacks smoke too, from the tops of the stacks as they are drawn
         int nb = 0, ns2 = 0; double off = 0; for (int i = 0; i < NCAMPS; i++) nb += CAMPS[i].kind == CAMP_BOILER;
         for (int i = 0; i < ns; i++) { int of, kind; V3 m; double r; if (!smoke_stack(i, &of, &m, &r, &kind) || !skyline_model(of) || skyline_model(of)->kind != MODEL_NAVY_CAMPS) continue; ns2++;
@@ -1116,6 +1187,21 @@ static void test_smoke() {
     CHECK(n > 10 && n < ROOM && dot(a, w.to) > 20 && fabs(dot(a, V3{-w.to.z, 0, w.to.x})) < 0.5 * dot(a, w.to) && a.y > 0, "a works' plume of %d puffs lies downwind of its stack and over it (%.0f m along the wind, %.0f up)", n, dot(a, w.to), a.y);
     CHECK(fa < 1500 && abs(n2 - n) <= 1 && length(b - a) < 0.6, "it keeps within bounds (%.0f m) and goes on evenly from one frame to the next (%.2f m, %d puffs and %d)", fa, length(b - a), n, n2);
     CHECK(middle(1000, 500, 10, &c, &fb) == 0, "none is made for a stack out of reach");
+    // any other building's chimney: lighter than a works', most of it in the cold, and seen from nearer; a small one's fire is out in summer
+    auto plume = [&](int i, int day, double away, double* dense) {
+        int o, k; V3 m; double rr; smoke_stack(i, &o, &m, &rr, &k); for (int q = 0; q < SKYLINE_MAX; q++) place[q] = V3{1e6 + q * 1e4, 0, 0}; place[o] = V3{0, 0, 0};
+        SmokeFrame f; f.wind = smoke_wind(0, 1950, day, 36000); const V3 side = {-f.wind.to.z, 0, f.wind.to.x}; f.eye = side * away + V3{0, m.y, 0}; f.b = side; f.u = V3{0, 1, 0}; f.r = cross(f.u, f.b); f.tanW = 2; f.tanH = 1.2;
+        f.light = light; f.lightDir = V3{0, 1, 0}; f.time = 1000; f.day = day; f.weekday = 3; f.clock = 36000; f.reach = 4000; f.share = 1; f.most = 1 << 20;
+        const int np = smoke_fill(f, place, SKYLINE_MAX, row, ROOM, nullptr, nullptr); *dense = 0; for (int q = 0; q < np; q++) *dense = m_max(*dense, row[(ROOM - np + q) * SMOKE_PUFF_V].c[3] / 255.0);
+        return np;
+    };
+    int house = -1; double widest = 0; for (int i = 0; i < ns; i++) { double rr; int k; smoke_stack(i, nullptr, nullptr, &rr, &k); if (k == SMOKE_HOUSE && rr > widest) { widest = rr; house = i; } }
+    if (house < 0 || school < 0) return;
+    double dw, dj, du, dh, dd; const int nw = plume(best, 15, 300, &dw), nj = plume(school, 15, 300, &dj), nu = plume(school, 182, 300, &du), nh = plume(house, 15, 300, &dh);
+    CHECK(nj > 5 && nu > 5 && nw > 5 && dj < 0.85 * dw && du < 0.8 * dj && du > 0.08, "St. Edward's smoke is lighter than a works' (%.2f at the densest, %.2f) and lighter yet on the first of July (%.2f); %d, %d and %d puffs", dj, dw, du, nj, nw, nu);
+    int out = 0; for (int d = 150; d <= 258; d += 6) out += plume(house, d, 300, &dd) == 0;
+    CHECK(nh > 5 && dh < dj && plume(house, 182, 300, &dd) == 0 && out == 19 && plume(house, 110, 300, &dd) > 0 && plume(house, 295, 300, &dd) > 0, "a small chimney smokes in the heating season (%d puffs on 15 January, %.2f at the densest) and not in summer (%d of 19 days without)", nh, dh, out);
+    CHECK(plume(school, 15, 2600, &dd) == 0 && plume(best, 15, 2600, &dd) > 0, "it is seen from nearer than a works'");
 }
 static void test_kit() {
     static MeshBuilder mb; long sum[3] = {0, 0, 0}; int plain = 0;
@@ -1646,8 +1732,9 @@ int main(int argc, char** argv) {
     if (argc > 1 && argv[1][0] == 'p') { perf_sections(); return 0; }
     if (argc > 1 && argv[1][0] == 'c') { sim_init(); test_controls(); test_handles_in_hand(); printf("%d checks, %d failed (controls)\n", checks, fails); return fails ? 1 : 0; }      // `test controls`: the train's two handles only, in a few seconds
     if (argc > 1 && argv[1][0] == 'd') { sim_init(); test_light(); printf("%d checks, %d failed (the light and the sky)\n", checks, fails); return fails ? 1 : 0; }      // `test dusk`
+    if (argc > 1 && argv[1][0] == 't') { for (int line = LINE_COUNT - 1; line >= LINE_MAIN; line--) { sim_line(line); sim_init(); check_planted(line); } printf("%d checks, %d failed (trees)\n", checks, fails); return fails ? 1 : 0; }      // `test trees`: no tree in a landmark
     if (argc > 1 && argv[1][0] == 'l') { sim_init(); test_clear_of_tracks(); printf("%d checks, %d failed (landmarks and tracks)\n", checks, fails); return fails ? 1 : 0; }      // `test l`
-    if (argc > 1 && argv[1][0] == 'e') { for (int line = LINE_COUNT - 1; line >= LINE_MAIN; line--) { sim_line(line); sim_init(); check_track_ends(line); check_houses_off_track(line); check_lots(line); if (line == LINE_MAIN) check_rail_beds(); } printf("%d checks, %d failed (the ends of the tracks)\n", checks, fails); return fails ? 1 : 0; }      // `test ends`
+    if (argc > 1 && argv[1][0] == 'e') { for (int line = LINE_COUNT - 1; line >= LINE_MAIN; line--) { sim_line(line); sim_init(); check_track_ends(line); check_houses_off_track(line); check_lots(line); check_planted(line); if (line == LINE_MAIN) { check_rail_beds(); check_over_rails(); } } printf("%d checks, %d failed (the ends of the tracks)\n", checks, fails); return fails ? 1 : 0; }      // `test ends`
     if (argc > 1 && argv[1][0] == 'k') { sim_init(); test_snow(); test_smoke(); test_kit(); test_clear_of_tracks(); test_moving_parts(); test_camera_from_afar(); printf("%d checks, %d failed (kit)\n", checks, fails); return fails ? 1 : 0; }      // `test kit`: the buildings of the kit only
     if (argc > 3) {                                   // test segment FROM TO
         test_segment(atoi(argv[2]), atoi(argv[3])); test_segment(atoi(argv[3]), atoi(argv[2]));

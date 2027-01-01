@@ -7,7 +7,9 @@ bridge at 90.47 mi in Milwaukee by 6 m in 60: the owner, 31 December 2026: "trac
 
 1. A hump in the given grade, narrower than HUMP, higher than TALL and steep-sided, is no railroad's: it is a road's bank or an expressway of later years that the survey has across it. It is taken out (more than 90 m from our line; a
    rise that goes on, a dip, a bridge over a street and one that needs its height over other tracks are left as they are).
-2. The points of such a track, and of a yard's track whose height is given whole, that lie in the ground are marked RAIL_DUG: the world gives them a cutting, level for 5 m to either side and rising at 1 in 1.5 to the land. The ground's own table is not touched, so farms, streets and
+2. The points of such a track, and of a yard's track whose height is given whole, that lie in the ground more than 112 m from our line are marked RAIL_DUG (and nearer to it, from 50 m on, those of every track whose height is given whole
+   and whose rails the land would cover: the world cuts the ground down to the others there by itself, but left these out, and the Chicago & North Western's track beside ours lay under a low rise for 75 m north of Willow Road, Northfield,
+   and the North Shore's own Shore Line by North Chicago Junction for 200 m; the owner, 1 January 2027: "near northfield the ground cuts through the c&nw track"): the world gives them a cutting, level for 5 m to either side and rising at 1 in 1.5 to the land. The ground's own table is not touched, so farms, streets and
    houses beyond the cutting's rim lie as they did. (Lowering the ground's points instead was tried: it brought 87 of them down in the fields and dropped the streets at the ends of their bridges by up to 11 m.)
 3. Where such a track passes over another one it stands on steel over the whole of the other's cutting.
 
@@ -19,6 +21,8 @@ ROOT = os.environ.get('RB_ROOT') or os.path.dirname(os.path.dirname(os.path.absp
 # (src/world.cpp, rail_other: a track on the ground at a grade of its own, and not one whose height is wholly given)
 NOT = 1 | 4 | 1024 | 2048 | 4096 | 8192 | 16384 | 262144 | 524288 | 1048576 | 16777216
 DUG = 134217728                                                       # (src/world.cpp, RAIL_DUG)
+GIVEN, COVERS, NOT_GIVEN = 50.0, 0.42, 1 | 1024 | 2048 | 8192 | 262144 | 524288 | 1048576 | 16777216      # (a track whose height is given whole: from how far off our line, and by how much the land stands over its bed where it covers the rails; and what has ground of its own: steel, a walled fill, a tunnel, another line's own track, a levelled yard)
+LEVELLED, FALLS = 16777216, 1.2                                        # (a freight yard's track on the yard's own level is no matter of this, but where it goes down under something: by so much within 60 m)
 NEAR, DROP, HALF, DEEP, STEEP, HUMP, TALL, CLEAR, OVER, FAR = 112.0, 0.45, 5.0, 0.35, 0.025, 260.0, 1.0, 6.4, 5.0, 3000.0      # (NEAR: the ground's detailed strip, 95 m, and the cutting's own width)
 
 
@@ -158,16 +162,26 @@ def spans(v, y, C, over, say):
     say('steel put over other tracks at %d places: %s' % (len(places), sorted(places))); return out
 
 
-def sunk(A, v, y, C, plain, dist):
-    """step 2: which points lie in the ground: runs of them with the land over the bed within HALF of their middle, somewhere by DEEP and more; and the ones next to them, where the cutting runs out"""
+def sunk(A, v, y, C, plain, dist, near=NEAR, deep=DEEP):
+    """step 2: which points lie in the ground: runs of them with the land over the bed within HALF of their middle, somewhere by `deep` and more; and the ones next to them, where the cutting runs out"""
     out = np.zeros(len(v), bool)
     for a, b in C:
         if b - a < 2: continue
         p = v[a:b, :2]; t = np.gradient(p, axis=0); t /= np.maximum(np.hypot(*t.T), 1e-9)[:, None]; r = np.stack([-t[:, 1], t[:, 0]], 1)
         over = np.max([A.at(p + r * o) for o in (-HALF, 0.0, HALF)], axis=0) - (y[a:b] - DROP); q = over > 0.05; e = np.flatnonzero(np.diff(np.r_[0, q.astype(int), 0]))
         for i, j in zip(e[::2], e[1::2]):
-            if over[i:j].max() > DEEP: out[a + max(0, i - 1):a + min(b - a, j + 1)] = True
-    return out & plain & (dist > NEAR) & (dist < FAR) & (v[:, 1] < 0)
+            if over[i:j].max() > deep: out[a + max(0, i - 1):a + min(b - a, j + 1)] = True
+    return out & plain & (dist > near) & (dist < FAR) & (v[:, 1] < 0)
+
+
+def ramps(v, y, C, lev):
+    """the points of the freight yards' levelled tracks that lie on a ramp or at its foot: the ground is brought to such a yard's level a good way round (src/world.cpp, CUT_IN), and a track that goes down in it (Howard Street's yard, under the 'L') lay in it there"""
+    out = np.zeros(len(v), bool)
+    for a, b in C:
+        if not lev[a:b].any(): continue
+        L = np.r_[0, np.cumsum(np.hypot(*np.diff(v[a:b, :2], axis=0).T))]; lo, hi = np.searchsorted(L, L - 60), np.searchsorted(L, L + 60, 'right')
+        for i in range(b - a): h = y[a + lo[i]:a + hi[i]]; out[a + i] = lev[a + i] and h.max() - h.min() > FALLS
+    return out
 
 
 def main(say=print):
@@ -175,7 +189,8 @@ def main(say=print):
     path = GEN + 'branches.cpp'; text = open(path).read(); mm, v = table(text); C = chains(v); kind = v[:, 5].astype(int); kind &= ~DUG
     main_ = Grid(GEN + 'route_howard_dempster.cpp'); dist, _ = cKDTree(main_.line).query(v[:, :2]); plain = ((kind & NOT) == 0) & ((((kind >> 3) & 15) < 15) | (dist > 90)); over = crossings(v, C, dist); y, down = even(v, C, plain, dist, streets(), main_.at, over, say); y = settle(v, y, C, dist, say); plain = plain | down
     on = spans(v, y, C, over, say); whole = ((kind & NOT & ~4) == 0) & (((kind >> 3) & 15) == 15)      # (a track, a yard's too, whose height is given whole: it lay under the land where that stands higher)
-    dug = sunk(main_, v, y, C, (plain | whole) & ~on, dist)
+    dug = sunk(main_, v, y, C, (plain | whole) & ~on, dist); full = ((kind >> 3) & 15) == 15; given = ((kind & NOT_GIVEN) == 0) & full; dug |= sunk(main_, v, y, C, given & ~on, dist, GIVEN, COVERS)
+    lev = ((kind & NOT_GIVEN & ~LEVELLED) == 0) & ((kind & LEVELLED) > 0) & full & (dist < NEAR); dug |= sunk(main_, v, y, C, ramps(v, y, C, lev) & ~on, dist, GIVEN, COVERS)
     L = np.hypot(*np.diff(v[:, :2], axis=0).T); L = np.where(v[:-1, 3] == np.arange(1, len(v)), L, 0)
     say('in a cutting: %d points, %.1f km of track, at most %.1f m deep' % (dug.sum(), L[dug[:-1]].sum() / 1000, (main_.at(v[dug, :2]) - y[dug] + DROP).max() if dug.any() else 0))
     new = (kind & ~DUG) & np.where(down, ~1, -1) | np.where(dug, DUG, 0) | on

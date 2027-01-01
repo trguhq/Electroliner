@@ -1,4 +1,5 @@
 #include "world.h"
+#include "skyline.h"
 #include "lettering.h"
 #include "ev_stations.h"
 #include "line.h"
@@ -876,12 +877,12 @@ const double CUT_IN = 14.0, CUT_SLOPE = 0.10, CUT_FADE = 40.0, CUT_OUT = 60.0, C
 static inline bool rail_other(const SceneRail& p) { return !(p.kind & (1 | 4 | 1024 | 2048 | 4096 | 8192 | 16384 | 262144 | 524288 | 1048576 | TRACK_LEVELLED)); }
 const double PLAIN_IN = 4.0, PLAIN_SLOPE = 1 / 1.5, PLAIN_DROP = 0.45, PLAIN_FADE = 12.0, PLAIN_OUT = 16.0, PLAIN_NEAR = 60.0, PLAIN_FAR = 90.0, PLAIN_DEEP = 1.5;
 // Farther out the wide ground's points, 25 m apart, caught a railroad's cutting at one place and missed it at the next, and its rails rode up over the land and down again (east of our bridge at 90.47 mi in Milwaukee by 6 m in 60 m; the
-// owner, 31 December 2026: "tracks going off to east under our tracks do not have level bed"). The tracks that lie so (RAIL_DUG, a side track's kind: tools/rail_beds.py finds them, 100 m and more from our line) have a cutting of their own
+// owner, 31 December 2026: "tracks going off to east under our tracks do not have level bed"). The tracks that lie so (RAIL_DUG, a side track's kind: tools/rail_beds.py finds them, 50 m and more from our line) have a cutting of their own
 // in it: level for DUG_IN either side of the rails' middle, its sides rising at PLAIN_SLOPE until they meet the land, and nothing beyond that is touched. A tile of the wide ground lays the squares it runs through in smaller pieces
-// (build_tile). The streets do not know of it (Undug): every one that crosses such a track goes over it on a bridge, from bank to bank, and the ground is the land's for them as before.
+// (build_tile), and so does the strip beside our line (StripDug; the owner, 1 January 2027: "near northfield the ground cuts through the c&nw track"). The streets do not know of it (Undug): every one that crosses such a track goes over it on a bridge, from bank to bank, and the ground is the land's for them as before.
 const int RAIL_DUG = 134217728; const double DUG_IN = 5.0, DUG_OUT = 24.0;
 static int CNDUG = 0; static bool DUG_OFF = false;
-struct Undug { bool was; Undug() : was(DUG_OFF) { DUG_OFF = true; } ~Undug() { DUG_OFF = was; } };
+struct Undug { bool was; explicit Undug(bool off = true) : was(DUG_OFF) { DUG_OFF = off; } ~Undug() { DUG_OFF = was; } };      // (false: with the cuttings again, inside one of these)
 bool WORLD_BED_OLD = false;                                      // (for the tools: other railroads' tracks and their beds as they were drawn up to 0.3.13)
 static Vec<YardSeg> CSEG; static int CNLEV = 0, CNPLAIN = 0; static Vec<u32> CKEY; static Vec<int> CFIRST, CLIST;      // the pieces: the levelled ones, then the plain ones near our line, then those in a cutting far from it (to CNDUG), then what else lies beside them
 static const SceneRail* CUT_OF = nullptr; static int CUT_N = -1, CUT_GEN = -1; static const short* CUT_SEC = nullptr;
@@ -961,18 +962,34 @@ static void cut_index() {
 const double BED_NEAR = 4.0;                                     // (the bed under a place is the height of the tracks nearest it, those up to so much farther off than the nearest, by their nearness)
 static inline double bed_weight(double d) { return 1.0 / ((d + 1.0) * (d + 1.0)); }
 static inline double dug_bed(double rails, double d) { return rails - PLAIN_DROP + m_max(0.0, d - DUG_IN) * PLAIN_SLOPE; }      // (how high the ground may stand, d from the middle of a track in a cutting)
+// The tracks in a cutting (RAIL_DUG) about a place: how far off the nearest is, and the rails' level there, of those nearest it by their nearness (bed_weight). False: none within `far`, or the lowest of them stands so high that
+// the land at `y` lies under its bed anyway (y 1e9: that is not asked).
+static bool dug_rails(double x, double z, double far, double y, double& d0, double& rails) {
+    cut_index(); const int c = CNDUG > CNPLAIN && !WORLD_BED_OLD ? cut_cell(cut_key(x, z)) : -1; if (c < 0) return false;
+    auto each = [&](auto&& f) {
+        for (int e = CFIRST[c]; e < CFIRST[c + 1]; e++) {
+            const int k = CLIST[e]; if (k < CNPLAIN || k >= CNDUG) continue;
+            const YardSeg& g = CSEG[k]; const double dx = g.bx - g.ax, dz = g.bz - g.az, l2 = dx * dx + dz * dz, u = l2 > 1e-9 ? m_clamp(((x - g.ax) * dx + (z - g.az) * dz) / l2, 0, 1) : 0, ex = g.ax + dx * u - x, ez = g.az + dz * u - z;
+            f(m_sqrt(ex * ex + ez * ez), g.ay + (g.by - g.ay) * u);
+        }
+    };
+    double low = 1e9, sw = 0, sy = 0; d0 = 1e9; each([&](double d, double h) { d0 = m_min(d0, d); low = m_min(low, h); }); if (d0 >= far || y <= dug_bed(low, d0)) return false;
+    each([&](double d, double h) { if (d < d0 + BED_NEAR) { const double wgt = bed_weight(d); sw += wgt; sy += h * wgt; } }); rails = sy / sw; return true;
+}
+// the ground there: `y`, the land's, or lower
+static double dug_cut(double x, double z, double y) { double d, rails; return dug_rails(x, z, DUG_OUT, y, d, rails) ? m_min(y, dug_bed(rails, d)) : y; }
 static double track_cut(double x, double z, double y, bool held = false) {      // held: the place is on the line of an abutment's wall and is asked for as the bank's side of it (strip_net)
     cut_index();
     if (!CNDUG) return y;
     const int c = cut_cell(cut_key(x, z));
     if (c < 0) return y;
     const int a = CFIRST[c], b = CFIRST[c + 1];
-    double dg = 1e9, dp = 1e9, dd = 1e9, du = 1e9;                               // how far to the nearest levelled piece, the nearest plain one, and the nearest that is not levelled
+    double dg = 1e9, dp = 1e9, du = 1e9;                                         // how far to the nearest levelled piece, the nearest plain one, and the nearest that is not levelled
     for (int e = a; e < b; e++) {
         const YardSeg& g = CSEG[CLIST[e]];
         const double dx = g.bx - g.ax, dz = g.bz - g.az, l2 = dx * dx + dz * dz, u = l2 > 1e-9 ? m_clamp(((x - g.ax) * dx + (z - g.az) * dz) / l2, 0, 1) : 0;
         const double ex = g.ax + dx * u - x, ez = g.az + dz * u - z, d = m_sqrt(ex * ex + ez * ez);
-        if (CLIST[e] < CNLEV) dg = m_min(dg, d); else { du = m_min(du, d); if (CLIST[e] < CNPLAIN) dp = m_min(dp, d); else if (CLIST[e] < CNDUG) dd = m_min(dd, d); }
+        if (CLIST[e] < CNLEV) dg = m_min(dg, d); else { du = m_min(du, d); if (CLIST[e] < CNPLAIN) dp = m_min(dp, d); }
     }
     auto bed = [&](int from, int to, double dmin) {                    // the rails of those tracks nearest the place, by nearness
         double sw = 0, sy = 0;
@@ -998,8 +1015,7 @@ static double track_cut(double x, double z, double y, bool held = false) {      
         if (cap < y && ours() > CUT_OWN)
             y += (cap - y) * ((1 - ease((dg - CUT_FADE) / (CUT_OUT - CUT_FADE))) * ease((du - CUT_OWN) / CUT_OWN) * ease((dr - CUT_OWN) / CUT_OWN));
     }
-    // another railroad's track in a cutting, far from our line
-    if (dd < DUG_OUT && !DUG_OFF && !WORLD_BED_OLD) y = m_min(y, dug_bed(bed(CNPLAIN, CNDUG, dd), dd));
+    if (!DUG_OFF && !WORLD_BED_OLD) y = dug_cut(x, z, y);        // another railroad's track in a cutting, 50 m and more from our line
     // another railroad's track near our line
     if (dp < PLAIN_OUT && !WORLD_BED_OLD) {
         const double cap = bed(CNLEV, CNPLAIN, dp) - PLAIN_DROP + m_max(0.0, dp - PLAIN_IN) * PLAIN_SLOPE;
@@ -1685,6 +1701,7 @@ static Vec<RowTri> FIELD_TRIS;      // the strip's triangles with a field on the
 // brought under the water. The mesh is made of them (build_terrain), and they are kept with the section for what is to stand on that ground (world_stand).
 struct StripNet { int R, NC; double rows[72]; int rowAb[72], rowSide[72]; V3* P; bool *U, *FX; float* LV; unsigned char* NOC; bool watery; void release() { el_free(P); el_free(U); el_free(FX); el_free(LV); el_free(NOC); } };
 static void strip_net(StripNet& net, const RouteData& rd, double s0, const Vec<RoadCut>& cuts, Vec<AbutRow>& ABUT_ROWS) {
+    Undug land;                                                  // (a railroad's cutting is cut into the cells, StripDug, not into their corners)
     const int NJ = (int)(SECTION_LEN / 10);
     double lat[32]; int src[32];
     const int NC = net.NC = strip_cols(rd, s0, lat, src);
@@ -1827,6 +1844,60 @@ static void strip_net(StripNet& net, const RouteData& rd, double s0, const Vec<R
     net.R = R; net.P = P; net.U = U; net.FX = FX; net.LV = LV; net.NOC = NOC; net.watery = watery;
 }
 static void stand_keep(int idx, const StripNet& net); static void stand_paint(int idx, int i, Col c, V3 n);
+// A cell of the ground that a railroad's cutting runs through (RAIL_DUG), laid in nu by nv pieces: the cell's own two triangles as its neighbours have them, with the cutting in them. at(p, q): the place of a corner of the
+// pieces, at the land's height; deep(p, q): how far the cutting goes under it there (0: not at all), asked for up to DUG_M pieces over the cell's edges too, for the light; corner: the cell's own, as they are drawn, near and far row;
+// tri(ix, Q, cut, across): one triangle of a piece, `across` the shares of the cell's width its corners lie at. False, and nothing laid: no cutting in it.
+const int DUG_M = 3;
+template <class At, class Deep, class Tri> static bool dug_lay(MeshBuilder& mb, V3 anchor, const Vertex corner[4], int nu, int nv, At&& at, Deep&& deep, Tri&& tri) {
+    const int N = 12; bool any = false; for (int q = 0; q <= nv && !any; q++) for (int p = 0; p <= nu && !any; p++) any = deep(p, q) < -0.02;
+    if (!any || nu > N || nv > N) return false;
+    V3 Y[N + 1][N + 1]; bool in[N + 1][N + 1]; const u32 v0 = (u32)mb.v.n;
+    for (int q = 0; q <= nv; q++) for (int p = 0; p <= nu; p++) { in[q][p] = deep(p, q) < -0.02; Y[q][p] = at(p, q); if (in[q][p]) Y[q][p].y += deep(p, q); }
+    for (int q = 0; q <= nv; q++) for (int p = 0; p <= nu; p++) {
+        const double u = (double)p / nu, v = (double)q / nv, w4[4] = {(1 - u) * (1 - v), u * (1 - v), (1 - u) * v, u * v}; double nn[3] = {0, 0, 0}, cc[3] = {0, 0, 0};
+        for (int k = 0; k < 4; k++) for (int a = 0; a < 3; a++) { nn[a] += corner[k].n[a] * w4[k]; cc[a] += corner[k].c[a] * w4[k]; }
+        V3 n = normalize(V3{nn[0], nn[1], nn[2]});
+        // (the cutting's slopes on top of the land's own, taken over a few metres so that the light runs smoothly along its sides)
+        double gx = 0, gz = 0;
+        for (int e = 1; e <= DUG_M; e++) for (int way = 0; way < 2; way++) {
+            const int a = way ? 0 : e, b = way ? e : 0; const double rise = deep(p + a, q + b) - deep(p - a, q - b); if (rise == 0) continue;
+            const V3 t = at(p + a, q + b) - at(p - a, q - b); const double l2 = t.x * t.x + t.z * t.z; if (l2 > 1e-6) { gx += t.x * rise / (l2 * DUG_M); gz += t.z * rise / (l2 * DUG_M); }
+        }
+        if (gx != 0 || gz != 0) { const double ny = m_max(n.y, 0.2); n = normalize(V3{n.x / ny - gx, 1, n.z / ny - gz}); }
+        mb.vert(Y[q][p] - anchor, n, Col{(u8)(cc[0] + 0.5), (u8)(cc[1] + 0.5), (u8)(cc[2] + 0.5), 255});
+    }
+    for (int q = 0; q < nv; q++) for (int p = 0; p < nu; p++) for (int half = 0; half < 2; half++) {
+        const int c3[3][2] = {{p, q}, {half ? p : p + 1, q + 1}, {p + 1, half ? q + 1 : q}}; u32 ix[3]; V3 Q[3]; double across[3]; bool cut = false;
+        for (int k = 0; k < 3; k++) { ix[k] = v0 + (u32)(c3[k][1] * (nu + 1) + c3[k][0]); Q[k] = Y[c3[k][1]][c3[k][0]]; across[k] = (double)c3[k][0] / nu; cut = cut || in[c3[k][1]][c3[k][0]]; }
+        tri(ix, Q, cut, across);
+    }
+    return true;
+}
+// The cuttings in the strip's outer part (1 January 2027; the owner: "near northfield the ground cuts through the c&nw track"): its columns stand 15 to 20 m apart out there and its rows 10 m, too far to follow a track's bed. So the cells between
+// them from the column at 25 m to the edge, four each side, are laid as the wide ground's squares are where a cutting runs through them. The depth is worked out once for a section, on the net of all those pieces.
+struct StripDug {
+    static const int NV = 4, WIDE = 28; const V3* P; int NC, R, H; bool on[2]; Vec<float> D[2];
+    static const int* pieces(int side) { static const int L[4] = {7, 7, 8, 6}, T[4] = {6, 8, 7, 7}; return side ? T : L; }      // (to a cell, from the column of the least number on)
+    int col(int side, int k) const { return side ? NC - 5 + k : k; }
+    V3 at(int side, int p, int q) const {                        // (beyond the net: its edge)
+        const int* n = pieces(side); p = p < 0 ? 0 : p > WIDE ? WIDE : p; q = q < 0 ? 0 : q > H - 1 ? H - 1 : q; int k = 0; while (k < 3 && p >= n[k]) p -= n[k++];
+        int r = q / NV; if (r > R - 2) r = R - 2; const double u = (double)p / n[k], v = (double)(q - r * NV) / NV; const V3 *a = P + r * NC + col(side, k), *d = a + NC;
+        return u >= v ? a[0] + (a[1] - a[0]) * u + (d[1] - a[1]) * v : a[0] + (d[0] - a[0]) * v + (d[1] - d[0]) * u;
+    }
+    double deep(int side, int p, int q) const { return D[side][(q < 0 ? 0 : q > H - 1 ? H - 1 : q) * (WIDE + 1) + (p < 0 ? 0 : p > WIDE ? WIDE : p)]; }
+    void make(const StripNet& net) {
+        P = net.P; NC = net.NC; R = net.R; H = (R - 1) * NV + 1; on[0] = on[1] = false; cut_index(); if (CNDUG == CNPLAIN || DUG_OFF || WORLD_BED_OLD || NC < 12) return;
+        for (int side = 0; side < 2; side++) {
+            double x0 = 1e30, z0 = 1e30, x1 = -1e30, z1 = -1e30; for (int r = 0; r < R; r++) for (int k = 0; k < 5; k++) { const V3& v = P[r * NC + col(side, k)]; x0 = m_min(x0, v.x); x1 = m_max(x1, v.x); z0 = m_min(z0, v.z); z1 = m_max(z1, v.z); }
+            for (int k = CNPLAIN; k < CNDUG && !on[side]; k++) { const YardSeg& g = CSEG[k]; on[side] = m_max(g.ax, g.bx) > x0 - DUG_OUT && m_min(g.ax, g.bx) < x1 + DUG_OUT && m_max(g.az, g.bz) > z0 - DUG_OUT && m_min(g.az, g.bz) < z1 + DUG_OUT; }
+            if (!on[side]) continue;
+            for (int q = 0; q < H; q++) for (int p = 0; p <= WIDE; p++) { const V3 a = at(side, p, q); D[side].push((float)(dug_cut(a.x, a.z, a.y) - a.y)); }
+        }
+    }
+    // is the cell from row r and column i on one of those, and which: its side and the number of its first piece across
+    bool cell(int i, int& side, int& first, int& nu) const { side = i < 4 && on[0] ? 0 : i >= NC - 5 && on[1] ? 1 : -1; if (side < 0) return false; const int k = i - col(side, 0), *n = pieces(side); first = 0; for (int q = 0; q < k; q++) first += n[q]; nu = n[k]; return true; }
+    void release() { D[0].release(); D[1].release(); }
+};
 static void build_terrain(MeshBuilder& mb, const RouteData& rd, V3 anchor, double s0, const Vec<RoadCut>& cuts) {
     StripNet net; strip_net(net, rd, s0, cuts, ABUT_ROWS); const int idx = (int)(s0 / SECTION_LEN + 0.5); stand_keep(idx, net);
     const int R = net.R, NC = net.NC; const double* const rows = net.rows; const int *const rowAb = net.rowAb, *const rowSide = net.rowSide; const V3* const P = net.P; const bool* const U = net.U; const float* const LV = net.LV; const bool watery = net.watery;
@@ -1863,11 +1934,15 @@ static void build_terrain(MeshBuilder& mb, const RouteData& rd, V3 anchor, doubl
     // farm land (fields.h): the strip cut along the fields' edges, as the tiles beyond it are
     double fx0 = 1e30, fz0 = 1e30, fx1 = -1e30, fz1 = -1e30; for (int k = 0; k < R * NC; k++) { fx0 = m_min(fx0, P[k].x); fx1 = m_max(fx1, P[k].x); fz0 = m_min(fz0, P[k].z); fz1 = m_max(fz1, P[k].z); }
     const bool farm = fields_in(fx0, fz0, fx1, fz1); FieldMesh fm = {&mb, anchor, {}, {}}; double la0[32], la1[32]; int s2_[32]; FIELD_TRIS.n = 0;
-    auto lay = [&](int ka, int kb, int kc, double oa, double ob, double oc, int brk) {       // (each by its place in P; the vertices begin at its second row)
-        const u32 ix[3] = {base + (u32)(ka - NC), base + (u32)(kb - NC), base + (u32)(kc - NC)}; const V3 Q[3] = {P[ka], P[kb], P[kc]};
+    auto crop = [&](const u32* ix, const V3* Q, double oa, double ob, double oc, int brk) {
         const int f = field_tri(fm, ix, Q); if (!f) return;
         auto light = [&](int k) { const float* n = mb.v[(int)ix[k]].n; return V3{n[0], n[1], n[2]}; }; FIELD_TRIS.push(RowTri{{Q[0], Q[1], Q[2]}, {light(0), light(1), light(2)}, {(float)m_abs(oa), (float)m_abs(ob), (float)m_abs(oc)}, f, brk});
     };
+    auto lay = [&](int ka, int kb, int kc, double oa, double ob, double oc, int brk) {       // (each by its place in P; the vertices begin at its second row)
+        const u32 ix[3] = {base + (u32)(ka - NC), base + (u32)(kb - NC), base + (u32)(kc - NC)}; const V3 Q[3] = {P[ka], P[kb], P[kc]};
+        crop(ix, Q, oa, ob, oc, brk);
+    };
+    StripDug dug; dug.make(net);
     for (int j = 0; j < R - 3; j++) {
         if (rowAb[j + 1] >= 0 && rowAb[j + 2] == rowAb[j + 1]) continue;      // the step itself is the abutment's wall
         if (farm) { strip_cols(rd, rows[j + 1], la0, s2_); strip_cols(rd, rows[j + 2], la1, s2_); }
@@ -1876,6 +1951,12 @@ static void build_terrain(MeshBuilder& mb, const RouteData& rd, V3 anchor, doubl
             const V3 &pa = P[(j + 1) * NC + i], &pb = P[(j + 1) * NC + i + 1], &pd = P[(j + 2) * NC + i], &pe = P[(j + 2) * NC + i + 1];
             if (m_abs(pa.x - pb.x) + m_abs(pa.z - pb.z) < 1e-4 && m_abs(pd.x - pe.x) + m_abs(pd.z - pe.z) < 1e-4) continue;      // (a bench's columns where there is none)
             u32 a = base + (u32)(j * NC + i), b = a + 1, d = a + (u32)NC, e = d + 1;
+            int side, first, nu; const float* const wet = LV + (j + 1) * NC + i;      // (not about an abutment's wall, nor where a water lies over it)
+            if (dug.cell(i, side, first, nu) && rowAb[j + 1] < 0 && rowAb[j + 2] < 0 && !(watery && (wet[0] < 1e29f || wet[1] < 1e29f || wet[NC] < 1e29f || wet[NC + 1] < 1e29f))) {
+                const int q0 = (j + 1) * StripDug::NV; const Vertex corner[4] = {mb.v[(int)a], mb.v[(int)b], mb.v[(int)d], mb.v[(int)e]}; auto out = [&](double u) { return la0[i] + (la0[i + 1] - la0[i]) * u; };
+                if (dug_lay(mb, anchor, corner, nu, StripDug::NV, [&](int p, int q) { return dug.at(side, first + p, q0 + q); }, [&](int p, int q) { return dug.deep(side, first + p, q0 + q); },
+                            [&](const u32* ix, const V3* Q, bool cut, const double* u) { if (farm && !cut) crop(ix, Q, out(u[0]), out(u[1]), out(u[2]), 0); else mb.tri(ix[0], ix[1], ix[2]); })) continue;
+            }
             if (farm) { const int k = (j + 1) * NC + i; lay(k, k + 1, k + NC + 1, la0[i], la0[i + 1], la1[i + 1], broke); lay(k, k + NC + 1, k + NC, la0[i], la1[i + 1], la1[i], breaks); }
             else { mb.tri(a, b, e); mb.tri(a, e, d); }
             if (watery) {
@@ -1884,7 +1965,7 @@ static void build_terrain(MeshBuilder& mb, const RouteData& rd, V3 anchor, doubl
             }
         }
     }
-    fm.release(); net.release();
+    fm.release(); net.release(); dug.release();
 }
 
 // ---- the ground as drawn ----
@@ -1949,11 +2030,12 @@ static bool stand_look(const RouteData& rd, int idx, double x, double z, Col& co
 }
 bool WORLD_STAND_OLD = false;                                    // (for the tools: as it was up to 0.3.0)
 // only: by that section's own mesh and no other (10 m beyond its ends too), whichever of its neighbours are there; -1: by whichever has it
+// (a railroad's cutting is laid within the cells, StripDug, and not in the points that are kept: it is taken off here)
 static double stand_from(const RouteData& rd, double x, double z, int only) {
     double s, lat, y; route_locate(rd, x, z, s, lat);
     if (WORLD_STAND_OLD) return world_ground(rd, x, z);
     if (s >= 0 && s <= strip_end(rd) && m_abs(lat) < STRIP_HALF && STAND_GEN == LINE_GEN) {
-        auto top = [&](double h) { return m_abs(lat) > 40 && tile_over(rd, x, z) ? m_max(h, yard_cap(x, z, grid_height(rd, x, z)) - wide_dip_over(rd, x, z) - water_drop(rd, x, z)) : h; };
+        auto top = [&](double h) { if (m_abs(lat) > 24 && !DUG_OFF && !WORLD_BED_OLD) h = dug_cut(x, z, h); return m_abs(lat) > 40 && tile_over(rd, x, z) ? m_max(h, yard_cap(x, z, grid_height(rd, x, z)) - wide_dip_over(rd, x, z) - water_drop(rd, x, z)) : h; };
         const int k = only >= 0 ? only : (int)(s / SECTION_LEN); const double ds = s - k * SECTION_LEN; const int near = only >= 0 ? -1 : ds < 9.9 ? k - 1 : ds > SECTION_LEN - 9.9 ? k + 1 : -1;      // (a section's mesh is worked out for 10 m beyond its ends)
         if (ds < -9.95 || ds > SECTION_LEN + 9.95) return world_ground(rd, x, z);
         if (k < STAND.n && STAND[k].p && stand_height(STAND[k], x, z, ds, y)) return top(y);
@@ -2512,7 +2594,13 @@ static double road_adjust(const World& w, double x, double z, double g, bool cro
     return g;
 }
 static double landing_hold(const World& w, double x, double z);
-static double road_base(const World& w, double x, double z) { Undug land; return m_max(road_adjust(w, x, z, world_ground(*w.route, x, z)), landing_hold(w, x, z)); }
+// A street knows nothing of a railroad's cutting (Undug); but where it crosses such a track on the level it comes to the rails, its surface (0.13 to 0.15 m over this) just under their heads for 2.6 m either way of the track's middle and its own
+// again 7 m out. One that passes more than 0.45 m over or under that is left alone (a bridge; two places where the land lies so much lower). (Until 0.3.55 two streets lay over the rails they cross, by 16 and 26 cm: the Chicago & North Western's at 25.52 mi and at Willow Road, 26.05 mi.)
+static double dug_crossing(double x, double z, double y) {
+    double d, rails; if (!dug_rails(x, z, 7.0, 1e9, d, rails)) return y;
+    const double to = rails - 0.19, t = m_clamp((d - 2.6) / 4.4, 0, 1); return m_abs(y - to) > 0.45 ? y : to + (y - to) * t * t * (3 - 2 * t);
+}
+static double road_base(const World& w, double x, double z) { Undug land; return m_max(road_adjust(w, x, z, dug_crossing(x, z, world_ground(*w.route, x, z))), landing_hold(w, x, z)); }
 // Streets meet on the level. Each street takes its height from the ground under its own centre line, so
 // where one came down a slope to another it reached the other's level only at the other's middle: it
 // stood proud of the roadway, or sank under it, across half the street. A street is at the level of
@@ -4373,8 +4461,9 @@ static bool on_trackbed(const RouteData& rd, double s, double lat, double y) {
     return d < X_HALF + 1.0 && m_abs(route_frame(rd, s).p.y - y) < 2.5;
 }
 const double ROAD_WIDE = 17.5;       // a street wider than this spans most of a cell of the ground's net, whose surface came up through it here and there (Ogden Avenue, 24 m, is the only one)
+static double dug_crossing(double x, double z, double y);
 static bool road_points_make(const World& w, const SceneRoad& road, Vec<V3>& pts, Vec<double>& drop, bool& bridge, bool& overTrack, Vec<XRun>* runs, Vec<double>* rawOut) {
-    const RouteData& rd = *w.route;
+    const RouteData& rd = *w.route; Undug land;
     const float* q = w.scene->rpts + road.first * 2;
     pts.n = 0; drop.n = 0;
     Vec<double>& LAT = RP_LAT; Vec<double>& TS = RP_TS; static Vec<double> RAW; LAT.n = 0; TS.n = 0; RAW.n = 0; RP_ABOVE.n = 0;
@@ -4427,6 +4516,7 @@ static bool road_points_make(const World& w, const SceneRoad& road, Vec<V3>& pts
             V3 t = pts[i < pts.n - 1 ? i + 1 : i] - pts[i > 0 ? i - 1 : i]; t.y = 0; const V3 o = normalize(cross(t, V3{0, 1, 0})) * (road.width / 2);
             for (int k = -4; k <= 4; k++) { const V3 e = pts[i] + o * (k / 4.0); pts[i].y = m_max(pts[i].y, pts[i].y + (world_ground(rd, e.x, e.z) - 0.03 - pts[i].y) * hold); }
         }
+        if (road.kind <= 3) pts[i].y = dug_crossing(pts[i].x, pts[i].z, pts[i].y);
         LAT.push(lat); TS.push(ts); RAW.push(road_adjust(w, pts[i].x, pts[i].z, pts[i].y, false));
         pts[i].y = road_adjust(w, pts[i].x, pts[i].z, pts[i].y);
         if (road.kind <= 3) pts[i].y = m_max(pts[i].y, landing_hold(w, pts[i].x, pts[i].z));      // held up to a river bridge's landing
@@ -4434,7 +4524,7 @@ static bool road_points_make(const World& w, const SceneRoad& road, Vec<V3>& pts
         // how far the street stands above the lowest ground across its width
         V3 dd = pts[i < pts.n - 1 ? i + 1 : i] - pts[i > 0 ? i - 1 : i]; dd.y = 0;
         V3 across = normalize(cross(dd, V3{0, 1, 0}));
-        double low = g, hw = road.width / 2 + (overTrack ? 1.8 : 0);
+        Undug cut(false); double low = g, hw = road.width / 2 + (overTrack ? 1.8 : 0);      // (the ground as it is drawn: a cutting's sides under the street's edges too)
         // (beside a water body the ground as drawn lies lower than world_ground has it, a bank brought down to the water: the street keeps its
         // level, and stands that much higher above the ground for its banks)
         const bool byWater = water_close(pts[i].x, pts[i].z, hw + 62);
@@ -5418,8 +5508,8 @@ void lot_emit(MeshBuilder& mb, const World& w, const SceneLot& l, V3 anchor, boo
         if (hash2(l.seed, k) > (double)(l.ncars - placed) / (slots - k)) continue;
         V3 p = c + u * (-l.hl + 1.6 + k * 2.9) + v * (l.hw - 3.2);
         p.y = world_stand(rd, p.x, p.z) + 0.10;
-        double land; { Undug whole; land = world_ground(rd, p.x, p.z); }                  // (nor a car on the side of a railroad's cutting)
-        if (!world_wet(rd, p.x, p.z) && land - world_ground(rd, p.x, p.z) < 0.1) car_emit(mb, p - anchor, hash2(l.seed + 9, k) < 0.5 ? v : v * -1.0, placed < l.police ? CAR_POLICE : (int)(hash2(l.seed + 3, k) * 5.99), carForm);
+        double land; { Undug whole; land = world_ground(rd, p.x, p.z); }                  // (nor a car on the side of a railroad's cutting, or in a landmark's wall: the lots were laid out before some of the landmarks)
+        if (!world_wet(rd, p.x, p.z) && land - world_ground(rd, p.x, p.z) < 0.1 && skyline_room(p.x, p.z, 2.4) >= 2.4) car_emit(mb, p - anchor, hash2(l.seed + 9, k) < 0.5 ? v : v * -1.0, placed < l.police ? CAR_POLICE : (int)(hash2(l.seed + 3, k) * 5.99), carForm);
         placed++;
     }
 }
@@ -5512,6 +5602,22 @@ static void tree(MeshBuilder& mb, V3 base, double H, int seed, bool plain = fals
         }
     }
 }
+// Every tree of the world is planted here, whatever has it: a street's or a yard's of the scene, a wood's, a row's between two fields, a farm's, the navy camps', the far city's. None stands in the water, and none in a landmark's
+// walls or under its roof (1 January 2027: the Portland Cement Association's laboratories of 1950 were built into a grove that the photographs the fields were traced from still have whole, and its trees came up through their roofs.
+// The scene's own trees had been kept out when it is made, the kit's buildings alone asked about; the fields' never). Beside one a tree has grown no wider than the room it has there: it stands where it stood, smaller, and under
+// 4 m is left out.
+const double TREE_REACH = 0.38, TREE_LEAST = 4.0;      // how far a crown goes to either side, as a share of the tree's height; the least of them, m
+void (*WORLD_TREE)(double x, double z, double H, double reach, bool far) = nullptr; bool WORLD_TREES_ANYWHERE = false;
+static bool tree_fits(const RouteData& rd, double x, double z, double& H, double& wide) {
+    if (tree_wet(rd, x, z)) return false;
+    const double reach = TREE_REACH * H * wide, room = WORLD_TREES_ANYWHERE ? reach : skyline_room(x, z, reach); if (room >= reach) return true;
+    wide = m_clamp(room / (TREE_REACH * H), m_min(1.0, wide), wide); H = m_min(H, room / (TREE_REACH * wide)); return H >= TREE_LEAST;
+}
+static void plant(MeshBuilder& mb, const RouteData& rd, double x, double z, V3 anchor, double H, int seed, bool plain, bool inner = false, double wide = 1) {
+    if (!tree_fits(rd, x, z, H, wide)) return;
+    if (WORLD_TREE) WORLD_TREE(x, z, H, TREE_REACH * H * wide, false);
+    tree(mb, V3{x, world_stand(rd, x, z), z} - anchor, H, seed, plain, inner, wide);
+}
 // A cemetery's stones (tools/build_scene.py places them) and the wall round it: grey granite
 // and limestone, a brick wall two metres high. Generic forms.
 static void build_stones(MeshBuilder& mb, const World& w, int idx, V3 anchor) {
@@ -5592,13 +5698,14 @@ static void build_trees(MeshBuilder& mb, const World& w, int idx, V3 anchor) {
             }
             if (d > near) plain = true;
         }
-        const RouteData& rd = *w.route; if (tree_wet(rd, t.x, t.z) || high_platform_by(rd, t.x, t.z, t.size * 0.5 * 0.34)) continue;      // (size: half metres of height; a crown is a third of that wide either way)
-        tree(mb, V3{t.x, world_stand(rd, t.x, t.z), t.z} - anchor, t.size * 0.5, t.seed + i * 7, plain);
+        const RouteData& rd = *w.route; if (high_platform_by(rd, t.x, t.z, t.size * 0.5 * 0.34)) continue;      // (size: half metres of height; a crown is a third of that wide either way)
+        plant(mb, rd, t.x, t.z, anchor, t.size * 0.5, t.seed + i * 7, plain);
     }
 }
 
 // ---- railway fixtures ----
 static void build_farmland(MeshBuilder& mb, MeshBuilder& cb, const World& w, int idx, V3 anchor, int share, int of);
+static void build_woods(MeshBuilder& mb, const World& w, int idx, V3 anchor, int share, int of);
 static V3 section_axis(const RouteData& rd, int idx);
 // One face of a post, a bar, a box or a wire: lit on the side one sees (gfx.h, LIT_SEEN)
 static void facet(MeshBuilder& mb, V3 a, V3 b, V3 c, V3 d, Col col) { mb.quad(a, b, c, d, col, false, true); }
@@ -5671,7 +5778,7 @@ static void build_farmland(MeshBuilder& mb, MeshBuilder& cb, const World& w, int
         return false;
     };
     // (after 0.3.0: nor down a bank into the water. The table breaks a fence where the map has water, but the ground is brought down to it from further back)
-    auto wet = [&](V3 p) { return water_drop(rd, p.x, p.z) > 0.8 || world_wet(rd, p.x, p.z); };      // (nor in it: the railroad's own fence by the Waukegan River)
+    auto wet = [&](V3 p) { return water_drop(rd, p.x, p.z) > 0.8 || world_wet(rd, p.x, p.z) || skyline_room(p.x, p.z, 0.5) < 0.5; };      // (nor in it: the railroad's own fence by the Waukegan River; nor through a landmark)
     // The railroad's own fence (RAIL_FENCE, tools/field_fences.py): from a stretch's one end to its other without a break but the platforms' and the walks' here, a post every 5 m of the line and a stout one at each end. A bay belongs to
     // the section it begins in
     if (!share) for (int i = 0; i < NRAIL_FENCE; i++) {
@@ -5711,6 +5818,12 @@ static void build_farmland(MeshBuilder& mb, MeshBuilder& cb, const World& w, int
             }
         }
     }
+    build_woods(mb, w, idx, anchor, share, of);
+}
+// The trees of the fields: the rows between two of them, and the woods.
+static void build_woods(MeshBuilder& mb, const World& w, int idx, V3 anchor, int share, int of) {
+    const RouteData& rd = *w.route; const SceneData& sc = *w.scene; const double s0 = idx * SECTION_LEN; const V3 mid = route_frame(rd, s0 + SECTION_LEN / 2).p, ax = section_axis(rd, idx);
+    if (!fields_in(mid.x - 1100, mid.z - 1100, mid.x + 1100, mid.z + 1100)) return;
     // A wood's trees stand in cells 10.5 m wide, one to a cell near the track; further out fewer, with wider crowns. One further than a
     // crown's reach from the wood's edge is drawn without what nobody sees of it (tree(), inner).
     const double CELL = 10.5, NEAR = 95, hx = m_abs(ax.x) * SECTION_LEN * 0.9 + m_abs(ax.z) * 1010, hz = m_abs(ax.z) * SECTION_LEN * 0.9 + m_abs(ax.x) * 1010; double x0, z0, x1, z1;
@@ -5728,8 +5841,8 @@ static void build_farmland(MeshBuilder& mb, MeshBuilder& cb, const World& w, int
         for (int i = 0; i < n; i++) {
             const double t = (i + 0.2 + 0.6 * hash2(k, i + 300)) / n, off = 1.8 * (hash2(i, k + 301) - 0.5) / len, x = x0 + dx * t - dz * off, z = z0 + dz * t + dx * off; double s, lat;
             route_locate(rd, x, z, s, lat); if (s < s0 || s >= s0 + SECTION_LEN) continue;
-            const double d = m_abs(lat); if (d < 27 || hash2(k + 9000, i) >= far_share(d) || wired(x, z) || tree_wet(rd, x, z) || station_ground(sc, s, lat)) continue;      // (clear of the wires beside the track; and of a recorded station's house and lot)
-            tree(mb, V3{x, world_stand(rd, x, z), z} - anchor, 6.5 + 7.5 * hash2(k * 5 + 2, i), k * 613 + i, LEAN || d > NEAR, false, d > 420 ? 1.25 : 1);
+            const double d = m_abs(lat); if (d < 27 || hash2(k + 9000, i) >= far_share(d) || wired(x, z) || station_ground(sc, s, lat)) continue;      // (clear of the wires beside the track; and of a recorded station's house and lot)
+            plant(mb, rd, x, z, anchor, 6.5 + 7.5 * hash2(k * 5 + 2, i), k * 613 + i, LEAN || d > NEAR, false, d > 420 ? 1.25 : 1);
         }
     }
     for (int f = 1; field_box(f, x0, z0, x1, z1); f++) {
@@ -5743,9 +5856,9 @@ static void build_farmland(MeshBuilder& mb, MeshBuilder& cb, const World& w, int
                 const double keep = (d0 < 180 ? 1 : d0 < 420 ? 0.66 : d0 < 700 ? 0.40 : 0.30) * far_share(d0), wide = d0 < 180 ? 1 : d0 < 420 ? 1.2 : d0 < 700 ? 1.5 : 1.7;
                 if (hash2(i + 7000, j) >= keep || field_at(x, z) != f) continue;
                 const double off = field_edge_near(x, z, 14); if (off < 2.1 || wired(x, z)) continue;
-                double s, lat; route_locate(rd, x, z, s, lat); if (s < s0 || s >= s0 + SECTION_LEN || tree_wet(rd, x, z) || station_ground(sc, s, lat)) continue;
+                double s, lat; route_locate(rd, x, z, s, lat); if (s < s0 || s >= s0 + SECTION_LEN || station_ground(sc, s, lat)) continue;
                 const double d = m_abs(lat);
-                tree(mb, V3{x, world_stand(rd, x, z), z} - anchor, 9.5 + 8.0 * hash2(i * 3 + 1, j), i * 7919 + j, LEAN || d > NEAR, off > 13.5 && d > 40, wide);
+                plant(mb, rd, x, z, anchor, 9.5 + 8.0 * hash2(i * 3 + 1, j), i * 7919 + j, LEAN || d > NEAR, off > 13.5 && d > 40, wide);
             }
     }
     hot.release();
@@ -7970,7 +8083,7 @@ static void build_branches(MeshBuilder& mb, MeshBuilder& nb, MeshBuilder& fb, co
             }
             return o;
         };
-        const bool other = !WORLD_BED_OLD && rail_other(p) && !onSteel && !railsOnly;
+        const bool other = !WORLD_BED_OLD && (rail_other(p) || ((p.kind & (RAIL_DUG | 4 | TRACK_LEVELLED)) == RAIL_DUG)) && !onSteel && !railsOnly;      // (the North Shore's own other lines too where they lie in a cutting: its floor is the foot of the shoulder there, and a bank run out by the old rule lay under it)
         const EndWalls EW = other ? end_walls(i) : EndWalls{false, false, false};
         const bool coneA = EW.walled && !EW.abutA && !(prev >= 0 && (steel_drawn(prev) || end_walls(prev).walled));
         const bool coneB = EW.walled && !EW.abutB && !(q.next >= 0 && (steel_drawn(p.next) || end_walls(p.next).walled));
@@ -8350,7 +8463,8 @@ static void build_branches(MeshBuilder& mb, MeshBuilder& nb, MeshBuilder& fb, co
                     // And beyond the shoulder's foot the ground itself is stained, as it is beside the route's own
                     // track: cinders and scattered ballast lying on the grass, thinning out over APRON metres. Laid
                     // on the ground as it is there, and faded to nothing at its outer edge, so it has no edge.
-                    const double APRON = 3.6;
+                    // In a railroad's cutting (RAIL_DUG) only as far as the foot of its side: laid on up the side, straight from there to its rim and beyond, it lay under the earth here and over it there, in patches.
+                    const double APRON = (p.kind & RAIL_DUG) ? m_max(0.9, DUG_IN - 0.1 - (edge + 0.9)) : 3.6;
                     V3 in[2], md[2], ot[2]; bool flat = true;
                     for (int e = 0; e < 2; e++) {
                         double u = e ? ub : ua; V3 rr = normalize(ra + (rb - ra) * u);
@@ -9995,20 +10109,31 @@ static bool building_drowned(const World& w, const SceneBuilding& b, const float
     if ((b.src & (SRC_MAP | SRC_OUTLINE_AIR)) && b.type != B_HOUSE && b.type != B_FLAT && b.type != B_GARAGE) return false;
     return in_water(x, z);
 }
+// Does an outline of n corners (x, z) run into a landmark, by more than a metre? (As tools/build_scene.py asks of the scene's own buildings.)
+static bool outline_in_landmark(const float* q, int n) {
+    double cx = 0, cz = 0; for (int i = 0; i < n; i++) { cx += q[i * 2] / n; cz += q[i * 2 + 1] / n; } int in = 0;
+    for (int i = 0; i < n; i++) {
+        const double ax = q[i * 2], az = q[i * 2 + 1], bx = q[(i + 1) % n * 2], bz = q[(i + 1) % n * 2 + 1], dx = bx - ax, dz = bz - az; const int m = (int)(m_sqrt(dx * dx + dz * dz) / 2) + 1;
+        for (int k = 0; k < m; k++) { const double x = ax + dx * k / m, z = az + dz * k / m, d = m_max(1.0, m_sqrt((cx - x) * (cx - x) + (cz - z) * (cz - z))), u = m_min(1.5 / d, 1); in += skyline_room(x + (cx - x) * u, z + (cz - z) * u, 0.5) <= 0; }
+    }
+    return in > 1 || skyline_room(cx, cz, 0.5) <= 0;
+}
 // The farms beside the section: the barns, sheds and silos by their own models, the houses drawn as the scene's other houses, the trees about them.
+// (Not one that a landmark has been modelled in the place of since: the wings of Lake Forest's hospital, Crab Tree Farm's barns.)
 static void build_farms(MeshBuilder& mb, MeshBuilder* lights, const World& w, int idx, V3 anchor, int share, int of) {
     const RouteData& rd = *w.route; const double s0 = idx * SECTION_LEN; const V3 mid = route_frame(rd, s0 + SECTION_LEN / 2).p;
     for (int i = farms_from(mid.z - 1300); i < NFARMS && FARMS[i].z < mid.z + 1300; i++) {
         if (i % of != share || m_abs(FARMS[i].x - mid.x) > 1300) continue;      // (every third of them in each share: a florist's range is up to 36 bays)
         const Farm f = farm_at(i);
         double s, lat; route_locate(rd, f.x, f.z, s, lat); if (s < s0 || s >= s0 + SECTION_LEN) continue;
-        if (f.kind == FARM_TREE) { if (!tree_wet(rd, f.x, f.z)) tree(mb, V3{f.x, world_stand(rd, f.x, f.z), f.z} - anchor, f.len, f.seed * 41 + i, LEAN || m_abs(lat) > 250); continue; }
+        if (f.kind == FARM_TREE) { plant(mb, rd, f.x, f.z, anchor, f.len, f.seed * 41 + i, LEAN || m_abs(lat) > 250); continue; }
         if (f.kind == FARM_GLASS) { farm_glasshouse(mb, V3{f.x, 0, f.z} - anchor, f, glass_bay(rd, i), !LEAN && (w.roam || m_abs(lat) < 420)); continue; }
         float q[8]; double lo = 1e30, hi = -1e30, sum = 0;
         for (int k = 0; k < 4; k++) {
             const double l = (k == 1 || k == 2 ? 1 : -1) * f.len / 2, n = (k >= 2 ? 1 : -1) * f.wid / 2, x = f.x + f.ex * l - f.ez * n, z = f.z + f.ez * l + f.ex * n, g = world_stand(rd, x, z);
             q[k * 2] = (float)x; q[k * 2 + 1] = (float)z; lo = m_min(lo, g); hi = m_max(hi, g); sum += g / 4;
         }
+        if (!WORLD_TREES_ANYWHERE && outline_in_landmark(q, 4)) continue;
         if (f.kind == FARM_HOUSE && f.len < 17.5) {                      // (the long ones are the country estates' and have a form of their own)
             const SceneBuilding b = {0, 4, B_HOUSE, 2, M_FRAME, 2, 1905, (unsigned short)(f.seed * 131 + i), 0};
             building_emit(mb, rd, b, q, anchor, false, w.season.snow, lights);
@@ -10030,7 +10155,7 @@ static void build_camps(MeshBuilder& mb, const World& w, int idx, V3 anchor) {
     for (int i = 0; i < NCAMP_TREES; i++) {
         const float* t = CAMP_TREES[i]; if (m_abs(t[0] - mid.x) > 1200 || m_abs(t[1] - mid.z) > 1200) continue;
         double s, lat; route_locate(rd, t[0], t[1], s, lat); if (s < s0 || s >= s0 + SECTION_LEN) continue;
-        if (!tree_wet(rd, t[0], t[1])) tree(mb, V3{t[0], world_stand(rd, t[0], t[1]), t[1]} - anchor, 3.2 + 2.1 * t[2], i * 37 + 11, LEAN || m_abs(lat) > 250);
+        plant(mb, rd, t[0], t[1], anchor, 3.2 + 2.1 * t[2], i * 37 + 11, LEAN || m_abs(lat) > 250);
     }
     for (int i = 0; i < NCAMP_FENCE; i++) {
         const float* e = CAMP_FENCE[i]; if (m_max(e[0], e[2]) < mid.x - 1200 || m_min(e[0], e[2]) > mid.x + 1200 || m_max(e[1], e[3]) < mid.z - 1200 || m_min(e[1], e[3]) > mid.z + 1200) continue;
@@ -10315,7 +10440,7 @@ static void build_tile(World& w, int ti, int tj) {
     const int N = TILE_CELLS + 1, i0 = ti * TILE_CELLS, j0 = tj * TILE_CELLS;
     t.anchor = {tile_x(w, ti), rd.gbase, tile_z(w, tj)};
     MeshBuilder mb;
-    bool nearTrack[N * N], wetNode[N * N];
+    bool nearTrack[N * N], wetNode[N * N]; double OFF[N * N];    // (how far from our track, along the line; 1e9 beyond its ends)
     // The tile's nodes and two more each way, as they are drawn: the data's ground, the lake's bed where the data has the
     // lake (below), the Harrison Street yard's bed; and then brought under every mapped water body whose outline passes
     // (water_caps: two more each way, so that neighbouring tiles make the same of the nodes they share and of the slopes
@@ -10353,7 +10478,7 @@ static void build_tile(World& w, int ti, int tj) {
             mb.vert(V3{x - t.anchor.x, LP[(j + 2) * M + i + 2].y - rd.gbase, z - t.anchor.z}, n, gc);
             bool nr = false;
             if (t.near) { nr = s >= 40 && s <= end - 40 && m_abs(lat) < TILE_IN; }      // the strip stops at the ends of the line
-            nearTrack[j * N + i] = nr;
+            nearTrack[j * N + i] = nr; OFF[j * N + i] = s >= 40 && s <= end - 40 ? m_abs(lat) : 1e9;
         }
     Vec<V3> fill; FieldMesh fm = {&mb, t.anchor, {}, {}};
     const bool farm = fields_in(LP[2 * M + 2].x, LP[2 * M + 2].z, LP[(N + 1) * M + N + 1].x, LP[(N + 1) * M + N + 1].z);
@@ -10364,7 +10489,7 @@ static void build_tile(World& w, int ti, int tj) {
     // The squares that a railroad's cutting runs through (track_cut, RAIL_DUG) are laid in DUG_N by DUG_N pieces: the square's own two triangles as its neighbours have them, with the cutting in them. Where it crosses a square's
     // edge the square beyond is laid so too, so no seam opens; the ground about it keeps its height, its light and its colour, and a field lies up to the cutting's rim.
     // The depth of it is worked out once for the whole tile, on the net of those pieces and DUG_M more each way, track by track over the places each can reach: a yard of a dozen tracks asked for place by place took 80 ms.
-    const int DUG_N = 10, DUG_M = 3, DUG_W = TILE_CELLS * DUG_N + 1 + 2 * DUG_M; static float DUG_D[DUG_W * DUG_W], DUG_S[DUG_W * DUG_W], DUG_H[DUG_W * DUG_W];      // (how far the nearest track is, and then the depth; the weights; the heights)
+    const int DUG_N = 10, DUG_W = TILE_CELLS * DUG_N + 1 + 2 * DUG_M; static float DUG_D[DUG_W * DUG_W], DUG_S[DUG_W * DUG_W], DUG_H[DUG_W * DUG_W];      // (how far the nearest track is, and then the depth; the weights; the heights)
     const double tx0 = LP[2 * M + 2].x, tz0 = LP[2 * M + 2].z, size = TILE_CELLS * rd.gstep, st = rd.gstep / DUG_N; bool dug = false; cut_index();
     for (int pass = 0; pass < 2; pass++)
         for (int k = CNPLAIN; k < CNDUG; k++) {
@@ -10385,30 +10510,17 @@ static void build_tile(World& w, int ti, int tj) {
         const int i1 = u > 0 ? i + 1 : i, j1 = v > 0 ? j + 1 : j; const double ha = LP[j * M + i].y, hb = LP[j * M + i1].y, hd = LP[j1 * M + i].y, he = LP[j1 * M + i1].y; return u >= v ? ha + (hb - ha) * u + (he - hb) * v : ha + (hd - ha) * v + (he - hd) * u;
     };
     if (dug) for (int q = 0; q < DUG_W; q++) for (int p = 0; p < DUG_W; p++) { float& d = DUG_D[q * DUG_W + p]; if (d >= DUG_OUT) { d = 0; continue; } const double h = land(p, q), y = dug_bed(DUG_H[q * DUG_W + p] / DUG_S[q * DUG_W + p] + rd.gbase, d); d = y < h ? (float)(y - h) : 0; }
+    auto cut_in = [&](int i, int j) { for (int q = 0; q <= DUG_N; q++) for (int p = 0; p <= DUG_N; p++) if (DUG_D[(j * DUG_N + DUG_M + q) * DUG_W + i * DUG_N + DUG_M + p] < -0.02f) return true; return false; };
     auto dug_square = [&](int i, int j, int la, int lb, int ld, int le) {                 // laid so: true; left to its two triangles: false
         if (!dug || (watery && (LV[la] < 1e29f || LV[lb] < 1e29f || LV[ld] < 1e29f || LV[le] < 1e29f)) || lakeNode[la] || lakeNode[lb] || lakeNode[ld] || lakeNode[le]) return false;
-        const int P0 = i * DUG_N + DUG_M, Q0 = j * DUG_N + DUG_M; auto deep = [&](int p, int q) { return (double)DUG_D[(Q0 + q) * DUG_W + P0 + p]; }; bool any = false;
-        for (int q = 0; q <= DUG_N && !any; q++) for (int p = 0; p <= DUG_N && !any; p++) any = deep(p, q) < -0.02;
-        if (!any) return false;
-        const double x0 = LP[la].x, z0 = LP[la].z; double Y[DUG_N + 1][DUG_N + 1]; bool in[DUG_N + 1][DUG_N + 1];
-        for (int q = 0; q <= DUG_N; q++) for (int p = 0; p <= DUG_N; p++) { in[q][p] = deep(p, q) < -0.02; Y[q][p] = land(P0 + p, Q0 + q) + (in[q][p] ? deep(p, q) : 0); }
-        const Vertex c4[4] = {mb.v[j * N + i], mb.v[j * N + i + 1], mb.v[(j + 1) * N + i], mb.v[(j + 1) * N + i + 1]}; const u32 v0 = (u32)mb.v.n;
-        for (int q = 0; q <= DUG_N; q++) for (int p = 0; p <= DUG_N; p++) {
-            const double u = (double)p / DUG_N, v = (double)q / DUG_N, w4[4] = {(1 - u) * (1 - v), u * (1 - v), (1 - u) * v, u * v}; double nn[3] = {0, 0, 0}, cc[3] = {0, 0, 0};
-            for (int k = 0; k < 4; k++) for (int a = 0; a < 3; a++) { nn[a] += c4[k].n[a] * w4[k]; cc[a] += c4[k].c[a] * w4[k]; }
-            V3 n = normalize(V3{nn[0], nn[1], nn[2]});
-            // (the cutting's slopes on top of the land's own, taken over a few metres so that the light runs smoothly along its sides)
-            double gx = 0, gz = 0; for (int e = 1; e <= DUG_M; e++) { gx += (deep(p + e, q) - deep(p - e, q)) / (2 * e * st * DUG_M); gz += (deep(p, q + e) - deep(p, q - e)) / (2 * e * st * DUG_M); }
-            if (gx != 0 || gz != 0) { const double ny = m_max(n.y, 0.2); n = normalize(V3{n.x / ny - gx, 1, n.z / ny - gz}); }
-            mb.vert(V3{x0 + p * st - t.anchor.x, Y[q][p] - rd.gbase, z0 + q * st - t.anchor.z}, n, Col{(u8)(cc[0] + 0.5), (u8)(cc[1] + 0.5), (u8)(cc[2] + 0.5), 255});
-        }
-        auto P = [&](int p, int q) { return V3{x0 + p * st, Y[q][p], z0 + q * st}; };
-        for (int q = 0; q < DUG_N; q++) for (int p = 0; p < DUG_N; p++) for (int half = 0; half < 2; half++) {
-            const int c3[3][2] = {{p, q}, {half ? p : p + 1, q + 1}, {p + 1, half ? q + 1 : q}}; u32 ix[3]; V3 Q[3]; bool cut = false;
-            for (int k = 0; k < 3; k++) { ix[k] = v0 + (u32)(c3[k][1] * (DUG_N + 1) + c3[k][0]); Q[k] = P(c3[k][0], c3[k][1]); cut = cut || in[c3[k][1]][c3[k][0]]; }
-            if (farm && !cut) field_tri(fm, ix, Q); else mb.tri(ix[0], ix[1], ix[2]);
-        }
-        return true;
+        // (the strip's own ground, 12 cm over this one, reaches out to STRIP_HALF and has the same cutting: under it this one lies a little lower, so that the two do not flicker)
+        const int P0 = i * DUG_N + DUG_M, Q0 = j * DUG_N + DUG_M; const double x0 = LP[la].x, z0 = LP[la].z, *const off = OFF + j * N + i; const bool strip = off[0] < STRIP_HALF || off[1] < STRIP_HALF || off[N] < STRIP_HALF || off[N + 1] < STRIP_HALF;
+        auto deep = [&](int p, int q) { return (double)DUG_D[(Q0 + q) * DUG_W + P0 + p]; };
+        auto under = [&](int p, int q) { const double u = (double)p / DUG_N, v = (double)q / DUG_N; return 0.15 * m_clamp((STRIP_HALF - (off[0] * (1 - u) * (1 - v) + off[1] * u * (1 - v) + off[N] * (1 - u) * v + off[N + 1] * u * v)) / 2.5, 0, 1); };
+        const Vertex corner[4] = {mb.v[j * N + i], mb.v[j * N + i + 1], mb.v[(j + 1) * N + i], mb.v[(j + 1) * N + i + 1]};
+        return dug_lay(mb, V3{t.anchor.x, rd.gbase, t.anchor.z}, corner, DUG_N, DUG_N,
+                       [&](int p, int q) { const bool in = strip && p >= 0 && q >= 0 && p <= DUG_N && q <= DUG_N && deep(p, q) < -0.02; return V3{x0 + p * st, land(P0 + p, Q0 + q) - (in ? under(p, q) : 0), z0 + q * st}; }, deep,
+                       [&](const u32* ix, const V3* Q, bool cut, const double*) { if (farm && !cut) field_tri(fm, ix, Q); else mb.tri(ix[0], ix[1], ix[2]); });
     };
     for (int j = 0; j < TILE_CELLS; j++)
         for (int i = 0; i < TILE_CELLS; i++) {
@@ -10418,7 +10530,9 @@ static void build_tile(World& w, int ti, int tj) {
             // the same diagonal as grid_height(); leave out what the track's own strip covers
             // (no bed under the open lake: its surface hides it from above, and at that surface's outer edge it showed from the lake as a line of land)
             if (lakeNode[la] && lakeNode[lb] && lakeNode[ld] && lakeNode[le]) continue;
-            if (!nearTrack[a] && !nearTrack[b] && !nearTrack[d] && !nearTrack[e] && dug_square(i, j, la, lb, ld, le)) continue;
+            const int ours = nearTrack[a] + nearTrack[b] + nearTrack[d] + nearTrack[e];
+            if (!ours && dug_square(i, j, la, lb, ld, le)) continue;
+            if (ours && ours < 4 && dug && cut_in(i, j)) continue;      // (a square half under the strip's inner part, with a cutting in it: all of it is left to the strip, which has the cutting)
             if (!nearTrack[a] && !nearTrack[b] && !nearTrack[e]) { lay(a, e, b, la, le, lb); if (watery) water_fill(fill, LP[la], LP[le], LP[lb], LV[la], LV[le], LV[lb]); }
             if (!nearTrack[a] && !nearTrack[e] && !nearTrack[d]) { lay(a, d, e, la, ld, le); if (watery) water_fill(fill, LP[la], LP[ld], LP[le], LV[la], LV[ld], LV[le]); }
         }
@@ -10552,10 +10666,10 @@ static void far_street(MeshBuilder& mb, const RouteData& rd, const SceneRoad& R,
     }
 }
 // A tree there: its crown alone, one smooth lump of ten triangles; none when the leaves are down (its limbs are a tenth of a pixel wide from the nearest train).
-static void far_tree(MeshBuilder& mb, const RouteData& rd, const SceneTree& t, V3 anchor) {
+static void far_tree(MeshBuilder& mb, const RouteData& rd, const SceneTree& t, double H, V3 anchor) {
     if (SE.leaves == LEAF_BARE) return;
     static const double FALL[5][3] = {{0.80, 0.56, 0.12}, {0.76, 0.36, 0.10}, {0.60, 0.19, 0.10}, {0.55, 0.42, 0.15}, {0.36, 0.42, 0.15}};      // (tree()'s colours)
-    const double H = t.size * 0.5, r = H * 0.31, tone = 0.80 + 0.3 * hash2(t.seed, 77), turn = 2 * PI * hash2(t.seed, 20); const double* leaf = FALL[(int)(hash2(t.seed, 91) * 4.99)];
+    const double r = H * 0.31, tone = 0.80 + 0.3 * hash2(t.seed, 77), turn = 2 * PI * hash2(t.seed, 20); const double* leaf = FALL[(int)(hash2(t.seed, 91) * 4.99)];
     double c[3] = {0.20, 0.38, 0.15}; if (SE.leaves == LEAF_NEW) { c[0] = 0.34; c[1] = 0.50; c[2] = 0.18; } if (SE.leaves == LEAF_TURNING) for (int k = 0; k < 3; k++) c[k] = leaf[k] * 0.75;
     auto col = [&](double k) { return rgb(c[0] * tone * k, c[1] * tone * k, c[2] * tone * k); };
     const V3 o = V3{t.x, far_level(rd, t.x, t.z), t.z} - anchor; const u32 top = mb.vert(o + V3{0, H * 0.98, 0}, V3{0, 1, 0}, col(1.12)), low = mb.vert(o + V3{0, H * 0.10, 0}, V3{0, -1, 0}, col(0.75)); u32 ring = 0;
@@ -10669,6 +10783,20 @@ static void far_street_near(MeshBuilder& mb, MeshBuilder& lt, const World& w, co
         lamp_post(mb, lt, o, u, rt, false, at + rt * (R.width / 2 - 0.8) - anchor + V3{0, 0.24, 0});
     });
 }
+static void far_plant(MeshBuilder& mb, const RouteData& rd, const FarCity& F, int i, V3 anchor, bool close) {
+    SceneTree t = far_tree_at(F, i); if (close) { plant(mb, rd, t.x, t.z, anchor, t.size * 0.5, t.seed + (F.tix ? F.tix[i] : i) * 7, quality().treeNear < QUALITY_ALL); return; }
+    double H = t.size * 0.5, wide = 1; if (!far_tree_shown(t) || !tree_fits(rd, t.x, t.z, H, wide)) return;
+    if (WORLD_TREE) WORLD_TREE(t.x, t.z, H, TREE_REACH * H, true);
+    far_tree(mb, rd, t, H, anchor);
+}
+// (the tests': the trees of a section, or from nsections on of a tile of the far city, planted alone, for WORLD_TREE to see)
+int world_plantings(const World& w) { return w.nsections + w.nfar; }
+void world_plant(const World& w, int k) {
+    static MeshBuilder mb; const RouteData& rd = *w.route; const V3 at = route_frame(rd, k < w.nsections ? k * SECTION_LEN : 0).p; mb.clear();
+    if (k < w.nsections) { build_trees(mb, w, k, at); build_woods(mb, w, k, at, 0, 1); build_farms(mb, nullptr, w, k, at, 0, 1); build_camps(mb, w, k, at); }
+    else { const FarRef W = far_ref(k - w.nsections); for (int i = W.cell->tree; i < W.cell->tree + W.cell->ntree; i++) { far_plant(mb, rd, *W.city, i, at, false); far_plant(mb, rd, *W.city, i, at, true); } }
+    mb.clear();
+}
 // All of that in one quarter of a tile (where the middle of a street, the foot of a tree lies), in the far form or in full. lt: its lamplight, in the far form the lamps' lights themselves (none asked for: null); lo, hi: a box, grown
 // to what it holds.
 static void far_yard(MeshBuilder& mb, MeshBuilder* lt, const World& w, int cell, int quarter, V3 anchor, bool close, float lo[3], float hi[3]) {
@@ -10686,9 +10814,8 @@ static void far_yard(MeshBuilder& mb, MeshBuilder* lt, const World& w, int cell,
     }
     for (int i = C.tree; i < C.tree + C.ntree; i++) {
         const SceneTree& t = far_tree_at(F, i); if (!here(t.x, t.z)) continue;
-        if (close) { if (!tree_wet(rd, t.x, t.z)) tree(mb, V3{t.x, world_stand(rd, t.x, t.z), t.z} - anchor, t.size * 0.5, t.seed + (F.tix ? F.tix[i] : i) * 7, quality().treeNear < QUALITY_ALL); continue; }
-        if (lo) grow(t.x, t.z, 0, t.size * 0.5);
-        if (far_tree_shown(t)) far_tree(mb, rd, t, anchor);
+        if (lo && !close) grow(t.x, t.z, 0, t.size * 0.5);
+        far_plant(mb, rd, F, i, anchor, close);
     }
 }
 static void far_step(World& w, FarWork& j) {
