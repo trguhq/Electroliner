@@ -10975,15 +10975,18 @@ static void far_street(MeshBuilder& mb, const RouteData& rd, const SceneRoad& R,
     }
     P.push(level(V3{q[(R.n - 1) * 2], 0, q[(R.n - 1) * 2 + 1]})); if (P.n < 2) return;
     const bool rail = R.kind == FAR_RAILROAD; const Col road = rail ? snowed(rgb(0.30, 0.285, 0.27), 0.75) : snowed(R.kind <= 1 ? rgb(0.49, 0.48, 0.46) : rgb(0.385, 0.385, 0.385), 0.32), walk = snowed(rgb(0.60, 0.585, 0.55), 0.8);
+    const double hw = R.width / 2; const bool walks = !rail && street_edge(R.flags).walks; const double full = hw + (walks ? X_WALKS : 0);
     auto strip = [&](double half, double lift, int mark, Col col) {
         u32 was = 0;
         for (int i = 0; i < P.n; i++) {
             V3 d = {0, 0, 0}; if (i) d = d + normalize(V3{P[i].x - P[i - 1].x, 0, P[i].z - P[i - 1].z}); if (i + 1 < P.n) d = d + normalize(V3{P[i + 1].x - P[i].x, 0, P[i + 1].z - P[i].z});
             d = normalize(d); const V3 r = {-d.z, 0, d.x}, o = P[i] - anchor + V3{0, lift, 0}, up = marked(V3{0, 1, 0}, mark);
-            const u32 v = mb.vert(o - r * half, up, col); mb.vert(o + r * half, up, col); if (i) { mb.tri(was, was + 1, v + 1); mb.tri(was, v + 1, v); } was = v;
+            double l[2] = {0, 0}; if (!deck && !rail) for (int k = 0; k < 2; k++) l[k] = m_max(level(P[i] + r * (k ? full : -full)).y - P[i].y, 0);      // (where the ground slopes across it: no lower than that is at the walks' outer edges; the roadway in one plane with them)
+            const double u = (1 - half / full) / 2, a = l[0] + (l[1] - l[0]) * u, b = l[1] - (l[1] - l[0]) * u;
+            const u32 v = mb.vert(o - r * half + V3{0, a, 0}, up, col); mb.vert(o + r * half + V3{0, b, 0}, up, col); if (i) { mb.tri(was, was + 1, v + 1); mb.tri(was, v + 1, v); } was = v;
         }
     };
-    const double hw = R.width / 2; if (!rail && street_edge(R.flags).walks) strip(hw + X_WALKS, 0, 1, walk);
+    if (walks) strip(full, 0, 1, walk);
     strip(hw, rail ? 0.5 : 0.05, R.kind <= 1 || rail ? 3 : 2, road);
     if (deck) for (int i = 0; i + 1 < P.n; i++) for (int sd = -1; sd <= 1; sd += 2) {
         const V3 d = normalize(V3{P[i + 1].x - P[i].x, 0, P[i + 1].z - P[i].z}), o = V3{-d.z, 0, d.x} * (sd * (hw + X_WALKS)), a = P[i] - anchor + o, b = P[i + 1] - anchor + o; mb.quad(a + V3{0, -1.3, 0}, b + V3{0, -1.3, 0}, b + V3{0, 0.95, 0}, a + V3{0, 0.95, 0}, snowed(CONCRETE, 0.2), false, true);
