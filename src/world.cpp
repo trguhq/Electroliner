@@ -10771,14 +10771,18 @@ static void far_street(MeshBuilder& mb, const RouteData& rd, const SceneRoad& R,
     }
 }
 // A tree there: its crown alone, one smooth lump of ten triangles; none when the leaves are down (its limbs are a tenth of a pixel wide from the nearest train). stem (in the free camera's world, whose eye comes as near as 200 m to this
-// form): the crown as high over the ground as tree() has it, and under it the trunk, which stands there in winter as well
+// form): the crown as high over the ground as tree() has it, and under it the trunk, which stands there in winter as well, with three limbs
 static void far_tree(MeshBuilder& mb, const RouteData& rd, double x, double z, int seed, double H, double wide, bool stem, V3 anchor) {
     const bool bare = SE.leaves == LEAF_BARE; if (bare && !stem) return;
-    const V3 o = V3{x, far_level(rd, x, z), z} - anchor;
-    if (stem) { const double w = 0.16 + H * 0.012, top = H * (bare ? 0.86 : 0.58), k = bare ? 0.25 : 0.6; const Col bark = rgb(0.27, 0.22, 0.17); for (int i = 0; i < 2; i++) { const V3 d = {i ? 0 : w, 0, i ? w : 0}; facet(mb, o - d + V3{0, -0.3, 0}, o + d + V3{0, -0.3, 0}, o + d * k + V3{0, top, 0}, o - d * k + V3{0, top, 0}, scale(bark, 1 - 0.15 * i)); } }
+    const V3 o = V3{x, far_level(rd, x, z), z} - anchor; const double turn = 2 * PI * hash2(seed, 20);
+    if (stem) {
+        const double w = 0.16 + H * 0.012, top = H * (bare ? 0.86 : 0.58), k = bare ? 0.25 : 0.6; const Col bark = rgb(0.27, 0.22, 0.17); auto at = [](V3 p, double y) { return p + V3{0, y, 0}; };
+        for (int i = 0; i < 2; i++) { const V3 d = {i ? 0 : w, 0, i ? w : 0}; facet(mb, at(o - d, -0.3), at(o + d, -0.3), at(o + d * k, top), at(o - d * k, top), scale(bark, 1 - 0.15 * i)); }
+        for (int i = 0; i < 3 && bare; i++) { const double a = turn + 2 * PI * i / 3; const V3 d = {m_cos(a), 0, m_sin(a)}, s = V3{-d.z, 0, d.x} * (w * 0.5), e = at(o + d * (H * 0.28 * wide), H * (0.72 + 0.16 * hash2(seed, 60 + i))); facet(mb, at(o - s, H * 0.40), at(o + s, H * 0.40), e + s * 0.5, e - s * 0.5, bark); }      // (three limbs)
+    }
     if (bare) return;
     static const double FALL[5][3] = {{0.80, 0.56, 0.12}, {0.76, 0.36, 0.10}, {0.60, 0.19, 0.10}, {0.55, 0.42, 0.15}, {0.36, 0.42, 0.15}};      // (tree()'s colours)
-    const double r = H * 0.31 * wide, tone = 0.80 + 0.3 * hash2(seed, 77), turn = 2 * PI * hash2(seed, 20), foot = stem ? 0.42 : 0.10, mid = stem ? 0.62 : 0.50; const double* leaf = FALL[(int)(hash2(seed, 91) * 4.99)];
+    const double r = H * 0.31 * wide, tone = 0.80 + 0.3 * hash2(seed, 77), foot = stem ? 0.42 : 0.10, mid = stem ? 0.62 : 0.50; const double* leaf = FALL[(int)(hash2(seed, 91) * 4.99)];
     double c[3] = {0.20, 0.38, 0.15}; if (SE.leaves == LEAF_NEW) { c[0] = 0.34; c[1] = 0.50; c[2] = 0.18; } if (SE.leaves == LEAF_TURNING) for (int k = 0; k < 3; k++) c[k] = leaf[k] * 0.75;
     auto col = [&](double k) { return rgb(c[0] * tone * k, c[1] * tone * k, c[2] * tone * k); };
     const u32 top = mb.vert(o + V3{0, H * 0.98, 0}, V3{0, 1, 0}, col(1.12)), low = mb.vert(o + V3{0, H * foot, 0}, V3{0, -1, 0}, col(0.75)); u32 ring = 0;
