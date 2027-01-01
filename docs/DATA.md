@@ -16339,3 +16339,19 @@ The owner, on 0.3.51's test page: "19.75 north of racine, tracks going off to ea
 - **Tested** by `check_rail_beds` (`./build/test ends`, and in the quick check): no track of another railroad north of Howard Street is drawn more than 0.5 m over its grade (0.23 m now) or lies under the ground but for a few places, no cutting runs through a field, no street without a bridge hangs over one; and by `check_lots`, no parking lot is drawn on a track, on any line.
 - **Not right yet.** Dips and steps steeper than 3 in 100 remain in the given grades at 61, 79, 87 and 91.5 to 93 mi, a few pieces of 15 m each. South of Howard Street nothing was done: 1 km or so still rides over the land by more than
   1 m, and 5.9 km of yards' tracks lie under it (4 to 9 mi); tried, the same rule cut trenches of 4 to 6 m into the ground about downtown, which stands today where the yards were, and left three streets hanging. ASSUMED: that the land beside those lines was the survey's of today but for the humps, and the slope of the cuttings' sides.
+
+## Land out to the shore, and as far to the west: on hold (1 January 2027)
+
+Beyond the wide ground (1,250 m from the track) the country is one flat disc, 10 to 50 m under the land north of Howard Street. The owner asked for real land in its place, ground only, out to the lake and about 3 miles to the west,
+and then put it off ("just hold off on the land for now. maybe we will do it for the south shore line expansion after Fable resets"). Nothing of it is in the program. What was found out, for whoever takes it up:
+
+- **The heights:** the survey's (USGS 3DEP, public domain), x -28,000 to 4,000 and z -122,000 to 3,200 in cells of 25 m, by eight requests of 1,280 by 626 cells to its image server (`exportImage`, 32-bit floats): a minute. The lake
+  stands at 175.1, 175.8, 176.6 or 176.9 m in them, by the year of each county's survey; it is told by being dead level and joined to the east edge.
+- **The size:** 266 km2 between our ground and the shore, 277 km2 as far to the west. On a net of 50 m 434,000 triangles for the whole line, 50,000 or so held at a time with coarser nets farther off; about 0.4 MB more to download.
+- **Heaps of later years, to be taken out** (x, z): landfills at Zion (-16754, -51521) and (-17918, -51956), Racine (-15630, -76486), Northbrook (-11798, -10089) and (-11212, -8002), Northfield (-6697, -8826) and Pleasant Prairie
+  (-18762, -58188) and (-18833, -57799); the Oak Creek power plant's ash (-12652, -90809), (-13093, -91938), (-13642, -92506), (-14373, -91808), (-13924, -90775), (-12514, -90434), (-13509, -91499) and (-14262, -98462); the coal and ash at
+  Waukegan's (-11500, -40046), (-11242, -40175) and (-11464, -40882); the tollway's banks (-18888, -30698); the heaps at Racine's quarry (-10792, -83647). The ravines' edges by the lake and the bluffs of the Root River look the same to such a
+  search and are real.
+- **Pits of later years, to be filled:** Racine's quarry (-10466, -83675) and (-11258, -83631), 80 m deep today; every other closed hollow of 3 m and more is a flood basin or a borrow pit.
+- **How it would be drawn:** after the disc and the lake's sheet and before the landmarks beyond 4,500 m, so that a hill hides what lies behind it; what is nearer, in the near layer; a square of 400 m left out where its tile of the wide ground is
+  loaded; the land cut along the shoreline, the lake's sheet under it; the disc let down to 175.0 m north of Howard Street; eased down to it over the last 1.3 km, so that no edge shows. Nothing upright to hide anything.
