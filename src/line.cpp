@@ -287,7 +287,10 @@ static double ground_from(const LineData* L) {     // LINE_GROUND on that line (
 }
 LineAs::LineAs(int id) : was(LINE), ground(LINE_GROUND) { LINE = id; ASK = line_data(id); LINE_GROUND = ground_from(ASK); }
 LineAs::~LineAs() { LINE = was; ASK = line_data(was); LINE_GROUND = ground; }
-static const RouteData& other_route(int id) { return id == line_used() ? line_route() : id == LINE_MAIN ? route_howard_dempster : ORD[id]; }
+const RouteData& line_route_of(int id) { return id == line_used() ? line_route() : id == LINE_MAIN ? route_howard_dempster : ORD[id]; }
+const SceneData& line_scene_of(int id) { return id == line_used() ? line_scene() : id == LINE_MAIN ? scene_howard_dempster : *line_data(id)->sc; }
+double line_shared(int a, int b) { if (a == b) return 1e18; const LineData *A = line_data(a), *B = line_data(b); return m_min(A ? A->s0 : 1e18, B ? B->s0 : 1e18); }
+bool line_timetabled(int id) { return id == LINE_MAIN || (line_data(id) && line_data(id)->ttStops); }
 static int own_flag(int id) { return id == LINE_MAIN ? RK_OWN_MAIN : id == LINE_EVANSTON ? RK_OWN_EVANSTON : 0; }
 static bool track_at(const RouteData& rd, double s, int t, V3& p, V3& along) {      // a line's own track t at s: 0 ours, 1 and on the route's others; false: there is none there
     const double lat = t ? route_track(rd, s, t - 1) : 0; if (lat >= TRACK_ABSENT) return false;
@@ -455,9 +458,9 @@ static bool rail_used(int i) {
 // From where on a line's own track is laid as that line has it, seen from another (OtherLine::own): north of Howard Street, the first section boundary past the last place where one of its tracks runs beside one of another line's, no more than OWN_CLEAR from it
 const double OWN_CLEAR = 4.3, OWN_LOOK = 2500;
 static double own_from(int id) {
-    const RouteData& rd = other_route(id); double last = ROUTE_HOWARD; if (route_length(rd) < last) return 1e9;
+    const RouteData& rd = line_route_of(id); double last = ROUTE_HOWARD; if (route_length(rd) < last) return 1e9;
     for (int k = 0; k < LINE_COUNT; k++) {
-        const RouteData& R = other_route(k); if (k == id || route_length(R) < ROUTE_HOWARD) continue;
+        const RouteData& R = line_route_of(k); if (k == id || route_length(R) < ROUTE_HOWARD) continue;
         for (double s = ROUTE_HOWARD; s < ROUTE_HOWARD + OWN_LOOK; s += 5) for (int t = 0; t <= ROUTE_TRACKS; t++) {
             V3 p, along; if (!track_at(rd, s, t, p, along)) continue;
             double q, lat; route_locate(R, p.x, p.z, q, lat); if (m_abs(route_frame(R, q).p.y - p.y) > 2.6) continue;
@@ -468,12 +471,12 @@ static double own_from(int id) {
 }
 const double OTHER_SEEN = 12600;      // m: the free camera flies 6 km off the line in use (src/sim.cpp, FREE_REACH) and sees the ground as far as 6.6 km off (src/world.cpp): another line is there as near as this to the one in use
 static void other_lines() {
+    for (int id = 1; id < LINE_COUNT; id++) if (id != LINE) join_track(*line_data(id), ORD[id]);
     OTHER_RAIL = OtherRailway{}; NGIVEN = 0; WHOSE = nullptr; if (!OTHER_CITY || !OTHER_TRACKS) return;
     OtherRailway& A = OTHER_RAIL; ORAIL.n = OCELL.n = 0; WHOSE = grab<unsigned char>(NBRANCH_RAILS_MAIN + 1);
-    for (int id = 1; id < LINE_COUNT; id++) if (id != LINE) join_track(*line_data(id), ORD[id]);
     for (int id = 0; id < LINE_COUNT; id++) {
         if (id == LINE) continue;
-        const LineData* L = line_data(id); OtherLine& o = A.of[A.lines++]; o = OtherLine{id, &other_route(id), L ? L->sc : &scene_howard_dempster, L ? L->s0 : CUR->s0, 0, own_from(id), nullptr, 0}; o.s1 = route_length(*o.rd) - 0.5;
+        const LineData* L = line_data(id); OtherLine& o = A.of[A.lines++]; o = OtherLine{id, &line_route_of(id), L ? L->sc : &scene_howard_dempster, L ? L->s0 : CUR->s0, 0, own_from(id), nullptr, 0}; o.s1 = route_length(*o.rd) - 0.5;
         if (!L) {                                                // (the main line goes on to Milwaukee: as far as the last of its sections that is near enough to this line's own track)
             const RouteData& E = *CUR->rd; double far = o.s0; for (double s = o.s0; s < o.s1; s += SECTION_LEN) { const V3 p = route_frame(*o.rd, s).p; for (int j = 0; j < E.n; j += 8) { const double x = E.pts[j * 3] - p.x, z = E.pts[j * 3 + 2] - p.z; if (x * x + z * z < OTHER_SEEN * OTHER_SEEN) { far = s + SECTION_LEN; break; } } }
             o.s1 = m_min(o.s1, far);
@@ -508,6 +511,25 @@ static void other_lines() {
     A.rails = r; A.n = ORAIL.n; A.cells = c; A.ncells = OCELL.n; ORAIL.release(); OCELL.release();
 }
 
+// The North Shore's timetable, one whichever line is driven: the main line's, in which a run that goes off the main line, or comes onto it, where another line leaves it (the Shore Line's, at Howard Street) is that line's own run, from that
+// line's own timetable and on its track (TtTrain::way). The same run in the two: its number, its days and its direction; and that line's goes on past there.
+static void one_timetable() {
+    auto stops = [](const TtTrain* t, int n) { int most = 0; for (int i = 0; i < n; i++) if (t[i].first + t[i].n > most) most = t[i].first + t[i].n; return most; };
+    auto far = [](const TtStop* st, const TtTrain& t) { return m_max((double)st[t.first].s, (double)st[t.first + t.n - 1].s); };
+    int ns = stops(TT_TRAINS_MAIN, TT_NTRAINS_MAIN), all = ns; for (int id = 1; id < LINE_COUNT; id++) if (const LineData& L = *line_data(id); L.ttStops) all += stops(L.ttTrains, *L.ttN);
+    TtStop* st = grab<TtStop>(all); TtTrain* tr = grab<TtTrain>(TT_NTRAINS_MAIN); put(st, TT_STOPS_MAIN, ns); put(tr, TT_TRAINS_MAIN, TT_NTRAINS_MAIN);
+    for (int id = 1; id < LINE_COUNT; id++) {
+        const LineData& L = *line_data(id); if (!L.ttStops) continue;
+        const int n = stops(L.ttTrains, *L.ttN); const double off = L.s0 + 500; put(st + ns, L.ttStops, n);
+        for (int i = 0; i < TT_NTRAINS_MAIN; i++) {
+            TtTrain& T = tr[i]; if (T.way != LINE_MAIN || far(st, T) > off) continue;
+            for (int j = 0; j < *L.ttN; j++) { const TtTrain& E = L.ttTrains[j]; if (E.no == T.no && E.days == T.days && E.season == T.season && E.dir == T.dir && far(L.ttStops, E) > off) { T = E; T.first += ns; T.way = (unsigned char)id; break; } }
+        }
+        ns += n;
+    }
+    TT_STOPS = st; TT_TRAINS = tr; TT_NTRAINS = TT_NTRAINS_MAIN;
+}
+
 void line_use(int id) {
     for (int i = 0; i < NOWNED; i++) el_free(OWNED[i]);
     NOWNED = 0; CUR = nullptr;
@@ -515,7 +537,7 @@ void line_use(int id) {
     BRANCH_RAILS = BRANCH_RAILS_MAIN; NBRANCH_RAILS = NBRANCH_RAILS_MAIN; BRANCH_SEC = nullptr;
     NSL_PLATS = NSL_PLATS_MAIN; NNSL_PLATS = NNSL_PLATS_MAIN;
     CTA_PATHS = CTA_PATHS_MAIN; CTA_NPATHS = CTA_NPATHS_MAIN;
-    TT_STOPS = TT_STOPS_MAIN; TT_TRAINS = TT_TRAINS_MAIN; TT_NTRAINS = TT_NTRAINS_MAIN;
+    one_timetable();
     if (id == LINE_EVANSTON) CUR = &line_evanston;
     if (id == LINE_RAVENSWOOD) CUR = &line_ravenswood;
     ASK = CUR;
@@ -531,7 +553,6 @@ void line_use(int id) {
     if (CUR->course) join_courses(*CUR, CRD);
     FAR_CITY[FAR_OTHER] = CUR->ofMain ? other_city(scene_howard_dempster, *CUR->ofMain) : other_city(*line_ravenswood.sc, *line_ravenswood.toMain);
     NSL_PLATS = CUR->plats; NNSL_PLATS = *CUR->nplats;
-    if (CUR->ttStops) { TT_STOPS = CUR->ttStops; TT_TRAINS = CUR->ttTrains; TT_NTRAINS = *CUR->ttN; }      // (none of its own: the main line's, by which they pass it: line_parted)
     other_lines();
 }
 const RouteData& line_route() { return CUR ? CRD : route_howard_dempster; }

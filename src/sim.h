@@ -55,6 +55,7 @@ Placement signal_place(const RouteData& rd, const SceneCrossing& c, int k, doubl
 // The level crossings of another line that is seen from the one driven (line.h, OTHER_RAIL): their gates go down for the trains there. One's place: the middle between that line's two tracks, the way along them and square to them; its two
 // gates (as signal_place has them) and how long their arms are; and which of Sim::crossings it has (after the line's own)
 struct OtherCross { V3 at, along, across; Placement gate[2]; double len[2]; int index; }; bool sim_other_crossing(int j, OtherCross& o);
+bool sim_crossing(int i, Frame& f);          // where the i-th level crossing is on its line's track: the driven line's, and after them those of the others that are seen from it, as Sim::crossings has them (false: there are no more)
 struct Traffic;
 Traffic* traffic_create(const World& w);
 void traffic_streets(Traffic& t, const World& w); bool traffic_beyond(const Traffic& t);      // the streets laid anew for a world that the free camera is set out in (World::roam: those of the city about another line with them) or put away from; are they in?

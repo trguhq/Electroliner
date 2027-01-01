@@ -69,6 +69,9 @@ extern int LINE;                            // the line in use
 // While one of these stands, what is asked here about "the line" is answered for another one (LINE too): src/world.cpp lays a stretch of that line so. line_route and line_scene go on being those of the line in use, whose ground it is.
 struct LineAs { int was; double ground; explicit LineAs(int id); ~LineAs(); LineAs(const LineAs&) = delete; };
 int line_used();                            // the line in use, whatever is asked about
+// Every train of the North Shore's runs on its own line (TtTrain::way, nsl.h), whichever is driven: the track of a line from the start; and as far as two lines are one track, to where the first of them leaves the main line (1e18: one and the same line)
+const RouteData& line_route_of(int id); const SceneData& line_scene_of(int id); double line_shared(int a, int b);      // (and its scene: its stations, crossings and signals are from the start, the rest from where it leaves the main line)
+bool line_timetabled(int id);               // does any of them run on that line: the main one, and each that has a timetable of its own
 void line_use(int id);                      // make it the one in use: before world_init and everything set up from the route
 const RouteData& line_route();
 const SceneData& line_scene();

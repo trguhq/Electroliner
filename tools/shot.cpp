@@ -2276,6 +2276,15 @@ int main(int argc, char** argv) {
         printf("%d vehicles\n", n);
         return 0;
     }
+    if (getenv("TRAINSAT")) {    /* every train of the computer's, one a row, in the world: TRAINSAT=hour[,seconds]: as they stand at that hour by the clock, or that many seconds on. Its family and number (the CTA's: its course), the line it runs on
+                                    and how far along that (the CTA's: along its course), the way it runs, its speed, and its front in the world. To be held against the same on another line (LINE): they are one set of trains */
+        double hour = 9, run = 0; sscanf(getenv("TRAINSAT"), "%lf,%lf", &hour, &run); sim_other_trains(true); sim_free_camera(400, 1950, spots_doy(), hour * 3600, spots_dst(spots_doy()));
+        for (double tt = 0; tt < run; tt += 0.1) sim_step(0.1);
+        for (int k = 0; k < NSL_MAX_TRAINS; k++) { const NslTrain& t = s.nsl.trains[k]; double f, v, l; int d; if (!nsl_train(s.nsl, k, f, d, v, l, t.way)) continue; const RouteData& rd = line_route_of(t.way); Frame fr; if (!(d < 0 && route_alt_frame(rd, f, fr))) { fr = route_frame(rd, f); if (d < 0) fr.p = fr.p + fr.r * route_southbound(rd, f); }
+            printf("NS %d line %d s %.1f %s %.1f m/s at %.1f %.2f %.1f late %.0f\n", t.no, t.way, f, d > 0 ? "N" : "S", t.vr, fr.p.x, fr.p.y, fr.p.z, nsl_late(s.nsl, k)); }
+        for (int i = 0; i < CTA_MAX_TRAINS; i++) { const CtaTrain& t = s.cta.trains[i]; if (!t.live) continue; const V3 q = cta_train_point(s.cta, line_through(), i); printf("CTA %s s %.1f %s %.1f m/s at %.1f %.2f %.1f cars %d\n", t.line ? CTA_PATHS[t.line - 1].name : "North-South", t.s, t.dir > 0 ? "N" : "S", t.v, q.x, q.y, q.z, t.cars); }
+        return 0;
+    }
     if (getenv("CTALIST")) {     /* the CTA's trains as they stand at an hour, then after running a while: CTALIST=hour[,seconds[,player s]] */
         double hour = 9, run = 0, ps = 7670, pv = 0; sscanf(getenv("CTALIST"), "%lf,%lf,%lf,%lf", &hour, &run, &ps, &pv);       /* a fourth figure: the player's train runs north at that speed (m/s) from ps */
         static double onSwitch[CTA_MAX_TRAINS]; double worstSwitch = 0; int worstTrain = -1; double worstAt = 0;
@@ -2565,11 +2574,11 @@ int main(int argc, char** argv) {
         const int doy = spots_doy();
         sim_other_trains(true);
         if (drive) sim_configure(0, 3, 1950, doy, h0 * 3600, spots_dst(doy)); else sim_free_camera(route_length(*s.world.route) - 400, 1950, doy, h0 * 3600, spots_dst(doy));
-        const RouteData& rd = line_through(); const double reach = cta_reach(s.cta, rd);      /* (the line these trains run on: the main line's data on a line that turns off it, src/line.h) */
+        const RouteData& rd = line_through();      /* (each of the North Shore's trains runs on its own line, whichever is driven: NslTrain::way) */
         const double PARK = 7250, N0 = 7700, N1 = 17500, S0 = 17800, S1 = 7720;       /* where the player's train waits between passes (no train of either family runs there), and each pass's ends */
         int pass = 0, passes = 0; double pwait = 0, pvel = 0;                         /* 0 waiting to go north, 1 going north, 2 waiting to go south, 3 going south */
         if (drive) { s.train.s = PARK; s.train.dir = 1; s.train.v = 0; }
-        auto nslAt = [&](int dir, double q) { Frame f; if (dir < 0 && route_alt_frame(rd, q, f)) return f.p; f = route_frame(rd, q); return dir > 0 ? f.p : f.p + f.r * route_southbound(rd, q); };
+        auto nslAt = [&](int way, int dir, double q) { const RouteData& rd = line_route_of(way); Frame f; if (dir < 0 && route_alt_frame(rd, q, f)) return f.p; f = route_frame(rd, q); return dir > 0 ? f.p : f.p + f.r * route_southbound(rd, q); };
         double lx = 0, lz = 0, lr = 0; bool log = getenv("TRAINS_LOG") && sscanf(getenv("TRAINS_LOG"), "%lf,%lf,%lf", &lx, &lz, &lr) == 3;
         double la = 0, lb = 0, lt0 = 0, lt1 = 99; bool logs = false;       /* TRAINS_LOGS=s0,s1[,from,to]: every 5 s (between two hours), the North Shore trains with their fronts on that stretch of the line and the CTA trains within 350 m of one of them */
         if (getenv("TRAINS_LOGS") && sscanf(getenv("TRAINS_LOGS"), "%lf,%lf,%lf,%lf", &la, &lb, &lt0, &lt1) >= 2) logs = true;
@@ -2579,6 +2588,7 @@ int main(int argc, char** argv) {
         int ctaMost = 0; double ctaMostT = 0, ctaSum = 0, ctaFull = 0; long ctaSteps = 0;      /* how many CTA trains were out: the most at once and when, on average, and for how long every place was taken */
         int ctaHolds = 0, nslHolds = 0, mostN = 0, ctaLong = 0, nslLong = 0; double ctaWorst = 0, nslWorst = 0, ctaAny = 0, nslSlow = 0; int ctaWorstI = -1, nslWorstNo = 0, ctaAnyI = -1; double ctaWorstAt = 0, nslWorstAt = 0, ctaAnyAt = 0;
         static V3 np[NSL_MAX_TRAINS][64]; static int nn[NSL_MAX_TRAINS];
+        double nslNear = 1e9, nslNearT = 0; int nslNearA = 0, nslNearB = 0, nslFouls = 0; bool nslFoul = false;
         const double run = (h1 - h0) * 3600, dt = 0.1;
         auto hhmm = [&](double tt) { static char b[4][16]; static int q = 0; q = (q + 1) & 3; const double c = h0 * 3600 + tt; snprintf(b[q], 16, "%d:%02d:%02d", (int)(c / 3600), (int)(c / 60) % 60, (int)c % 60); return b[q]; };
         /* TRAINS_SHOTS="name,hour,x,z,h,lookX,lookZ;...": pictures taken on the way, each at its hour by the clock (in order), from h metres over the ground at
@@ -2611,12 +2621,12 @@ int main(int argc, char** argv) {
             {   /* the audit */
                 char what[96];
                 for (int k = 0; k < NSL_MAX_TRAINS; k++) { double f, v, l; int d; const int id = s.nsl.trains[k].tt & 2047;
-                    if (!nsl_train(s.nsl, k, f, d, v, l)) continue;
+                    if (!nsl_train(s.nsl, k, f, d, v, l, s.nsl.trains[k].way)) continue;
                     const NslTrain& t = s.nsl.trains[k];
                     static int aTick[2048]; const int tick = (int)(tt / dt + 0.5);
                     const double sp = aHave[id] && aTick[id] == tick - 1 ? m_abs(f - aLast[id]) / dt : -1; aLast[id] = f; aHave[id] = true; aTick[id] = tick;
                     if (sp < 0 || sp > 60) continue;                           /* (just out, or its length changed with the rush hour) */
-                    const double lim = nsl_train_limit(s.nsl, rd, k); const int kind = f < ROUTE_HOWARD ? A_NSL_L : A_NSL_NORTH;      /* (on a run kept to time through the Loop: the figures as raised for that run) */
+                    const double lim = nsl_train_limit(s.nsl, k); const int kind = f < ROUTE_HOWARD ? A_NSL_L : A_NSL_NORTH;      /* (on a run kept to time through the Loop: the figures as raised for that run) */
                     snprintf(what, sizeof what, "No. %d %s", t.no, d > 0 ? "northbound" : "southbound");
                     int b = (int)(f / 200); if (b > 1023) b = 1023; if (b < 0) b = 0;
                     audit(kind, sp, lim, aLine[kind == A_NSL_L ? 0 : 1][d > 0][b], f, what); }
@@ -2653,14 +2663,14 @@ int main(int argc, char** argv) {
             if (drive) {                    /* the player's train */
                 Train& p = s.train; const double plen = TRAIN_LENGTH;
                 auto clearAt = [&](int dir, double front) {           /* no train of either family on that track from 250 m behind where the rear would be to 250 m ahead of the front */
-                    if (cta_ahead(s.cta, dir, front - dir * (plen + 250), 0, 0, plen + 500) < plen + 500) return false;
+                    if (cta_ahead(s.cta, LINE_MAIN, dir, front - dir * (plen + 250), 0, 0, plen + 500) < plen + 500) return false;
                     for (int k = 0; k < NSL_MAX_TRAINS; k++) { double f, v, l; int d; if (nsl_train(s.nsl, k, f, d, v, l) && d == dir && (f - (front - dir * (plen + 250))) * dir > 0 && (f - d * l - (front + dir * 250)) * dir < 0) return false; }
                     return true; };
                 if (pass == 0 || pass == 2) {
                     p.s = PARK; p.dir = 1; p.v = 0; pwait += dt;
                     if (pwait > 60 && clearAt(pass ? -1 : 1, pass ? S0 : N0)) { p.dir = pass ? -1 : 1; p.s = pass ? S0 : N0; pvel = 0; pass++; s.world.dir = p.dir; }
                 } else {
-                    double room = cta_ahead(s.cta, p.dir, p.s, plen, pvel, 600);
+                    double room = cta_ahead(s.cta, LINE_MAIN, p.dir, p.s, plen, pvel, 600);
                     for (int k = 0; k < NSL_MAX_TRAINS; k++) { double f, v, l; int d; if (nsl_train(s.nsl, k, f, d, v, l) && d == p.dir && (f - p.s) * d > 0) room = m_min(room, (f - d * l - p.s) * d - 30); }
                     double lim = sim_limit_at(p.s, p.dir), want = m_min(lim > 0 ? m_min(pv, lim) : pv, m_sqrt(m_max(2 * 0.8 * room, 0.0)));
                     pvel = pvel < want ? m_min(want, pvel + 0.5 * dt) : m_max(want, pvel - 1.2 * dt);
@@ -2671,11 +2681,11 @@ int main(int argc, char** argv) {
             }
             /* the North Shore's trains on the 'L': their centre lines, a point every 2 m */
             int out = 0;
-            for (int k = 0; k < NSL_MAX_TRAINS; k++) { nn[k] = 0; double f, v, l; int d; if (!nsl_train(s.nsl, k, f, d, v, l)) continue;
+            for (int k = 0; k < NSL_MAX_TRAINS; k++) { nn[k] = 0; double f, v, l; int d; if (!nsl_train(s.nsl, k, f, d, v, l, s.nsl.trains[k].way)) continue;
                 const NslTrain& t = s.nsl.trains[k]; const int id = t.tt & 2047;
-                if (m_min(f, f - d * l) > reach || t.aside) { nslStand[id] = 0; nslWasOn[id] = false; continue; }
+                if (m_min(f, f - d * l) > cta_reach(s.cta, t.way) || t.aside) { nslStand[id] = 0; nslWasOn[id] = false; continue; }
                 out++;
-                for (double b = 0; b <= l && nn[k] < 64; b += 2.0) np[k][nn[k]++] = nslAt(d, f - d * b);
+                for (double b = 0; b <= l && nn[k] < 64; b += 2.0) np[k][nn[k]++] = nslAt(t.way, d, f - d * b);
                 const double late = nsl_late(s.nsl, k);
                 if (getenv("TRAINS_LATE") && (int)(late / 30) > (int)(nslLate[id] / 30)) printf("  %s  North Shore No. %d (%s) is %.0f s late at s %.0f\n", hhmm(tt), t.no, d > 0 ? "north" : "south", late, f);
                 if (late > nslLate[id]) nslLate[id] = late; nslSeen[id] = true; nslCars[id] = t.cars;
@@ -2687,6 +2697,14 @@ int main(int argc, char** argv) {
                     if (m_abs(nslStand[id] - 240) < dt / 2) { nslLong++; printf("  %s  North Shore No. %d (%s) has stood four minutes for a CTA train at s %.0f\n", hhmm(tt), t.no, d > 0 ? "north" : "south", f); } }
                 else nslStand[id] = 0; }
             if (out > mostN) mostN = out;
+            {   /* ... and how near any two of them came to one another (their lines part at Howard Street, and the one's northbound track crosses the other's southbound there) */
+                bool foul = false;
+                for (int k = 0; k < NSL_MAX_TRAINS; k++) for (int j = k + 1; j < NSL_MAX_TRAINS; j++) { if (!nn[k] || !nn[j] || length(np[k][0] - np[j][0]) > 260) continue;
+                    double best = 1e9; for (int a = 0; a < nn[k]; a++) for (int b = 0; b < nn[j]; b++) { const double dx = np[k][a].x - np[j][b].x, dz = np[k][a].z - np[j][b].z; best = m_min(best, dx * dx + dz * dz); } best = m_sqrt(best);
+                    if (best < nslNear) { nslNear = best; nslNearT = tt; nslNearA = s.nsl.trains[k].no; nslNearB = s.nsl.trains[j].no; }
+                    if (best < 2.7) { foul = true; if (!nslFoul && nslFouls < 20) { const NslTrain &a = s.nsl.trains[k], &b = s.nsl.trains[j]; printf("  %s  %.1f m apart: North Shore No. %d (%s, front at s %.0f, %.1f m/s) and No. %d (%s, front at s %.0f, %.1f m/s)\n", hhmm(tt), best, a.no, a.dir > 0 ? "north" : "south", a.s, a.vr, b.no, b.dir > 0 ? "north" : "south", b.s, b.vr); } } }
+                if (foul && !nslFoul) nslFouls++; nslFoul = foul;
+            }
             { int liveNow = 0; for (int i = 0; i < CTA_MAX_TRAINS; i++) if (s.cta.trains[i].live) liveNow++; if (liveNow > ctaMost) { ctaMost = liveNow; ctaMostT = tt; } ctaSum += liveNow; ctaSteps++; if (liveNow >= CTA_MAX_TRAINS) ctaFull += dt; }
             bool foulNow = false, nearNow = false;
             for (int i = 0; i < CTA_MAX_TRAINS; i++) { const CtaTrain& t = s.cta.trains[i];
@@ -2715,13 +2733,14 @@ int main(int argc, char** argv) {
             fouling = foulNow; nearing = nearNow;
             if ((log || logs) && (int)(tt * 10 + 0.5) % 50 == 0 && h0 + tt / 3600 >= lt0 && h0 + tt / 3600 <= lt1) {
                 printf("%s", hhmm(tt)); static V3 sel[NSL_MAX_TRAINS]; int nsel = 0;
-                for (int k = 0; k < NSL_MAX_TRAINS; k++) { double f, v, l; int d; if (!nsl_train(s.nsl, k, f, d, v, l)) continue; const V3 q = nslAt(d, f);
+                for (int k = 0; k < NSL_MAX_TRAINS; k++) { double f, v, l; int d; const int way = s.nsl.trains[k].way; if (!nsl_train(s.nsl, k, f, d, v, l, way)) continue; const V3 q = nslAt(way, d, f);
                     if (logs ? f < la || f > lb : (q.x - lx) * (q.x - lx) + (q.z - lz) * (q.z - lz) > lr * lr) continue;
                     sel[nsel++] = q;
                     printf("  [No. %d %s s %.0f %.1f m/s%s late %.0f]", s.nsl.trains[k].no, d > 0 ? "N" : "S", f, s.nsl.trains[k].vr, s.nsl.trains[k].wait ? " HELD" : "", nsl_late(s.nsl, k)); }
-                for (int i = 0; i < CTA_MAX_TRAINS; i++) { const CtaTrain& t = s.cta.trains[i]; if (!t.live || !t.line) continue; const V3 q = cta_train_point(s.cta, rd, i);
+                for (int i = 0; i < CTA_MAX_TRAINS; i++) { const CtaTrain& t = s.cta.trains[i]; if (!t.live) continue; const V3 q = cta_train_point(s.cta, rd, i);
                     if (logs) { bool nr = false; for (int e = 0; e < nsel; e++) if ((q.x - sel[e].x) * (q.x - sel[e].x) + (q.z - sel[e].z) * (q.z - sel[e].z) < 350.0 * 350.0) nr = true; if (!nr) continue; }
                     else if ((q.x - lx) * (q.x - lx) + (q.z - lz) * (q.z - lz) > lr * lr) continue;
+                    if (!t.line) { printf("  (%d North-South %s s %.0f, %.1f m/s%s)", i, t.dir > 0 ? "N" : "S", t.s, t.v, t.dwell > 0 ? " dwell" : ""); continue; }
                     const CtaPath& P = CTA_PATHS[t.line - 1]; int k = (int)(t.s / P.step); if (k > P.n - 1) k = P.n - 1;
                     printf("  (%d %.9s%s at %.0f, track %d s %.0f, %.1f m/s%s%s%s%s)", i, P.name, P.when == 3 ? " INNER" : "", t.s, cta_col(P.pt[k]), P.pt[k].s, t.v, t.dwell > 0 ? " dwell" : "", t.why & CTA_FOR_NSL ? " forNS" : "", t.why & CTA_FOR_CTA ? " forCTA" : "", t.why & CTA_FOR_PLAYER ? " forP" : ""); }
                 if (drive) printf("  player %s at %.0f %.1f m/s", pass == 1 ? "N" : pass == 3 ? "S" : "parked", s.train.s, s.train.v);
@@ -2733,6 +2752,7 @@ int main(int argc, char** argv) {
         printf("%s line, day %d, %g to %g h%s%s: ", sim_line_in_use() ? "Evanston" : "main", doy, h0, h1, CTA_BLIND ? ", BLIND (as up to 0.2.63)" : "", drive ? ", the player's train driving through the Loop" : ", no train of the player's");
         if (drive) printf("%d passes; ", passes);
         printf("\n  nearest a CTA car and a North Shore car: %.2f m (%s, No. %d and CTA train %d); times under 2.7 m: %d\n", least, hhmm(leastT), leastN, leastC, fouls);
+        printf("  nearest two North Shore trains: %.2f m (%s, No. %d and No. %d); times under 2.7 m: %d\n", nslNear, hhmm(nslNearT), nslNearA, nslNearB, nslFouls);
         printf("  CTA trains stood for a North Shore train %d times, longest %.0f s (train %d at %.0f m of its course); longest a CTA train stood off a station for any cause %.0f s (train %d at %.0f m); stood over four minutes: %d\n", ctaHolds, ctaWorst, ctaWorstI, ctaWorstAt, ctaAny, ctaAnyI, ctaAnyAt, ctaLong);
         printf("  North Shore trains stood for a CTA train %d times, longest %.0f s (No. %d at s %.0f); slowed or standing for one %.0f train-seconds in all; stood over four minutes: %d; brought up short (over 2.5 m/s2): %d\n", nslHolds, nslWorst, nslWorstNo, nslWorstAt, nslSlow, nslLong, nslShort);
         printf("  North Shore trains on the 'L' in that time: %d (most at once %d); late leaving it by %.0f s on average, %.0f s at most (No. %d); over 30 s: %d, over 60 s: %d, over 120 s: %d\n", seen, mostN, seen ? sum / seen : 0, worstLate, worstNo, late30, late60, late120);
@@ -2742,7 +2762,7 @@ int main(int argc, char** argv) {
             double big = 1, bigTop = 0, lateN = 0, lateS = 0; int bigNo = 0, used = 0, runs = 0;
             for (int i = 0; i < TT_NTRAINS && i < 2048; i++) if (nslSeen[i]) { const TtTrain& T = TT_TRAINS[i]; const TtStop* st = TT_STOPS + T.first;
                 for (int j = 0; j + 1 < T.n; j++) { if (limit_time_kept(st[j].s, st[j + 1].s) <= 0) continue;
-                    double top = 0; const double lift = nsl_run_lift(rd, i, j, nslCars[i], &top), late = nsl_slip(rd, i, j + 1, nslCars[i]); runs++;
+                    double top = 0; const double lift = nsl_run_lift(i, j, nslCars[i], &top), late = nsl_slip(i, j + 1, nslCars[i]); runs++;
                     if (lift > 1.0005) { used++; if (lift > big) { big = lift; bigNo = T.no; } if (top > bigTop) bigTop = top; }
                     if (T.dir > 0) lateN = m_max(lateN, late); else lateS = m_max(lateS, late); } }
             printf("  the Loop's runs kept to time: of %d runs from stop to stop by these trains %d were driven above the posted figures, by a factor of %.2f at most (No. %d), to %.0f mph at most; for the restrictions alone the latest any left a stop of those runs: northbound %.0f s, southbound %.0f s\n", runs, used, big, bigNo, bigTop / MPH, lateN, lateS);
@@ -2769,7 +2789,7 @@ int main(int argc, char** argv) {
                 printf("      %-36s ours %5.2f h, %6.0f s over, worst %+5.1f mph | own %5.2f h, %6.0f s over, worst %+5.1f mph\n", CTA_PATHS[p2].name, aPathMove[p2][1] / 3600, aPathOver[p2][1], aPathWorst[p2][1] / MPH, aPathMove[p2][0] / 3600, aPathOver[p2][0], aPathWorst[p2][0] / MPH);
         }
         for (int i = 0; i < CTA_MAX_TRAINS; i++) if (s.cta.trains[i].live && ctaStand[i] > 120) printf("  still standing at the end: CTA train %d (%s) for %.0f s at %.0f m of its course\n", i, s.cta.trains[i].line ? CTA_PATHS[s.cta.trains[i].line - 1].name : "North-South", ctaStand[i], s.cta.trains[i].s);
-        for (int k = 0; k < NSL_MAX_TRAINS; k++) { double f, v, l; int d; if (nsl_train(s.nsl, k, f, d, v, l) && nslStand[s.nsl.trains[k].tt & 2047] > 120) printf("  still standing at the end: North Shore No. %d for %.0f s at s %.0f\n", s.nsl.trains[k].no, nslStand[s.nsl.trains[k].tt & 2047], f); }
+        for (int k = 0; k < NSL_MAX_TRAINS; k++) { double f, v, l; int d; if (nsl_train(s.nsl, k, f, d, v, l, s.nsl.trains[k].way) && nslStand[s.nsl.trains[k].tt & 2047] > 120) printf("  still standing at the end: North Shore No. %d for %.0f s at s %.0f\n", s.nsl.trains[k].no, nslStand[s.nsl.trains[k].tt & 2047], f); }
         return 0;
     }
     if (getenv("LIMITTABLE")) {   /* The speed restrictions (after 0.2.64): the table's rows; then along each CTA course and each of the North Shore's branch
@@ -2807,9 +2827,9 @@ int main(int argc, char** argv) {
         sim_other_trains(true); sim_configure(0, 3, 1950, 157, 9 * 3600, 1);
         const RouteData& rd = *s.world.route;
         for (int i = 0; i < TT_NTRAINS; i++) { const TtTrain& T = TT_TRAINS[i]; if (T.no != no) continue; const TtStop* st = TT_STOPS + T.first;
-            const double len = T.kind == 3 ? TRAIN_LENGTH : cars * (NSL_CAR_L + NSL_CAR_GAP), end = st[T.n - 1].t + nsl_slip(rd, i, T.n - 1, cars);
-            printf("# No. %d, %s, %d stops:", T.no, T.dir > 0 ? "northbound" : "southbound", T.n); for (int j = 0; j < T.n; j++) printf(" %.0f@%d(+%.0f)", st[j].s, st[j].t, nsl_slip(rd, i, j, cars)); printf("\n# t front_now mph_now limit_now front_old mph_old limit_old\n");
-            for (double t = st[0].t; t <= end + 1; t += 1) { double v0 = 0, v1 = 0; const double f0 = nsl_timetable_front(rd, i, t, cars, false, &v0), f1 = nsl_timetable_front(rd, i, t, cars, true, &v1);
+            const double len = T.kind == 3 ? TRAIN_LENGTH : cars * (NSL_CAR_L + NSL_CAR_GAP), end = st[T.n - 1].t + nsl_slip(i, T.n - 1, cars);
+            printf("# No. %d, %s, %d stops:", T.no, T.dir > 0 ? "northbound" : "southbound", T.n); for (int j = 0; j < T.n; j++) printf(" %.0f@%d(+%.0f)", st[j].s, st[j].t, nsl_slip(i, j, cars)); printf("\n# t front_now mph_now limit_now front_old mph_old limit_old\n");
+            for (double t = st[0].t; t <= end + 1; t += 1) { double v0 = 0, v1 = 0; const double f0 = nsl_timetable_front(i, t, cars, false, &v0), f1 = nsl_timetable_front(i, t, cars, true, &v1);
                 const double l0 = limit_line_over(rd, f0 - T.dir * len, f0, T.dir, LIM_NSL), l1 = limit_line_over(rd, f1 - T.dir * len, f1, T.dir, LIM_NSL);
                 printf("%.0f %.1f %.2f %.0f %.1f %.2f %.0f\n", t, f0, v0 / MPH, l0 >= LIM_NONE ? 0 : l0 / MPH, f1, v1 / MPH, l1 >= LIM_NONE ? 0 : l1 / MPH); }
             break; }
@@ -2821,23 +2841,23 @@ int main(int argc, char** argv) {
                                      train that is over 15 s late anywhere, with where it is latest and how late it ends. LINE=1: the Evanston line. */
         LIMITS_FREE = getenv("TTFIT_FREE") != nullptr;       /* TTFIT_FREE=1: with no restriction anywhere: what the timetable asks that the cars themselves cannot do */
         sim_other_trains(true); sim_configure(0, 3, 1950, 157, 9 * 3600, 1);
-        const RouteData& rd = *s.world.route; const int rushCars = atoi(getenv("TTFIT")) >= 5 ? 5 : 3;
+        const int rushCars = atoi(getenv("TTFIT")) >= 5 ? 5 : 3;
         /* (first, how late each stop is left with every train held to the posted figures, the Loop's runs too: the "before" of the runs kept to time) */
         static float posted[16384];
         LIMITS_POSTED = true; nsl_refit();
-        for (int i = 0; i < TT_NTRAINS; i++) { const TtTrain& T = TT_TRAINS[i]; const int cars = T.kind == 0 ? rushCars : T.kind == 1 ? 3 : 2; for (int j = 0; j < T.n && T.first + j < 16384; j++) posted[T.first + j] = (float)nsl_slip(rd, i, j, cars); }
+        for (int i = 0; i < TT_NTRAINS; i++) { const TtTrain& T = TT_TRAINS[i]; const int cars = T.kind == 0 ? rushCars : T.kind == 1 ? 3 : 2; for (int j = 0; j < T.n && T.first + j < 16384; j++) posted[T.first + j] = (float)nsl_slip(i, j, cars); }
         LIMITS_POSTED = getenv("TTFIT_POSTED") != nullptr; nsl_refit();      /* TTFIT_POSTED=1: the whole listing at the posted figures */
         struct Seg { float a, b; int dir, n; double lost, most, allowed; int mostNo; } segs[4096]; int ns = 0;
         int lateTrains = 0, late60 = 0; double worstEnd = 0, worstAny = 0; int worstEndNo = 0, worstAnyNo = 0;
         auto stopName = [&](double q) { static char nm[4][64]; static int w = 0; w = (w + 1) & 3; const SceneData& sc = *s.world.scene; double best = 400; nm[w][0] = 0; for (int e = 0; e < sc.nstations; e++) if (m_abs(sc.stations[e].s - q) < best) { best = m_abs(sc.stations[e].s - q); snprintf(nm[w], 64, "%s", sc.stations[e].name); } if (!nm[w][0]) snprintf(nm[w], 64, "s %.0f", q); return nm[w]; };
         for (int i = 0; i < TT_NTRAINS; i++) { const TtTrain& T = TT_TRAINS[i]; const TtStop* st = TT_STOPS + T.first; const int cars = T.kind == 0 ? rushCars : T.kind == 1 ? 3 : 2;
             double most = 0; int mostJ = 0;
-            for (int j = 0; j + 1 < T.n; j++) { const double l0 = nsl_slip(rd, i, j, cars), l1 = nsl_slip(rd, i, j + 1, cars), lost = l1 - l0;
+            for (int j = 0; j + 1 < T.n; j++) { const double l0 = nsl_slip(i, j, cars), l1 = nsl_slip(i, j + 1, cars), lost = l1 - l0;
                 if (l1 > most) { most = l1; mostJ = j + 1; }
                 if (lost > 0.5) { int q = 0; for (; q < ns; q++) if (segs[q].dir == T.dir && m_abs(segs[q].a - st[j].s) < 1 && m_abs(segs[q].b - st[j + 1].s) < 1) break;
                     if (q == ns && ns < 4096) { segs[ns++] = Seg{st[j].s, st[j + 1].s, T.dir, 0, 0, 0, 0, 0}; }
                     if (q < ns) { segs[q].n++; segs[q].lost += lost; if (lost > segs[q].most) { segs[q].most = lost; segs[q].mostNo = T.no; segs[q].allowed = st[j + 1].t - st[j].t; } } } }
-            const double end = nsl_slip(rd, i, T.n - 1, cars);
+            const double end = nsl_slip(i, T.n - 1, cars);
             if (most > 15) { lateTrains++; if (most > 60) late60++;
                 if (getenv("TTFIT_TRAINS")) printf("  No. %d (%s, kind %d, %d stops): latest %.0f s at %s, %.0f s late at the end of its run\n", T.no, T.dir > 0 ? "north" : "south", T.kind, T.n, most, stopName(st[mostJ].s), end); }
             if (end > worstEnd) { worstEnd = end; worstEndNo = T.no; } if (most > worstAny) { worstAny = most; worstAnyNo = T.no; } }
@@ -2857,16 +2877,16 @@ int main(int argc, char** argv) {
                     const int cars = T.kind == 0 ? (pass ? 8 - rushCars : rushCars) : T.kind == 1 ? 3 : 2, col = T.kind == 2 ? 0 : T.kind == 1 ? 1 : T.kind == 0 ? (cars == 5 ? 3 : 2) : 4;
                     int last = -1;
                     for (int j = 0; j + 1 < T.n; j++) { if (limit_time_kept(st[j].s, st[j + 1].s) <= 0) continue;
-                        double top = 0; const double lift = nsl_run_lift(rd, i, j, cars, &top);
+                        double top = 0; const double lift = nsl_run_lift(i, j, cars, &top);
                         int q = 0; for (; q < nrun; q++) if (runs[q].dir == T.dir && m_abs(runs[q].a - st[j].s) < 1 && m_abs(runs[q].b - st[j + 1].s) < 1) break;
                         if (q == nrun) { if (nrun >= 64) continue; runs[nrun] = LRun{}; runs[nrun].a = st[j].s; runs[nrun].b = st[j + 1].s; runs[nrun].dir = T.dir; runs[nrun].given = st[j + 1].t - st[j].t; nrun++; }
                         LRun& r = runs[q]; r.n[col]++; if (lift > r.lift[col]) r.lift[col] = lift; if (top > r.top[col]) r.top[col] = top;
                         if (lift > bigLift) { bigLift = lift; bigNo = T.no; bigCol = col; bigA = st[j].s; bigB = st[j + 1].s; } if (lift > 1.0005 && top > bigTop) bigTop = top;
                         if (pass) continue;
-                        const double a0 = nsl_slip(rd, i, j, cars), a1 = nsl_slip(rd, i, j + 1, cars), b0 = T.first + j + 1 < 16384 ? posted[T.first + j] : 0, b1 = T.first + j + 1 < 16384 ? posted[T.first + j + 1] : 0;
+                        const double a0 = nsl_slip(i, j, cars), a1 = nsl_slip(i, j + 1, cars), b0 = T.first + j + 1 < 16384 ? posted[T.first + j] : 0, b1 = T.first + j + 1 < 16384 ? posted[T.first + j + 1] : 0;
                         r.trains++; r.lostB += m_max(b1 - b0, 0.0); r.lostA += m_max(a1 - a0, 0.0);
                         anyB[D] = m_max(anyB[D], b1); anyA[D] = m_max(anyA[D], a1); last = j + 1; }
-                    if (!pass && last >= 0) { const double b = T.first + last < 16384 ? posted[T.first + last] : 0, a = nsl_slip(rd, i, last, cars); nend[D]++; endB[D] += b; endA[D] += a; endBm[D] = m_max(endBm[D], b); endAm[D] = m_max(endAm[D], a); } } }
+                    if (!pass && last >= 0) { const double b = T.first + last < 16384 ? posted[T.first + last] : 0, a = nsl_slip(i, last, cars); nend[D]++; endB[D] += b; endA[D] += a; endBm[D] = m_max(endBm[D], b); endAm[D] = m_max(endAm[D], a); } } }
             printf("the runs kept to time, Roosevelt Road to Chicago Avenue (no figure raised above %.0f mph): the largest factor %.2f (No. %d, a %s, %s to %s); the most made on a run driven above the posted figures %.1f mph\n", nrun ? limit_time_kept(runs[0].a, runs[0].b) / MPH : 0.0, bigLift, bigNo, KIND[bigCol], stopName(bigA), stopName(bigB), bigTop / MPH);
             printf("  each run: for each kind of train the factor and the most it makes (mph); the time lost on it at the posted figures and now, on average (limiteds of %d cars)\n", rushCars);
             for (int d = 1; d >= 0; d--) for (int pass = 0; pass < nrun; pass++) { int best = -1; for (int q = 0; q < nrun; q++) if ((runs[q].dir > 0) == (d == 1) && runs[q].trains >= 0 && (best < 0 || (runs[q].a - runs[best].a) * runs[q].dir < 0)) best = q; if (best < 0) break; LRun& r = runs[best];
@@ -2887,11 +2907,11 @@ int main(int argc, char** argv) {
         printf("the line by Wells and Van Buren Streets: s %.1f to %.1f\n", rd.altS0, rd.altS1);
         /* as src/cta.cpp marks them for the North Shore's trains (measured for the line in use): each course's stretches on the two tracks, its crossings, and the junctions on each track */
         for (int pi = 0; pi < CTA_NPATHS; pi++) { const CtaPath& P = CTA_PATHS[pi]; int run = -9, k0 = 0; double s0 = 0, sv = 0, sp = 0; bool any = false;
-            for (int k = 0; k <= P.n; k++) { const int m = k < P.n ? cta_mark(rd, pi, k, &sv) : -9;
+            for (int k = 0; k <= P.n; k++) { const int m = k < P.n ? cta_mark(LINE, pi, k, &sv) : -9;
                 if (m != run) { if (run >= 0) { if (!any) printf("%s, as marked for the North Shore's trains:\n", P.name); any = true; printf("   %s the %s track: course %6.0f to %6.0f m, line s %7.0f to %7.0f\n", run < 2 ? "on" : "in the way of", run & 1 ? "southbound" : "northbound", k0 * (double)P.step, (k - 1) * (double)P.step, s0, sp); } run = m; k0 = k; s0 = sv; }
                 sp = sv; }
-            const float (*x)[3]; const int nx = cta_crossings(rd, pi, &x); for (int q = 0; q < nx; q++) printf("   a crossing: course %.0f to %.0f m; its trains wait at %.0f m\n", x[q][0], x[q][1], x[q][2]); }
-        for (int K = 0; K < 2; K++) { const float (*z)[2]; const int nz = cta_junctions(rd, K, &z); printf("junctions on the %s track:", K ? "southbound" : "northbound"); for (int q = 0; q < nz; q++) printf("  %.0f-%.0f", z[q][0], z[q][1]); printf("\n"); }
+            const float (*x)[3]; const int nx = cta_crossings(LINE, pi, &x); for (int q = 0; q < nx; q++) printf("   a crossing: course %.0f to %.0f m; its trains wait at %.0f m\n", x[q][0], x[q][1], x[q][2]); }
+        for (int K = 0; K < 2; K++) { const float (*z)[2]; const int nz = cta_junctions(LINE, K, &z); printf("junctions on the %s track:", K ? "southbound" : "northbound"); for (int q = 0; q < nz; q++) printf("  %.0f-%.0f", z[q][0], z[q][1]); printf("\n"); }
         if (getenv("TRACKMEET")[0] == '2') return 0;
         for (int pi = 0; pi < CTA_NPATHS; pi++) {
             const CtaPath& P = CTA_PATHS[pi]; printf("%s (%d points, turn %.0f, fork %.0f, crossovers %.0f-%.0f %.0f-%.0f):\n", P.name, P.n, P.turn, P.fork, P.xo[0], P.xo[1], P.xo[2], P.xo[3]);
