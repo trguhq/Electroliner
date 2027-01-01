@@ -5,6 +5,7 @@
 #include "nsl.h"
 #include "far_city.h"
 #include "shore_land.h"
+#include "fields.h"
 extern const RouteData route_evanston, route_ravenswood;      // src/gen
 
 extern const SceneRail BRANCH_RAILS_MAIN[]; extern const int NBRANCH_RAILS_MAIN;      // src/gen/branches.cpp
@@ -267,15 +268,16 @@ static const FarCity* other_city(FarCity& O, int line) {
     for (int k = 0; k < 5; k++) each(k, [&](int, int ti, int tj, int) { grow(ti, tj); all[k]++; });
     for (int i = 0; i < T.n; i += 10) { const V3 p = pt(i); grow(tile(p.x - R, rd.gx0), tile(p.z - R, rd.gz0)); grow(tile(p.x + R, rd.gx0), tile(p.z + R, rd.gz0)); }
     // how many of each lie in every tile of the rectangle about them, and which tiles are its ground; the tiles there are; and each row in its place
-    const int W = i1 - i0 + 1, N = W * (j1 - j0 + 1); struct Count { int n[8], at[8]; bool land; }; Count* c = (Count*)el_alloc(sizeof(Count) * (usize)N); memset((void*)c, 0, sizeof(Count) * (usize)N);
+    const int W = i1 - i0 + 1, N = W * (j1 - j0 + 1); struct Count { int n[8], at[8]; bool land, more; }; Count* c = (Count*)el_alloc(sizeof(Count) * (usize)N); memset((void*)c, 0, sizeof(Count) * (usize)N);
     for (int i = 0; i < T.n; i += 10) {
         const V3 p = pt(i);
-        for (int tj = tile(p.z - R, rd.gz0); tj <= tile(p.z + R, rd.gz0); tj++) for (int ti = tile(p.x - R, rd.gx0); ti <= tile(p.x + R, rd.gx0); ti++) { const double x = rd.gx0 + (ti + 0.5) * side - p.x, z = rd.gz0 + (tj + 0.5) * side - p.z; if (x * x + z * z <= R * R) c[(tj - j0) * W + ti - i0].land = true; }
+        for (int tj = tile(p.z - R, rd.gz0); tj <= tile(p.z + R, rd.gz0); tj++) for (int ti = tile(p.x - R, rd.gx0); ti <= tile(p.x + R, rd.gx0); ti++) { const double x = rd.gx0 + (ti + 0.5) * side - p.x, z = rd.gz0 + (tj + 0.5) * side - p.z; if (x * x + z * z > R * R) continue; Count& o = c[(tj - j0) * W + ti - i0]; o.land = true; if (!L && x * x + z * z < 1300 * 1300 && fields_in(x + p.x - side / 2, z + p.z - side / 2, x + p.x + side / 2, z + p.z + side / 2)) o.more = true; }      // (the farm land, along the main line: world.cpp, far_green)
     }
     for (int k = 0; k < 5; k++) each(k, [&](int, int ti, int tj, int q) { Count& o = c[(tj - j0) * W + ti - i0]; o.n[k ? 3 + k : q]++; o.land = true; });
+    for (int i = 0; i < sc.ntowers; i++) { const int ti = tile(sc.towers[i].x, rd.gx0) - i0, tj = tile(sc.towers[i].z, rd.gz0) - j0; if (ti >= 0 && ti < W && tj >= 0 && tj * W + ti < N && c[tj * W + ti].land) c[tj * W + ti].more = true; }
     int at[5] = {0, 0, 0, 0, 0}; for (int t = 0; t < N; t++) { for (int k = 0; k < 8; k++) { int& a = at[k < 4 ? 0 : k - 3]; c[t].at[k] = a; a += c[t].n[k]; } O.ncells += c[t].land; }
     FarCell* C = grab<FarCell>(O.ncells); int* ix[5]; for (int k = 0; k < 5; k++) ix[k] = grab<int>(all[k]);
-    int m = 0; for (int t = 0; t < N; t++) { const Count& q = c[t]; if (q.land) C[m++] = FarCell{i0 + t % W, j0 + t / W, q.at[0], {q.n[0], q.n[1], q.n[2], q.n[3]}, q.at[4], q.n[4], q.at[5], q.n[5], q.at[6], q.n[6], q.at[7], q.n[7]}; }
+    int m = 0; for (int t = 0; t < N; t++) { const Count& q = c[t]; if (q.land) C[m++] = FarCell{i0 + t % W, j0 + t / W, q.at[0], {q.n[0], q.n[1], q.n[2], q.n[3]}, q.at[4], q.n[4], q.at[5], q.n[5], q.at[6], q.n[6], q.at[7], q.n[7], q.more}; }
     for (int k = 0; k < 5; k++) each(k, [&](int i, int ti, int tj, int q) { ix[k][c[(tj - j0) * W + ti - i0].at[k ? 3 + k : q]++] = i; });
     el_free(c); O.cells = C; O.bix = ix[0]; O.rix = ix[1]; O.tix = ix[2]; O.lix = ix[3]; O.six = ix[4];
     // where a train has it from: the stretch of the line in use, beyond the place where the two part, with houses of its within OTHER_SEEN; the middle of that, and how far from there a train may be (to the ends of it and 300 m more)

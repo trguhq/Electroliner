@@ -12,9 +12,9 @@
 #include "route.h"
 #include "scene.h"
 // a tile of it: which one (column and row of World::tiles); its buildings, the first of them and how many stand in each quarter (north-west, north-east, south-west, south-east); its streets; its trees; its parking lots and grave
-// markers (another line's only). One with none of them is that line's bare ground
-struct FarCell { int ti, tj, bld, nb[4], road, nroad, tree, ntree, lot = 0, nlot = 0, stone = 0, nstone = 0; };
-inline bool far_bare(const FarCell& c) { return !(c.nb[0] + c.nb[1] + c.nb[2] + c.nb[3] + c.nroad + c.ntree + c.nlot + c.nstone); }
+// markers (another line's only); more: something of another table stands there (farm land, a high-tension tower). One with none of it all is that line's bare ground
+struct FarCell { int ti, tj, bld, nb[4], road, nroad, tree, ntree, lot = 0, nlot = 0, stone = 0, nstone = 0; bool more = false; };
+inline bool far_bare(const FarCell& c) { return !(c.nb[0] + c.nb[1] + c.nb[2] + c.nb[3] + c.nroad + c.ntree + c.nlot + c.nstone || c.more); }
 const int FAR_RAILROAD = 6;          // (SceneRoad::kind, among its streets: the ground of a railroad)
 const int FAR_QUAY = 7;              // (and: a sea wall, a pier, a breakwater: concrete, `width` across, level on top, `flags` decimetres over the lake, its sides down into the water)
 const int FAR_DECK = 8;              // (and: a roadway raised over the ground, on walls down to it, or with flags 1 on a bridge, with flags 2 without parapets, with flags 4 with a height for each of its points in place of that pair; after its points a pair of numbers more, how high it lies over the lake at its two ends, metres)
