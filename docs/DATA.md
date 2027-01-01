@@ -16340,6 +16340,24 @@ The owner, on 0.3.51's test page: "19.75 north of racine, tracks going off to ea
 - **Not right yet.** Dips and steps steeper than 3 in 100 remain in the given grades at 61, 79, 87 and 91.5 to 93 mi, a few pieces of 15 m each. South of Howard Street nothing was done: 1 km or so still rides over the land by more than
   1 m, and 5.9 km of yards' tracks lie under it (4 to 9 mi); tried, the same rule cut trenches of 4 to 6 m into the ground about downtown, which stands today where the yards were, and left three streets hanging. ASSUMED: that the land beside those lines was the survey's of today but for the humps, and the slope of the cuttings' sides.
 
+### The same beside our own line, 50 m out and more (1 January 2027; for 0.3.55 or after)
+
+The owner, trying 0.3.54: "near northfield the ground cuts through the c&nw track". It did, and had since the track was laid there (0.3.14): north of Willow Road, 26.05 to 26.12 mi, 62 m west of our line, a rise of the land of a metre lay over the rails for 75 m.
+
+- **Why.** Within 95 m of our line the ground is cut down to the other railroads' tracks by a rule of the program's own (PLAIN_NEAR, `src/world.cpp`), and beyond 112 m by the cuttings above; but neither took in a track whose height is *given whole* (weight 15) and that lies
+  nearer than 112 m: the Chicago & North Western's track beside ours, taken from the 1950 record; the North Shore's own Shore Line and Mundelein branch, which the cuttings left out at any distance; some of Milwaukee's yards. Measured on the triangles as they are drawn, each
+  1.5 m of all side tracks north of Howard Street, 825 places of 251,789 had the ground over the rails: 75 m at Northfield, 200 m and up to 3.2 m deep at North Chicago Junction, where the Shore Line went into the grass either side of the bridge, 45 m of the Mundelein branch at
+  40.16 mi, and 16 pieces of yard track at Milwaukee.
+- **Now.** `tools/rail_beds.py` marks such a track from 50 m out (GIVEN), where the land would cover its rails (COVERS, 0.42 m over its bed), and a freight yard's levelled track where it goes down a ramp (the loop under the 'L' in Howard Street's yard). 796 points more, 6,543 in all; no
+  rail was moved by it. The strip beside our line has its points 10 m apart along it and 15 to 20 m across out there, too far to follow a bed 10 m wide, so the cells a cutting runs through are laid in pieces of 2.5 m with the cutting in them (StripDug), by the same routine as the wide
+  ground's squares (dug_lay). The two overlap from 55 m to 95 m out: there the wide ground's cutting lies 15 cm under the strip's, and a square half under the strip's inner part is left to the strip.
+- **The cinders' stain** beside a track in a cutting ends at the foot of its side; laid on up the side and over its rim it came and went in patches. The North Shore's own lines have the same shoulder in a cutting as the other railroads' (by the old rule their bank ran out under the floor and
+  a pale band lay two metres off it in the grass).
+- **Streets.** A street that crosses a track in a cutting on the level comes to the rails (dug_crossing): its surface 4 to 6 cm under their heads for 2.6 m either way, and its own again 7 m out, for its traffic as well. Before, the two by Northfield lay over the rails, by 16 cm at 25.52 mi and by
+  26 cm at Willow Road, and ten farther out had the track's bed lying across them as a bank. 64 of the line's 512,505 street points changed. Two that lie more than 0.45 m lower are left as they were (40.15 and 93.56 mi).
+- **Checked.** `check_over_rails` (`build/test ends`, and the quick check) measures every side track north of Howard Street against the ground as drawn: none within 80 m of our line may be covered, and 18 places are left of the 825, all one spot by Kenosha 1.3 km off, where two tracks 4 m apart
+  are given heights 4 m apart (-12646, -63012). No cutting touches a field. A section with a cutting in it takes 1 to 4 ms longer to build on the machine here.
+
 ## Land out to the shore, and as far to the west: on hold (1 January 2027)
 
 Beyond the wide ground (1,250 m from the track) the country is one flat disc, 10 to 50 m under the land north of Howard Street. The owner asked for real land in its place, ground only, out to the lake and about 3 miles to the west,
