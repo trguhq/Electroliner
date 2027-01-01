@@ -110,8 +110,8 @@ double shore_west(const RouteData& rd, double z0, double z1) {
 // ---- the three grades ----
 const int CELLS = 32, BLOCKS = 4, GRADES = 3; static const int STEP[GRADES] = {1, 2, 8};
 struct Part { int ti, tj; Mesh mesh; V3 anchor; int first[BLOCKS * BLOCKS], count[BLOCKS * BLOCKS]; };
-const double SHORE_SOUTH = 11425.0;      // (North Avenue: from here on the lakefront has ground of its own: tools/lakefront.py)
-const int FINE_MOST = 48, MIDDLE_MOST = 120, COARSE_X0 = -1, COARSE_Z0 = -1, COARSE_NX = 6, COARSE_NZ = 22;
+const double SHORE_SOUTH = 11425.0, SHORE_RIVER = 14775.0;      // (from North Avenue to the river's mouth the lakefront has ground of its own: tools/lakefront.py)
+const int FINE_MOST = 48, MIDDLE_MOST = 120, COARSE_X0 = -1, COARSE_Z0 = -1, COARSE_NX = 6, COARSE_NZ = 23;
 struct PierRun { V3 mid; double half; int first, count; }; const int PIERS_MOST = 60; const double PIERS_SEEN = 14000;      // the harbours' breakwaters and piers, one mesh of them all, a run each
 struct ShoreLand {
     Mesh piers; PierRun pier[PIERS_MOST]; int npier;
@@ -174,7 +174,7 @@ static void build_part(World& w, int grade, Part& P) {
     for (int k = 0; k < BLOCKS * BLOCKS; k++) {
         const int S = CELLS / BLOCKS, a0 = (k & 3) * S, b0 = (k >> 2) * S; P.first[k] = mb.io.n;
         for (int b = b0; b < b0 + S; b++) for (int a = a0; a < a0 + S; a++) {
-            const int i = i0 + a * s, j = j0 + b * s; if (MAIN.gz0 + j * CELL >= SHORE_SOUTH) continue; int skirt = (a == 0) | (b == CELLS - 1) << 1 | (a == CELLS - 1) << 2 | (b == 0) << 3;      // (west, south, east, north)
+            const int i = i0 + a * s, j = j0 + b * s; if (const double z = MAIN.gz0 + j * CELL; z >= SHORE_SOUTH && z < SHORE_RIVER) continue; int skirt = (a == 0) | (b == CELLS - 1) << 1 | (a == CELLS - 1) << 2 | (b == 0) << 3;      // (west, south, east, north)
             if (grade < 2) {
                 // where the line's own tiles lie nothing is laid; but in the middle grade a whole block of it, for when the tile is not held (the main line's: shore_land_draws)
                 const int c = s / 2; const bool in = covered(w, i + c, j + c); if (in && !(grade == 1 && even)) { if (s == 1 || even) continue; }

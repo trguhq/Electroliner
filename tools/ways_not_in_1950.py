@@ -11,10 +11,12 @@ railway does not bridge them, and they make no crossing).
  - North Chicago, west of the yard: Greenfield Lane, Neil Lane and Cable Place, a loop of today's laid out on the site
    of the wartime housing there. The photograph of 1946 has other drives on that ground and none of these; with
    Commonwealth Avenue gone from the yard (the yard's outline takes it) they were a road from nowhere to nowhere.
+ - Waters of later years on Chicago's south lakefront (relations of the map: tools/build_scene.py has them with a minus and two noughts): the lagoon dug in
+   Northerly Island in 2015, where Meigs Field lay, and the harbor of 2012 at 31st Street.
 """
 WAYS_NOT_IN_1950 = {21822942, 21857266, 187355540, 582944125, 582944138, 696077244,
                     1267964956, 1267964957, 1267964958, 1267964959, 1267964960, 1267964961,
-                    21879948, 21854596, 21832178}
+                    21879948, 21854596, 21832178, -2105424200, -1777901500}
 # ... and the streets laid out since over farm land whose fields have been traced from the period photograph (tools/trace_fields.py)
 import json as _json, math as _math, os as _os
 _D = lambda f: _json.load(open(_os.path.join(_os.path.dirname(_os.path.abspath(__file__)), '..', 'data', f)))

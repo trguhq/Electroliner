@@ -16398,7 +16398,7 @@ the farms' and the navy camps' were never asked about them.
 
 Beyond the wide ground (1,250 m from the track) the country was one flat disc, 10 to 50 m under the land north of Howard Street, and the lake began at a rough line. The owner: "i want to finish the land expansion but only to the
 shore, to accurate 1950 locations ... take it all the way down to chicago and stitch it in with the one beach resort and other completed land down there. ok? try to do it efficiently." There is real land now from our ground to
-Lake Michigan, from North Avenue in Chicago, where the finished lakefront begins, to three miles past the terminal in Milwaukee, so that its bay closes: 257 km2. It is bare, in plain colours: no street, house or tree of its own.
+Lake Michigan, from North Avenue in Chicago, where the finished lakefront begins, to three miles past the terminal in Milwaukee, so that its bay closes: 257 km2 (and south of the river since 0.3.57, below). It is bare, in plain colours: no street, house or tree of its own.
 
 ### The shore of June 1950 (`data/shore_1950.json`, 189 km in one line, and a lagoon)
 - **Traced** from ten of the U.S. Geological Survey's sheets at 1:24,000 of 1953 to 1960 (public domain): the lake by its tint, each sheet laid out by its own corners.
@@ -16452,6 +16452,19 @@ Made by the same tool, in the same table, from the same heights, and drawn in th
 
 Found with it, older: from the Ravenswood's line two strips of grass green lay beyond Kimball in the plain's olive, the outermost tiles of its ground, past the net that says what the ground is made of: the plain's colour goes on there
 now where that net's rim has it (`far_cover`).
+
+### South of the river: the harbor, Northerly Island, Burnham Park (0.3.57)
+The owner, over a picture of the Adler Planetarium in the open lake: "what's that out in the lake?" South of the river's mouth the real land stopped 1,500 m from the track, and the great plain's sheet lay in the lake in three flat slabs where Northerly
+Island was. The land and its shore of June 1950 go on there now to 58th Street, where the main line's own ground ends (the same tool, table and drawing):
+- **The shore** (`shore_south` in `data/shore_1950.json`, 29 km with the harbors): off the U.S. Geological Survey's sheets Chicago Loop and Jackson Park of 1953, by the lake's tint, by hand north of Congress Street, where names and depth lines lie over it; moved by 8 m to fit
+  the Cook County photograph of 29 November 1938, on which it then lies within about 10 m. Two things are newer than that photograph and taken as done by June 1950 [ASSUMED]: the eastern third of Northerly Island, filled for Meigs Field, which opened in December
+  1948, and the corner south of the river's mouth.
+- **Walls and stone**, not sand, but for three places (`beaches_south`): the 12th Street Beach behind the planetarium, 31st Street, and the sand that the sheet has by 47th Street.
+- **Breakwaters**: the inner one from the lock on, the wall from the Naval Armory to it, the southerly one off the Shedd Aquarium, and the southern half of the outer one.
+- **Later waters** of today's map are out of the scene (`tools/ways_not_in_1950.py`): the lagoon dug in Northerly Island in 2015 and the harbor of 2012 at 31st Street.
+- **Green ground** (`data/grantpark.json`): the point about the planetarium with the causeway's southern side, the island's southern half about the runway, and Burnham Park between the Illinois Central and the lake, both lawn with few trees [ASSUMED]; until then the city's gray. The runway, the causeway's drive and the field's
+  buildings are not drawn.
+- Towards its last row the land goes over into the plain in 1,100 m, as in the north and the west; the lake's rough edge beyond (`SHORE_ROUGH`) follows the same sheet to 79th Street.
 
 ### One ground for all lines (0.3.57)
 The owner: "is the new ground merged with the evanston ground? there's supposed to be only one copy of any terrain right?", and, told that it was not: "i mean everything about it should be shared right?" ... "what about the new ravenswood line..." ...

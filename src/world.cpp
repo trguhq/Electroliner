@@ -10453,7 +10453,7 @@ static void build_section(World& w, int idx, bool full, bool keepBase = false) {
 // each row's end westward over the water, piers, breakwaters and islands of up to 250 m left aside. A row that does not reach the lake has none of its own: there the shore goes by a rough line, good to a few hundred
 // metres, which lies beyond the ground that is drawn. The tiles lay the lake's surface only near the shore and leave the open lake to the great sheet (build_tile): two sheets, one with the near haze and one
 // with the far, showed every tile's edge as a step in the blue.
-static const double SHORE_ROUGH[][2] = {{12713, 35505}, {7744, 24398}, {5093, 15512}, {3768, 10514}, {3106, 6293}, {1946, 3849}, {1449, 1850}, {952, -38}, {290, -3926},
+static const double SHORE_ROUGH[][2] = {{12713, 35505}, {10800, 29700}, {9500, 28400}, {8750, 27150}, {8050, 26150}, {7850, 25400}, {7700, 24398}, {5093, 15512}, {3768, 10514}, {3106, 6293}, {1946, 3849}, {1449, 1850}, {952, -38}, {290, -3926},
                                         {-704, -6703}, {-4017, -9702}, {-6502, -12812}, {-9401, -18365}, {-12134, -26140}, {-11720, -37803},
                                         {-10726, -42246}, {-10395, -52243}, {-11389, -62795}, {-10561, -73347}, {-8738, -78900}, {-6916, -84454}, {-12300, -91119}, {-14453, -98894},
                                         {-16276, -106669}, {-18263, -112223}, {-16772, -115555}, {-15944, -122219}, {-17932, -136659}};      // on up the Wisconsin shore to north of Milwaukee
@@ -11297,7 +11297,7 @@ Col world_land_colour(const RouteData& rd, double x, double z, double steep, dou
     l = &rd != &M ? off(rd) : 1e9; const double m = off(M); l = m_min(l, m);
     // (towards its last edge, west of the line and past Milwaukee, the plain's own colour: `past` of tools/shore_land.py)
     auto hypot = [](double a, double b) { a = m_max(a, 0); b = m_max(b, 0); return m_sqrt(a * a + b * b); }; const bool north = z < route_frame(M, route_length(M)).p.z;
-    double past = lat < 0 || north ? hypot(m - SHORE_ENDS[2], z - SHORE_ENDS[3]) : 0; if (north) past = m_min(past, hypot(SHORE_ENDS[0] - x, SHORE_ENDS[1] - z));
+    double past = lat < 0 || north ? hypot(m - SHORE_ENDS[2], z - SHORE_ENDS[3]) : 0; if (north) past = m_min(past, hypot(SHORE_ENDS[0] - x, SHORE_ENDS[1] - z)); past = m_max(past, z - SHORE_ENDS[5] + SHORE_ENDS[4]);
     const double t = m_clamp(past / (0.85 * SHORE_ENDS[4]), 0, 1); auto last = [&](Col c) { return t > 0 ? blend(c, plain, t * t * (3 - 2 * t)) : c; };
     const double d = m_clamp((l - (quality().farReach + TILE_CELLS * rd.gstep * 1.42)) / 1100, 0, 1); if (d >= 1) return last(far);
     const int gi = (int)m_floor((x - rd.gx0) / rd.gstep + 0.5), gj = (int)m_floor((z - rd.gz0) / rd.gstep + 0.5); const Col near = ground_colour(x, z, s, hash2(gi, gj), hash2(gi / 3, gj / 3 + 9), steep);
