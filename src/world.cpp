@@ -8949,7 +8949,7 @@ static void build_branches(MeshBuilder& mb, MeshBuilder& nb, MeshBuilder& fb, co
 // beside it and carries a catenary bridge. The towers' two forms are those of the company's cross-section (TowerForm,
 // above; until then one generic tower 30 m high): the bracing, arms and cap as drawn go to nb (drawn near), a plain
 // version to fb (drawn far), the legs and the insulator strings to mb.
-static void build_substations(MeshBuilder& mb, const World& w, int idx, V3 anchor);
+template <class Here> static void build_substations(MeshBuilder& mb, const RouteData& rd, const SceneData& sc, V3 anchor, Here here);
 template <class Here> static void build_yards(MeshBuilder& mb, MeshBuilder& nbm, MeshBuilder& fbm, const RouteData& rd, const RouteData& by, const SceneData& sc, V3 anchor, Here here);
 static V3 track_square(const RouteData& rd, double x, double z, V3 ref) {       // the track's direction at a point, the same way as ref
     double ts, tl; route_locate(rd, x, z, ts, tl);
@@ -9188,7 +9188,7 @@ static void build_towers(MeshBuilder& mb, MeshBuilder& nbm, MeshBuilder& fbm, co
         if (sc.towers[i].sec != idx) continue;
         double s, lat; route_locate(rd, sc.towers[i].x, sc.towers[i].z, s, lat); tower_emit(mb, nbm, fbm, rd, rd, sc, TOWER_KIND[0], i, m_abs(lat) > 1500, true, anchor);
     }
-    build_substations(mb, w, idx, anchor);
+    build_substations(mb, rd, sc, anchor, [&](const SceneSub& b) { return b.sec == idx; });
     build_yards(mb, nbm, fbm, rd, rd, sc, anchor, [&](const SceneYard& y) { return y.sec == idx; });
 }
 // ---- the power company's substations (0.2.44) ----
@@ -9345,14 +9345,13 @@ template <class Here> static void build_yards(MeshBuilder& mb, MeshBuilder& nbm,
 // structure bringing down the 33 kV lines. Here: the house 9 m along the track by 7 m and 6.5 m high, with tall steel
 // sash windows and a parapet; the yard beside it, 9 m by 10 m, with three transformers and a lattice frame 9 m high.
 // Sizes and the layout on the lot are ASSUMED; where each stood is tools/build_scene.py's.
-static void build_substations(MeshBuilder& mb, const World& w, int idx, V3 anchor) {
-    const SceneData& sc = *w.scene; const RouteData& rd = *w.route;
+template <class Here> static void build_substations(MeshBuilder& mb, const RouteData& rd, const SceneData& sc, V3 anchor, Here here) {
     const Col brick = rgb(0.62, 0.36, 0.26), roof = rgb(0.25, 0.24, 0.23), stone = rgb(0.74, 0.70, 0.62), glass = rgb(0.10, 0.12, 0.13), steel = rgb(0.30, 0.32, 0.33);
     const Col tank = rgb(0.30, 0.34, 0.31), gravel = rgb(0.52, 0.50, 0.46), fence = rgb(0.55, 0.57, 0.58, 0.45), ins = rgb(0.35, 0.22, 0.16);
     const V3 up = {0, 1, 0};
     for (int i = 0; i < sc.nsubs; i++) {
         const SceneSub& sb = sc.subs[i];
-        if (sb.sec != idx) continue;
+        if (!here(sb)) continue;
         const V3 t = normalize(V3{sb.ux, 0, sb.uz}), r = cross(t, up) * (double)sb.side;       // r: away from the track
         const double g = world_ground(rd, sb.x, sb.z), ay = anchor.y;
         auto P = [&](double along, double out, double y) { return V3{sb.x + t.x * along + r.x * out - anchor.x, g + y - ay, sb.z + t.z * along + r.z * out - anchor.z}; };
@@ -11292,11 +11291,12 @@ static void far_yard(MeshBuilder& mb, MeshBuilder* lt, const World& w, int cell,
     }
     const double half = TILE_CELLS * rd.gstep / 2; auto mine = [&](double x, double z) { return m_abs(x - anchor.x) < half && m_abs(z - anchor.z) < half && here(x, z); };
     if (close || w.roam) cemetery_walls(mb, w, line_areas(), w.scene->nareas, anchor, [&](int a, double x, double z) { if (line_area_of(a) != area || !mine(x, z)) return false; grow(x, z, 0, 2.5); return true; });
-    // (its high-tension towers that the line in use's scene has not, close by with the conductors between them, and the power company's yards they run to)
+    // (its high-tension towers that the line in use's scene has not, close by with the conductors between them, the power company's yards they run to, and the railway's substations)
     static MeshBuilder none; MeshBuilder &nb = close ? mb : none, &fb = close ? none : mb; const RouteData& by = *F.track.rd;
     auto ours = [&](double x, double z) { const SceneData& sc = *w.scene; for (int k = 0; k < sc.ntowers; k++) if (m_abs(sc.towers[k].x - x) < 3 && m_abs(sc.towers[k].z - z) < 3) return true; return false; };
     for (int i = 0; i < F.scene->ntowers; i++) { const SceneTower& tw = F.scene->towers[i]; if (!mine(tw.x, tw.z) || ours(tw.x, tw.z)) continue; grow(tw.x, tw.z, 12, 50); tower_emit(mb, nb, fb, rd, by, *F.scene, TOWER_KIND[1 + area - FAR_OTHER], i, false, close, anchor); }
     build_yards(mb, nb, fb, rd, by, *F.scene, anchor, [&](const SceneYard& y) { if (!mine(y.x, y.z)) return false; grow(y.x, y.z, y.hl + y.hw, 15); return true; }); none.clear();
+    build_substations(mb, rd, *F.scene, anchor, [&](const SceneSub& b) { if (!mine(b.x, b.z)) return false; grow(b.x, b.z, 12, 10); return true; });
 }
 static void far_step(World& w, FarWork& j) {
     const FarRef W = far_ref(j.cell); const FarCity& F = *W.city; const FarCell& C = *W.cell; FarPart& P = w.far[j.cell]; MeshBuilder& mb = j.mb; const int k = j.step, v0 = mb.v.n;

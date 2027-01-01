@@ -246,7 +246,7 @@ static void join_courses(const LineData& L, const RouteData& R) {
 // quarters of a tile; and every tile that is laid about that line's own track when it is driven has a cell, whether anything stands on it or not. Four bytes a row and some seventy a tile, in hand until another line is chosen.
 static FarCity OTHER[FAR_OTHERS]; static_assert(FAR_OTHERS == LINE_COUNT - 1, "an area of the far city for every other line");
 bool OTHER_CITY = true;      // (for the tools: tools/shot.cpp, OTHERCITY=0)
-const double OTHER_SEEN = 1200.0;      // m: a train sees something of it where houses of its stand no farther from the track than this
+const double HOUSES_SEEN = 1200.0;      // m: a train sees something of it where houses of its stand no farther from the track than this
 static const FarCity* other_city(FarCity& O, int line) {
     const LineData* L = LINES[line].data; const SceneData& sc = L ? *L->sc : scene_howard_dempster; const LineView& V = L ? *LINES[line].own : *LINES[LINE].ofMain;
     const int* sec[5] = {sc.bldSec, sc.roadSec, sc.treeSec, sc.lotSec, sc.stoneSec}; for (int k = 0; k < 5; k++) if (sec[k][sc.nsec] != V.n[k]) return nullptr;      // (another scene than the rows were worked out for)
@@ -275,17 +275,18 @@ static const FarCity* other_city(FarCity& O, int line) {
         for (int tj = tile(p.z - R, rd.gz0); tj <= tile(p.z + R, rd.gz0); tj++) for (int ti = tile(p.x - R, rd.gx0); ti <= tile(p.x + R, rd.gx0); ti++) { const double x = rd.gx0 + (ti + 0.5) * side - p.x, z = rd.gz0 + (tj + 0.5) * side - p.z; if (x * x + z * z > R * R) continue; Count& o = c[(tj - j0) * W + ti - i0]; o.land = true; if (!L && x * x + z * z < 1300 * 1300 && fields_in(x + p.x - side / 2, z + p.z - side / 2, x + p.x + side / 2, z + p.z + side / 2)) o.more = true; }      // (the farm land, along the main line: world.cpp, far_green)
     }
     for (int k = 0; k < 5; k++) each(k, [&](int, int ti, int tj, int q) { Count& o = c[(tj - j0) * W + ti - i0]; o.n[k ? 3 + k : q]++; o.land = true; });
-    for (int i = 0; i < sc.ntowers; i++) { const int ti = tile(sc.towers[i].x, rd.gx0) - i0, tj = tile(sc.towers[i].z, rd.gz0) - j0; if (ti >= 0 && ti < W && tj >= 0 && tj * W + ti < N && c[tj * W + ti].land) c[tj * W + ti].more = true; }
+    auto more = [&](double x, double z) { const int ti = tile(x, rd.gx0) - i0, tj = tile(z, rd.gz0) - j0; if (ti >= 0 && ti < W && tj >= 0 && tj * W + ti < N && c[tj * W + ti].land) c[tj * W + ti].more = true; };
+    for (int i = 0; i < sc.ntowers; i++) more(sc.towers[i].x, sc.towers[i].z); for (int i = 0; i < sc.nyards; i++) more(sc.yards[i].x, sc.yards[i].z); for (int i = 0; i < sc.nsubs; i++) more(sc.subs[i].x, sc.subs[i].z);
     int at[5] = {0, 0, 0, 0, 0}; for (int t = 0; t < N; t++) { for (int k = 0; k < 8; k++) { int& a = at[k < 4 ? 0 : k - 3]; c[t].at[k] = a; a += c[t].n[k]; } O.ncells += c[t].land; }
     FarCell* C = grab<FarCell>(O.ncells); int* ix[5]; for (int k = 0; k < 5; k++) ix[k] = grab<int>(all[k]);
     int m = 0; for (int t = 0; t < N; t++) { const Count& q = c[t]; if (q.land) C[m++] = FarCell{i0 + t % W, j0 + t / W, q.at[0], {q.n[0], q.n[1], q.n[2], q.n[3]}, q.at[4], q.n[4], q.at[5], q.n[5], q.at[6], q.n[6], q.at[7], q.n[7], q.more}; }
     for (int k = 0; k < 5; k++) each(k, [&](int i, int ti, int tj, int q) { ix[k][c[(tj - j0) * W + ti - i0].at[k ? 3 + k : q]++] = i; });
     el_free(c); O.cells = C; O.bix = ix[0]; O.rix = ix[1]; O.tix = ix[2]; O.lix = ix[3]; O.six = ix[4];
-    // where a train has it from: the stretch of the line in use, beyond the place where the two part, with houses of its within OTHER_SEEN; the middle of that, and how far from there a train may be (to the ends of it and 300 m more)
+    // where a train has it from: the stretch of the line in use, beyond the place where the two part, with houses of its within HOUSES_SEEN; the middle of that, and how far from there a train may be (to the ends of it and 300 m more)
     const double part = L && CUR ? m_min(L->s0, CUR->s0) : T.s0, end = route_length(rd); double a = 1e18, b = -1e18;
     for (int k = 0; k < O.ncells; k++) for (int q = 0; q < 4; q++) if (C[k].nb[q]) {
-        double s, lat; route_locate(rd, rd.gx0 + (C[k].ti + (q & 1 ? 0.75 : 0.25)) * side, rd.gz0 + (C[k].tj + (q & 2 ? 0.75 : 0.25)) * side, s, lat); if (s < 0 || s > end || m_abs(lat) > OTHER_SEEN) continue;
-        const double l = m_sqrt(OTHER_SEEN * OTHER_SEEN - lat * lat); a = m_min(a, s - l); b = m_max(b, s + l);
+        double s, lat; route_locate(rd, rd.gx0 + (C[k].ti + (q & 1 ? 0.75 : 0.25)) * side, rd.gz0 + (C[k].tj + (q & 2 ? 0.75 : 0.25)) * side, s, lat); if (s < 0 || s > end || m_abs(lat) > HOUSES_SEEN) continue;
+        const double l = m_sqrt(HOUSES_SEEN * HOUSES_SEEN - lat * lat); a = m_min(a, s - l); b = m_max(b, s + l);
     }
     a = m_max(a, part); b = m_min(b, end); if (b > a) { O.seen = (a + b) / 2; const V3 o = route_frame(rd, O.seen).p; for (double s = a; s <= b; s += 50) { const V3 p = route_frame(rd, s).p - o; O.about = m_max(O.about, m_sqrt(p.x * p.x + p.z * p.z) + 300); } }
     return &O;
