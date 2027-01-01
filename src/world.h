@@ -94,6 +94,7 @@ struct World {
     V3 roamAt; double along;
     double high;                    // how high over its rails the view beside a train stands (m): over the roofs the city beyond the bends shows from farther along the line
     int nrail; RailPart* rail; Mesh railFar; bool railMade;      // another line's railway (none: 0)
+    struct ShoreLand* shore;        // the land out to the lake (shore_land.h)
 };
 void world_roam(World& w, bool on);                         // set World::roam; a change drops every section so it is rebuilt
 // With World::roam: the buildings near the eye away from the line modelled in full, those it has left let go (at most

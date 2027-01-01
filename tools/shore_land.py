@@ -1,0 +1,177 @@
+#!/usr/bin/env python3
+"""The land between our lines' own ground and Lake Michigan, as far as its edge of June 1950: src/gen/shore_land.cpp, out of data/shore_1950.json, the survey's heights and the wide grid (src/gen/route_howard_dempster.cpp).
+
+usage: python3 tools/shore_land.py           (half a minute; `heights` fetches the survey's heights into build/hills first, 30 MB)
+
+The wide grid reaches 1,250 m and a little more from the track. What lies beyond it, to the lake, is kept here on the same net of 25 m (numbered from the grid's own first corner): which corners are land, how high, in fifths of a
+metre, and where between two corners the water's edge runs. West of the line there is none of it, and none south of North Avenue, where the lakefront has ground of its own (tools/lakefront.py).
+The heights are the survey's of today (USGS 3DEP, public domain). Taken out of them: landfills and heaps of ash (HEAPS), pits (every hollow without an outlet that is 3 m deep and more), roads' and railroads' narrow banks. Where the
+lake has taken land since 1950, and where the survey has the water's level, the land is a low beach [ASSUMED]."""
+import heapq, json, math, os, re, subprocess, sys
+import numpy as np
+from scipy import ndimage as nd
+from scipy.spatial import cKDTree
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); D = os.path.join(ROOT, 'build/hills/')
+LAKE = 175.45                                                   # the lake's surface as it is drawn (src/world.h, LAKE_SURFACE + 0.05)
+STEP, REACH = 25.0, 1250 + 0.71 * 400                           # (src/world.cpp: a tile of the wide ground is drawn where its middle lies within this of the track)
+NORTH, WEST, EASE = -117400.0, -21575.0, 1100.0                 # past Milwaukee's terminal the land runs on to here whole, and eases down to the great plain over the next EASE metres, north and west
+APRON = 2000.0                                                  # west of the wide grid's own columns, by its northern end, it runs on whole so far south (houses of the scene stand there), and then eases down as well
+BY_LINE = 450.0
+SOUTH = 11425.0                                                 # (the lakefront's own ground begins: tools/lakefront.py)
+HEAPS = [(-12652, -90809), (-13093, -91938), (-13642, -92506), (-14373, -91808), (-13924, -90775), (-12514, -90434), (-13509, -91499), (-14262, -98462), (-14196, -95158), (-11500, -40046), (-11242, -40175), (-11464, -40882),
+         (-18548, -111923), (-10792, -83647), (-6697, -8826)]
+
+
+def fetch():
+    """the survey's heights in cells of 25 m: eight strips from Howard Street to north of Milwaukee, and Chicago's north lakefront"""
+    m = json.load(open(os.path.join(ROOT, 'build/route_meta.json'))); cl = math.cos(math.radians(m['lat0'])); lat = lambda z: m['lat0'] - math.degrees(z / m['RM']); lon = lambda x: m['lon0'] + math.degrees(x / (m['RN'] * cl))
+    os.makedirs(D, exist_ok=True)
+    for name, x0, z0, w, h in [('h%d' % k, -28000, -122000 + k * 626 * 25, 1280, 626) for k in range(8)] + [('south', 0, 3200, 224, 352)]:
+        u = 'https://elevation.nationalmap.gov/arcgis/rest/services/3DEPElevation/ImageServer/exportImage?bbox=%.7f,%.7f,%.7f,%.7f&bboxSR=4326&imageSR=4326&size=%d,%d&adjustAspectRatio=false&format=tiff&pixelType=F32&interpolation=RSP_BilinearInterpolation&f=image' % (
+            lon(x0), lat(z0 + h * 25), lon(x0 + w * 25), lat(z0), w, h)
+        subprocess.run(['curl', '-sSf', '-m', '300', '--retry', '3', '-o', D + name + '.tif', u], check=True)
+
+
+def grid():
+    t = open(os.path.join(ROOT, 'src/gen/route_howard_dempster.cpp')).read(); ints = lambda n: np.array([int(k) for k in re.findall(r'-?\d+', re.search(n + r'\[\]\s*=\s*\{(.*?)\}', t, re.S).group(1))])
+    g, g0, gn = ints('short grid'), ints('grow0'), ints('grown'); r = re.search(r'\n  (-?[\d.]+), (-?[\d.]+), ([\d.]+), (\d+), (\d+), ([\d.]+), grid', t); x0, z0, step, nx, nz, base = [float(q) for q in r.groups()]
+    a = np.full((int(nz), int(nx)), np.nan, np.float32); off = np.r_[0, np.cumsum(gn)]
+    for j in range(int(nz)): a[j, g0[j]:g0[j] + gn[j]] = g[off[j]:off[j + 1]] * 0.1 + base
+    p = re.search(r'static const double pts\[\] = \{(.*?)\n\};', t, re.S); line = np.array([float(q) for q in re.findall(r'-?\d+\.?\d*', p.group(1))]).reshape(-1, 3)[:, [0, 2]]
+    return a, x0, z0, line
+
+
+def inside(shore, x, z):
+    """is a place on the land side of the shore (the lake lies east of it), and in none of the ponds: by how many times the lines pass east of it along its row"""
+    out = np.zeros(x.shape, bool); xs = x[0]; zs = z[:, 0]; a, b = np.vstack([q[:-1] for q in shore]), np.vstack([q[1:] for q in shore]); lo, hi = np.minimum(a[:, 1], b[:, 1]), np.maximum(a[:, 1], b[:, 1])
+    order = np.argsort(lo); lo, hi, a, b = lo[order], hi[order], a[order], b[order]; top = np.maximum.accumulate(hi)
+    for j, zz in enumerate(zs):
+        n = np.searchsorted(lo, zz, 'right'); k0 = np.searchsorted(top, zz, 'right'); k = np.arange(k0, n); k = k[hi[k] > zz]
+        if len(k): at = a[k, 0] + (zz - a[k, 1]) * (b[k, 0] - a[k, 0]) / (b[k, 1] - a[k, 1]); out[j] = (at[None, :] > xs[:, None]).sum(1) % 2 == 1
+    return out
+
+
+def dense(p, step=4.0):
+    out = []
+    for a, b in zip(p[:-1], p[1:]): n = max(1, int(np.hypot(*(b - a)) / step)); out.append(a + (b - a) * np.arange(n)[:, None] / n)
+    return np.vstack(out + [p[-1:]])
+
+
+def smooth(t): t = np.clip(t, 0, 1); return t * t * (3 - 2 * t)
+
+
+def fill(h, hole):
+    """a surface over its holes, from what lies round them: coarse first, then finer"""
+    out = np.where(hole, 0, h); w = (~hole).astype(np.float32); got = np.where(hole, np.nan, h)
+    for s in (2, 5, 12, 30, 80):
+        a, b = nd.gaussian_filter(out.astype(np.float32), s), nd.gaussian_filter(w, s); k = np.isnan(got) & (b > 0.02); got[k] = (a / np.maximum(b, 1e-6))[k]
+    got = np.where(np.isnan(got), LAKE + 2, got)
+    for _ in range(60): q = nd.uniform_filter(got, 3); got = np.where(hole, q, got)
+    return got
+
+
+def hollows(h):
+    """how deep each place lies in a hollow without an outlet"""
+    H, W = h.shape; f = np.full_like(h, np.inf); q = []; seen = np.zeros((H, W), bool)
+    for j in range(H): q += [(h[j, 0], j, 0), (h[j, W - 1], j, W - 1)]
+    for i in range(W): q += [(h[0, i], 0, i), (h[H - 1, i], H - 1, i)]
+    heapq.heapify(q)
+    while q:
+        v, j, i = heapq.heappop(q)
+        if seen[j, i]: continue
+        seen[j, i] = True; f[j, i] = v
+        for b, c in ((j + 1, i), (j - 1, i), (j, i + 1), (j, i - 1)):
+            if 0 <= b < H and 0 <= c < W and not seen[b, c]: heapq.heappush(q, (max(v, h[b, c]), b, c))
+    return f - h
+
+
+def main():
+    from PIL import Image
+    G, x0, z0, line = grid(); data = json.load(open(os.path.join(ROOT, 'data/shore_1950.json'))); shore = [np.array(data['shore'])] + [np.array(p['ring'] + p['ring'][:1], float) for p in data['ponds']]
+    # the net: the wide grid's own corners, numbered from its first, and on past its edges
+    i0, i1, j0, j1 = int((WEST - EASE - x0) / STEP) - 1, int((5325 - x0) / STEP), int((NORTH - EASE - z0) / STEP) - 2, int((SOUTH - z0) / STEP); X, Z = np.meshgrid(x0 + np.arange(i0, i1 + 1) * STEP, z0 + np.arange(j0, j1 + 1) * STEP); S = X.shape
+    dry = inside(shore, X, Z); tree = cKDTree(np.vstack([dense(q) for q in shore])); near = tree.query(np.stack([X.ravel(), Z.ravel()], 1), distance_upper_bound=3000, workers=3)[0].reshape(S); near = np.minimum(near, 3000)
+    # today's heights
+    raw = np.full((5360, 1320), np.nan, np.float32); raw[:5008, :1280] = np.vstack([np.array(Image.open(D + 'h%d.tif' % k)) for k in range(8)]); raw[5008:, :] = np.nan; s = np.array(Image.open(D + 'south.tif')); raw[5008:5360, 1120:1320] = s[:, :200]
+    at = [(Z + 122000) / 25 - .5, (X + 28000) / 25 - .5]; bad = np.isnan(raw); h = nd.map_coordinates(np.where(bad, LAKE, raw), at, order=1, mode='nearest').astype(np.float32)
+    level = np.where(Z < -69000, 176.95, np.where(Z < -39800, 175.9, 175.3)) + 0.45; hole = ~dry | (h < level)                                  # (the lake's level in each county's survey)
+    beach = LAKE + 0.45 + np.minimum(near * 0.02, 1.4); g = np.where(hole, beach, h)
+    # hollows of later years, and heaps
+    c = g[::2, ::2].astype(np.float64); deep = hollows(c); deep[deep < 3] = 0; g = g + nd.map_coordinates(deep, np.mgrid[0:S[0], 0:S[1]] / 2.0, order=1, mode='nearest') * (deep.max() > 0); print('hollows filled: %d ha' % ((deep > 0).sum() * 0.25))
+    c = nd.gaussian_filter(g[::2, ::2], 0.5); r = 9; disc = np.hypot(*np.mgrid[-r:r + 1, -r:r + 1]) <= r; up = c - nd.grey_opening(c, footprint=disc); lab, n = nd.label(up > 2.5); heap = np.zeros(c.shape, bool); J, I = np.mgrid[0:c.shape[0], 0:c.shape[1]]
+    for x, z in HEAPS:
+        u, v = int(round((z - Z[0, 0]) / 50)), int(round((x - X[0, 0]) / 50)); k = lab[max(0, u - 4):u + 5, max(0, v - 4):v + 5]; k = k[k > 0]
+        if len(k): heap |= (lab == np.bincount(k).argmax()) & (np.hypot(J - u, I - v) < 16)
+    heap = nd.binary_dilation(heap, iterations=2); big = np.kron(heap, np.ones((2, 2), bool))[:S[0], :S[1]] & dry; g = fill(g, big); print('heaps: %d ha' % (big.sum() * 0.0625))
+    # the narrow banks of roads and railroads, but for the ravines and the bluffs by the lake; and all of it a little smoother
+    disc = np.hypot(*np.mgrid[-3:4, -3:4]) <= 3.3; lowest = nd.grey_opening(g, footprint=disc); g = g + (lowest - g) * smooth((near - 1200) / 600)
+    w = dry.astype(np.float32); g = np.where(dry, nd.gaussian_filter(g * w, 0.9) / np.maximum(nd.gaussian_filter(w, 0.9), 1e-3), g)
+    # the wide grid's own where it has the ground, and over 300 m from it over into this
+    own = np.full(S, np.nan, np.float32); a = slice(-j0, -j0 + min(G.shape[0], S[0] + j0)); b = slice(-i0, -i0 + min(G.shape[1], S[1] + i0)); own[a, b] = G[:a.stop - a.start, :b.stop - b.start]
+    have = ~np.isnan(own) & (own > LAKE + 1.2) & dry; off, idx = nd.distance_transform_edt(~have, return_indices=True); g = np.where(have, own, g + (own[idx[0], idx[1]] - g[idx[0], idx[1]]) * (1 - smooth(off * 25 / 300)))
+    g = np.maximum(g, LAKE + 0.35)
+    # which squares are wanted: land in them, outside what the line's own tiles cover, on the lake's side of the line; past the end of it west as well, easing down
+    T = cKDTree(line); cx, cz = x0 + 200, z0 + 200; ti, tj = np.floor((X + 12.5 - x0) / 400), np.floor((Z + 12.5 - z0) / 400); tx, tz = cx + ti * 400, cz + tj * 400; key = np.stack([tx.ravel(), tz.ravel()], 1); u, inv = np.unique(key, axis=0, return_inverse=True)
+    d = T.query(u)[0]; lx = np.array([line[np.abs(line[:, 1] - q) < 400, 0].max(initial=-1e9) for q in u[:, 1]])      # (the line's easternmost place by each row)
+    inner = (u[:, 1] > z0) & (u[:, 0] > x0) & (d <= REACH - 20); side = (u[:, 0] > lx) | (u[:, 1] < z0 + APRON + EASE)
+    ease = np.maximum(np.maximum(WEST - X, 0), np.maximum(NORTH - Z, 0)); q = np.hypot(np.maximum(WEST - X, 0), np.maximum(NORTH - Z, 0)); q = np.hypot(q, 0); west = (X < WEST) & (Z > z0); q = np.where(west, np.hypot(WEST - X, np.maximum(Z - z0 - APRON, 0)), q); w = 1 - smooth(q / EASE)
+    sq = (~inner & side)[inv.ravel()].reshape(S) & (w > 0) & ~((Z > z0) & (X < WEST) & (q >= EASE))
+    any4 = lambda m: m | np.roll(m, -1, 1) | np.roll(m, -1, 0) | np.roll(np.roll(m, -1, 0), -1, 1)
+    sq &= any4(dry) & (Z < SOUTH); sq[:, -1] = sq[-1] = False; need = sq | np.roll(sq, 1, 1) | np.roll(sq, 1, 0) | np.roll(np.roll(sq, 1, 0), 1, 1); print('%.0f km2 of land, %d corners' % ((sq & dry).sum() * 625 / 1e6, need.sum()))
+    # the wide grid's corners out over the lake (and for the other lines' own grids every one within 1,600 m of the shore) have the land's last height carried on over the water (its raster ended at the shore): told to be the lake; and the squares that the shore runs through, for the line's own tiles
+    # to be cut along it as well (src/world.cpp, build_tile), but for the rivers within BY_LINE of the track, whose banks are laid out with the line
+    far = np.isinf(T.query(np.stack([X.ravel(), Z.ravel()], 1), distance_upper_bound=BY_LINE, workers=3)[0]).reshape(S); ring = any4(dry) & any4(~dry) & (Z < SOUTH); ring[:, -1] = ring[-1] = False; mixed = ring | np.roll(ring, 1, 1) | np.roll(ring, 1, 0) | np.roll(np.roll(ring, 1, 0), 1, 1)
+    need |= (~dry & (~np.isnan(own) | (near < 1600)) & (Z < SOUTH) & far) | (nd.binary_dilation(mixed, np.ones((5, 5), bool)) & ~np.isnan(own) & dry & (Z < SOUTH) & far) | (mixed & far) | (~np.isnan(own) & dry & (own < 176.6) & (Z < SOUTH) & far)      # (the last: dry in 1950 where the survey has the lake today)
+    g = 174.6 + (g - 174.6) * w; g = np.where(w < 1, g, np.maximum(g, LAKE + 0.35)); v = np.round((g - 170) * 5).astype(int)
+    # the water's edge between two corners: from the western or the northern one, in 250ths
+    def cross(a, b):
+        t = np.linspace(0, 1, 51); px = a[:, :1] + (b[:, :1] - a[:, :1]) * t; pz = a[:, 1:] + (b[:, 1:] - a[:, 1:]) * t; f = np.empty(px.shape, bool)
+        for k in range(51): f[:, k] = side_of(px[:, k], pz[:, k])
+        ch = f[:, 1:] != f[:, :-1]; first = np.argmax(ch, 1); last = 49 - np.argmax(ch[:, ::-1], 1); return np.where(f[:, 0], first, last) / 50.0 + 0.01      # (from the land's side the first)
+    seg = np.vstack([np.stack([q[:-1], q[1:]], 1) for q in shore])
+    zlo, zhi = np.minimum(seg[:, 0, 1], seg[:, 1, 1]), np.maximum(seg[:, 0, 1], seg[:, 1, 1]); order = np.argsort(zlo); seg, zlo, zhi = seg[order], zlo[order], zhi[order]; tops = np.maximum.accumulate(zhi)
+    def side_of(x, z):
+        out = np.zeros(len(x), bool)
+        for n in range(len(x)):
+            k = np.arange(np.searchsorted(tops, z[n], 'right'), np.searchsorted(zlo, z[n], 'right')); k = k[zhi[k] > z[n]]
+            if len(k): e = seg[k]; at = e[:, 0, 0] + (z[n] - e[:, 0, 1]) * (e[:, 1, 0] - e[:, 0, 0]) / (e[:, 1, 1] - e[:, 0, 1]); out[n] = (at > x[n]).sum() % 2 == 1
+        return out
+    Hc = need[:, :-1] & need[:, 1:] & (dry[:, :-1] != dry[:, 1:]); Vc = need[:-1] & need[1:] & (dry[:-1] != dry[1:]); P = np.stack([X, Z], -1)
+    th = cross(P[:, :-1][Hc], P[:, 1:][Hc]); tv = cross(P[:-1][Vc], P[1:][Vc]); TH = np.zeros(Hc.shape); TH[Hc] = th; TV = np.zeros(Vc.shape); TV[Vc] = tv
+    def beach_by(J, I):
+        """does the lake lie open before the shore there (600 m of it, over five sixteenths of the way round): a beach, and not a harbour's or a river's bank"""
+        n = np.zeros(len(J), int); k = np.arange(1, 25)[None]
+        for a in np.arange(16) * np.pi / 8: n += (~dry[np.clip(np.round(J[:, None] + np.sin(a) * k).astype(int), 0, S[0] - 1), np.clip(np.round(I[:, None] + np.cos(a) * k).astype(int), 0, S[1] - 1)]).all(1)
+        return n >= 5
+    OH = np.zeros(Hc.shape, bool); J, I = np.where(Hc); OH[Hc] = beach_by(J, I + dry[J, I]); OV = np.zeros(Vc.shape, bool); J, I = np.where(Vc); OV[Vc] = beach_by(J + dry[J, I], I)
+    rows, runs, height, cuts, sandy = [], [], [], [], []
+    for j in range(S[0]):
+        k = np.where(need[j], np.where(dry[j], 1, 2), 0); rows.append(len(runs)); ch = np.r_[0, np.where(k[1:] != k[:-1])[0] + 1, len(k)]
+        if need[j].any():
+            for a, b in zip(ch[:-1], ch[1:]):
+                if b == len(k) and k[a] == 0: continue
+                n = b - a
+                while n > 0: m = min(n, 16383); runs.append(int(k[a]) << 14 | m); n -= m
+            n = need[j] & dry[j]; up = need[j - 1] & dry[j - 1] if j else np.zeros(S[1], bool); last = None
+            for i in np.where(n)[0]:
+                west_, north = i > 0 and n[i - 1], up[i]; nw = i > 0 and up[i - 1]
+                p = v[j, i - 1] + v[j - 1, i] - v[j - 1, i - 1] if west_ and north and nw else v[j, i - 1] if west_ else v[j - 1, i] if north else 0; e = v[j, i] - p
+                if -127 <= e <= 127 and (west_ or north): height.append(int(e))
+                else: height += [-128, (int(v[j, i]) & 255) - 128, int(v[j, i]) >> 8]
+        cuts += [int(round(t * 250)) for t in TH[j][Hc[j]]]; sandy += list(OH[j][Hc[j]])
+        if j + 1 < S[0]: cuts += [int(round(t * 250)) for t in TV[j][Vc[j]]]; sandy += list(OV[j][Vc[j]])
+    rows.append(len(runs)); print('%d runs, %d bytes of heights, %d crossings, %d of them on the open lake' % (len(runs), len(height), len(cuts), sum(sandy)))
+    import zlib; print('packed: %d bytes' % (len(zlib.compress(np.array(height, np.int8).tobytes(), 9)) + len(zlib.compress(np.array(runs, np.uint16).tobytes(), 9)) + len(zlib.compress(np.array(cuts, np.uint8).tobytes(), 9))))
+    wrap = lambda a: ',\n'.join(','.join(map(str, a[k:k + 60])) for k in range(0, len(a), 60))
+    with open(os.path.join(ROOT, 'src/gen/shore_land.cpp'), 'w') as f:
+        f.write('// Generated by tools/shore_land.py from data/shore_1950.json and the survey\'s heights: the land out to the lake (src/shore_land.h).\n#include "../shore_land.h"\n')
+        f.write('const int SHORE_I0 = %d, SHORE_J0 = %d, SHORE_NI = %d, SHORE_NJ = %d;\n' % (i0, j0, S[1], S[0]))
+        f.write('const unsigned SHORE_ROWS_AT[] = {\n%s\n};\nconst unsigned short SHORE_RUNS[] = {\n%s\n};\nconst signed char SHORE_HEIGHTS[] = {\n%s\n};\nconst unsigned char SHORE_CUTS[] = {\n%s\n};\nconst unsigned char SHORE_OPEN[] = {\n%s\n};\n' % (wrap(rows), wrap(runs), wrap(height), wrap(cuts), wrap(list(np.packbits(np.array(sandy, bool), bitorder='little')))))
+        f.write('const int SHORE_NHEIGHTS = %d, SHORE_NCUTS = %d;\nconst double SHORE_ENDS[4] = {%.0f, %.0f, %.0f, %.0f};\n' % (len(height), len(cuts), WEST, NORTH, z0 + APRON, EASE))
+        piers = data['piers']; at = np.cumsum([0] + [len(p['line']) for p in piers])
+        f.write('const float SHORE_PIER_PTS[] = {%s};\nconst ShorePier SHORE_PIERS[] = {\n%s\n};\nconst int SHORE_NPIERS = %d;\n' % (','.join('%.0f,%.0f' % tuple(q) for p in piers for q in p['line']),
+                ',\n'.join('  {%d, %d, %.1ff, %.1ff}' % (at[k], len(p['line']), p['width'], p['top']) for k, p in enumerate(piers)), len(piers)))
+    np.savez_compressed(D + 'shore_land.npz', dry=dry, need=need, g=g.astype(np.float32), sq=sq, i0=i0, j0=j0, x0=x0, z0=z0)
+
+
+if __name__ == '__main__': fetch() if sys.argv[1:] == ['heights'] else main()

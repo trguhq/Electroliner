@@ -12,6 +12,9 @@
 #include "../src/smoke.h"
 #include "../src/navy_camps.h"
 #include "../src/snow.h"
+#include "../src/shore_land.h"
+#include "../src/quality.h"
+#include <time.h>
 #include "../src/gfx_soft.h"
 
 static int fails, checks;
@@ -793,6 +796,44 @@ static void test_traffic_beyond() {
     sim_free_camera_off(); CHECK(!traffic_beyond(*s.traffic) && traffic_count(*s.traffic) == before, "with the free camera put away there are %d places for vehicles, %d before it", traffic_count(*s.traffic), before);
     WORLD_NO_BUILD = built;
 }
+// The land out to the lake and the lake's edge of 1950 (src/shore_land.h): places known to have been land then, or water; no house of any line in the lake; the land level with the line's own ground where the two meet, and the lake
+// at its foot; what it takes to draw and to make, at four places and two qualities; and all of it let go again
+static void test_shore() {
+    const struct { const char* name; double x, z; int is; } PLACES[] = {
+        {"the Baha'i temple", -878, -6081, SHORE_LAND}, {"Grosse Point lighthouse", -207, -4914, SHORE_LAND}, {"Wind Point", -7100, -84565, SHORE_LAND}, {"Jones Island", -18760, -111001, SHORE_LAND}, {"the Great Lakes training station", -13459, -32138, SHORE_LAND},
+        {"the shore at Zion", -11100, -47244, SHORE_LAND}, {"Montrose Point", 3150, 6349, SHORE_LAND}, {"the lake off Evanston", 4600, -3370, SHORE_LAKE}, {"Milwaukee's bay", -17200, -113300, SHORE_LAKE}, {"Northwestern University's fill of 1964", 190, -3959, SHORE_LAKE},
+        {"Milwaukee's island of 1991", -18222, -112722, SHORE_LAKE}, {"Winthrop Harbor's marina of 1989", -10436, -52520, SHORE_LAKE}, {"Juneau Park's lagoon", -18150, -114150, SHORE_LAKE}, {"Wilmette Harbor", -820, -6350, SHORE_LAKE}, {"a slip by the Kinnickinnic", -19250, -111060, SHORE_LAKE}};
+    for (int line = LINE_COUNT - 1; line >= LINE_MAIN; line--) {
+        sim_line(line); sim_init(); const SceneData& sc = *sim_get().world.scene; int wet = 0; double y = 0, at[2] = {0, 0};
+        for (int i = 0; i < sc.bldSec[sc.nsec]; i++) { const SceneBuilding& b = sc.blds[i]; const float* q = sc.bpts + b.first * 2; bool all = b.n > 0; for (int k = 0; k < b.n && all; k++) all = shore_corner(q[k * 2], q[k * 2 + 1], y) == SHORE_LAKE; if (all) { wet++; at[0] = q[0]; at[1] = q[1]; } }
+        CHECK(!wet, "line %d: %d houses stand in the lake, the last at (%.0f, %.0f)", line, wet, at[0], at[1]);
+    }
+    Sim& s = sim_get(); World& w = s.world; const RouteData& rd = *w.route; double y = 0;
+    for (const auto& p : PLACES) { const int k = shore_land_at(p.x, p.z, y); CHECK(k == p.is, "%s is %s", p.name, k == SHORE_LAND ? "land" : k == SHORE_LAKE ? "in the lake" : "not told"); }
+    // along the eastern edge of the line's own ground, corner by corner
+    int met = 0, off = 0; double step = 0; V3 where = {};
+    for (int tj = 0; tj < w.ntz; tj++) {
+        int ti = w.ntx - 1; while (ti >= 0 && !world_tile_there(w, ti, tj)) ti--;
+        for (int q = 0; q < TILE_CELLS && ti >= 0; q++) {
+            V3 p; if (!world_corner_drawn(rd, (ti + 1) * TILE_CELLS, tj * TILE_CELLS + q, p) || p.z > 11400) continue;
+            const int k = shore_land_at(p.x + 0.01, p.z + 0.01, y); if (k != SHORE_LAND) { double e; off += shore_corner(p.x, p.z, e) == SHORE_NOT_KNOWN && k == SHORE_NOT_KNOWN; continue; }
+            met++; if (m_abs(y - p.y) > step) { step = m_abs(y - p.y); where = p; }
+        }
+    }
+    CHECK(met > 2500 && !off && step < 0.05, "where the land out to the lake meets the line's own ground: %d corners, %d without land beyond, a step of up to %.2f m, at (%.0f, %.0f)", met, off, step, where.x, where.z);
+    const double EYES[][2] = {{-17900, -112600}, {-9800, -78900}, {-900, -6900}, {3900, 8800}}; const int level = quality_level(), held = world_mesh_count(w); double worst = 0, most = 0; int parts = 0, runs = 0; static ShoreDraw D[SHORE_DRAWS];
+    for (int q = 0; q < 2; q++) {
+        sim_quality(q ? level : 0); w.roam = true;
+        for (const auto& e : EYES) {
+            const V3 eye = {e[0], 300, e[1]}; for (int left = 1; left;) { const clock_t t = clock(); left = shore_land_build(w, eye, 1, true, true); worst = m_max(worst, (clock() - t) * 1000.0 / CLOCKS_PER_SEC); }
+            const int n = shore_land_draws(w, eye, quality().towerLayer, D); double tris = 0; for (int i = 0; i < n; i++) tris += D[i].count / 3.0; most = m_max(most, tris); runs = runs > n ? runs : n; parts = parts > shore_land_meshes(w) ? parts : shore_land_meshes(w);
+            CHECK(n > 10 && n < SHORE_DRAWS * 3 / 4 && tris > 5000 && tris < 260000, "the land about (%.0f, %.0f): %d runs of it drawn, %.0f triangles", e[0], e[1], n, tris);
+        }
+        shore_land_drop(w); w.roam = false;
+    }
+    CHECK(world_mesh_count(w) <= held, "%d meshes before the land was made, %d after it was let go", held, world_mesh_count(w)); CHECK(worst < 60, "a piece of it took %.0f ms to make", worst);
+    printf("the shore: %d corners met, a step of %.2f m at most; up to %d pieces held, %d runs and %.0f thousand triangles drawn, a piece made in %.1f ms at most\n", met, step, parts, runs, most / 1000, worst);
+}
 static void test_flying() {
     sim_init(); Sim& s = sim_get(); sim_configure(0, 27, 1950, 157, 10 * 3600, 1); const RouteData& rd = *s.world.route; Train& t = s.train; const bool built = WORLD_NO_BUILD; WORLD_NO_BUILD = true;
     auto run = [&](double sec, double v) { for (double q = 0; q < sec; q += 1.0 / 60) { if (v >= 0) t.v = v; sim_step(1.0 / 60); } };
@@ -1107,13 +1148,14 @@ static void test_far_landmarks() {
         CHECK(fabs(skyline_hidden(d, e) - h) < 0.02 * h, "%.0f m of it hidden at %.1f km from an eye %.0f m up (%.1f)", h, d / 1000, e, skyline_hidden(d, e));
     }
     for (int line = LINE_COUNT - 1; line >= LINE_MAIN; line--) {      // (the main line last: it is the one the rest is tried on)
-        sim_line(line); sim_init(); const Sim& s = sim_get(); int off = 0;      // (taken hold of after it is set up: until 0.3.40 this looked at the one before it, the main line's, both times)
+        sim_line(line); sim_init(); const Sim& s = sim_get(); int off = 0, onLand = 0;      // (taken hold of after it is set up: until 0.3.40 this looked at the one before it, the main line's, both times)
         CHECK(NSKYLINE_LEVEL == s.nsky, "a ground height on record for each landmark (%d of %d)", NSKYLINE_LEVEL, s.nsky);
         for (int b = 0; b < s.nsky; b++) {
-            const V3 p = s.skyPos[b]; const bool own = !world_has_ground(*s.world.route, p.x, p.z); off += own;
-            CHECK(fabs(p.y - SKYLINE_LEVEL[b].ground) < (own || SKYLINE_LEVEL[b].over ? 0.01 : 4.0), "line %d: landmark %d stands at %.1f, the survey has %.1f there", line, b, p.y, SKYLINE_LEVEL[b].ground);
+            const V3 p = s.skyPos[b]; double y; const bool out = !world_has_ground(*s.world.route, p.x, p.z), shore = out && !SKYLINE_LEVEL[b].over && shore_land_at(p.x, p.z, y) == SHORE_LAND, own = out && !shore; off += own; onLand += shore;
+            if (shore) CHECK(fabs(p.y - y) < 0.3, "line %d: landmark %d stands at %.2f, the land out to the lake is at %.2f there", line, b, p.y, y);
+            if (!(shore && (p.x < SHORE_ENDS[0] || p.z < SHORE_ENDS[1]))) CHECK(fabs(p.y - SKYLINE_LEVEL[b].ground) < (own || SKYLINE_LEVEL[b].over ? 0.01 : 4.0), "line %d: landmark %d stands at %.1f, the survey has %.1f there", line, b, p.y, SKYLINE_LEVEL[b].ground);
         }
-        CHECK(off >= 3, "line %d: some stand beyond its map (%d)", line, off);
+        CHECK(off + onLand >= 3 && onLand >= 10, "line %d: some stand beyond its map (%d), and some on the land out to the lake (%d)", line, off, onLand);
         check_track_ends(line); check_houses_off_track(line); check_lots(line); check_planted(line); if (line == LINE_MAIN) { check_rail_beds(); check_over_rails(); }
     }
     const Sim& s = sim_get(); const RouteData& rd = *s.world.route;
@@ -1733,6 +1775,7 @@ int main(int argc, char** argv) {
     if (argc > 1 && argv[1][0] == 'c') { sim_init(); test_controls(); test_handles_in_hand(); printf("%d checks, %d failed (controls)\n", checks, fails); return fails ? 1 : 0; }      // `test controls`: the train's two handles only, in a few seconds
     if (argc > 1 && argv[1][0] == 'd') { sim_init(); test_light(); printf("%d checks, %d failed (the light and the sky)\n", checks, fails); return fails ? 1 : 0; }      // `test dusk`
     if (argc > 1 && argv[1][0] == 't') { for (int line = LINE_COUNT - 1; line >= LINE_MAIN; line--) { sim_line(line); sim_init(); check_planted(line); } printf("%d checks, %d failed (trees)\n", checks, fails); return fails ? 1 : 0; }      // `test trees`: no tree in a landmark
+    if (argc > 1 && argv[1][0] == 'w') { test_shore(); printf("%d checks, %d failed (the shore)\n", checks, fails); return fails ? 1 : 0; }      // `test water`: the land out to the lake, and its edge
     if (argc > 1 && argv[1][0] == 'l') { sim_init(); test_clear_of_tracks(); printf("%d checks, %d failed (landmarks and tracks)\n", checks, fails); return fails ? 1 : 0; }      // `test l`
     if (argc > 1 && argv[1][0] == 'e') { for (int line = LINE_COUNT - 1; line >= LINE_MAIN; line--) { sim_line(line); sim_init(); check_track_ends(line); check_houses_off_track(line); check_lots(line); check_planted(line); if (line == LINE_MAIN) { check_rail_beds(); check_over_rails(); } } printf("%d checks, %d failed (the ends of the tracks)\n", checks, fails); return fails ? 1 : 0; }      // `test ends`
     if (argc > 1 && argv[1][0] == 'k') { sim_init(); test_snow(); test_smoke(); test_kit(); test_clear_of_tracks(); test_moving_parts(); test_camera_from_afar(); printf("%d checks, %d failed (kit)\n", checks, fails); return fails ? 1 : 0; }      // `test kit`: the buildings of the kit only
@@ -1743,7 +1786,7 @@ int main(int argc, char** argv) {
     }
     const int half = argc > 2 && argv[1][0] == 'h' ? atoi(argv[2]) : 0;      // `test half 1` and `test half 2`: the full run in two, to be run side by side
     if (argc > 1 && !half) {
-        test_route(); test_fences(); test_standing(); test_by_pieces(); test_culverts(); test_under_the_viaduct(); test_only_what_is_seen(); test_flying(); test_traffic_beyond(); test_restrictions_shown(); test_dynamics(); test_articulation(); test_crossing_signals(); test_signals_behind_train(); test_roosevelt_turn(); test_change_ends(); test_controls(); test_handles_in_hand(); test_field_shunts(); test_far_landmarks(); test_snow(); test_smoke(); test_kit(); test_moving_parts(); test_camera_from_afar(); test_clear_of_tracks(); test_last_signal(); test_gauge_hud(); test_reservoir(); test_sound(); test_lit_seen(); test_branches(); test_short_run(); test_cta_loop(); test_light(); test_out_of_the_way();
+        test_route(); test_fences(); test_standing(); test_by_pieces(); test_culverts(); test_under_the_viaduct(); test_only_what_is_seen(); test_flying(); test_traffic_beyond(); test_shore(); test_restrictions_shown(); test_dynamics(); test_articulation(); test_crossing_signals(); test_signals_behind_train(); test_roosevelt_turn(); test_change_ends(); test_controls(); test_handles_in_hand(); test_field_shunts(); test_far_landmarks(); test_snow(); test_smoke(); test_kit(); test_moving_parts(); test_camera_from_afar(); test_clear_of_tracks(); test_last_signal(); test_gauge_hud(); test_reservoir(); test_sound(); test_lit_seen(); test_branches(); test_short_run(); test_cta_loop(); test_light(); test_out_of_the_way();
         printf("%d checks, %d failed (quick)\n", checks, fails);
         return fails ? 1 : 0;
     }
