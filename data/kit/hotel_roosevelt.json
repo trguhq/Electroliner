@@ -311,7 +311,7 @@
   {"k": "panel", "on": ["body", "19"], "s0": 11.3, "s1": 15.25, "y0": 20.4, "y1": 26.0, "out": 0.03, "col": "white"},
   {"k": "sign", "text": "HOTEL", "on": ["body", "19"], "s": 13.2, "y": 24.6, "h": 0.9, "w": 2.1, "col": "signblue", "lit": "no", "form": "wall"},
   {"k": "sign", "text": "ROOSEVELT", "on": ["body", "19"], "s": 13.25, "y": 23.6, "h": 0.55, "w": 3.1, "col": "signblue", "lit": "no", "form": "wall"},
-  {"k": "box", "rect": [-14.4, -0.9, -13.35, 1.5], "y0": 26.0, "y1": 29.35, "col": "common"},
+  {"k": "box", "rect": [-14.4, -0.9, -13.35, 1.5], "y0": 26.0, "y1": 29.35, "col": "common", "smoke": "house"},
   {"k": "box", "rect": [-13.35, -0.6, -12.6, 1.2], "y0": 26.0, "y1": 29.0, "col": "common"},
   {"k": "stack", "x": -14.95, "z": -7.2, "y0": 7.0, "y1": 27.4, "d0": 0.45, "d1": 0.45, "col": "steel", "smoke": "none"},
   {"k": "escape", "on": ["body", "19"], "s": 1.9, "w": 3.2, "y0": 10.3, "y1": 23.6, "step": 3.33},

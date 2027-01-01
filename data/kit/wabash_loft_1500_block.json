@@ -61,7 +61,7 @@
  ],
  "things": [
   {"k": "tank", "x": -0.8, "z": -6.6, "y0": 27.2, "legs": 3.0, "d": 4.4, "h": 4.2, "col": "tank"},
-  {"k": "stack", "x": -13.7, "z": 13.2, "y0": 27.0, "y1": 30.2, "d0": 1.4, "d1": 1.4, "square": true, "col": "common", "smoke": "none"}
+  {"k": "stack", "x": -13.7, "z": 13.2, "y0": 27.0, "y1": 30.2, "d0": 1.4, "d1": 1.4, "square": true, "col": "common"}
  ],
  "description": "An eight-storey brick loft between Wabash Avenue and the alley 'L', a storey block among low neighbours and seen from the train for a mile. The back steps out towards the track at its south end; on the roof a tank, a lift house and a stair house.",
  "sources": [

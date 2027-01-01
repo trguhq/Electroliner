@@ -8,6 +8,7 @@
 // chimney, the name boards, the paving out to the platform; which end the veranda faced (the record's).
 #include "skyline.h"
 #include "lettering.h"
+#include "smoke.h"
 
 namespace {
 // The building's frame: c its centre on its ground (relative to the mesh's anchor), a along it towards
@@ -485,7 +486,7 @@ void station_model(MeshBuilder& mb, const SkyTier& t, const SkyDepot& d, V3 c, b
     hip(mb, -L / 2 - S.eave, L / 2 + S.eave, -hw - S.eave, hw + S.eave, ye, S.pitch, roof, trim, close, -L / 2, L / 2, -hw, hw, H);
     {   // the chimney through the roof, on the far side of the ridge
         const double cu = -L * 0.2, cv = -hw * 0.3, top = ye + (hw + S.eave) * S.pitch + 0.9;
-        box(mb, cu - 0.35, cu + 0.35, cv - 0.3, cv + 0.3, H, top, S.brick ? wall : rgb(0.50, 0.27, 0.20), CONC);
+        box(mb, cu - 0.35, cu + 0.35, cv - 0.3, cv + 0.3, H, top, S.brick ? wall : rgb(0.50, 0.27, 0.20), CONC); smoke_from(P(cu, top, cv), 0.27, SMOKE_HOUSE);
     }
     // the canopy over the platform: posts along its front (and along its back where it runs on beyond the building),
     // a roof sloping down to the track and hipped at its ends, its underside boarded
@@ -795,7 +796,7 @@ void depot_model(MeshBuilder& mb, const SkyTier& t, const SkyDepot& d, V3 c, boo
     // the chimney, through the roof on the street side of the ridge
     double cu2 = uR + len * 0.32, cv2 = -hw * 0.45;
     box(mb, cu2 - 0.45, cu2 + 0.45, cv2 - 0.35, cv2 + 0.35, see ? EAVE : EAVE - 0.6, yr + 1.0, brick, CONC);      // (from the roof's space: not down into the rooms)
-    box(mb, cu2 - 0.53, cu2 + 0.53, cv2 - 0.43, cv2 + 0.43, yr + 1.0, yr + 1.15, CONC, CONC);
+    box(mb, cu2 - 0.53, cu2 + 0.53, cv2 - 0.43, cv2 + 0.43, yr + 1.0, yr + 1.15, CONC, CONC); smoke_from(P(cu2, yr + 1.15, cv2), 0.33, SMOKE_HOUSE);
     // paving between the building and the platform
     if (reach > hw + 0.6) {
         double v1 = reach + 0.3;

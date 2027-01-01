@@ -328,7 +328,7 @@
   {"k": "panel", "on": ["main", "6"], "s0": 10.21, "s1": 10.65, "y0": 26.8, "y1": 27.25, "out": 0.12, "col": "terra"},
   {"k": "panel", "on": ["main", "6"], "s0": 0.02, "s1": 0.36, "y0": 5.3, "y1": 61.2, "out": 0.08, "col": "terra"},
   {"k": "panel", "on": ["main", "6"], "s0": 11.94, "s1": 12.28, "y0": 5.3, "y1": 61.2, "out": 0.08, "col": "terra"},
-  {"k": "stack", "x": 4.9, "z": -11.1, "y0": 61.5, "y1": 67.2, "d0": 1.0, "d1": 1.0, "square": true, "col": "common", "smoke": "none"},
+  {"k": "stack", "x": 4.9, "z": -11.1, "y0": 61.5, "y1": 67.2, "d0": 1.0, "d1": 1.0, "square": true, "col": "common"},
   {"k": "escape", "on": ["main", "0"], "s": 3.2, "w": 3.2, "y0": 6.4, "y1": 60.6, "step": 3.62}
  ],
  "description": "A tower only 12 m wide and 62 m high, put up in 1916 as an Elks lodge: dark red brick, its edges, cornice and every window framed in white terra cotta, two lodge halls one over the other behind tall windows with balconies and little pediments, ten rows of five windows above them. The Saint Germain Foundation bought it in 1948 for its \"I AM\" Temple. The sides are bare brick.",

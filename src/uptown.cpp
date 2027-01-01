@@ -15,6 +15,7 @@
 // opaque vertex's alpha is a lamp's threshold, gfx.h).
 #include "skyline.h"
 #include "lettering.h"
+#include "smoke.h"
 
 namespace {
 const V3 UP = {0, 1, 0};
@@ -1074,7 +1075,7 @@ void bank(MeshBuilder& mb) {
             if (south) painted_sign(mb, w);
         }
         // the boiler's flue up the court's corner
-        const V3 fc = P(TI.u + 1.4, TI.v + 1.8, 0);
+        const V3 fc = P(TI.u + 1.4, TI.v + 1.8, 0); smoke_from(fc + UP * (ROOF + 2.5), 0.45, SMOKE_HOUSE);
         for (int k = 0; k < 6; k++) {
             double a0 = 2 * PI * k / 6, a1 = 2 * PI * (k + 1) / 6;
             face(mb, fc + H(m_cos(a0), m_sin(a0)) * 0.45 + UP * B_TOP, fc + H(m_cos(a1), m_sin(a1)) * 0.45 + UP * B_TOP, fc + H(m_cos(a1), m_sin(a1)) * 0.45 + UP * (ROOF + 2.5), fc + H(m_cos(a0), m_sin(a0)) * 0.45 + UP * (ROOF + 2.5), K(0.30, 0.29, 0.28), H(m_cos((a0 + a1) / 2), m_sin((a0 + a1) / 2)));

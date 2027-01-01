@@ -317,7 +317,7 @@
   {"k": "arch", "on": ["north_porch", "N"], "s": 2.4, "w": 2.0, "y0": 0.02, "y1": 3.2, "form": "flat", "deep": 0.4, "col": "stone", "fill": "door"},
   {"k": "box", "rect": [-2.3, 21.125, 0.3, 21.625], "y0": 0, "y1": 0.3, "col": "step"},
   {"k": "box", "rect": [-2.3, -21.625, 0.3, -21.125], "y0": 0, "y1": 0.3, "col": "step"},
-  {"k": "stack", "x": 9.1, "z": -5.95, "y0": 0, "y1": 27.25, "d0": 2.75, "d1": 2.46, "col": "back", "square": true, "smoke": "none"},
+  {"k": "stack", "x": 9.1, "z": -5.95, "y0": 0, "y1": 27.25, "d0": 2.75, "d1": 2.46, "col": "back", "square": true, "smoke": "house"},
   {"k": "box", "rect": [10.2, -3.6, 13.6, -1.6], "y0": 1.75, "y1": 2.1, "col": "gravel"},
   {"k": "box", "rect": [10.2, -10.6, 13.6, -8.6], "y0": 1.75, "y1": 2.1, "col": "gravel"}
  ],
@@ -352,6 +352,6 @@
  "special": [
   "the large church of St. Edward at 1401 Grove Avenue is NOT there in June 1950: it was dedicated on 18 October 1953 (seen on the photograph of 1956). One building, one file",
   "the open ground north of it was a school yard then",
-  "no smoke: a school's chimney"
+  "its smoke: light, as that of a school and a church of this size"
  ]
 }

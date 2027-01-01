@@ -3426,7 +3426,7 @@ int main(int argc, char** argv) {
         return 0;
     }
     if (getenv("SMOKELIST")) {       /* every stack that smokes (src/smoke.h): its landmark, its mouth's height over the ground, its radius, its kind; and the wind at both ends of the line through the year */
-        static const char* const KIND[SMOKE_KINDS] = {"nothing", "works", "power", "flue", "jack"};
+        static const char* const KIND[SMOKE_KINDS] = {"nothing", "works", "power", "flue", "jack", "house"};
         auto KITNAME = [](int b) { const SkyModel* m = skyline_model(b); static char t[64]; if (m && m->kind >= MODEL_KIT) return KIT_NAMES[m->kind - MODEL_KIT]; snprintf(t, sizeof t, "landmark %d", b); return (const char*)t; };
         for (int i = 0, b, k; i < smoke_stacks(); i++) { V3 m; double r; smoke_stack(i, &b, &m, &r, &k); printf("stack %3d  %-60.60s %6.1f m  r %.2f  %s\n", i, KITNAME(b), m.y, r, KIND[k]); }
         for (int d = 1; d < 366; d += 7) { const Wind c = smoke_wind(0, 1950, d, 14 * 3600), w = smoke_wind(1, 1950, d, 14 * 3600); printf("day %3d  Chicago from %3.0f at %.1f m/s   Milwaukee from %3.0f at %.1f m/s\n", d, c.from, c.speed, w.from, w.speed); }

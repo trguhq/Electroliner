@@ -196,7 +196,7 @@
   {"k": "panel", "on": ["front", "W"], "s0": 2.24, "s1": 2.36, "y0": 7.15, "y1": 10.1, "out": 0.03, "col": "sash"},
   {"k": "panel", "on": ["front", "W"], "s0": 3.54, "s1": 3.66, "y0": 7.15, "y1": 10.1, "out": 0.03, "col": "sash"},
   {"k": "panel", "on": ["front", "W"], "s0": 1.35, "s1": 4.55, "y0": 6.98, "y1": 7.14, "out": 0.08, "col": "stone"},
-  {"k": "stack", "x": 0.9, "z": -9.2, "y0": 8.5, "y1": 16.3, "d0": 1.4, "d1": 1.35, "col": "common", "square": true, "smoke": "none"}
+  {"k": "stack", "x": 0.9, "z": -9.2, "y0": 8.5, "y1": 16.3, "d0": 1.4, "d1": 1.35, "col": "common", "square": true}
  ],
  "description": "Brick church of the oldest black Baptist congregation of Evanston (1882), begun late in 1912 and dedicated in December 1915. A plain gabled hall of dark red brick between piers, end on to Benson Avenue, behind a front as high as its ridge: a wide window of three lights under a flat arch, curved parapets edged with stone, and at the corner of the alley a square tower with corner piers and a steep green copper cap with a ball on it. A flat-roofed part with the parsonage behind.",
  "sources": [

@@ -412,6 +412,7 @@ void n_boiler(MeshBuilder& mb) {
     box(mb, 23.9, 26.1, 20.8, 23.0, FY, 21.2, NB_D, NB_D);
     if (CLOSE) { box(mb, 23.8, 26.2, 20.7, 23.1, 20.6, 20.9, NST, NST); box(mb, 23.8, 26.2, 20.7, 23.1, 21.2, 22.0, NB_D, K(0.10, 0.10, 0.10)); }
     else box(mb, 23.9, 26.1, 20.8, 23.0, 21.2, 22.0, NB_D, NB_D);
+    smoke_from(P(25.0, 21.9, 22.0), 0.84, SMOKE_HOUSE);
 }
 // the flag on a pole's head at y, flying towards +t
 void flag(MeshBuilder& mb, V3 top, V3 t, double wd, double ht) {

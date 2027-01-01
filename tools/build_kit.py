@@ -93,19 +93,29 @@ def mitre(m, i, out, has):
     return ends[0] or 0.0, ends[1] or 0.0, (1 if ends[0] is None else 0) | (2 if ends[1] is None else 0)
 
 
-# What comes out of a stack (src/smoke.h, SMOKE_*): as its file says ("smoke": works, power, jack or none), or by what it is: a works' smoke out of
-# every chimney of the works here, a boiler house's out of one that stands on the ground and is 25 m high, and nothing out of the rest (the owner, 30 December
-# 2026: only factories and industrial buildings, or the boiler houses of large places). A silo or a tank (on the ground, and not three and a half times as
-# high as it is wide), a ventilator (low, or wider at its head), a mere pipe and a turret with something standing on it are no chimneys.
-SMOKE = {'works': 1, 'power': 2, 'jack': 4}
+# What comes out of a building's chimneys (src/smoke.h, SMOKE_*): as its file says ("smoke": works, power, jack, house or none), or by what each `stack` is: a works' smoke
+# out of every chimney of the works here, a boiler house's out of one that stands on the ground and is 25 m high, and out of any other chimney the light smoke of an
+# ordinary building's boiler or stove (the owner, 1 January 2027: "i just dont want anything that is not an actual chimney or smoke stack smoking. there could be some smoke
+# from anything with a chimney"). A silo or a tank (on the ground, and not three and a half times as high as it is wide), a ventilator (low, or wider at its head), a mere
+# pipe and a turret with something standing on it are no chimneys. A chimney drawn as a plain `box` smokes only if its file says so.
+SMOKE = {'works': 1, 'power': 2, 'jack': 4, 'house': 5}
 SMOKE_WORKS = {'berger_bedding', 'chicago_hardware_foundry', 'coopers_mill', 'cutler_hammer', 'hibbard_spencer_bartlett', 'nordberg_manufacturing', 'plankinton_packing', 'lindemann_hoverson', 'pfister_vogel_virginia_street', 'commonwealth_avenue_east_works', 'steel_works_oklahoma_avenue', 'fansteel', 'ziegler_candy', 'schulz_box_factory', 'snap_on_tools'}
-def smoke(s, r, v):
-    x, z, y0, y1, d0, d1 = v; ground = y0 < 3
+def smoke(s, r):
+    g = lambda n, dv=0.0: float(r.get(n, dv) or 0)
     if r.get('smoke'): return SMOKE.get(r['smoke'], 0)
+    if r['k'] != 'stack': return 0
+    x, z, y0, y1, d0, d1 = g('x'), g('z'), g('y0'), g('y1'), g('d0', 2.5), g('d1', r.get('d0', 2.0)); ground = y0 < 3
     if r.get('col') == 'jack': return SMOKE['jack']
     if d1 < 0.65 or d1 > 1.15 * d0 or y1 - y0 < (3.5 if ground else 0.9) * d0: return 0      # (a flue, a horn, a tank or silo, a ventilator on a roof)
     if any(q['k'] in ('dome', 'spire', 'lantern', 'finial', 'cross', 'urn', 'statue', 'flagpole') and math.hypot(float(q['raw'].get('x', 1e9)) - x, float(q['raw'].get('z', 1e9)) - z) < 1 for q in s.things): return 0      # a turret drawn as one: something stands on it
-    return SMOKE['works'] if s.slug in SMOKE_WORKS else SMOKE['power'] if ground and y1 - y0 >= 25 else 0
+    return SMOKE['works'] if s.slug in SMOKE_WORKS else SMOKE['power'] if ground and y1 - y0 >= 25 else SMOKE['house']
+def smokes(s):
+    """each thing's kind of smoke, by its number. Of a house of many chimneys only some are in use: the widest, and of the rest, from the wider to the narrower, every third"""
+    kind = [smoke(s, q['raw']) for q in s.things]
+    def wide(i): r = s.things[i]['raw']; return math.sqrt(abs(float(r['rect'][2]) - float(r['rect'][0])) * abs(float(r['rect'][3]) - float(r['rect'][1]))) if r['k'] == 'box' else float(r.get('d1', r.get('d0', 2.0)))
+    for n, i in enumerate(sorted((i for i in range(len(kind)) if kind[i] == SMOKE['house']), key=lambda i: (-wide(i), i))):
+        if n % 3: kind[i] = 0
+    return kind
 THINGS = ['tank', 'stack', 'sign', 'clock', 'marquee', 'canopy', 'arch', 'panel', 'columns', 'pediment', 'rail', 'escape', 'spire', 'dome', 'lantern', 'urn', 'finial', 'statue', 'cross', 'flagpole', 'box', 'bridge', 'platform_canopy']
 
 
@@ -180,11 +190,11 @@ def add(T, s):
             while fy - fh >= o['y0'] - 0.35: fy -= fh
             while fy < o['y0'] - 0.35: fy += fh
             T.oriel.append((face_no[id(o['face'])], o['s'], o['w'], o['out'], o['y0'], o['y1'], fy, fh, {'canted': 0, 'round': 1, 'square': 2}.get(o['form'], 0), colour(o['wall']), colour(o['span'])))
-    for q in s.things:
+    for q, puff in zip(s.things, smokes(s)):
         r = q['raw']; k = q['k']; g = lambda n, dv=0.0: float(r.get(n, dv) or 0); fc = face_no[id(q['face'])] if q['face'] else -1; form = 0; n = 0; txt = str(r.get('text', '') or '')
         lit = 1 if r.get('lit') not in (None, False, 'no', '', 0) else 0; v = []
         if k == 'tank': v = [g('x'), g('z'), g('y0'), g('legs'), g('d', 5), g('h', 5), g('letter'), {'E': 0, 'S': 90, 'W': 180, 'N': 270}.get(str(r.get('reads', 'E')), 0)]
-        elif k == 'stack': v = [g('x'), g('z'), g('y0'), g('y1'), g('d0', 2.5), g('d1', r.get('d0', 2.0))]; n = 1 if r.get('square') else 0; form = smoke(s, r, v)
+        elif k == 'stack': v = [g('x'), g('z'), g('y0'), g('y1'), g('d0', 2.5), g('d1', r.get('d0', 2.0))]; n = 1 if r.get('square') else 0; form = puff
         elif k == 'sign':
             form = {'wall': 0, 'roof': 1, 'blade': 2}[r.get('form', 'wall')]
             if form == 2: v = [g('s'), g('y0'), g('h', 0.8), g('y1'), g('out', 1.4)]
@@ -201,7 +211,7 @@ def add(T, s):
         elif k == 'escape': v = [g('s'), g('w', 3), g('y0'), g('y1'), g('step', 3.6)]
         elif k in ('spire', 'dome', 'lantern'): v = [g('x'), g('z'), g('y0'), g('y1'), g('d', 3), g('open') if k == 'lantern' else 0]; n = int(r.get('sides', 0) or 0)
         elif k in ('urn', 'finial', 'statue', 'cross', 'flagpole'): v = [g('x'), g('z'), g('y'), g('h', 8 if k == 'flagpole' else 2)]
-        elif k == 'box': v = [*[float(c) for c in r['rect']], g('y0'), g('y1')]
+        elif k == 'box': v = [*[float(c) for c in r['rect']], g('y0'), g('y1')]; form = puff
         elif k == 'bridge': v = [*[float(c) for c in r['from']], *[float(c) for c in r['to']], g('y0'), g('y1'), g('w', 3)]
         elif k == 'platform_canopy': v = [*[float(c) for c in r['rect']], g('y'), g('rise', 0.4)]; n = int(r.get('posts', 4) or 0)
         T.thing.append((THINGS.index(k), colour(q['col']), colour(q['board']), lit, form, n, fc, v + [0.0] * (8 - len(v)), txt.upper()))

@@ -437,7 +437,7 @@
   {"k": "panel", "on": ["house_on_the_alley", "N"], "s0": 2.37, "s1": 3.13, "y0": 5.27, "y1": 6.53, "out": 0.08, "col": "panes"},
   {"k": "panel", "on": ["house_on_the_alley", "N"], "s0": 3.95, "s1": 4.95, "y0": 5.15, "y1": 6.65, "out": 0.05, "col": "trim"},
   {"k": "panel", "on": ["house_on_the_alley", "N"], "s0": 4.07, "s1": 4.83, "y0": 5.27, "y1": 6.53, "out": 0.08, "col": "panes"},
-  {"k": "stack", "x": 13.2, "z": 6.2, "y0": 6.5, "y1": 9.3, "d0": 0.75, "d1": 0.72, "col": "common", "square": true, "smoke": "none"}
+  {"k": "stack", "x": 13.2, "z": 6.2, "y0": 6.5, "y1": 9.3, "d0": 0.75, "d1": 0.72, "col": "common", "square": true}
  ],
  "description": "Brick Gothic church of a German Evangelical congregation (Emanuel's), on its corner by 1887 and St. George of the Greeks since January 1923: one steep roof over a hall and the nave above it, a gable front of pressed brick with a great blind arch, foliage in terra cotta and grey stone, a short square tower at the corner. The train passes its back: the plain east gable, and before it on the alley a low frame house of the old parish.",
  "sources": [

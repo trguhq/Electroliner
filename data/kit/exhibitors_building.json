@@ -96,7 +96,7 @@
   {"k": "panel", "on": ["main", "2"], "s0": 16.65, "s1": 18.2, "y0": 10.55, "y1": 11.4, "out": 0.12, "col": "stone"},
   {"k": "panel", "on": ["main", "2"], "s0": 22.05, "s1": 23.55, "y0": 28.4, "y1": 29.35, "out": 0.14, "col": "stone"},
   {"k": "panel", "on": ["main", "2"], "s0": 22.05, "s1": 23.55, "y0": 10.55, "y1": 11.4, "out": 0.12, "col": "stone"},
-  {"k": "stack", "x": 1.8, "z": 8.5, "y0": 38.4, "y1": 53.9, "d0": 2.4, "d1": 2.3, "square": true, "col": "brick", "smoke": "none"},
+  {"k": "stack", "x": 1.8, "z": 8.5, "y0": 38.4, "y1": 53.9, "d0": 2.4, "d1": 2.3, "square": true, "col": "brick"},
   {"k": "tank", "x": 5.9, "z": 7.2, "y0": 38.4, "legs": 4.9, "d": 5.4, "h": 4.9, "col": [0.17, 0.155, 0.14]}
  ],
  "description": "A nine-storey warehouse of 1912 by L. Gustav Hallberg, built for the John Moir Trust and used by Chase & Sanborn for coffee, standing alone between the river, the 'L' and the North Water Street stub, across the tracks from the Merchandise Mart. Dark red brick piers with pale stone heads and feet over a base of grey stone, one wide window to every bay, a deep cornice; a square brick chimney and a water tank on the roof.",

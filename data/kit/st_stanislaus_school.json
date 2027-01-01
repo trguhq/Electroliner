@@ -618,7 +618,7 @@
   {"k": "box", "rect": [18.45, -15.45, 19.2, -11.25], "y0": 0.56, "y1": 0.84, "col": "step"},
   {"k": "box", "rect": [18.45, -15.95, 20.1, -15.45], "y0": 0, "y1": 1.15, "col": "stone"},
   {"k": "box", "rect": [18.45, -11.25, 20.1, -10.75], "y0": 0, "y1": 1.15, "col": "stone"},
-  {"k": "stack", "x": -2.45, "z": -5.3, "y0": 0, "y1": 24.7, "d0": 2.0, "d1": 1.88, "col": "brick", "square": true, "smoke": "none"},
+  {"k": "stack", "x": -2.45, "z": -5.3, "y0": 0, "y1": 24.7, "d0": 2.0, "d1": 1.88, "col": "brick", "square": true},
   {"k": "arch", "on": ["school", "W"], "s": 16.25, "w": 0.95, "y0": 12.25, "y1": 14.63, "form": "flat", "deep": 0.3, "col": "brick", "fill": "glass"},
   {"k": "arch", "on": ["school", "W"], "s": 19.2, "w": 3.0, "y0": 12.25, "y1": 14.63, "form": "flat", "deep": 0.3, "col": "brick", "fill": "glass"},
   {"k": "arch", "on": ["school", "W"], "s": 21.6, "w": 1.1, "y0": 12.25, "y1": 14.63, "form": "flat", "deep": 0.3, "col": "brick", "fill": "glass"}
