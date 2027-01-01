@@ -1,4 +1,5 @@
 #include "world.h"
+#include "skyline.h"
 #include "lettering.h"
 #include "ev_stations.h"
 #include "line.h"
@@ -5418,8 +5419,8 @@ void lot_emit(MeshBuilder& mb, const World& w, const SceneLot& l, V3 anchor, boo
         if (hash2(l.seed, k) > (double)(l.ncars - placed) / (slots - k)) continue;
         V3 p = c + u * (-l.hl + 1.6 + k * 2.9) + v * (l.hw - 3.2);
         p.y = world_stand(rd, p.x, p.z) + 0.10;
-        double land; { Undug whole; land = world_ground(rd, p.x, p.z); }                  // (nor a car on the side of a railroad's cutting)
-        if (!world_wet(rd, p.x, p.z) && land - world_ground(rd, p.x, p.z) < 0.1) car_emit(mb, p - anchor, hash2(l.seed + 9, k) < 0.5 ? v : v * -1.0, placed < l.police ? CAR_POLICE : (int)(hash2(l.seed + 3, k) * 5.99), carForm);
+        double land; { Undug whole; land = world_ground(rd, p.x, p.z); }                  // (nor a car on the side of a railroad's cutting, or in a landmark's wall: the lots were laid out before some of the landmarks)
+        if (!world_wet(rd, p.x, p.z) && land - world_ground(rd, p.x, p.z) < 0.1 && skyline_room(p.x, p.z, 2.4) >= 2.4) car_emit(mb, p - anchor, hash2(l.seed + 9, k) < 0.5 ? v : v * -1.0, placed < l.police ? CAR_POLICE : (int)(hash2(l.seed + 3, k) * 5.99), carForm);
         placed++;
     }
 }
@@ -5512,6 +5513,22 @@ static void tree(MeshBuilder& mb, V3 base, double H, int seed, bool plain = fals
         }
     }
 }
+// Every tree of the world is planted here, whatever has it: a street's or a yard's of the scene, a wood's, a row's between two fields, a farm's, the navy camps', the far city's. None stands in the water, and none in a landmark's
+// walls or under its roof (1 January 2027: the Portland Cement Association's laboratories of 1950 were built into a grove that the photographs the fields were traced from still have whole, and its trees came up through their roofs.
+// The scene's own trees had been kept out when it is made, the kit's buildings alone asked about; the fields' never). Beside one a tree has grown no wider than the room it has there: it stands where it stood, smaller, and under
+// 4 m is left out.
+const double TREE_REACH = 0.38, TREE_LEAST = 4.0;      // how far a crown goes to either side, as a share of the tree's height; the least of them, m
+void (*WORLD_TREE)(double x, double z, double H, double reach, bool far) = nullptr; bool WORLD_TREES_ANYWHERE = false;
+static bool tree_fits(const RouteData& rd, double x, double z, double& H, double& wide) {
+    if (tree_wet(rd, x, z)) return false;
+    const double reach = TREE_REACH * H * wide, room = WORLD_TREES_ANYWHERE ? reach : skyline_room(x, z, reach); if (room >= reach) return true;
+    wide = m_clamp(room / (TREE_REACH * H), m_min(1.0, wide), wide); H = m_min(H, room / (TREE_REACH * wide)); return H >= TREE_LEAST;
+}
+static void plant(MeshBuilder& mb, const RouteData& rd, double x, double z, V3 anchor, double H, int seed, bool plain, bool inner = false, double wide = 1) {
+    if (!tree_fits(rd, x, z, H, wide)) return;
+    if (WORLD_TREE) WORLD_TREE(x, z, H, TREE_REACH * H * wide, false);
+    tree(mb, V3{x, world_stand(rd, x, z), z} - anchor, H, seed, plain, inner, wide);
+}
 // A cemetery's stones (tools/build_scene.py places them) and the wall round it: grey granite
 // and limestone, a brick wall two metres high. Generic forms.
 static void build_stones(MeshBuilder& mb, const World& w, int idx, V3 anchor) {
@@ -5592,13 +5609,14 @@ static void build_trees(MeshBuilder& mb, const World& w, int idx, V3 anchor) {
             }
             if (d > near) plain = true;
         }
-        const RouteData& rd = *w.route; if (tree_wet(rd, t.x, t.z) || high_platform_by(rd, t.x, t.z, t.size * 0.5 * 0.34)) continue;      // (size: half metres of height; a crown is a third of that wide either way)
-        tree(mb, V3{t.x, world_stand(rd, t.x, t.z), t.z} - anchor, t.size * 0.5, t.seed + i * 7, plain);
+        const RouteData& rd = *w.route; if (high_platform_by(rd, t.x, t.z, t.size * 0.5 * 0.34)) continue;      // (size: half metres of height; a crown is a third of that wide either way)
+        plant(mb, rd, t.x, t.z, anchor, t.size * 0.5, t.seed + i * 7, plain);
     }
 }
 
 // ---- railway fixtures ----
 static void build_farmland(MeshBuilder& mb, MeshBuilder& cb, const World& w, int idx, V3 anchor, int share, int of);
+static void build_woods(MeshBuilder& mb, const World& w, int idx, V3 anchor, int share, int of);
 static V3 section_axis(const RouteData& rd, int idx);
 // One face of a post, a bar, a box or a wire: lit on the side one sees (gfx.h, LIT_SEEN)
 static void facet(MeshBuilder& mb, V3 a, V3 b, V3 c, V3 d, Col col) { mb.quad(a, b, c, d, col, false, true); }
@@ -5671,7 +5689,7 @@ static void build_farmland(MeshBuilder& mb, MeshBuilder& cb, const World& w, int
         return false;
     };
     // (after 0.3.0: nor down a bank into the water. The table breaks a fence where the map has water, but the ground is brought down to it from further back)
-    auto wet = [&](V3 p) { return water_drop(rd, p.x, p.z) > 0.8 || world_wet(rd, p.x, p.z); };      // (nor in it: the railroad's own fence by the Waukegan River)
+    auto wet = [&](V3 p) { return water_drop(rd, p.x, p.z) > 0.8 || world_wet(rd, p.x, p.z) || skyline_room(p.x, p.z, 0.5) < 0.5; };      // (nor in it: the railroad's own fence by the Waukegan River; nor through a landmark)
     // The railroad's own fence (RAIL_FENCE, tools/field_fences.py): from a stretch's one end to its other without a break but the platforms' and the walks' here, a post every 5 m of the line and a stout one at each end. A bay belongs to
     // the section it begins in
     if (!share) for (int i = 0; i < NRAIL_FENCE; i++) {
@@ -5711,6 +5729,12 @@ static void build_farmland(MeshBuilder& mb, MeshBuilder& cb, const World& w, int
             }
         }
     }
+    build_woods(mb, w, idx, anchor, share, of);
+}
+// The trees of the fields: the rows between two of them, and the woods.
+static void build_woods(MeshBuilder& mb, const World& w, int idx, V3 anchor, int share, int of) {
+    const RouteData& rd = *w.route; const SceneData& sc = *w.scene; const double s0 = idx * SECTION_LEN; const V3 mid = route_frame(rd, s0 + SECTION_LEN / 2).p, ax = section_axis(rd, idx);
+    if (!fields_in(mid.x - 1100, mid.z - 1100, mid.x + 1100, mid.z + 1100)) return;
     // A wood's trees stand in cells 10.5 m wide, one to a cell near the track; further out fewer, with wider crowns. One further than a
     // crown's reach from the wood's edge is drawn without what nobody sees of it (tree(), inner).
     const double CELL = 10.5, NEAR = 95, hx = m_abs(ax.x) * SECTION_LEN * 0.9 + m_abs(ax.z) * 1010, hz = m_abs(ax.z) * SECTION_LEN * 0.9 + m_abs(ax.x) * 1010; double x0, z0, x1, z1;
@@ -5728,8 +5752,8 @@ static void build_farmland(MeshBuilder& mb, MeshBuilder& cb, const World& w, int
         for (int i = 0; i < n; i++) {
             const double t = (i + 0.2 + 0.6 * hash2(k, i + 300)) / n, off = 1.8 * (hash2(i, k + 301) - 0.5) / len, x = x0 + dx * t - dz * off, z = z0 + dz * t + dx * off; double s, lat;
             route_locate(rd, x, z, s, lat); if (s < s0 || s >= s0 + SECTION_LEN) continue;
-            const double d = m_abs(lat); if (d < 27 || hash2(k + 9000, i) >= far_share(d) || wired(x, z) || tree_wet(rd, x, z) || station_ground(sc, s, lat)) continue;      // (clear of the wires beside the track; and of a recorded station's house and lot)
-            tree(mb, V3{x, world_stand(rd, x, z), z} - anchor, 6.5 + 7.5 * hash2(k * 5 + 2, i), k * 613 + i, LEAN || d > NEAR, false, d > 420 ? 1.25 : 1);
+            const double d = m_abs(lat); if (d < 27 || hash2(k + 9000, i) >= far_share(d) || wired(x, z) || station_ground(sc, s, lat)) continue;      // (clear of the wires beside the track; and of a recorded station's house and lot)
+            plant(mb, rd, x, z, anchor, 6.5 + 7.5 * hash2(k * 5 + 2, i), k * 613 + i, LEAN || d > NEAR, false, d > 420 ? 1.25 : 1);
         }
     }
     for (int f = 1; field_box(f, x0, z0, x1, z1); f++) {
@@ -5743,9 +5767,9 @@ static void build_farmland(MeshBuilder& mb, MeshBuilder& cb, const World& w, int
                 const double keep = (d0 < 180 ? 1 : d0 < 420 ? 0.66 : d0 < 700 ? 0.40 : 0.30) * far_share(d0), wide = d0 < 180 ? 1 : d0 < 420 ? 1.2 : d0 < 700 ? 1.5 : 1.7;
                 if (hash2(i + 7000, j) >= keep || field_at(x, z) != f) continue;
                 const double off = field_edge_near(x, z, 14); if (off < 2.1 || wired(x, z)) continue;
-                double s, lat; route_locate(rd, x, z, s, lat); if (s < s0 || s >= s0 + SECTION_LEN || tree_wet(rd, x, z) || station_ground(sc, s, lat)) continue;
+                double s, lat; route_locate(rd, x, z, s, lat); if (s < s0 || s >= s0 + SECTION_LEN || station_ground(sc, s, lat)) continue;
                 const double d = m_abs(lat);
-                tree(mb, V3{x, world_stand(rd, x, z), z} - anchor, 9.5 + 8.0 * hash2(i * 3 + 1, j), i * 7919 + j, LEAN || d > NEAR, off > 13.5 && d > 40, wide);
+                plant(mb, rd, x, z, anchor, 9.5 + 8.0 * hash2(i * 3 + 1, j), i * 7919 + j, LEAN || d > NEAR, off > 13.5 && d > 40, wide);
             }
     }
     hot.release();
@@ -9995,20 +10019,31 @@ static bool building_drowned(const World& w, const SceneBuilding& b, const float
     if ((b.src & (SRC_MAP | SRC_OUTLINE_AIR)) && b.type != B_HOUSE && b.type != B_FLAT && b.type != B_GARAGE) return false;
     return in_water(x, z);
 }
+// Does an outline of n corners (x, z) run into a landmark, by more than a metre? (As tools/build_scene.py asks of the scene's own buildings.)
+static bool outline_in_landmark(const float* q, int n) {
+    double cx = 0, cz = 0; for (int i = 0; i < n; i++) { cx += q[i * 2] / n; cz += q[i * 2 + 1] / n; } int in = 0;
+    for (int i = 0; i < n; i++) {
+        const double ax = q[i * 2], az = q[i * 2 + 1], bx = q[(i + 1) % n * 2], bz = q[(i + 1) % n * 2 + 1], dx = bx - ax, dz = bz - az; const int m = (int)(m_sqrt(dx * dx + dz * dz) / 2) + 1;
+        for (int k = 0; k < m; k++) { const double x = ax + dx * k / m, z = az + dz * k / m, d = m_max(1.0, m_sqrt((cx - x) * (cx - x) + (cz - z) * (cz - z))), u = m_min(1.5 / d, 1); in += skyline_room(x + (cx - x) * u, z + (cz - z) * u, 0.5) <= 0; }
+    }
+    return in > 1 || skyline_room(cx, cz, 0.5) <= 0;
+}
 // The farms beside the section: the barns, sheds and silos by their own models, the houses drawn as the scene's other houses, the trees about them.
+// (Not one that a landmark has been modelled in the place of since: the wings of Lake Forest's hospital, Crab Tree Farm's barns.)
 static void build_farms(MeshBuilder& mb, MeshBuilder* lights, const World& w, int idx, V3 anchor, int share, int of) {
     const RouteData& rd = *w.route; const double s0 = idx * SECTION_LEN; const V3 mid = route_frame(rd, s0 + SECTION_LEN / 2).p;
     for (int i = farms_from(mid.z - 1300); i < NFARMS && FARMS[i].z < mid.z + 1300; i++) {
         if (i % of != share || m_abs(FARMS[i].x - mid.x) > 1300) continue;      // (every third of them in each share: a florist's range is up to 36 bays)
         const Farm f = farm_at(i);
         double s, lat; route_locate(rd, f.x, f.z, s, lat); if (s < s0 || s >= s0 + SECTION_LEN) continue;
-        if (f.kind == FARM_TREE) { if (!tree_wet(rd, f.x, f.z)) tree(mb, V3{f.x, world_stand(rd, f.x, f.z), f.z} - anchor, f.len, f.seed * 41 + i, LEAN || m_abs(lat) > 250); continue; }
+        if (f.kind == FARM_TREE) { plant(mb, rd, f.x, f.z, anchor, f.len, f.seed * 41 + i, LEAN || m_abs(lat) > 250); continue; }
         if (f.kind == FARM_GLASS) { farm_glasshouse(mb, V3{f.x, 0, f.z} - anchor, f, glass_bay(rd, i), !LEAN && (w.roam || m_abs(lat) < 420)); continue; }
         float q[8]; double lo = 1e30, hi = -1e30, sum = 0;
         for (int k = 0; k < 4; k++) {
             const double l = (k == 1 || k == 2 ? 1 : -1) * f.len / 2, n = (k >= 2 ? 1 : -1) * f.wid / 2, x = f.x + f.ex * l - f.ez * n, z = f.z + f.ez * l + f.ex * n, g = world_stand(rd, x, z);
             q[k * 2] = (float)x; q[k * 2 + 1] = (float)z; lo = m_min(lo, g); hi = m_max(hi, g); sum += g / 4;
         }
+        if (!WORLD_TREES_ANYWHERE && outline_in_landmark(q, 4)) continue;
         if (f.kind == FARM_HOUSE && f.len < 17.5) {                      // (the long ones are the country estates' and have a form of their own)
             const SceneBuilding b = {0, 4, B_HOUSE, 2, M_FRAME, 2, 1905, (unsigned short)(f.seed * 131 + i), 0};
             building_emit(mb, rd, b, q, anchor, false, w.season.snow, lights);
@@ -10030,7 +10065,7 @@ static void build_camps(MeshBuilder& mb, const World& w, int idx, V3 anchor) {
     for (int i = 0; i < NCAMP_TREES; i++) {
         const float* t = CAMP_TREES[i]; if (m_abs(t[0] - mid.x) > 1200 || m_abs(t[1] - mid.z) > 1200) continue;
         double s, lat; route_locate(rd, t[0], t[1], s, lat); if (s < s0 || s >= s0 + SECTION_LEN) continue;
-        if (!tree_wet(rd, t[0], t[1])) tree(mb, V3{t[0], world_stand(rd, t[0], t[1]), t[1]} - anchor, 3.2 + 2.1 * t[2], i * 37 + 11, LEAN || m_abs(lat) > 250);
+        plant(mb, rd, t[0], t[1], anchor, 3.2 + 2.1 * t[2], i * 37 + 11, LEAN || m_abs(lat) > 250);
     }
     for (int i = 0; i < NCAMP_FENCE; i++) {
         const float* e = CAMP_FENCE[i]; if (m_max(e[0], e[2]) < mid.x - 1200 || m_min(e[0], e[2]) > mid.x + 1200 || m_max(e[1], e[3]) < mid.z - 1200 || m_min(e[1], e[3]) > mid.z + 1200) continue;
@@ -10552,10 +10587,10 @@ static void far_street(MeshBuilder& mb, const RouteData& rd, const SceneRoad& R,
     }
 }
 // A tree there: its crown alone, one smooth lump of ten triangles; none when the leaves are down (its limbs are a tenth of a pixel wide from the nearest train).
-static void far_tree(MeshBuilder& mb, const RouteData& rd, const SceneTree& t, V3 anchor) {
+static void far_tree(MeshBuilder& mb, const RouteData& rd, const SceneTree& t, double H, V3 anchor) {
     if (SE.leaves == LEAF_BARE) return;
     static const double FALL[5][3] = {{0.80, 0.56, 0.12}, {0.76, 0.36, 0.10}, {0.60, 0.19, 0.10}, {0.55, 0.42, 0.15}, {0.36, 0.42, 0.15}};      // (tree()'s colours)
-    const double H = t.size * 0.5, r = H * 0.31, tone = 0.80 + 0.3 * hash2(t.seed, 77), turn = 2 * PI * hash2(t.seed, 20); const double* leaf = FALL[(int)(hash2(t.seed, 91) * 4.99)];
+    const double r = H * 0.31, tone = 0.80 + 0.3 * hash2(t.seed, 77), turn = 2 * PI * hash2(t.seed, 20); const double* leaf = FALL[(int)(hash2(t.seed, 91) * 4.99)];
     double c[3] = {0.20, 0.38, 0.15}; if (SE.leaves == LEAF_NEW) { c[0] = 0.34; c[1] = 0.50; c[2] = 0.18; } if (SE.leaves == LEAF_TURNING) for (int k = 0; k < 3; k++) c[k] = leaf[k] * 0.75;
     auto col = [&](double k) { return rgb(c[0] * tone * k, c[1] * tone * k, c[2] * tone * k); };
     const V3 o = V3{t.x, far_level(rd, t.x, t.z), t.z} - anchor; const u32 top = mb.vert(o + V3{0, H * 0.98, 0}, V3{0, 1, 0}, col(1.12)), low = mb.vert(o + V3{0, H * 0.10, 0}, V3{0, -1, 0}, col(0.75)); u32 ring = 0;
@@ -10669,6 +10704,20 @@ static void far_street_near(MeshBuilder& mb, MeshBuilder& lt, const World& w, co
         lamp_post(mb, lt, o, u, rt, false, at + rt * (R.width / 2 - 0.8) - anchor + V3{0, 0.24, 0});
     });
 }
+static void far_plant(MeshBuilder& mb, const RouteData& rd, const FarCity& F, int i, V3 anchor, bool close) {
+    SceneTree t = far_tree_at(F, i); if (close) { plant(mb, rd, t.x, t.z, anchor, t.size * 0.5, t.seed + (F.tix ? F.tix[i] : i) * 7, quality().treeNear < QUALITY_ALL); return; }
+    double H = t.size * 0.5, wide = 1; if (!far_tree_shown(t) || !tree_fits(rd, t.x, t.z, H, wide)) return;
+    if (WORLD_TREE) WORLD_TREE(t.x, t.z, H, TREE_REACH * H, true);
+    far_tree(mb, rd, t, H, anchor);
+}
+// (the tests': the trees of a section, or from nsections on of a tile of the far city, planted alone, for WORLD_TREE to see)
+int world_plantings(const World& w) { return w.nsections + w.nfar; }
+void world_plant(const World& w, int k) {
+    static MeshBuilder mb; const RouteData& rd = *w.route; const V3 at = route_frame(rd, k < w.nsections ? k * SECTION_LEN : 0).p; mb.clear();
+    if (k < w.nsections) { build_trees(mb, w, k, at); build_woods(mb, w, k, at, 0, 1); build_farms(mb, nullptr, w, k, at, 0, 1); build_camps(mb, w, k, at); }
+    else { const FarRef W = far_ref(k - w.nsections); for (int i = W.cell->tree; i < W.cell->tree + W.cell->ntree; i++) { far_plant(mb, rd, *W.city, i, at, false); far_plant(mb, rd, *W.city, i, at, true); } }
+    mb.clear();
+}
 // All of that in one quarter of a tile (where the middle of a street, the foot of a tree lies), in the far form or in full. lt: its lamplight, in the far form the lamps' lights themselves (none asked for: null); lo, hi: a box, grown
 // to what it holds.
 static void far_yard(MeshBuilder& mb, MeshBuilder* lt, const World& w, int cell, int quarter, V3 anchor, bool close, float lo[3], float hi[3]) {
@@ -10686,9 +10735,8 @@ static void far_yard(MeshBuilder& mb, MeshBuilder* lt, const World& w, int cell,
     }
     for (int i = C.tree; i < C.tree + C.ntree; i++) {
         const SceneTree& t = far_tree_at(F, i); if (!here(t.x, t.z)) continue;
-        if (close) { if (!tree_wet(rd, t.x, t.z)) tree(mb, V3{t.x, world_stand(rd, t.x, t.z), t.z} - anchor, t.size * 0.5, t.seed + (F.tix ? F.tix[i] : i) * 7, quality().treeNear < QUALITY_ALL); continue; }
-        if (lo) grow(t.x, t.z, 0, t.size * 0.5);
-        if (far_tree_shown(t)) far_tree(mb, rd, t, anchor);
+        if (lo && !close) grow(t.x, t.z, 0, t.size * 0.5);
+        far_plant(mb, rd, F, i, anchor, close);
     }
 }
 static void far_step(World& w, FarWork& j) {

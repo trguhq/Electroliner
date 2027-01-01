@@ -1000,6 +1000,32 @@ static void check_lots(int line) {
     }
     CHECK(n > 10 && off < n / 5, "line %d: %d of %d parking lots left out", line, off, n); printf("line %d: %d parking lots, %d left out for a track through them, %d drawn on one\n", line, n, off, bad);
 }
+// No tree of the world stands in a landmark, on any line: every one that is planted (the scene's, the fields' woods and rows, the farms', the navy camps', the far city's: src/world.cpp, plant) against what of each landmark's
+// far form lies overhead there, triangle by triangle; and none has its crown in a wall. Then the same with the landmarks left out of it, as it was until 0.3.54, to see that this finds them. (The owner, 1 January 2027: "trees inside
+// portland cement association": sixteen had come up through its roofs, of a wood that stood there before it was built.)
+struct Planted { float x, z, reach; }; static Planted* PLANTED; static int NPLANTED, PLANTED_ROOM;
+static void check_planted(int line) {
+    const Sim& s = sim_get(); const World& w = s.world; int all[2], in[2] = {0, 0}, crowns = 0;
+    WORLD_TREE = [](double x, double z, double, double reach, bool) { if (NPLANTED == PLANTED_ROOM) { PLANTED_ROOM = PLANTED_ROOM ? PLANTED_ROOM * 2 : 400000; PLANTED = (Planted*)realloc(PLANTED, sizeof(Planted) * (size_t)PLANTED_ROOM); } PLANTED[NPLANTED++] = {(float)x, (float)z, (float)reach}; };
+    for (int pass = 0; pass < 2; pass++) {
+        WORLD_TREES_ANYWHERE = pass; NPLANTED = 0; for (int k = 0; k < world_plantings(w); k++) world_plant(w, k);
+        all[pass] = NPLANTED; if (!pass) for (int i = 0; i < NPLANTED; i++) crowns += skyline_room(PLANTED[i].x, PLANTED[i].z, PLANTED[i].reach) < PLANTED[i].reach - 0.01;
+        for (int b = 0; b < s.nsky; b++) {
+            const int nc = soft_mesh_corners(s.skyFar[b].id); const V3 c = s.skyPos[b]; double R = 0; if (nc < 3) continue;
+            static float over[60000][6]; int no = 0; for (int i = 0; i + 2 < nc && no < 60000; i += 3) {
+                float p[3][3]; for (int k = 0; k < 3; k++) soft_mesh_corner(s.skyFar[b].id, i + k, p[k]); if (fmin(p[0][1], fmin(p[1][1], p[2][1])) < 2.2) continue;
+                for (int k = 0; k < 3; k++) { over[no][k * 2] = p[k][0]; over[no][k * 2 + 1] = p[k][2]; R = fmax(R, hypot(p[k][0], p[k][2])); } if (fabs((p[1][0] - p[0][0]) * (p[2][2] - p[0][2]) - (p[1][2] - p[0][2]) * (p[2][0] - p[0][0])) > 0.1) no++;
+            }
+            for (int i = 0; i < NPLANTED; i++) {
+                const double x = PLANTED[i].x - c.x, z = PLANTED[i].z - c.z; if (fabs(x) > R || fabs(z) > R) continue;
+                for (int t = 0; t < no; t++) { int pos = 0, neg = 0; for (int k = 0; k < 3; k++) { const float *a = over[t] + k * 2, *e = over[t] + (k + 1) % 3 * 2; const double d = (e[0] - a[0]) * (z - a[1]) - (e[1] - a[1]) * (x - a[0]); pos += d > 0; neg += d < 0; }
+                    if (pos && neg) continue; in[pass]++; CHECK(pass, "line %d: a tree stands in landmark %d at (%.1f, %.1f)", line, b, PLANTED[i].x, PLANTED[i].z); break; }
+            }
+        }
+    }
+    WORLD_TREES_ANYWHERE = false; WORLD_TREE = nullptr; CHECK(all[0] > 20000 && all[0] > all[1] - 400, "line %d: %d trees of %d stand", line, all[0], all[1]); CHECK(!crowns, "line %d: %d trees have their crowns in a landmark's wall", line, crowns);
+    CHECK(in[1] >= 10, "line %d: with no landmark asked about %d trees would stand in them", line, in[1]); printf("line %d: %d trees, %d of them in a landmark (%d of %d with the landmarks not asked about)\n", line, all[0], in[0], in[1], all[1]);
+}
 static void check_track_ends(int line) {
     static const struct { const char* what; double x, z, r; } KNOWN[] = {
         {"the Metropolitan 'L' west of the Loop", 2344, 15790, 25}, {"the Lake Street 'L'", 1951, 14887, 25}, {"the branch at 40th Street", 2508, 21994, 25}, {"the North Western's terminal, at its train shed", 2737, 15190, 40}, {"North Water terminal", 3495, 14570, 25},
@@ -1050,7 +1076,7 @@ static void test_far_landmarks() {
             CHECK(fabs(p.y - SKYLINE_LEVEL[b].ground) < (own || SKYLINE_LEVEL[b].over ? 0.01 : 4.0), "line %d: landmark %d stands at %.1f, the survey has %.1f there", line, b, p.y, SKYLINE_LEVEL[b].ground);
         }
         CHECK(off >= 3, "line %d: some stand beyond its map (%d)", line, off);
-        check_track_ends(line); check_houses_off_track(line); check_lots(line); if (line == LINE_MAIN) check_rail_beds();
+        check_track_ends(line); check_houses_off_track(line); check_lots(line); check_planted(line); if (line == LINE_MAIN) check_rail_beds();
     }
     const Sim& s = sim_get(); const RouteData& rd = *s.world.route;
     for (double mi : places) for (int lamps = 0; lamps < 2; lamps++) {
@@ -1646,8 +1672,9 @@ int main(int argc, char** argv) {
     if (argc > 1 && argv[1][0] == 'p') { perf_sections(); return 0; }
     if (argc > 1 && argv[1][0] == 'c') { sim_init(); test_controls(); test_handles_in_hand(); printf("%d checks, %d failed (controls)\n", checks, fails); return fails ? 1 : 0; }      // `test controls`: the train's two handles only, in a few seconds
     if (argc > 1 && argv[1][0] == 'd') { sim_init(); test_light(); printf("%d checks, %d failed (the light and the sky)\n", checks, fails); return fails ? 1 : 0; }      // `test dusk`
+    if (argc > 1 && argv[1][0] == 't') { for (int line = LINE_COUNT - 1; line >= LINE_MAIN; line--) { sim_line(line); sim_init(); check_planted(line); } printf("%d checks, %d failed (trees)\n", checks, fails); return fails ? 1 : 0; }      // `test trees`: no tree in a landmark
     if (argc > 1 && argv[1][0] == 'l') { sim_init(); test_clear_of_tracks(); printf("%d checks, %d failed (landmarks and tracks)\n", checks, fails); return fails ? 1 : 0; }      // `test l`
-    if (argc > 1 && argv[1][0] == 'e') { for (int line = LINE_COUNT - 1; line >= LINE_MAIN; line--) { sim_line(line); sim_init(); check_track_ends(line); check_houses_off_track(line); check_lots(line); if (line == LINE_MAIN) check_rail_beds(); } printf("%d checks, %d failed (the ends of the tracks)\n", checks, fails); return fails ? 1 : 0; }      // `test ends`
+    if (argc > 1 && argv[1][0] == 'e') { for (int line = LINE_COUNT - 1; line >= LINE_MAIN; line--) { sim_line(line); sim_init(); check_track_ends(line); check_houses_off_track(line); check_lots(line); check_planted(line); if (line == LINE_MAIN) check_rail_beds(); } printf("%d checks, %d failed (the ends of the tracks)\n", checks, fails); return fails ? 1 : 0; }      // `test ends`
     if (argc > 1 && argv[1][0] == 'k') { sim_init(); test_snow(); test_smoke(); test_kit(); test_clear_of_tracks(); test_moving_parts(); test_camera_from_afar(); printf("%d checks, %d failed (kit)\n", checks, fails); return fails ? 1 : 0; }      // `test kit`: the buildings of the kit only
     if (argc > 3) {                                   // test segment FROM TO
         test_segment(atoi(argv[2]), atoi(argv[3])); test_segment(atoi(argv[3]), atoi(argv[2]));

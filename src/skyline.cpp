@@ -73,6 +73,50 @@ int skyline_in_kit(double x, double z, double over) {
     }
     return -1;
 }
+// ---- The plan of each landmark as it is modelled (skyline.h, skyline_room) ----
+struct Plan { float x0, z0, cell; short nx, nz; int first; };      // its squares, row by row from its north-west corner, a bit each in PLAN_BITS
+static Plan PLAN[SKYLINE_MAX]; static Vec<u32> PLAN_BITS; static u32 PLAN_NEAR[1024];      // (the last: a bit for every 128 m of the country that some plan comes within PLAN_MOST of, by a hash: nearly every place asked about has none)
+const double PLAN_OVER = 2.2, PLAN_MOST = 16, PLAN_FIELD = 128;
+static u32 plan_field(int i, int j) { return ((u32)i * 73856093u ^ (u32)j * 19349663u) & 32767u; }
+// Taken once from its far form, whose corners are given from `at`, its place on its ground: all that lies over a place there, be it a roof, a deck or a canopy. (What stands upright covers nothing.)
+static void plan_take(int b, V3 at, const MeshBuilder& mb) {
+    if (b < 0 || b >= SKYLINE_MAX || PLAN[b].cell > 0) return;
+    Plan& P = PLAN[b]; double lo[2] = {1e9, 1e9}, hi[2] = {-1e9, -1e9}; P.cell = 1;
+    auto over = [&](int t, V3* p) {
+        for (int k = 0; k < 3; k++) { const float* q = mb.v[(int)mb.io[t + k]].p; p[k] = {q[0], q[1], q[2]}; }
+        if (m_min(p[0].y, m_min(p[1].y, p[2].y)) < PLAN_OVER) return false;
+        const V3 n = cross(p[1] - p[0], p[2] - p[0]); return n.y * n.y > 0.04 * dot(n, n);
+    };
+    V3 p[3]; for (int t = 0; t + 2 < mb.io.n; t += 3) if (over(t, p)) for (int k = 0; k < 3; k++) { lo[0] = m_min(lo[0], p[k].x); hi[0] = m_max(hi[0], p[k].x); lo[1] = m_min(lo[1], p[k].z); hi[1] = m_max(hi[1], p[k].z); }
+    if (lo[0] > hi[0]) return;
+    P.cell = (float)m_max(1.0, m_max(hi[0] - lo[0], hi[1] - lo[1]) / 200); P.x0 = (float)(at.x + lo[0]); P.z0 = (float)(at.z + lo[1]);
+    P.nx = (short)((hi[0] - lo[0]) / P.cell + 1); P.nz = (short)((hi[1] - lo[1]) / P.cell + 1); P.first = PLAN_BITS.n; for (int k = 0; k < (P.nx * P.nz + 31) / 32; k++) PLAN_BITS.push(0u);
+    for (int t = 0; t + 2 < mb.io.n; t += 3) {
+        if (!over(t, p)) continue;
+        double x[3], z[3]; for (int k = 0; k < 3; k++) { x[k] = (p[k].x - lo[0]) / P.cell - 0.5; z[k] = (p[k].z - lo[1]) / P.cell - 0.5; }      // (in squares, from the middle of the first)
+        const int j0 = (int)m_max(0, -m_floor(-m_min(z[0], m_min(z[1], z[2])))), j1 = (int)m_min(P.nz - 1, m_floor(m_max(z[0], m_max(z[1], z[2]))));
+        for (int j = j0; j <= j1; j++) {
+            double a = 1e9, e = -1e9; for (int k = 0; k < 3; k++) { const int q = (k + 1) % 3; if ((z[k] <= j) == (z[q] <= j)) continue; const double u = x[k] + (x[q] - x[k]) * (j - z[k]) / (z[q] - z[k]); a = m_min(a, u); e = m_max(e, u); }
+            for (int i = (int)m_max(0, -m_floor(-a)); i <= e && i < P.nx; i++) { const int c = j * P.nx + i; PLAN_BITS[P.first + c / 32] |= 1u << (c & 31); }
+        }
+    }
+    for (int j = (int)m_floor((P.z0 - PLAN_MOST) / PLAN_FIELD); j <= (int)m_floor((P.z0 + P.nz * P.cell + PLAN_MOST) / PLAN_FIELD); j++)
+        for (int i = (int)m_floor((P.x0 - PLAN_MOST) / PLAN_FIELD); i <= (int)m_floor((P.x0 + P.nx * P.cell + PLAN_MOST) / PLAN_FIELD); i++) { const u32 f = plan_field(i, j); PLAN_NEAR[f / 32] |= 1u << (f & 31); }
+}
+double skyline_room(double x, double z, double most, int* building) {
+    const u32 f = plan_field((int)m_floor(x / PLAN_FIELD), (int)m_floor(z / PLAN_FIELD)); if (!(PLAN_NEAR[f / 32] >> (f & 31) & 1)) return most;
+    double room = m_min(most, PLAN_MOST); const double asked = room;
+    for (int b = 0; b < SKYLINE_MAX; b++) {
+        const Plan& P = PLAN[b]; if (!P.nx) continue;
+        const double u = x - P.x0, v = z - P.z0, c = P.cell; if (u < -room || v < -room || u > P.nx * c + room || v > P.nz * c + room) continue;
+        const int i0 = (int)m_max(0, m_floor((u - room) / c)), i1 = (int)m_min(P.nx - 1, m_floor((u + room) / c)), j0 = (int)m_max(0, m_floor((v - room) / c)), j1 = (int)m_min(P.nz - 1, m_floor((v + room) / c));
+        for (int j = j0; j <= j1; j++) for (int i = i0; i <= i1; i++) {
+            const int k = j * P.nx + i; if (!(PLAN_BITS[P.first + k / 32] >> (k & 31) & 1)) continue;
+            const double dx = m_max(0, m_abs(u - (i + 0.5) * c) - c / 2), dz = m_max(0, m_abs(v - (j + 0.5) * c) - c / 2), d = m_sqrt(dx * dx + dz * dz); if (d < room) { room = d; if (building) *building = b; }
+        }
+    }
+    return room < asked ? room : most;
+}
 Mesh skyline_build_close(V3 anchor, int b, double sink) {
     MeshBuilder mb; SmokeNotes notes(b);
     if (skyline_kit(b)) { for (int i = 0; i < NSKYLINE; i++) if (SKYLINE[i].building == b) {
@@ -258,6 +302,7 @@ Mesh skyline_build(V3 anchor, bool close, int building, double sink, V3 toTrack,
         }
     }
     if (interior) *interior = mi.finish();
+    if (!close) plan_take(building, anchor, mb);          // (what ground it covers: skyline_room)
     snow_marks(mb);                                       // (where snow lies on it in winter: snow.h)
     return mb.finish();
 }
