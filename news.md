@@ -2,6 +2,7 @@
 Happy New Year!
 
 * playable Ravenswood line service; Evanston and Ravenwood lines are unpolished; experimenting with limits of engine
+* accurate shoreline and the land between track and lake is modeled (no new buildings)
 
 # December 31, 2026
 
