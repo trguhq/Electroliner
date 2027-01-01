@@ -1,9 +1,13 @@
+# 1 Ocak 2027
+Mutlu yıllar!
+
+* Ravenswood hattında oynanabilir seferler; Evanston ve Ravenswood hatları henüz son hâlini almadı; oyun motorunun sınırlarını deniyoruz
+
 # 31 Aralık 2026
 
 * ekran görüntüsü
 * uzakta görünen başka alanlar da dolduruldu
 * uzakta Riverside lunaparkı
-* Ravenswood hattında oynanabilir seferler; Evanston ve Ravenswood hatları henüz son hâlini almadı; oyun motorunun sınırlarını deniyoruz
 
 # 30 Aralık 2026
 

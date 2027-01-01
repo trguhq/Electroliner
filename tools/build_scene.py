@@ -3208,7 +3208,7 @@ for sec, kind, flags, width, p in [r_[:5] for r_ in roads] + [(0, k_, 0, w_, q_)
 rp = np.array(rp); rw = np.array(rw)
 _rp_tree = cKDTree(rp)
 lots = []
-taken = np.zeros((0, 2))
+taken = np.zeros((0, 2)); _ground_track = Near(_bp[(_bk & 1) == 0][:, :2], 12.0)
 for b in blds:
     sec, typ, levels, material, conf, year, seed, p = b[:8]
     if typ not in (STORE, INDUSTRIAL, CIVIC) or poly_area(p) < 350: continue
@@ -3228,7 +3228,7 @@ for b in blds:
         if len(near) and (np.sqrt(((g[:, None, :] - near[None, :, :]) ** 2).sum(-1)) < nw[None, :]).any(): continue
         if len(taken) and (((g[:, None, :] - taken[None, -4000:, :]) ** 2).sum(-1).min(1) < 3.0 ** 2).any(): continue      # (lots are made in order along the line: only the latest can be near)
         ls, ld = locate(g)
-        if ld.min() < 16 or on_railway(g, 10.0).any() or on_shore50(g).any() or _waters.has(g).any() or len(_rsrc) > 1 and on_other_track(g).any(): continue      # (nor on the tracks of a line's own)
+        if ld.min() < 16 or on_railway(g, 10.0).any() or on_shore50(g).any() or _waters.has(g).any() or len(_rsrc) > 1 and on_other_track(g).any() or (_ground_track.dist(g) < 5.5).any(): continue      # (nor on the tracks of a line's own, nor on any railroad's on the ground: until 1 January 2027 some 57 lay on one)
         taken = np.vstack([taken, g])
         lots.append((sec_of(locate(c)[0][0]), c[0], c[1], ax[0], ax[1], length / 2, depth / 2, int(length / 2.9 * _rng_at(c).uniform(0.2, 0.6)), _seed_at(*c)))
         break

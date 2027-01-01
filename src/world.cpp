@@ -875,8 +875,15 @@ const double CUT_IN = 14.0, CUT_SLOPE = 0.10, CUT_FADE = 40.0, CUT_OUT = 60.0, C
 // line's own track seen from the other line)
 static inline bool rail_other(const SceneRail& p) { return !(p.kind & (1 | 4 | 1024 | 2048 | 4096 | 8192 | 16384 | 262144 | 524288 | 1048576 | TRACK_LEVELLED)); }
 const double PLAIN_IN = 4.0, PLAIN_SLOPE = 1 / 1.5, PLAIN_DROP = 0.45, PLAIN_FADE = 12.0, PLAIN_OUT = 16.0, PLAIN_NEAR = 60.0, PLAIN_FAR = 90.0, PLAIN_DEEP = 1.5;
+// Farther out the wide ground's points, 25 m apart, caught a railroad's cutting at one place and missed it at the next, and its rails rode up over the land and down again (east of our bridge at 90.47 mi in Milwaukee by 6 m in 60 m; the
+// owner, 31 December 2026: "tracks going off to east under our tracks do not have level bed"). The tracks that lie so (RAIL_DUG, a side track's kind: tools/rail_beds.py finds them, 100 m and more from our line) have a cutting of their own
+// in it: level for DUG_IN either side of the rails' middle, its sides rising at PLAIN_SLOPE until they meet the land, and nothing beyond that is touched. A tile of the wide ground lays the squares it runs through in smaller pieces
+// (build_tile). The streets do not know of it (Undug): every one that crosses such a track goes over it on a bridge, from bank to bank, and the ground is the land's for them as before.
+const int RAIL_DUG = 134217728; const double DUG_IN = 5.0, DUG_OUT = 24.0;
+static int CNDUG = 0; static bool DUG_OFF = false;
+struct Undug { bool was; Undug() : was(DUG_OFF) { DUG_OFF = true; } ~Undug() { DUG_OFF = was; } };
 bool WORLD_BED_OLD = false;                                      // (for the tools: other railroads' tracks and their beds as they were drawn up to 0.3.13)
-static Vec<YardSeg> CSEG; static int CNLEV = 0, CNPLAIN = 0; static Vec<u32> CKEY; static Vec<int> CFIRST, CLIST;      // the pieces: the levelled ones, then the plain ones near our line, then what else lies beside them
+static Vec<YardSeg> CSEG; static int CNLEV = 0, CNPLAIN = 0; static Vec<u32> CKEY; static Vec<int> CFIRST, CLIST;      // the pieces: the levelled ones, then the plain ones near our line, then those in a cutting far from it (to CNDUG), then what else lies beside them
 static const SceneRail* CUT_OF = nullptr; static int CUT_N = -1, CUT_GEN = -1; static const short* CUT_SEC = nullptr;
 static inline u32 cut_key(double x, double z) { return (u32)((int)m_floor(x / CUT_CELL) + 32768) * 65536u + (u32)((int)m_floor(z / CUT_CELL) + 32768); }
 static int cut_cell(u32 key) {
@@ -889,7 +896,7 @@ static double beside_ours(const RouteData& rd, double s, double lat) { const dou
 static void cut_index() {
     if (RAILS_AWAY || (CUT_OF == BRANCH_RAILS && CUT_N == NBRANCH_RAILS && CUT_SEC == BRANCH_SEC && CUT_GEN == LINE_GEN)) return;
     CUT_OF = BRANCH_RAILS; CUT_N = NBRANCH_RAILS; CUT_SEC = BRANCH_SEC; CUT_GEN = LINE_GEN;
-    CSEG.n = 0; CKEY.n = 0; CFIRST.n = 0; CLIST.n = 0; CNLEV = CNPLAIN = 0;
+    CSEG.n = 0; CKEY.n = 0; CFIRST.n = 0; CLIST.n = 0; CNLEV = CNPLAIN = CNDUG = 0;
     auto levelled = [](const SceneRail& p) { return (p.kind & TRACK_LEVELLED) && !(p.kind & (1 | 4096 | 8192)); };
     auto plain = [](const SceneRail& p) { return rail_other(p) && ((p.kind >> 3) & 15) < 15; };
     for (int i = 0; i < NBRANCH_RAILS; i++) {
@@ -912,14 +919,19 @@ static void cut_index() {
         isPlain[i] = 1; CSEG.push(YardSeg{p.x, p.z, p.y, q.x, q.z, q.y});
     }
     CNPLAIN = CSEG.n;
-    if (!CNPLAIN) { el_free(isPlain); return; }
+    for (int i = 0; i < NBRANCH_RAILS; i++) {
+        const SceneRail& p = BRANCH_RAILS[i]; if (!(p.kind & RAIL_DUG) || p.next < 0 || !rail_here(i)) continue;
+        const SceneRail& q = BRANCH_RAILS[p.next]; isPlain[i] = 1; CSEG.push(YardSeg{p.x, p.z, p.y, q.x, q.z, q.y});
+    }
+    CNDUG = CSEG.n;
+    if (!CNDUG) { el_free(isPlain); return; }
     auto cells = [&](const YardSeg& g, double r, auto&& f) {
         const int i0 = (int)m_floor((m_min(g.ax, g.bx) - r) / CUT_CELL), i1 = (int)m_floor((m_max(g.ax, g.bx) + r) / CUT_CELL);
         const int j0 = (int)m_floor((m_min(g.az, g.bz) - r) / CUT_CELL), j1 = (int)m_floor((m_max(g.az, g.bz) + r) / CUT_CELL);
         for (int j = j0; j <= j1; j++) for (int i = i0; i <= i1; i++) f((u32)(i + 32768) * 65536u + (u32)(j + 32768));
     };
-    auto reachOf = [&](int k) { return k < CNLEV ? CUT_OUT : k < CNPLAIN ? PLAIN_OUT : GRADE_KEEP + GRADE_EASE; };
-    for (int k = 0; k < CNPLAIN; k++) cells(CSEG[k], reachOf(k), [&](u32 key) { CKEY.push(key); });
+    auto reachOf = [&](int k) { return k < CNLEV ? CUT_OUT : k < CNPLAIN ? PLAIN_OUT : k < CNDUG ? DUG_OUT : GRADE_KEEP + GRADE_EASE; };
+    for (int k = 0; k < CNDUG; k++) cells(CSEG[k], reachOf(k), [&](u32 key) { CKEY.push(key); });
     for (int gap = CKEY.n / 2; gap > 0; gap /= 2)                      // (sorted, then each cell once)
         for (int i = gap; i < CKEY.n; i++) { const u32 v = CKEY[i]; int j = i; for (; j >= gap && CKEY[j - gap] > v; j -= gap) CKEY[j] = CKEY[j - gap]; CKEY[j] = v; }
     int nc = 0; for (int i = 0; i < CKEY.n; i++) if (!nc || CKEY[i] != CKEY[nc - 1]) CKEY[nc++] = CKEY[i];
@@ -948,16 +960,16 @@ static void cut_index() {
 }
 static double track_cut(double x, double z, double y, bool held = false) {      // held: the place is on the line of an abutment's wall and is asked for as the bank's side of it (strip_net)
     cut_index();
-    if (!CNPLAIN) return y;
+    if (!CNDUG) return y;
     const int c = cut_cell(cut_key(x, z));
     if (c < 0) return y;
     const int a = CFIRST[c], b = CFIRST[c + 1];
-    double dg = 1e9, dp = 1e9, du = 1e9;                               // how far to the nearest levelled piece, the nearest plain one, and the nearest that is not levelled
+    double dg = 1e9, dp = 1e9, dd = 1e9, du = 1e9;                               // how far to the nearest levelled piece, the nearest plain one, and the nearest that is not levelled
     for (int e = a; e < b; e++) {
         const YardSeg& g = CSEG[CLIST[e]];
         const double dx = g.bx - g.ax, dz = g.bz - g.az, l2 = dx * dx + dz * dz, u = l2 > 1e-9 ? m_clamp(((x - g.ax) * dx + (z - g.az) * dz) / l2, 0, 1) : 0;
         const double ex = g.ax + dx * u - x, ez = g.az + dz * u - z, d = m_sqrt(ex * ex + ez * ez);
-        if (CLIST[e] < CNLEV) dg = m_min(dg, d); else { du = m_min(du, d); if (CLIST[e] < CNPLAIN) dp = m_min(dp, d); }
+        if (CLIST[e] < CNLEV) dg = m_min(dg, d); else { du = m_min(du, d); if (CLIST[e] < CNPLAIN) dp = m_min(dp, d); else if (CLIST[e] < CNDUG) dd = m_min(dd, d); }
     }
     auto bed = [&](int from, int to, double dmin) {                    // the rails of those tracks nearest the place, by nearness
         double sw = 0, sy = 0;
@@ -983,6 +995,8 @@ static double track_cut(double x, double z, double y, bool held = false) {      
         if (cap < y && ours() > CUT_OWN)
             y += (cap - y) * ((1 - ease((dg - CUT_FADE) / (CUT_OUT - CUT_FADE))) * ease((du - CUT_OWN) / CUT_OWN) * ease((dr - CUT_OWN) / CUT_OWN));
     }
+    // another railroad's track in a cutting, far from our line
+    if (dd < DUG_OUT && !DUG_OFF && !WORLD_BED_OLD) y = m_min(y, bed(CNPLAIN, CNDUG, dd) - PLAIN_DROP + m_max(0.0, dd - DUG_IN) * PLAIN_SLOPE);
     // another railroad's track near our line
     if (dp < PLAIN_OUT && !WORLD_BED_OLD) {
         const double cap = bed(CNLEV, CNPLAIN, dp) - PLAIN_DROP + m_max(0.0, dp - PLAIN_IN) * PLAIN_SLOPE;
@@ -1536,6 +1550,7 @@ static double wide_dip(double x, double z, double h) {
     return h;
 }
 static V3 wide_node(const RouteData& rd, int gi, int gj, bool* lake = nullptr) {
+    Undug land;                                                  // (a railroad's cutting is cut into the squares, build_tile, not into their corners)
     const double x = rd.gx0 + gi * rd.gstep, z = rd.gz0 + gj * rd.gstep, h = grid_at(rd, gi, gj) * 0.1 + rd.gbase; double sw; shore1950_zone(x, z, &sw); if (far_ground_own(x, z)) sw = 1;
     const bool under = h < LAKE_LEVEL + (LAKE_SURFACE + 0.02 - LAKE_LEVEL) * sw; if (lake) *lake = under;
     return V3{x, under ? m_min(h, LAKE_SURFACE + 0.02 - 1.52 * (1 - sw)) : wide_dip(x, z, yard_cap(x, z, h)), z};
@@ -2494,7 +2509,7 @@ static double road_adjust(const World& w, double x, double z, double g, bool cro
     return g;
 }
 static double landing_hold(const World& w, double x, double z);
-static double road_base(const World& w, double x, double z) { return m_max(road_adjust(w, x, z, world_ground(*w.route, x, z)), landing_hold(w, x, z)); }
+static double road_base(const World& w, double x, double z) { Undug land; return m_max(road_adjust(w, x, z, world_ground(*w.route, x, z)), landing_hold(w, x, z)); }
 // Streets meet on the level. Each street takes its height from the ground under its own centre line, so
 // where one came down a slope to another it reached the other's level only at the other's middle: it
 // stood proud of the roadway, or sank under it, across half the street. A street is at the level of
@@ -2609,7 +2624,7 @@ static double rails_under(const World& w, const SceneRoad& road) {
         if (i) len += m_sqrt((q[i * 2] - q[i * 2 - 2]) * (q[i * 2] - q[i * 2 - 2]) + (q[i * 2 + 1] - q[i * 2 - 1]) * (q[i * 2 + 1] - q[i * 2 - 1]));
     }
     if (len < 0.01) return top;
-    const double h0 = world_ground(rd, q[0], q[1]), h1 = world_ground(rd, q[n * 2 - 2], q[n * 2 - 1]);
+    Undug land; const double h0 = world_ground(rd, q[0], q[1]), h1 = world_ground(rd, q[n * 2 - 2], q[n * 2 - 1]);
     for (int k = 0; k < NBRANCH_RAILS; k++) {
         const SceneRail& p = BRANCH_RAILS[k];
         if (p.x < x0 - 60 || p.x > x1 + 60 || p.z < z0 - 60 || p.z > z1 + 60 || p.next < 0 || (p.kind & 8192)) continue;      // (8192: in a tunnel)
@@ -2641,7 +2656,7 @@ const int LAND_MAX = 1024;
 static Landing LAND[LAND_MAX]; static int NLAND = 0; static const SceneData* LAND_FOR = nullptr; static int LAND_GEN = -1;
 static void landings(const World& w) {
     const SceneData& sc = *w.scene; const RouteData& rd = *w.route;
-    LAND_FOR = &sc; LAND_GEN = LINE_GEN; NLAND = 0;
+    LAND_FOR = &sc; LAND_GEN = LINE_GEN; NLAND = 0; Undug land;
     int n = sc.roadSec[sc.nsec];
     for (int r = 0; r < n; r++) {
         const SceneRoad& road = sc.roads[r];
@@ -5336,6 +5351,34 @@ static void build_junctions(MeshBuilder& mb, MeshBuilder& lt, const World& w, in
 }
 
 // ---- parking lots ----
+// The lots beside shops and works are a guess of the scene builder's (tools/build_scene.py), which asked only after our own line: of 1,242 some 57 lay across another railroad's tracks, their cars on the rails (the owner, 1 January 2027: "why is
+// there a building and parking lot on the tracks"). One with a track on the ground in it is not drawn; from the next scene on the builder makes none.
+static bool lot_on_track(const SceneData& sc, int l) {
+    static Vec<u8> ON; static const SceneData* OF = nullptr; static int GEN = -1; const int n = sc.lotSec[sc.nsec];
+    if (OF != &sc || GEN != LINE_GEN || ON.n != n) {
+        OF = &sc; GEN = LINE_GEN; ON.n = 0; for (int i = 0; i < n; i++) ON.push(0);
+        const double C = 64; struct In { int cx, cz, lot, next; }; static Vec<In> IN; static int HEAD[1024]; IN.n = 0; for (int& h : HEAD) h = -1;
+        auto key = [](int cx, int cz) { return (int)(((u32)cx * 73856093u ^ (u32)cz * 19349663u) & 1023u); };
+        for (int i = 0; i < n; i++) {                                // (each lot in the squares it reaches)
+            const SceneLot& L = sc.lots[i]; const double r = m_sqrt((double)L.hl * L.hl + (double)L.hw * L.hw) + 2;
+            for (int cx = (int)m_floor((L.x - r) / C); cx <= (int)m_floor((L.x + r) / C); cx++) for (int cz = (int)m_floor((L.z - r) / C); cz <= (int)m_floor((L.z + r) / C); cz++) { const int k = key(cx, cz); IN.push(In{cx, cz, i, HEAD[k]}); HEAD[k] = IN.n - 1; }
+        }
+        for (int i = 0; i < NBRANCH_RAILS; i++) {
+            const SceneRail& p = BRANCH_RAILS[i]; if (p.next < 0 || (p.kind & (1 | 8192)) || !rail_here(i)) continue;      // (not one on steel over it, or in a tunnel)
+            const SceneRail& q = BRANCH_RAILS[p.next];
+            for (int f = 0; f < 3; f++) {
+                const double x = p.x + (q.x - p.x) * f / 3, z = p.z + (q.z - p.z) * f / 3; const int cx = (int)m_floor(x / C), cz = (int)m_floor(z / C);
+                for (int e = HEAD[key(cx, cz)]; e >= 0; e = IN[e].next) {
+                    if (IN[e].cx != cx || IN[e].cz != cz) continue;
+                    const SceneLot& L = sc.lots[IN[e].lot]; const double dx = x - L.x, dz = z - L.z;
+                    if (m_abs(dx * L.ux + dz * L.uz) < L.hl + 1.5 && m_abs(dz * L.ux - dx * L.uz) < L.hw + 1.5) ON[IN[e].lot] = 1;
+                }
+            }
+        }
+    }
+    return ON[l] != 0;
+}
+int world_lot_on_track(const World& w, int l) { return lot_on_track(*w.scene, l); }
 void lot_emit(MeshBuilder& mb, const World& w, const SceneLot& l, V3 anchor, bool paved) {
     const RouteData& rd = *w.route;
     V3 u = {l.ux, 0, l.uz}, v = {-l.uz, 0, l.ux}, c = {l.x, 0, l.z};
@@ -5372,7 +5415,8 @@ void lot_emit(MeshBuilder& mb, const World& w, const SceneLot& l, V3 anchor, boo
         if (hash2(l.seed, k) > (double)(l.ncars - placed) / (slots - k)) continue;
         V3 p = c + u * (-l.hl + 1.6 + k * 2.9) + v * (l.hw - 3.2);
         p.y = world_stand(rd, p.x, p.z) + 0.10;
-        if (!world_wet(rd, p.x, p.z)) car_emit(mb, p - anchor, hash2(l.seed + 9, k) < 0.5 ? v : v * -1.0, placed < l.police ? CAR_POLICE : (int)(hash2(l.seed + 3, k) * 5.99), carForm);
+        double land; { Undug whole; land = world_ground(rd, p.x, p.z); }                  // (nor a car on the side of a railroad's cutting)
+        if (!world_wet(rd, p.x, p.z) && land - world_ground(rd, p.x, p.z) < 0.1) car_emit(mb, p - anchor, hash2(l.seed + 9, k) < 0.5 ? v : v * -1.0, placed < l.police ? CAR_POLICE : (int)(hash2(l.seed + 3, k) * 5.99), carForm);
         placed++;
     }
 }
@@ -10148,7 +10192,7 @@ static bool section_step(World& w, SectionWork& j) {
             const int l0 = sc.lotSec[idx], l1 = sc.lotSec[idx + 1]; int all = 0, at = 0;
             auto takes = [&](const SceneLot& L) { return L.ncars + (int)(L.hl * L.hw / 25) + 1; };      // (a car's worth is 100 m2 of its ground)
             for (int l = l0; l < l1; l++) all += takes(sc.lots[l]);
-            for (int l = l0; l < l1; l++) { const int k = all ? at * of / all : 0; at += takes(sc.lots[l]); if ((k < of ? k : of - 1) == share) lot_emit(mb, w, sc.lots[l], anchor); }
+            for (int l = l0; l < l1; l++) { const int k = all ? at * of / all : 0; at += takes(sc.lots[l]); if ((k < of ? k : of - 1) == share && !lot_on_track(sc, l)) lot_emit(mb, w, sc.lots[l], anchor); }
         }
         part(12);
         break;
@@ -10314,6 +10358,39 @@ static void build_tile(World& w, int ti, int tj) {
         if (!farm) { mb.tri((u32)a, (u32)b, (u32)c); return; }
         const u32 ix[3] = {(u32)a, (u32)b, (u32)c}; const V3 Q[3] = {LP[la], LP[lb], LP[lc]}; field_tri(fm, ix, Q);
     };
+    // The squares that a railroad's cutting runs through (track_cut, RAIL_DUG) are laid in DUG_N by DUG_N pieces: the square's own two triangles as its neighbours have them, with the cutting in them. Where it crosses a square's
+    // edge the square beyond is laid so too, so no seam opens; the ground about it keeps its height, its light and its colour, and a field lies up to the cutting's rim.
+    const int DUG_N = 10; static Vec<int> DUGS; DUGS.n = 0; const double tx0 = LP[2 * M + 2].x, tz0 = LP[2 * M + 2].z, size = TILE_CELLS * rd.gstep; cut_index();
+    for (int k = CNPLAIN; k < CNDUG; k++) { const YardSeg& g = CSEG[k]; if (m_max(g.ax, g.bx) > tx0 - DUG_OUT && m_min(g.ax, g.bx) < tx0 + size + DUG_OUT && m_max(g.az, g.bz) > tz0 - DUG_OUT && m_min(g.az, g.bz) < tz0 + size + DUG_OUT) DUGS.push(k); }
+    auto dug_square = [&](int i, int j, int la, int lb, int ld, int le) {                 // laid so: true; left to its two triangles: false
+        if (!DUGS.n || (watery && (LV[la] < 1e29f || LV[lb] < 1e29f || LV[ld] < 1e29f || LV[le] < 1e29f)) || lakeNode[la] || lakeNode[lb] || lakeNode[ld] || lakeNode[le]) return false;
+        const double x0 = LP[la].x, z0 = LP[la].z, st = rd.gstep / DUG_N; bool near = false;
+        for (int q = 0; q < DUGS.n && !near; q++) { const YardSeg& g = CSEG[DUGS[q]]; near = m_max(g.ax, g.bx) > x0 - DUG_OUT && m_min(g.ax, g.bx) < x0 + rd.gstep + DUG_OUT && m_max(g.az, g.bz) > z0 - DUG_OUT && m_min(g.az, g.bz) < z0 + rd.gstep + DUG_OUT; }
+        if (!near) return false;
+        const double ha = LP[la].y, hb = LP[lb].y, hd = LP[ld].y, he = LP[le].y; auto land = [&](double u, double v) { return u >= v ? ha + (hb - ha) * u + (he - hb) * v : ha + (hd - ha) * v + (he - hd) * u; };
+        double Y[DUG_N + 1][DUG_N + 1]; bool in[DUG_N + 1][DUG_N + 1], any = false;
+        for (int q = 0; q <= DUG_N; q++) for (int p = 0; p <= DUG_N; p++) { const double h = land((double)p / DUG_N, (double)q / DUG_N); Y[q][p] = track_cut(x0 + p * st, z0 + q * st, h); in[q][p] = Y[q][p] < h - 0.02; if (!in[q][p]) Y[q][p] = h; any = any || in[q][p]; }
+        if (!any) return false;
+        const Vertex c4[4] = {mb.v[j * N + i], mb.v[j * N + i + 1], mb.v[(j + 1) * N + i], mb.v[(j + 1) * N + i + 1]}; const u32 v0 = (u32)mb.v.n;
+        for (int q = 0; q <= DUG_N; q++) for (int p = 0; p <= DUG_N; p++) {
+            const double u = (double)p / DUG_N, v = (double)q / DUG_N, w4[4] = {(1 - u) * (1 - v), u * (1 - v), (1 - u) * v, u * v}; double nn[3] = {0, 0, 0}, cc[3] = {0, 0, 0};
+            for (int k = 0; k < 4; k++) for (int a = 0; a < 3; a++) { nn[a] += c4[k].n[a] * w4[k]; cc[a] += c4[k].c[a] * w4[k]; }
+            V3 n = normalize(V3{nn[0], nn[1], nn[2]});
+            {                                                    // (the cutting's slopes on top of the land's own, taken over a few metres so that the light runs smoothly along its sides)
+                const double x = x0 + p * st, z = z0 + q * st; auto deep = [&](double ax, double az) { const double h = land((ax - x0) / rd.gstep, (az - z0) / rd.gstep); return m_min(0.0, track_cut(ax, az, h) - h); };
+                double gx = 0, gz = 0; const double E3[3] = {3.0, 5.0, 7.0}; for (int k = 0; k < 3; k++) { const double e = E3[k]; gx += (deep(x + e, z) - deep(x - e, z)) / (6 * e); gz += (deep(x, z + e) - deep(x, z - e)) / (6 * e); }
+                if (gx != 0 || gz != 0) { const double ny = m_max(n.y, 0.2); n = normalize(V3{n.x / ny - gx, 1, n.z / ny - gz}); }
+            }
+            mb.vert(V3{x0 + p * st - t.anchor.x, Y[q][p] - rd.gbase, z0 + q * st - t.anchor.z}, n, Col{(u8)(cc[0] + 0.5), (u8)(cc[1] + 0.5), (u8)(cc[2] + 0.5), 255});
+        }
+        auto P = [&](int p, int q) { return V3{x0 + p * st, Y[q][p], z0 + q * st}; };
+        for (int q = 0; q < DUG_N; q++) for (int p = 0; p < DUG_N; p++) for (int half = 0; half < 2; half++) {
+            const int c3[3][2] = {{p, q}, {half ? p : p + 1, half ? q + 1 : q + 1}, {half ? p + 1 : p + 1, half ? q + 1 : q}}; u32 ix[3]; V3 Q[3]; bool cut = false;
+            for (int k = 0; k < 3; k++) { ix[k] = v0 + (u32)(c3[k][1] * (DUG_N + 1) + c3[k][0]); Q[k] = P(c3[k][0], c3[k][1]); cut = cut || in[c3[k][1]][c3[k][0]]; }
+            if (farm && !cut) field_tri(fm, ix, Q); else mb.tri(ix[0], ix[1], ix[2]);
+        }
+        return true;
+    };
     for (int j = 0; j < TILE_CELLS; j++)
         for (int i = 0; i < TILE_CELLS; i++) {
             if (i0 + i >= rd.gnx - 1 || j0 + j >= rd.gnz - 1) continue;
@@ -10322,6 +10399,7 @@ static void build_tile(World& w, int ti, int tj) {
             // the same diagonal as grid_height(); leave out what the track's own strip covers
             // (no bed under the open lake: its surface hides it from above, and at that surface's outer edge it showed from the lake as a line of land)
             if (lakeNode[la] && lakeNode[lb] && lakeNode[ld] && lakeNode[le]) continue;
+            if (!nearTrack[a] && !nearTrack[b] && !nearTrack[d] && !nearTrack[e] && dug_square(i, j, la, lb, ld, le)) continue;
             if (!nearTrack[a] && !nearTrack[b] && !nearTrack[e]) { lay(a, e, b, la, le, lb); if (watery) water_fill(fill, LP[la], LP[le], LP[lb], LV[la], LV[le], LV[lb]); }
             if (!nearTrack[a] && !nearTrack[e] && !nearTrack[d]) { lay(a, d, e, la, ld, le); if (watery) water_fill(fill, LP[la], LP[ld], LP[le], LV[la], LV[ld], LV[le]); }
         }

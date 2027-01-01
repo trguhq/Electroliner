@@ -1527,3 +1527,4 @@ for pts, y, steel, wj, snapped, ecode, edist in sorted(runs, key=lambda r: locat
     print('  from s=%5.0f (%4.0f m off) to s=%5.0f (%4.0f m off): %5.0f m, steel %3d%%, rail %.1f..%.1f' % (kk[0] * STEP, dd[0], kk[-1] * STEP, dd[-1], len(pts) * PITCH, 100 * (steel & 1).mean(), y.min(), y.max()))
 # The Chicago & North Western's old main line through the city and its line to the north-west, whole, on their banks (they go on beyond this list's reach, and their bridges are one for all tracks): over the list as it is written.
 if not os.environ.get('NO_BANK'): import cnw_bank; cnw_bank.lay(); cnw_bank.lay(say=lambda *a: None)
+import rail_beds; rail_beds.main()      # other railroads' tracks out in the wide ground: the humps of later years out of their grades, and the cuttings they lie in

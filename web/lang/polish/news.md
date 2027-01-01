@@ -1,9 +1,13 @@
+# 1 stycznia 2027
+Szczęśliwego Nowego Roku!
+
+* grywalne kursy na linii Ravenswood; linie Evanston i Ravenswood nie są jeszcze dopracowane; sprawdzamy granice możliwości silnika gry
+
 # 31 grudnia 2026
 
 * zrzut ekranu
 * uzupełniono kolejne obszary widoczne w oddali
 * park rozrywki Riverside w oddali
-* grywalne kursy na linii Ravenswood; linie Evanston i Ravenswood nie są jeszcze dopracowane; sprawdzamy granice możliwości silnika gry
 
 # 30 grudnia 2026
 
