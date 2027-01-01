@@ -7,7 +7,7 @@ bridge at 90.47 mi in Milwaukee by 6 m in 60: the owner, 31 December 2026: "trac
 
 1. A hump in the given grade, narrower than HUMP, higher than TALL and steep-sided, is no railroad's: it is a road's bank or an expressway of later years that the survey has across it. It is taken out (more than 90 m from our line; a
    rise that goes on, a dip, a bridge over a street and one that needs its height over other tracks are left as they are).
-2. The points of such a track that lie in the ground are marked RAIL_DUG: the world gives them a cutting, level for 5 m to either side and rising at 1 in 1.5 to the land. The ground's own table is not touched, so farms, streets and
+2. The points of such a track, and of a yard's track whose height is given whole, that lie in the ground are marked RAIL_DUG: the world gives them a cutting, level for 5 m to either side and rising at 1 in 1.5 to the land. The ground's own table is not touched, so farms, streets and
    houses beyond the cutting's rim lie as they did. (Lowering the ground's points instead was tried: it brought 87 of them down in the fields and dropped the streets at the ends of their bridges by up to 11 m.)
 3. Where such a track passes over another one it stands on steel over the whole of the other's cutting.
 
@@ -174,7 +174,8 @@ def main(say=print):
     from scipy.spatial import cKDTree
     path = GEN + 'branches.cpp'; text = open(path).read(); mm, v = table(text); C = chains(v); kind = v[:, 5].astype(int); kind &= ~DUG
     main_ = Grid(GEN + 'route_howard_dempster.cpp'); dist, _ = cKDTree(main_.line).query(v[:, :2]); plain = ((kind & NOT) == 0) & ((((kind >> 3) & 15) < 15) | (dist > 90)); over = crossings(v, C, dist); y, down = even(v, C, plain, dist, streets(), main_.at, over, say); y = settle(v, y, C, dist, say); plain = plain | down
-    on = spans(v, y, C, over, say); dug = sunk(main_, v, y, C, plain & ~on & (((kind >> 3) & 15) < 15), dist)      # (not one whose height is wholly given: at 93.47 mi two such tracks lie under the ground, and a building with its cars stands on them)
+    on = spans(v, y, C, over, say); whole = ((kind & NOT & ~4) == 0) & (((kind >> 3) & 15) == 15)      # (a track, a yard's too, whose height is given whole: it lay under the land where that stands higher)
+    dug = sunk(main_, v, y, C, (plain | whole) & ~on, dist)
     L = np.hypot(*np.diff(v[:, :2], axis=0).T); L = np.where(v[:-1, 3] == np.arange(1, len(v)), L, 0)
     say('in a cutting: %d points, %.1f km of track, at most %.1f m deep' % (dug.sum(), L[dug[:-1]].sum() / 1000, (main_.at(v[dug, :2]) - y[dug] + DROP).max() if dug.any() else 0))
     new = (kind & ~DUG) & np.where(down, ~1, -1) | np.where(dug, DUG, 0) | on

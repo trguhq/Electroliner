@@ -5351,6 +5351,34 @@ static void build_junctions(MeshBuilder& mb, MeshBuilder& lt, const World& w, in
 }
 
 // ---- parking lots ----
+// The lots beside shops and works are a guess of the scene builder's (tools/build_scene.py), which asked only after our own line: of 1,242 some 57 lay across another railroad's tracks, their cars on the rails (the owner, 1 January 2027: "why is
+// there a building and parking lot on the tracks"). One with a track on the ground in it is not drawn; from the next scene on the builder makes none.
+static bool lot_on_track(const SceneData& sc, int l) {
+    static Vec<u8> ON; static const SceneData* OF = nullptr; static int GEN = -1; const int n = sc.lotSec[sc.nsec];
+    if (OF != &sc || GEN != LINE_GEN || ON.n != n) {
+        OF = &sc; GEN = LINE_GEN; ON.n = 0; for (int i = 0; i < n; i++) ON.push(0);
+        const double C = 64; struct In { int cx, cz, lot, next; }; static Vec<In> IN; static int HEAD[1024]; IN.n = 0; for (int& h : HEAD) h = -1;
+        auto key = [](int cx, int cz) { return (int)(((u32)cx * 73856093u ^ (u32)cz * 19349663u) & 1023u); };
+        for (int i = 0; i < n; i++) {                                // (each lot in the squares it reaches)
+            const SceneLot& L = sc.lots[i]; const double r = m_sqrt((double)L.hl * L.hl + (double)L.hw * L.hw) + 2;
+            for (int cx = (int)m_floor((L.x - r) / C); cx <= (int)m_floor((L.x + r) / C); cx++) for (int cz = (int)m_floor((L.z - r) / C); cz <= (int)m_floor((L.z + r) / C); cz++) { const int k = key(cx, cz); IN.push(In{cx, cz, i, HEAD[k]}); HEAD[k] = IN.n - 1; }
+        }
+        for (int i = 0; i < NBRANCH_RAILS; i++) {
+            const SceneRail& p = BRANCH_RAILS[i]; if (p.next < 0 || (p.kind & (1 | 8192)) || !rail_here(i)) continue;      // (not one on steel over it, or in a tunnel)
+            const SceneRail& q = BRANCH_RAILS[p.next];
+            for (int f = 0; f < 3; f++) {
+                const double x = p.x + (q.x - p.x) * f / 3, z = p.z + (q.z - p.z) * f / 3; const int cx = (int)m_floor(x / C), cz = (int)m_floor(z / C);
+                for (int e = HEAD[key(cx, cz)]; e >= 0; e = IN[e].next) {
+                    if (IN[e].cx != cx || IN[e].cz != cz) continue;
+                    const SceneLot& L = sc.lots[IN[e].lot]; const double dx = x - L.x, dz = z - L.z;
+                    if (m_abs(dx * L.ux + dz * L.uz) < L.hl + 1.5 && m_abs(dz * L.ux - dx * L.uz) < L.hw + 1.5) ON[IN[e].lot] = 1;
+                }
+            }
+        }
+    }
+    return ON[l] != 0;
+}
+int world_lot_on_track(const World& w, int l) { return lot_on_track(*w.scene, l); }
 void lot_emit(MeshBuilder& mb, const World& w, const SceneLot& l, V3 anchor, bool paved) {
     const RouteData& rd = *w.route;
     V3 u = {l.ux, 0, l.uz}, v = {-l.uz, 0, l.ux}, c = {l.x, 0, l.z};
@@ -5387,7 +5415,7 @@ void lot_emit(MeshBuilder& mb, const World& w, const SceneLot& l, V3 anchor, boo
         if (hash2(l.seed, k) > (double)(l.ncars - placed) / (slots - k)) continue;
         V3 p = c + u * (-l.hl + 1.6 + k * 2.9) + v * (l.hw - 3.2);
         p.y = world_stand(rd, p.x, p.z) + 0.10;
-        double land; { Undug whole; land = world_ground(rd, p.x, p.z); }                  // (no car in a railroad's cutting: two of today's lots in Milwaukee lie across one)
+        double land; { Undug whole; land = world_ground(rd, p.x, p.z); }                  // (nor a car on the side of a railroad's cutting)
         if (!world_wet(rd, p.x, p.z) && land - world_ground(rd, p.x, p.z) < 0.1) car_emit(mb, p - anchor, hash2(l.seed + 9, k) < 0.5 ? v : v * -1.0, placed < l.police ? CAR_POLICE : (int)(hash2(l.seed + 3, k) * 5.99), carForm);
         placed++;
     }
@@ -10164,7 +10192,7 @@ static bool section_step(World& w, SectionWork& j) {
             const int l0 = sc.lotSec[idx], l1 = sc.lotSec[idx + 1]; int all = 0, at = 0;
             auto takes = [&](const SceneLot& L) { return L.ncars + (int)(L.hl * L.hw / 25) + 1; };      // (a car's worth is 100 m2 of its ground)
             for (int l = l0; l < l1; l++) all += takes(sc.lots[l]);
-            for (int l = l0; l < l1; l++) { const int k = all ? at * of / all : 0; at += takes(sc.lots[l]); if ((k < of ? k : of - 1) == share) lot_emit(mb, w, sc.lots[l], anchor); }
+            for (int l = l0; l < l1; l++) { const int k = all ? at * of / all : 0; at += takes(sc.lots[l]); if ((k < of ? k : of - 1) == share && !lot_on_track(sc, l)) lot_emit(mb, w, sc.lots[l], anchor); }
         }
         part(12);
         break;

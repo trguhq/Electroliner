@@ -969,13 +969,14 @@ static void check_houses_off_track(int line) {
 // the farms' fields and under the streets' bridges.
 static void check_rail_beds() {
     const Sim& s = sim_get(); const RouteData& rd = *s.world.route; const SceneData& sc = *s.world.scene; const int DUG = 134217728, NOT = 1 | 4 | 1024 | 2048 | 4096 | 8192 | 16384 | 262144 | 524288 | 1048576 | 16777216;
-    int n = 0, dug = 0, fields = 0, streets = 0, bridges = 0; double most = 0; struct At { float x, z, y; int next; }; static At at[8192]; static int head[4096]; int m = 0; const double C = 12; for (int& h : head) h = -1;
+    int n = 0, dug = 0, fields = 0, streets = 0, bridges = 0, under = 0; double most = 0; struct At { float x, z, y; int next; }; static At at[16384]; static int head[4096]; int m = 0; const double C = 12; for (int& h : head) h = -1;
     auto cell = [&](double x, double z) { return (int)(((unsigned)(int)floor(x / C) * 73856093u ^ (unsigned)(int)floor(z / C) * 19349663u) & 4095u); };
     for (int i = 0; i + 1 < NBRANCH_RAILS; i++) {
         const SceneRail &p = BRANCH_RAILS[i], &q = BRANCH_RAILS[i + 1]; if (p.z > 0 || !rail_here(i)) continue; double ss, l; route_locate(rd, p.x, p.z, ss, l);
         if (!(p.kind & NOT) && fabs(l) > 95) { const double up = world_side_rail_height(rd, i) - p.y; n++; most = fmax(most, up); CHECK(up < 0.5, "a track at (%.0f, %.0f) is drawn %.1f m over its grade: the ground stands over it", p.x, p.z, up); }
+        if (!(p.kind & (1 | 8192 | 33554432)) && fabs(l) > 112 && world_ground(rd, p.x, p.z) > world_side_rail_height(rd, i) + 0.3) under++;
         if (!(p.kind & DUG)) continue;
-        dug++; if (m < 8192) { const int c = cell(p.x, p.z); at[m] = At{p.x, p.z, p.y, head[c]}; head[c] = m++; }
+        dug++; if (m < 16384) { const int c = cell(p.x, p.z); at[m] = At{p.x, p.z, p.y, head[c]}; head[c] = m++; }
         if (p.next != i + 1) continue;
         const double tx = q.x - p.x, tz = q.z - p.z, d = hypot(tx, tz); if (d < 0.1) continue;
         for (int o = -24; o <= 24; o += 3) { const double x = p.x - tz / d * o, z = p.z + tx / d * o; if (field_at(x, z) && grid_height(rd, x, z) - world_ground(rd, x, z) > 0.1) { fields++; CHECK(false, "the cutting at (%.0f, %.0f) runs through a field %d m from the track", p.x, p.z, o); } }
@@ -987,7 +988,17 @@ static void check_rail_beds() {
                 for (int a = -1; a <= 1 && !hit; a++) for (int b = -1; b <= 1 && !hit; b++) for (int e = head[cell(x + a * C, z + b * C)]; e >= 0; e = at[e].next) if (hypot(at[e].x - x, at[e].z - z) < 5) { hit = true; streets++; const double y = world_road_ground(s.world, x, z) - at[e].y; bridges += R.flags & 1; CHECK((R.flags & 1) || y < 0.6, "a street at (%.0f, %.0f) lies %.1f m over a track in a cutting and has no bridge", x, z, y); break; }
             } }
     }
-    CHECK(n > 10000 && dug > 2000, "other railroads' tracks: %d places, %d in a cutting", n, dug); printf("other railroads' beds: %d places, drawn at most %.2f m over their grade; %d in a cutting, %d of them in a field, %d places of a street over one, %d of them on its bridge\n", n, most, dug, fields, streets, bridges);
+    CHECK(n > 10000 && dug > 4000, "other railroads' tracks: %d places, %d in a cutting", n, dug); CHECK(under < 60, "%d places of a track, a yard's too, lie 0.3 m and more under the ground", under); printf("other railroads' beds: %d places, drawn at most %.2f m over their grade; %d in a cutting, %d of them in a field, %d places of a street over one, %d of them on its bridge; %d places under the ground\n", n, most, dug, fields, streets, bridges, under);
+}
+// No parking lot that is drawn has a railroad's track on the ground running through it (src/world.cpp, lot_on_track).
+static void check_lots(int line) {
+    const Sim& s = sim_get(); const SceneData& sc = *s.world.scene; const int n = sc.lotSec[sc.nsec]; int off = 0, bad = 0; double x0 = 1e9, x1 = -1e9, z0 = 1e9, z1 = -1e9;
+    for (int l = 0; l < n; l++) { off += world_lot_on_track(s.world, l); x0 = fmin(x0, sc.lots[l].x); x1 = fmax(x1, sc.lots[l].x); z0 = fmin(z0, sc.lots[l].z); z1 = fmax(z1, sc.lots[l].z); }
+    for (int i = 0; i < NBRANCH_RAILS; i++) {
+        const SceneRail& p = BRANCH_RAILS[i]; if ((p.kind & (1 | 8192)) || !rail_here(i) || p.x < x0 - 60 || p.x > x1 + 60 || p.z < z0 - 60 || p.z > z1 + 60) continue;
+        for (int l = 0; l < n; l++) { const SceneLot& L = sc.lots[l]; const double dx = p.x - L.x, dz = p.z - L.z; if (fabs(dx) + fabs(dz) > 400 || fabs(dx * L.ux + dz * L.uz) > L.hl || fabs(dz * L.ux - dx * L.uz) > L.hw || world_lot_on_track(s.world, l)) continue; bad++; CHECK(false, "line %d: a parking lot at (%.0f, %.0f) lies on a track", line, L.x, L.z); }
+    }
+    CHECK(n > 10 && off < n / 5, "line %d: %d of %d parking lots left out", line, off, n); printf("line %d: %d parking lots, %d left out for a track through them, %d drawn on one\n", line, n, off, bad);
 }
 static void check_track_ends(int line) {
     static const struct { const char* what; double x, z, r; } KNOWN[] = {
@@ -1039,7 +1050,7 @@ static void test_far_landmarks() {
             CHECK(fabs(p.y - SKYLINE_LEVEL[b].ground) < (own || SKYLINE_LEVEL[b].over ? 0.01 : 4.0), "line %d: landmark %d stands at %.1f, the survey has %.1f there", line, b, p.y, SKYLINE_LEVEL[b].ground);
         }
         CHECK(off >= 3, "line %d: some stand beyond its map (%d)", line, off);
-        check_track_ends(line); check_houses_off_track(line); if (line == LINE_MAIN) check_rail_beds();
+        check_track_ends(line); check_houses_off_track(line); check_lots(line); if (line == LINE_MAIN) check_rail_beds();
     }
     const Sim& s = sim_get(); const RouteData& rd = *s.world.route;
     for (double mi : places) for (int lamps = 0; lamps < 2; lamps++) {
@@ -1636,7 +1647,7 @@ int main(int argc, char** argv) {
     if (argc > 1 && argv[1][0] == 'c') { sim_init(); test_controls(); test_handles_in_hand(); printf("%d checks, %d failed (controls)\n", checks, fails); return fails ? 1 : 0; }      // `test controls`: the train's two handles only, in a few seconds
     if (argc > 1 && argv[1][0] == 'd') { sim_init(); test_light(); printf("%d checks, %d failed (the light and the sky)\n", checks, fails); return fails ? 1 : 0; }      // `test dusk`
     if (argc > 1 && argv[1][0] == 'l') { sim_init(); test_clear_of_tracks(); printf("%d checks, %d failed (landmarks and tracks)\n", checks, fails); return fails ? 1 : 0; }      // `test l`
-    if (argc > 1 && argv[1][0] == 'e') { for (int line = LINE_COUNT - 1; line >= LINE_MAIN; line--) { sim_line(line); sim_init(); check_track_ends(line); check_houses_off_track(line); if (line == LINE_MAIN) check_rail_beds(); } printf("%d checks, %d failed (the ends of the tracks)\n", checks, fails); return fails ? 1 : 0; }      // `test ends`
+    if (argc > 1 && argv[1][0] == 'e') { for (int line = LINE_COUNT - 1; line >= LINE_MAIN; line--) { sim_line(line); sim_init(); check_track_ends(line); check_houses_off_track(line); check_lots(line); if (line == LINE_MAIN) check_rail_beds(); } printf("%d checks, %d failed (the ends of the tracks)\n", checks, fails); return fails ? 1 : 0; }      // `test ends`
     if (argc > 1 && argv[1][0] == 'k') { sim_init(); test_snow(); test_smoke(); test_kit(); test_clear_of_tracks(); test_moving_parts(); test_camera_from_afar(); printf("%d checks, %d failed (kit)\n", checks, fails); return fails ? 1 : 0; }      // `test kit`: the buildings of the kit only
     if (argc > 3) {                                   // test segment FROM TO
         test_segment(atoi(argv[2]), atoi(argv[3])); test_segment(atoi(argv[3]), atoi(argv[2]));
