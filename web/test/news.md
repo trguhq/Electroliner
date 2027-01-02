@@ -1,10 +1,11 @@
-# January 1, 2027
+# January 2, 2027
 Happy New Year!
 
 * playable Ravenswood line service; Evanston and Ravenwood lines are unpolished; experimenting with limits of engine, eliminating duplicated code
 * accurate shoreline and the land between track and lake is modeled (no new buildings)
 * missing land and water around existing map area
 * missing water within existing map area
+* clearly define water throughout map (e.g. Chicago and Menomonee rivers, various streams)
 
 # December 31, 2026
 

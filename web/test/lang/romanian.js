@@ -99,8 +99,6 @@ window.ElWords = {
   "train.cta_about": "Tren de oră de vârf cu vagoane din seria 4000: din Wilmette prin Evanston, apoi expres până la Loop și în jurul lui.",
   "train.ravenswood_about": "Vagoane din seria 4000, de la Kimball la Loop: șase treceri la nivel și un pod de lemn, apoi sus, pe structura de oțel.",
   "train.camera_about": "Fără tren de condus: pe jos sau în zbor, oriunde de-a lungul liniei și la orice oră, în timp ce trenurile din orar circulă.",
-  "map.starting": "Se pornește simulatorul: {route}…",
-  "map.follow": "stațiile, hărțile și orarul urmează imediat",
   "map.start": "{station} — plecare",
   "map.destination": "{station} — sosire",
   "map.train": "tren",

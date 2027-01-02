@@ -1,10 +1,11 @@
-# 1 Ocak 2027
+# 2 Ocak 2027
 Mutlu yıllar!
 
 * Ravenswood hattında oynanabilir seferler; Evanston ve Ravenswood hatları henüz son hâlini almadı; oyun motorunun sınırlarını deniyoruz ve yinelenen kodu ayıklıyoruz
 * doğru kıyı çizgisi; ray ile göl arasındaki arazi modellendi (yeni bina yok)
 * mevcut harita alanının çevresindeki eksik kara ve sular eklendi
 * mevcut harita alanının içindeki eksik sular eklendi
+* harita genelinde sular net biçimde belirlendi (ör. Chicago ve Menomonee nehirleri, çeşitli dereler)
 
 # 31 Aralık 2026
 

@@ -99,8 +99,6 @@ window.ElWords = {
   "train.cta_about": "Train d’heure de pointe en voitures série 4000 : de Wilmette par Evanston, puis express jusqu’au Loop, dont il fait le tour.",
   "train.ravenswood_about": "Voitures série 4000 de Kimball au Loop : six passages à niveau et un pont de bois sur pilotis, puis la montée sur le viaduc d’acier.",
   "train.camera_about": "Pas de train à conduire : à pied ou en vol, partout le long de la ligne et à toute heure, pendant que circulent les trains de l’horaire.",
-  "map.starting": "Démarrage du simulateur : {route}…",
-  "map.follow": "gares, cartes et horaire suivent dans un instant",
   "map.start": "{station} — départ",
   "map.destination": "{station} — arrivée",
   "map.train": "train",

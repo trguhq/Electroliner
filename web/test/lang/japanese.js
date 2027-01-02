@@ -99,8 +99,6 @@ window.ElWords = {
   "train.cta_about": "4000形のラッシュ時列車。Wilmette から Evanston を通り、その先は急行運転で Loop へ向かい、一周する。",
   "train.ravenswood_about": "Kimball から Loop へ向かう4000形。六つの踏切と木造の橋を渡り、その先は鋼鉄の高架へ上る。",
   "train.camera_about": "自分の列車はなし。時刻表の列車が走る沿線を、好きな時刻に、歩いても飛んでもどこへでも。",
-  "map.starting": "{route} のシミュレーターを起動中…",
-  "map.follow": "駅・地図・時刻表はまもなく表示されます",
   "map.start": "{station}（出発）",
   "map.destination": "{station}（到着）",
   "map.train": "列車",

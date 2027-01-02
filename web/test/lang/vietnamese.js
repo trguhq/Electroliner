@@ -99,8 +99,6 @@ window.ElWords = {
   "train.cta_about": "Tàu giờ cao điểm gồm các toa loạt 4000: từ Wilmette qua Evanston, rồi chạy tốc hành vào Loop và đi trọn một vòng.",
   "train.ravenswood_about": "Các toa loạt 4000 từ Kimball vào Loop: sáu chỗ giao cắt đồng mức và một cầu gỗ, rồi lên kết cấu thép trên cao.",
   "train.camera_about": "Không lái tàu: đi bộ hoặc bay tới bất cứ đâu dọc tuyến, vào bất cứ giờ nào, trong khi các tàu theo bảng giờ vẫn chạy.",
-  "map.starting": "Đang khởi động trình mô phỏng trên {route}…",
-  "map.follow": "ga, bản đồ và bảng giờ tàu sẽ hiện ra ngay",
   "map.start": "{station} — ga đi",
   "map.destination": "{station} — ga đến",
   "map.train": "tàu",

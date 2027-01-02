@@ -1,10 +1,11 @@
-# Ngày 1 tháng 1 năm 2027
+# Ngày 2 tháng 1 năm 2027
 Chúc mừng năm mới!
 
 * chuyến tàu tuyến Ravenswood có thể lái; tuyến Evanston và Ravenswood chưa được trau chuốt; đang thử giới hạn của engine trò chơi và loại bỏ mã trùng lặp
 * đường bờ hồ chính xác; vùng đất giữa đường ray và hồ đã được dựng mô hình (không có tòa nhà mới)
 * đã bổ sung đất liền và vùng nước còn thiếu quanh khu vực bản đồ hiện có
 * đã bổ sung vùng nước còn thiếu bên trong khu vực bản đồ hiện có
+* vùng nước được thể hiện rõ ràng trên toàn bản đồ (ví dụ: sông Chicago và sông Menomonee, nhiều dòng suối)
 
 # Ngày 31 tháng 12 năm 2026
 

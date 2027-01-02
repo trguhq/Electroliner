@@ -99,8 +99,6 @@ window.ElWords = {
   "train.cta_about": "Trem da hora do rush, com carros da série 4000: de Wilmette por Evanston, depois expresso até o Loop e em volta dele.",
   "train.ravenswood_about": "Carros da série 4000 de Kimball ao Loop: seis passagens de nível e uma ponte de madeira, depois a subida para a estrutura de aço.",
   "train.camera_about": "Sem trem próprio: ande ou voe por toda a linha, a qualquer hora, enquanto os trens do horário circulam.",
-  "map.starting": "Iniciando o simulador na {route}…",
-  "map.follow": "as estações, os mapas e o horário vêm em instantes",
   "map.start": "{station} — origem",
   "map.destination": "{station} — destino",
   "map.train": "trem",

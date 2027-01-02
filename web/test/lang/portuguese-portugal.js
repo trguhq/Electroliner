@@ -99,8 +99,6 @@ window.ElWords = {
   "train.cta_about": "Comboio da hora de ponta, com carruagens da série 4000: de Wilmette por Evanston, depois expresso até ao Loop e à volta dele.",
   "train.ravenswood_about": "Carruagens da série 4000 de Kimball ao Loop: seis passagens de nível e uma ponte de madeira, depois a subida para a estrutura de aço.",
   "train.camera_about": "Sem comboio próprio: ande ou voe por toda a linha, a qualquer hora, enquanto circulam os comboios do horário.",
-  "map.starting": "A iniciar o simulador na {route}…",
-  "map.follow": "as estações, os mapas e o horário vêm já a seguir",
   "map.start": "{station} — origem",
   "map.destination": "{station} — destino",
   "map.train": "comboio",

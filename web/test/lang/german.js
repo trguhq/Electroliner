@@ -99,8 +99,6 @@ window.ElWords = {
   "train.cta_about": "Zug für den Berufsverkehr aus Wagen der Serie 4000: von Wilmette durch Evanston, dann als Express zum Loop und um ihn herum.",
   "train.ravenswood_about": "Wagen der Serie 4000 von Kimball zum Loop: sechs Bahnübergänge und eine Holzbrücke, dann hinauf auf die Stahlkonstruktion.",
   "train.camera_about": "Ohne eigenen Zug: Geh oder flieg an der Strecke entlang, wo und wann du willst, während die Züge des Fahrplans fahren.",
-  "map.starting": "Simulator wird gestartet: {route} …",
-  "map.follow": "Stationen, Karten und Fahrplan folgen gleich",
   "map.start": "{station} – Start",
   "map.destination": "{station} – Ziel",
   "map.train": "Zug",

@@ -99,8 +99,6 @@ window.ElWords = {
   "train.cta_about": "Treno dell’ora di punta con carrozze serie 4000: da Wilmette via Evanston, poi espresso fino al Loop, di cui fa il giro.",
   "train.ravenswood_about": "Carrozze serie 4000 da Kimball al Loop: sei passaggi a livello e un ponte di legno, poi su, sulla struttura d’acciaio.",
   "train.camera_about": "Nessun treno da guidare: a piedi o in volo ovunque lungo la linea, a qualsiasi ora, mentre circolano i treni dell’orario.",
-  "map.starting": "Avvio del simulatore: {route}…",
-  "map.follow": "stazioni, mappe e orario arrivano tra un attimo",
   "map.start": "{station} — partenza",
   "map.destination": "{station} — arrivo",
   "map.train": "treno",
