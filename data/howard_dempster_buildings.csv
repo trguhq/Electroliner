@@ -98754,7 +98754,7 @@ osm_way,lat,lon,year_built,assessor_class,type,levels,area_m2,confidence,status,
 229737264,42.059864,-87.758021,,,industrial,1,4426,0,"dropped: no year, not on the 1938 air photograph",
 229737265,42.061112,-87.757168,1999,529,store,3,1985,0,dropped: built 1999,
 230246634,41.906042,-87.643083,2007,299,apartment,4,358,0,dropped: built 2007,
-230483623,41.867756,-87.627085,2003,522,store,8,628,0,dropped: built 2003,
+230483623,41.867756,-87.627085,2003,522,store,8,1189,0,dropped: built 2003,
 230613002,41.880996,-87.630581,,,store,3,617,2,kept,district+outline-today
 230853232,42.149063,-87.793150,,,house,2,104,0,"dropped: no year, not on the 1938 air photograph",
 230853255,42.149000,-87.792977,,EX,civic,2,205,0,"dropped: no year, not on the 1938 air photograph",
