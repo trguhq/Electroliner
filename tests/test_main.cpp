@@ -449,15 +449,16 @@ static void test_standing() {
     }
     CHECK((beside > 20 || sim_line_in_use() != LINE_MAIN) && !onSide && !among, "streets over our tracks with another track of the same crossing: %d ways, %d with a waiting vehicle on that track, %d with one among the tracks (the last at %.2f mi)", beside, onSide, among, at / 1609.344);
 
-    // the ground at Horlicks Road, in its cutting, 25 m to each side; the Waukegan River's ravine; and the lake's shore north of Loyola, over the wide ground's tiles (l0, l1: metres right of the track; more: the stretch whose tiles are wanted)
-    const struct { double s0, s1, l0, l1, more; const char* what; } LAND[] = {{117000, 117400, -25, 25, 0, "Horlicks Road"}, {74000, 74400, -190, 190, 0, "the Waukegan River"}, {24440, 24640, 340, 700, 700, "the lake's shore"}};
+    // the ground at Horlicks Road, in its cutting, 25 m to each side; the Waukegan River's ravine; a shore of the Skokie lagoons and the lake's north of Loyola, over the wide ground's tiles (l0, l1: metres right of the track; more: the stretch whose tiles are wanted)
+    const struct { double s0, s1, l0, l1, more; const char* what; } LAND[] = {{117000, 117400, -25, 25, 0, "Horlicks Road"}, {74000, 74400, -190, 190, 0, "the Waukegan River"}, {45900, 46200, 560, 900, 900, "the Skokie lagoons"}, {24440, 24640, 340, 700, 700, "the lake's shore"}};
     for (const auto& L : LAND) {
         nspots = 0; const double gap = L.l1 > 100 ? 4 : 2.5; for (double q = L.s0 + 2; q < L.s1 && nspots < 24000; q += gap) for (double l = L.l0; l <= L.l1; l += gap) { if (fabs(l) < 5) continue; const Frame f = route_frame(rd, q); const V3 p = f.p + f.r * l; SPOTS[nspots++] = {p.x, p.z, -1e9, -1e9}; }
         qsort(SPOTS, nspots, sizeof SPOTS[0], spot_order); for (int h = 0, k = 0; h <= 4096; h++) { while (k < nspots && spot_bin(SPOTS[k].x, SPOTS[k].z) < h) k++; spot_at[h] = k; }
         WORLD_AUDIT_TRI = spot_tri; world_audit(s.world, L.s0 - L.more, L.s1 + L.more); WORLD_AUDIT_TRI = nullptr; world_stand_ready(s.world, L.s0, L.s1); int seen = 0, off = 0, water = 0, wrong = 0; double most = 0;
         for (int k = 0; k < nspots; k++) {
             const auto& q = SPOTS[k]; if (q.land < -1e8) continue;
-            const double d = fabs(world_stand(rd, q.x, q.z) - q.land); seen++; off += d > 0.1; most = fmax(most, d); const bool wet = q.water > q.land - 0.02; water += wet; wrong += wet != world_wet(rd, q.x, q.z);
+            double away, level, half; const bool bank = stream_at(q.x, q.z, 14, away, level, half);      // (the slopes of a stream's channel, laid in pieces of 2.5 m: their edges fall between the pieces' corners)
+            const double d = fabs(world_stand(rd, q.x, q.z) - q.land); seen++; off += d > (bank ? 0.4 : 0.1); most = fmax(most, d); const bool wet = q.water > q.land - 0.02; water += wet; wrong += wet != world_wet(rd, q.x, q.z);
         }
         CHECK(seen > nspots / 3 && off * 100 < seen, "%s: the ground things are stood on is not the ground drawn at %d places of %d (%.2f m at most)", L.what, off, seen, most);
         CHECK(wrong * 100 < seen && (L.l1 < 100 || water > 50), "%s: %d places of %d in the drawn water, %d told wrongly", L.what, water, seen, wrong);
@@ -1265,7 +1266,7 @@ static void check_planted(int line) {
 //   Its level crossings: their gates are down whenever a train is on one, and up between trains.
 //   The ground about its track, as far out as its own strip reaches: as it is drawn there, it has the height that it has in that line's own world; and no street that is drawn there lies under it (Chicago Avenue by the Evanston line's embankment lay half
 //   under the lawn, seen from the North Shore's line: until 0.3.57), but where that line's own world has the same: the corner of a bank beside a bridge.
-struct GroundTri { float a[3], b[3], c[3]; int next; }; struct GroundSet { GroundTri* t; int n, head[1 << 16]; }; static GroundSet GOWN[LINE_COUNT], GNOW, *GROUND_TO = nullptr; const double GCELL = 20.0; const int MGTRI = 2500000;
+struct GroundTri { float a[3], b[3], c[3]; int next; }; struct GroundSet { GroundTri* t; int n, head[1 << 16]; }; static GroundSet GOWN[LINE_COUNT], GNOW, *GROUND_TO = nullptr; const double GCELL = 20.0; const int MGTRI = 4000000;
 static int ground_slot(int i, int j) { return (int)(((unsigned)i * 73856093u ^ (unsigned)j * 19349663u) & 0xffff); }
 static void ground_tri(V3 a, V3 b, V3 c, Col, Col, Col, int kind) {
     if (kind) return; GroundSet& G = *GROUND_TO; const V3 p[3] = {a, b, c}; double lo[2] = {1e30, 1e30}, hi[2] = {-1e30, -1e30}; for (const V3& q : p) { lo[0] = fmin(lo[0], q.x); lo[1] = fmin(lo[1], q.z); hi[0] = fmax(hi[0], q.x); hi[1] = fmax(hi[1], q.z); }

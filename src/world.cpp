@@ -1423,6 +1423,7 @@ static Look ground_look(double x, double z, double s) {
 // Where the data has part of a body well below its level (the reach below a dam: the Root River at Horlick's), the
 // surface there is the data's own.
 //
+// (What follows is for the lake's own level, and for all of them south of Howard Street; inland north of it see WPOOL below.)
 // The ground is held under the surface everywhere inside an outline, whatever the data has there, by the outline and
 // not by which corners of a cell happen to lie in the water (water_caps): each triangle of ground an outline passes
 // through is tried at points all over it, and wherever one lies in the water the triangle's corners are brought down
@@ -11647,7 +11648,7 @@ static void build_tile(World& w, int ti, int tj) {
                 for (int a = 1; a < cross.n; a++) { const double v = cross[a]; int b = a; for (; b > 0 && cross[b - 1] > v; b--) cross[b] = cross[b - 1]; cross[b] = v; }
                 int e = 0; for (int p = 0; p < DUG_W; p++) {
                     const int i = q * DUG_W + p; const double x = tx0 + (p - DUG_M) * st; while (e < cross.n && cross[e] <= x) e++;
-                    if (!(e & 1)) { if (PD[i] < STREAM_REACH) CH[i] = m_min(CH[i], (float)stream_allows(PD[i], PY[i], 0)); continue; }
+                    if (!(e & 1)) { if (PD[i] < STREAM_REACH) { const float c = (float)stream_allows(PD[i], PY[i], 0); CH[i] = m_min(CH[i], c); if (const double h = land(p, q); h > PY[i] + 1.5 && m_abs(c - h) < 1) FINE[i] = 1; } continue; }      // (along the top of a high bank the net's own pieces: in wider ones it ran in scallops)
                     const double y = PD[i] < 1e8f ? PY[i] : pool_level(n, x, z), d = PD[i]; PD[i] = (float)-d; if (B.islands && land(p, q) > B.ref + 0.25 && water_on_island(B, x, z)) { CH[i] = m_min(CH[i], (float)stream_isle(y, land(p, q))); continue; }
                     CH[i] = m_min(CH[i], (float)stream_bed(d, y)); POND[i] = d >= 5 ? 2 : m_max(POND[i], 1);
                 }
