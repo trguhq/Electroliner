@@ -1558,7 +1558,8 @@ static bool water_sides_in(double x0, double z0, double x1, double z1) {
 // milwaukee"). The ground's mesh is cut at the outline (build_tile, net_lay), and the wall stands there (dock_walls).
 static const float DOCKS[][4] = {{-21500, -114100, -18800, -111500}, {1200, 12100, 5200, 18100}}, DOCK_ENDS[][2] = {{-18976, -111637}, {-18873, -111658}, {-19866, -113978}, {5060.75f, 14551.25f}, {1383, 12112}, {3148, 18062}};      // (DOCK_ENDS: the middles of the sides where the Milwaukee River goes on without them: to the Kinnickinnic, into the harbor, north of Juneau Avenue; and the Chicago River: into the harbor, under North Avenue, past 18th Street)
 static bool docked(const SceneArea& A) { for (const auto& d : DOCKS) if (A.x0 > d[0] && A.z0 > d[1] && A.x1 < d[2] && A.z1 < d[3]) return true; return false; }
-static const double POOLS_TO = -200;      // (z: the waters that lie north of here, which is Howard Street, have the ground cut by their outlines: WPOOL)
+// (z: north of here, which is Howard Street, the bare land beyond the tiles has no waters with an outline: src/shore_land.cpp, WATERS_FROM. So those that lie out there are not cut either)
+static const double POOLS_TO = -200;
 static const double RIVER_HEAD[2] = {-19705, -109800};      // the Kinnickinnic, Milwaukee, by South 1st Street: south-west of a line through there, from the south-east to the north-west, it is a river, and beyond the lake's shore of 1950 has it (shore_land.h)
 static void water_setup() {
     if (WBUSY) return;
@@ -1569,7 +1570,7 @@ static void water_setup() {
     Vec<float> hs;
     auto take = [&](SceneArea A, const float* q, const ShoreWater* own) {
         if (A.x0 > A.x1) for (int k = 0; k < A.n; k++) { A.x0 = m_min(A.x0, q[k * 2]); A.x1 = m_max(A.x1, q[k * 2]); A.z0 = m_min(A.z0, q[k * 2 + 1]); A.z1 = m_max(A.z1, q[k * 2 + 1]); }
-        if (A.kind != 2 || A.n < 3 || (!own && (A.x1 < rd.gx0 || A.z1 < rd.gz0))) return;      // (nor one that lies wholly outside the grid: no tile is there to have it, and the outermost one showed a corner of it)
+        if (A.kind != 2 || A.n < 3 || (!own && (A.x1 < rd.gx0 || A.z1 < rd.gz0 || A.z0 > route_howard_dempster.gz0 + (route_howard_dempster.gnz - 1) * route_howard_dempster.gstep))) return;      // (nor one that lies wholly outside the grid: no tile is there to have it, and the outermost one showed a corner of it)
         WBody B = {}; B.q = q; B.n = A.n; B.x0 = A.x0; B.z0 = A.z0; B.x1 = A.x1; B.z1 = A.z1;
         // the bands: across whichever way takes fewer entries
         long cnt[2] = {0, 0};
@@ -1683,7 +1684,7 @@ static void water_setup() {
     memset((void*)WDROP, 0, sizeof WDROP);
     WPOOL.n = WPY.n = 0; Vec<StreamPool> pools; Vec<int> from;
     for (int b = 0; b < WB.n; b++) {
-        WBody& B = WB[b]; B.pool = -1; if (B.out || B.told || (B.z1 > POOLS_TO && !B.wall) || WORLD_POOLS_OFF) continue;
+        WBody& B = WB[b]; B.pool = -1; if (B.told || (B.out && B.z1 <= POOLS_TO) || WORLD_POOLS_OFF) continue;
         B.pool = WPOOL.n; WPOOL.push(b); from.push(WPY.n); const int f = WPY.n; for (int k = 0; k < B.n; k++) WPY.push(B.falls ? (float)water_level(rd, b, B.q[k * 2], B.q[k * 2 + 1]) : B.surface);
         for (int pass = 0; pass < 4 && B.falls && B.n > 4; pass++) { float was = WPY[f + B.n - 1]; const float first = WPY[f]; for (int k = 0; k < B.n; k++) { const float y = WPY[f + k], next = k + 1 < B.n ? WPY[f + k + 1] : first; WPY[f + k] = (was + 2 * y + next) / 4; was = y; } }      // (where it falls: evenly along it)
     }
@@ -1719,7 +1720,7 @@ bool water_caps(const RouteData& rd, int R, int C, V3* P, const bool* fixed0, co
     any = false;
     for (int v = 0; v < R * C; v++) {
         cap[v] = 1e30f; wet[v] = false; shore[v] = v < C || v >= (R - 1) * C || v % C == 0 || v % C == C - 1;      // (at the lattice's edge what lies beyond is not known)
-        bool isl = false; int b = fixed0 && fixed0[v] ? -1 : water_at(P[v].x, P[v].z, &isl); if (b >= 0 && WB[b].pool >= 0) b = -1;
+        bool isl = false; int b = fixed0 && fixed0[v] ? -1 : water_at(P[v].x, P[v].z, &isl); if (b >= 0 && WB[b].pool >= 0 && shelf <= 0) b = -1;      // (shelf: on the bare land, whose squares have the bank as they can)
         fx[v] = (fixed0 && fixed0[v]) || isl;                                // (an island's ground is no more the water's to move than the railway's)
         if (b < 0) continue;
         wet[v] = true; any = true; lvl[v] = (float)water_level(rd, b, P[v].x, P[v].z); cap[v] = lvl[v] - (float)WATER_MARGIN;
@@ -1740,7 +1741,7 @@ bool water_caps(const RouteData& rd, int R, int C, V3* P, const bool* fixed0, co
                 const int k = N - i - j; if (i == N || j == N || k == N) continue;      // (the corners themselves are done)
                 const double w[3] = {(double)i / N, (double)j / N, (double)k / N};
                 const double x = a.x * w[0] + b.x * w[1] + c.x * w[2], z = a.z * w[0] + b.z * w[1] + c.z * w[2];
-                const int body = water_at(x, z); if (body < 0 || WB[body].pool >= 0) continue;
+                const int body = water_at(x, z); if (body < 0 || (WB[body].pool >= 0 && shelf <= 0)) continue;
                 if (double e; WB[body].told && shore_corner(x, z, e)) continue;      // (its edge is the shore's own there, cut into the squares: build_tile)
                 const float L = (float)water_level(rd, body, x, z), T = L - (float)WATER_MARGIN;
                 auto low = [&](int q) { return shelf > 0 ? shelf : off[q] && WB[body].lake ? LAND_SHELF : WB[body].out ? WATER_SHELF_FAR : WATER_SHELF; };      // (off: as on the bare land that begins there: shore_land.h)
@@ -2223,6 +2224,9 @@ static void strip_net(StripNet& net, const RouteData& rd, double s0, const Vec<R
             for (int i = NC / 2; i >= 0 && i < NC; i += sd ? 1 : -1) {
                 if (src[i] == COL_FORM_L || src[i] == COL_FORM_R) continue;
                 const float w = m_min(lb[i], lf[i]); on &= bank[i].y - m_max(low[i].y, w < 1e29f ? (double)w : -1e30) >= WING_LEAST;
+                // (by a water that is cut by its outline, streams.h: nor does it reach from here to a next column that stands in it, unless the most of that way is land)
+                const int o = i + (sd ? 1 : -1); double off, level, half; const V3 d = o >= 0 && o < NC ? V3{low[o].x - low[i].x, 0, low[o].z - low[i].z} : V3{};
+                if (on && length(d) > 1 && stream_at(low[o].x, low[o].z, 0, off, level, half) && half <= 0 && (!stream_at(low[i].x + d.x * 0.5, low[i].z + d.z * 0.5, 0, off, level, half) ? false : half <= 0)) on = false;
                 if (!on) join(i);
             }
         }
@@ -2363,7 +2367,7 @@ struct StripDug {
             if (stream[side] && !bed[side]) for (int r = 0; r < R; r++) if (net.rowAb[r] >= 0) {
                 const int o = r > 0 && net.rowAb[r - 1] == net.rowAb[r] ? r - 1 : r + 1; if (o < 0 || o >= R) continue;
                 auto step = [&](int i) { return m_abs(P[r * NC + i].y - P[o * NC + i].y) >= 0.01; }; const int q = r * NV < H ? r * NV : H - 1;
-                for (int p = 0; p <= WIDE; p++) { int pp = p, qq = q; double u, v; const int c = place(side, pp, qq, u, v), i = c % NC; if (step(i) || step(i + 1)) D[side][q * (WIDE + 1) + p] = 0; }
+                for (int p = 0; p <= WIDE; p++) { int pp = p, qq = q; double u, v; const int c = place(side, pp, qq, u, v), i = c % NC; if (step(i) || step(i + 1) || (u < 1e-6 && i > 0 && step(i - 1))) D[side][q * (WIDE + 1) + p] = 0; }      // (a place between two cells counts for both: one saw through under the wing's tip)
             }
         }
     }
@@ -2598,6 +2602,8 @@ static double stand_from(const RouteData& rd, double x, double z, int only) {
 double world_stand(const RouteData& rd, double x, double z) { return stand_from(rd, x, z, -1); }
 // The walls of the docks (DOCKS): along the outline of each of those waters, but for the sides it shares with another of them, from under the water up to the ground behind, with a timber coping along the top; in pieces of 6 m, each by the height of
 // the ground there. The ground's mesh ends DOCK_LAP out from the outline, under the coping; where it cuts a corner short a piece of decking a little under it closes the gap.
+// A side whose land stands more than DOCK_HIGH over the water, as the streets by the river in downtown Chicago do, has the timber up to a ledge DOCK_LEDGE over it, and a wall of masonry from there on.
+const double DOCK_HIGH = 3.6, DOCK_LEDGE = 2.2;
 static void dock_walls(MeshBuilder& mb, const RouteData& rd, double x0, double z0, double x1, double z1, V3 anchor) {
     const StreamPool* P; const int np = stream_pools_got(&P); const StreamSeg* g; stream_segs(&g); const double FACE = -0.2, LIP = -0.35, BACK = 0.45;
     for (int n = 0; n < np; n++) {
@@ -2624,16 +2630,26 @@ static void dock_walls(MeshBuilder& mb, const RouteData& rd, double x0, double z
             V3 o; if (none(k) || !out(k, o)) continue; const int j = (k + 1) % B.n; const V3 a = {B.q[k * 2], 0, B.q[k * 2 + 1]}, b = {B.q[j * 2], 0, B.q[j * 2 + 1]};
             if (m_max(a.x, b.x) < x0 || m_min(a.x, b.x) > x1 || m_max(a.z, b.z) < z0 || m_min(a.z, b.z) > z1) continue;
             const V3 oa = corner(k, -1, o), ob = corner(k, 1, o); const double l = length(b - a); const int m = (int)(l / 6) + 1; const double level = B.y[k];
-            auto top = [&](V3 p, V3 w) { const V3 q = p + w * 0.6; return m_max(world_stand(rd, q.x, q.z), level + 0.9); }; double h1 = 0; bool had = false;
+            auto top = [&](V3 p, V3 w) { const V3 q = p + w * 0.6; return m_max(world_stand(rd, q.x, q.z), level + 0.9); }; double h1 = 0; bool had = false; const bool high = (top(a, oa) + top((a + b) * 0.5, o) + top(b, ob)) / 3 > level + DOCK_HIGH;
             for (int i = 0; i < m; i++) {
                 const double u0 = (double)i / m, u1 = (double)(i + 1) / m; const V3 p0 = a + (b - a) * u0, p1 = a + (b - a) * u1, mid = (p0 + p1) * 0.5; const V3 w0 = i ? o : oa, w1 = i + 1 < m ? o : ob;
                 if (mid.x < x0 || mid.x >= x1 || mid.z < z0 || mid.z >= z1) { had = false; continue; }
                 const double h0 = had ? h1 : top(p0, w0); h1 = top(p1, w1); had = true; const double r = hash2((int)m_floor(mid.x), (int)m_floor(mid.z));
                 const Col timber = rgb(0.31 + 0.05 * r, 0.27 + 0.045 * r, 0.22 + 0.04 * r), cap = snowed(rgb(0.50 + 0.05 * r, 0.47 + 0.05 * r, 0.41 + 0.04 * r), 0.7, r), side = rgb(0.43 + 0.04 * r, 0.40 + 0.04 * r, 0.34 + 0.03 * r);
                 auto at = [&](V3 p, V3 w, double off, double y) { const V3 q = p + w * off; return V3{q.x, y, q.z} - anchor; };
-                mb.quad(at(p0, w0, FACE, level - 1.2), at(p1, w1, FACE, level - 1.2), at(p1, w1, FACE, h1 - 0.28), at(p0, w0, FACE, h0 - 0.28), timber, false, true);
-                mb.quad(at(p0, w0, LIP, h0 - 0.28), at(p1, w1, LIP, h1 - 0.28), at(p1, w1, LIP, h1 + 0.06), at(p0, w0, LIP, h0 + 0.06), side, false, true);
-                mb.quad(at(p0, w0, LIP, h0 + 0.06), at(p0, w0, BACK, h0 + 0.06), at(p1, w1, BACK, h1 + 0.06), at(p1, w1, LIP, h1 + 0.06), cap, false, true);
+                auto edge = [&](double back, double e0, double e1, Col s, Col c) {      // (a coping, its top there)
+                    mb.quad(at(p0, w0, LIP, e0 - 0.34), at(p1, w1, LIP, e1 - 0.34), at(p1, w1, LIP, e1), at(p0, w0, LIP, e0), s, false, true);
+                    mb.quad(at(p0, w0, LIP, e0), at(p0, w0, back, e0), at(p1, w1, back, e1), at(p1, w1, LIP, e1), c, false, true);
+                };
+                const double f0 = high ? m_min(h0, level + DOCK_LEDGE) : h0, f1 = high ? m_min(h1, level + DOCK_LEDGE) : h1;
+                mb.quad(at(p0, w0, FACE, level - 1.2), at(p1, w1, FACE, level - 1.2), at(p1, w1, FACE, f1 - 0.28), at(p0, w0, FACE, f0 - 0.28), timber, false, true);
+                edge(high ? 0.05 : BACK, f0 + 0.06, f1 + 0.06, side, cap);
+                if (high && m_max(h0 - f0, h1 - f1) > 0.4) {
+                    const Col stone = rgb(0.57 + 0.03 * r, 0.545 + 0.03 * r, 0.49 + 0.03 * r), dress = rgb(0.66 + 0.02 * r, 0.64 + 0.02 * r, 0.585 + 0.02 * r);
+                    mb.quad(at(p0, w0, 0.02, f0), at(p1, w1, 0.02, f1), at(p1, w1, 0.02, h1 - 0.28), at(p0, w0, 0.02, h0 - 0.28), stone, false, true);
+                    mb.quad(at(p0, w0, -0.1, h0 - 0.3), at(p1, w1, -0.1, h1 - 0.3), at(p1, w1, -0.1, h1 + 0.06), at(p0, w0, -0.1, h0 + 0.06), dress, false, true);
+                    mb.quad(at(p0, w0, -0.1, h0 + 0.06), at(p0, w0, BACK, h0 + 0.06), at(p1, w1, BACK, h1 + 0.06), at(p1, w1, -0.1, h1 + 0.06), snowed(dress, 0.7, r), false, true);
+                }
                
                 for (int end = 0; end < 2; end++) {      // (the land's own corner at an end of a side: its mesh cuts that short. One between two sides of this water is laid once, at the first one's end)
                     if (end ? i + 1 < m : i > 0) continue; const int f = next(k, end ? 1 : -1); const V3 c = end ? b : a, t = (b - a) * ((end ? -1 : 1) * m_min(l, 6) / l); V3 d, p;
@@ -11773,13 +11789,14 @@ static void build_tile(World& w, int ti, int tj) {
     if (stream_in(tx0 - far, tz0 - far, tx0 + size + far, tz0 + size + far)) {
         begin(); for (int k = 0; k < nstream; k++) reach(g[k].ax, g[k].az, g[k].bx, g[k].bz, wide(m_min(g[k].ay, g[k].by), m_max(g[k].ah, g[k].bh)), [&](int i, double x, double z) { double w, h; const double d = stream_foot(g[k], x, z, w, h); if (d < STREAM_REACH) CH[i] = m_min(CH[i], (float)stream_allows(d, w, h)); });
         // (and those waters, each: how far every place is from its outline, and by the rows of the net which lie in it)
-        static float PD[DUG_W * DUG_W], PY[DUG_W * DUG_W]; const StreamPool* P; const int np = stream_pools_got(&P); Vec<double> cross;
+        // (the surface of all those that stand at one level is laid as one: a river comes in pieces, and where two met there was a nick in either bank and a line across the water)
+        static float PD[DUG_W * DUG_W], PY[DUG_W * DUG_W], ONE[3][DUG_W * DUG_W]; float oneAt[3]; int ones = 0; const StreamPool* P; const int np = stream_pools_got(&P); Vec<double> cross;
         for (int n = 0; n < np; n++) {
             if (P[n].x1 < tx0 - far || P[n].x0 > tx0 + size + far || P[n].z1 < tz0 - far || P[n].z0 > tz0 + size + far) continue;
             if (!pond) { pond = true; for (int q = 0; q < DUG_W; q++) for (int p = 0; p < DUG_W; p++) { const int i = q * DUG_W + p; POND[i] = 0; FINE[i] = floor || RIM[i] < 1e8f || (CH[i] < 1e8f && CH[i] < land(p, q) + 1); } }      // (what is cut so far is theirs)
             const bool wall = P[n].wall; if (wall && !dock) { dock = true; for (int q = 0; q < DUG_W * DUG_W; q++) DOCK[q] = 1e9f; }
             for (int q = 0; q < DUG_W * DUG_W; q++) PD[q] = 1e9f;
-            for (int k = P[n].first; k < P[n].first + P[n].n; k++) if (!wall || g[k].anx != DOCK_SHARED) reach(g[k].ax, g[k].az, g[k].bx, g[k].bz, wall ? 8.0 : m_max(8.0, wide(m_min(g[k].ay, g[k].by), 0)), [&](int i, double x, double z) { double w, h; const double d = stream_foot(g[k], x, z, w, h); if (d < PD[i]) { PD[i] = (float)d; PY[i] = (float)w; } });
+            for (int k = P[n].first; k < P[n].first + P[n].n; k++) if (g[k].anx != DOCK_SHARED) reach(g[k].ax, g[k].az, g[k].bx, g[k].bz, wall ? 8.0 : m_max(8.0, wide(m_min(g[k].ay, g[k].by), 0)), [&](int i, double x, double z) { double w, h; const double d = stream_foot(g[k], x, z, w, h); if (d < PD[i]) { PD[i] = (float)d; PY[i] = (float)w; } });
             for (int k = P[n].first; k < P[n].first + P[n].n && wall; k++) {      // (the net's own pieces where a wall turns)
                 const StreamSeg &a = g[k], &b = g[k + 1 < P[n].first + P[n].n ? k + 1 : P[n].first]; const double ax = a.bx - a.ax, az = a.bz - a.az, bx = b.bx - b.ax, bz = b.bz - b.az;
                 if (m_abs(ax * bz - az * bx) > 0.3 * m_sqrt((ax * ax + az * az) * (bx * bx + bz * bz))) reach(b.ax, b.az, b.ax, b.az, 3.6, [&](int i, double, double) { FINE[i] = 1; });
@@ -11797,6 +11814,8 @@ static void build_tile(World& w, int ti, int tj) {
                 }
             }
             // (its surface, square by square)
+            int one = -1; for (int k = 0; k < ones && one < 0; k++) if (m_abs(oneAt[k] - B.surface) < 0.03) one = k; if (one < 0 && ones < 3 && !wall && !B.falls) { one = ones; oneAt[ones++] = B.surface; for (int q = 0; q < DUG_W * DUG_W; q++) ONE[one][q] = 1e9f; }
+            if (!wall && !B.falls && one >= 0) { for (int q = 0; q < DUG_W * DUG_W; q++) ONE[one][q] = m_min(ONE[one][q], PD[q]); continue; }
             if (!wall && P[n].x1 >= tx0 && P[n].x0 <= tx0 + size && P[n].z1 >= tz0 && P[n].z0 <= tz0 + size) for (int j = 0; j < TILE_CELLS; j++) for (int i = 0; i < TILE_CELLS; i++) {
                 const double x0 = tx0 + i * rd.gstep, z0 = tz0 + j * rd.gstep; if (x0 > P[n].x1 || x0 + rd.gstep < P[n].x0 || z0 > P[n].z1 || z0 + rd.gstep < P[n].z0) continue;
                 double L[4]; for (int e = 0; e < 4; e++) { const int k = ((j + (e >> 1)) * DUG_N + DUG_M) * DUG_W + (i + (e & 1)) * DUG_N + DUG_M; L[e] = !B.falls ? B.surface : m_abs(PD[k]) < 1e8 ? PY[k] : pool_level(n, x0 + (e & 1) * rd.gstep, z0 + (e >> 1) * rd.gstep); }
@@ -11804,6 +11823,7 @@ static void build_tile(World& w, int ti, int tj) {
             }
         }
         cross.release();
+        for (int k = 0; k < ones; k++) { const double y = oneAt[k], L[4] = {y, y, y, y}; for (int j = 0; j < TILE_CELLS; j++) for (int i = 0; i < TILE_CELLS; i++) pool_water(ONE[k] + (j * DUG_N + DUG_M) * DUG_W + i * DUG_N + DUG_M, DUG_W, DUG_N, tx0 + i * rd.gstep, tz0 + j * rd.gstep, rd.gstep, L, fill); }
         // (and of those between docks one surface for all: it reaches a little way in under the land, behind the walls)
         if (dock) {
             static float TOP[DUG_W * DUG_W]; for (int q = 0; q < DUG_W * DUG_W; q++) TOP[q] = DOCK[q] - 1.2f; const double y = LAKE_SURFACE + 0.08, L[4] = {y, y, y, y};

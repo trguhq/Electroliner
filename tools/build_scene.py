@@ -2419,14 +2419,17 @@ np.savez_compressed(os.path.join(LDIR, 'candidates.npz'), id=np.array([c_[0] for
                     first=_n.astype(np.int64), latlon=_pll.astype(np.float64))
 open_country('added since')
 # None of them stands in the water of the districts gone over building by building, whose outlines are the photographs' (tools/districts_1950.py), by more than a seventh of its ground (the owner, 31 December 2026:
-# "building in water of canal on left heading south across viaduct in milwaukee": a stand-in read off a dock basin). The bridge tenders' houses stood on piers of their own, which the scene has not: they go too.
+# "building in water of canal on left heading south across viaduct in milwaukee": a stand-in read off a dock basin). But the bridge tenders' houses, small ones by a bridge, stood over it, and stay: the simulator has their floor a storey over the
+# deck and their walls down in the water (src/world.cpp, tender_floor). Until 0.3.59 they went too; with the outlines of the Chicago River (data/chicago_river_1950.json) fifteen of its would have gone.
 _w51 = [(q_.min(0), q_.max(0), q_) for q_ in [np.array([proj(*v_) for v_ in w_['poly']]) for w_ in L50['water']]]
 def _wet51(q_):
     lo_, hi_ = q_.min(0), q_.max(0); near_ = [r_ for a_, b_, r_ in _w51 if (a_ < hi_).all() and (b_ > lo_).all()]
     if not near_: return False
     g_ = np.stack(np.meshgrid(np.linspace(lo_[0], hi_[0], 14)[1:-1], np.linspace(lo_[1], hi_[1], 14)[1:-1]), -1).reshape(-1, 2); in_ = np.array(inside(q_, g_), bool); g_ = g_[in_] if in_.any() else q_.mean(0)[None]
     return sum(int(np.array(inside(r_, g_), bool).sum()) for r_ in near_) > len(g_) / 7
-_drowned = [b_ for b_ in blds if _w51 and _wet51(np.asarray(b_[7], float))]
+_bridged = cKDTree(np.vstack([_dense(w['xz']) for w in ways.values() if w['tags'].get('bridge') not in (None, 'no') and ('highway' in w['tags'] or 'railway' in w['tags']) and len(w['xz']) >= 2] or [np.zeros((1, 2))]))
+def _tenders(b_): q_ = np.asarray(b_[7], float); return b_[2] <= 2 and poly_area_(q_) < 60.0 and _bridged.query(q_.mean(0))[0] < 22.0
+_drowned = [b_ for b_ in blds if _w51 and _wet51(np.asarray(b_[7], float)) and not _tenders(b_)]
 if _drowned:
     _dr = {id(b_) for b_ in _drowned}; blds = [b_ for b_ in blds if id(b_) not in _dr]; _drs = {}
     for b_ in _drowned: _drs.setdefault(b_[6], []).append(b_[7].mean(0))

@@ -45,6 +45,15 @@ static void index() {
         }
         by.release();
     }
+    // (a side by which one without walls goes on into another at its own level is no bank either, from end to end of it)
+    for (int p = 0; p < POOL.n; p++) for (int k = 0; k < POOL[p].n && !POOL[p].wall && !POOL[p].falls; k++) {
+        StreamSeg& g = SEG[POOL[p].first + k]; const StreamPool& P = POOL[p]; const double dx = g.bx - g.ax, dz = g.bz - g.az, l = m_max(m_sqrt(dx * dx + dz * dz), 1e-6), nx = dz / l * 0.7, nz = -dx / l * 0.7;
+        for (int q = 0; q < POOL.n; q++) {
+            const StreamPool& Q = POOL[q]; if (q == p || Q.falls || m_abs(Q.y[0] - P.y[k]) > 0.03 || m_max(g.ax, g.bx) < Q.x0 - 1 || m_min(g.ax, g.bx) > Q.x1 + 1 || m_max(g.az, g.bz) < Q.z0 - 1 || m_min(g.az, g.bz) > Q.z1 + 1) continue;
+            bool all = true; for (int e = 1; e < 10 && all; e += 4) { const double x = g.ax + dx * e / 10, z = g.az + dz * e / 10; all = HOLDS(q, x + nx, z + nz) || HOLDS(q, x - nx, z - nz); }
+            if (all) { g.anx = DOCK_SHARED; break; }
+        }
+    }
     for (int p = 0; p < POOL.n; p++) for (int k = 0; k < POOL[p].n && POOL[p].wall; k++) {
         StreamSeg& g = SEG[POOL[p].first + k]; const int* o = POOL[p].open; if (k == o[0] || k == o[1] || k == o[2]) { g.anx = DOCK_OPEN; continue; }
         const double dx = g.bx - g.ax, dz = g.bz - g.az, l = m_max(m_sqrt(dx * dx + dz * dz), 1e-6), x = (g.ax + g.bx) / 2, z = (g.az + g.bz) / 2, nx = dz / l * 0.7, nz = -dx / l * 0.7;
