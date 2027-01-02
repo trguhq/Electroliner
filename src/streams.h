@@ -2,7 +2,7 @@
 // the new land"; "Let's add the suggested water"): the Pike River, Kellogg, Bull, Barnes and Pettibone Creeks, the Skokie River and the North Branch above their lagoons, and a few that run into them. Each is a middle line with
 // the height of its water and its width at every point (data/streams_1950.json, tools/build_streams.py). It lies in a channel of its own, which is cut into the ground's mesh in small pieces as a railroad's cutting is
 // (src/world.cpp, dug_lay): beside the water a strip a little under it, and from there the bank, as steep as earth lies, up to the land, whatever its height; so a brook in a field has a low bank and one in a ravine its slopes.
-// The water is a ribbon along the middle line, and runs on under every bank that is laid across it: our track's, a street's, another railroad's (each has a culvert there: culverts_find). The ground that things are set on,
+// The water is a ribbon along the middle line, and runs on under every bank that is laid across it: our track's and a street's (each has a culvert there: mouth_make), another railroad's. The ground that things are set on,
 // world_ground, does not know of the channel, as of no water: what stands in it or beside it is carried down by water_drop.
 #pragma once
 #include "world.h"

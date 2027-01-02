@@ -208,9 +208,14 @@ bool world_bench(const RouteData& rd, double s, int side, double& edge);
 double world_platform_clear(int span, int end);             // how near the abutment `end` (0 near, 1 far) of the railway bridge `span` a platform comes
 // a deep ravine passes under our bank there (src/gen/culverts.cpp, made by tools/build_culverts.py): its place on the track; big: a mapped stream, or a small bridge on the period's
 // photographs or chart; its floor's course away from the track, right of it and left of it: from, n points of RAVINE (x, z)
-struct CulvertAt { float x, z; int big; int from[2], n[2]; };
+enum { CULVERT_PIPE, CULVERT_ARCH, CULVERT_NONE };                // what carries our track over it: a concrete culvert; a concrete arch: its span, its rise and how far over the water it springs; nothing of ours (a stream that only streets cross)
+struct CulvertAt { float x, z; int big, kind; int from[2], n[2]; float span, rise, foot; };
 extern const CulvertAt CULVERTS[]; extern const int NCULVERTS; extern const float RAVINE[];
-int world_culverts(const World& w, double s0, double s1, double* out, int cap);      // (for the tests) their mouths as drawn between s0 and s1: 8 numbers each: s, lat, the floor's height, the opening's height and width, the way's level over it, 1 under a road, how far out from its middle
+const int CULVERT_NUMBERS = 16;
+// (for the tests) their mouths as drawn between s0 and s1, 16 numbers each: 0, 1 the foot of the bank before it, along our track and out from it; 2 its floor's height; 3, 4 the opening's height and width; 5 the way's level over it; 6 1 under a
+// road; 7, 8 how far out from the way's middle the wall stands, and the bank's foot; 9 the wall's top, its coping with it; 10 the bank as it was there; 11 the water's level in it (-1e9: none); 12, 13 the way out of it; 14 how far the wings'
+// ends stand over the ground there; 15 where the way's bank begins
+int world_culverts(const World& w, double s0, double s1, double* out, int cap);
 double world_crossing_place(const SceneCrossing& c, V3& way);      // where along the line the street of a gated crossing meets it, as drawn, and its way there
 bool world_in_roadway(const SceneData& sc, int sec, double x, double z);      // whether a place in or beside that section lies in the roadway of a street
 int world_crossing_spots(double* out, int cap);      // (for the tools) the level crossings: s, street, x, z, the street's way (x, z)
