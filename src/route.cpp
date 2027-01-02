@@ -232,10 +232,13 @@ static bool subway_touches(const double* T) {
     return false;
 }
 int subway_node(const RouteData& rd, double x, double z, int stored) {
-    // (asked for every node of every query of the ground there: each node's answer is worked out once for the line in use)
-    static const RouteData* FOR = nullptr; static int I0, J0, NI, NJ; static short* CAP = nullptr;      // CAP: the level a node is held down to, decimetres above gbase (32767: left alone)
-    if (FOR != &rd) {
-        FOR = &rd;
+    // (asked for every node of every query of the ground there: each node's answer is worked out once for every line that is asked of, the line in use and those whose own strips are seen from it)
+    struct Caps { const RouteData* rd; int gen, I0, J0, NI, NJ; short* cap; }; static Caps KEPT[4]; static int next = 0;      // cap: the level a node is held down to, decimetres above gbase (32767: left alone)
+    Caps* K = KEPT; while (K < KEPT + 4 && (K->rd != &rd || K->gen != LINE_GEN)) K++;
+    if (K == KEPT + 4) { K = KEPT + next; next = (next + 1) & 3; K->rd = nullptr; }
+    int &I0 = K->I0, &J0 = K->J0, &NI = K->NI, &NJ = K->NJ; short*& CAP = K->cap;
+    if (K->rd != &rd) {
+        K->rd = &rd; K->gen = LINE_GEN;
         I0 = (int)m_floor((SUBWAY_BOX[0] - rd.gx0) / rd.gstep); J0 = (int)m_floor((SUBWAY_BOX[1] - rd.gz0) / rd.gstep);
         NI = (int)m_floor((SUBWAY_BOX[2] - rd.gx0) / rd.gstep) - I0 + 2; NJ = (int)m_floor((SUBWAY_BOX[3] - rd.gz0) / rd.gstep) - J0 + 2;
         if (!CAP) CAP = (short*)el_alloc(sizeof(short) * 64 * 64);

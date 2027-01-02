@@ -395,7 +395,9 @@ const double HOLD_B = 14.0, HOLD_F = 5.0, BANK_FALL = 2.0, BANK_LEAST = 12.0, WI
 // at 89.83 and 90.47 mi, Milwaukee; the county's air photograph of 1951 shows the second one's wing wall lying along the
 // tracks). Its walls lie parallel to the tracks, its piers stand clear either side of them, and the tracks run through our
 // bank as deep as they lie (UNDER_OURS: those pieces of side track, out to 75 m from our own; gather_cuts).
-static unsigned char* UNDER_OURS = nullptr; static int UNDER_OURS_N = 0;
+static unsigned char* UNDER_OF[LINE_COUNT] = {}; static int UNDER_OF_N[LINE_COUNT] = {};
+#define UNDER_OURS UNDER_OF[LX]
+#define UNDER_OURS_N UNDER_OF_N[LX]
 static int chain_prev(int i);
 // A bridge of ours that keeps the form it has over a street though it is a railroad's tracks that pass under it: at 90.63 mi, Milwaukee, the two of the Chicago & North Western's line along the Kinnickinnic
 // (data/chase_yard_1950.json), where the map has a street laid since over the railroad's bed (West Rosedale Avenue; tools/ways_not_in_1950.py). Its walls, its bents at the kerbs and its girders are
@@ -418,7 +420,7 @@ static bool rail_under(const RouteData& rd, const RouteSpan& sp, const Frame& f0
             for (int k = i, n = 0; k >= 0 && n < 40; k = dir ? chain_prev(k) : BRANCH_RAILS[k].next, n++) {
                 double ps, pl; route_locate(rd, BRANCH_RAILS[k].x, BRANCH_RAILS[k].z, ps, pl);
                 if (m_abs(pl) > 75) break;
-                if (!LX) UNDER_OURS[k] = 1;      // (how the ground is dug for them is the line in use's affair)
+                UNDER_OURS[k] = 1;
             }
     }
     if (hi < lo) return false;
@@ -442,10 +444,8 @@ static double abut_outer(const RouteData& rd, const Abut& a, double s, double sg
 static void dip_lids_init(const World& w);
 static void abut_init(const World& w) {
     const RouteData& rd = *w.route; const SceneData& sc = *w.scene;
-    if (!LX) {
-        if (UNDER_OURS) el_free(UNDER_OURS);
-        UNDER_OURS_N = NBRANCH_RAILS; UNDER_OURS = (unsigned char*)el_alloc((usize)(NBRANCH_RAILS + 1)); memset((void*)UNDER_OURS, 0, (usize)(NBRANCH_RAILS + 1));
-    }
+    if (UNDER_OURS) el_free(UNDER_OURS);
+    UNDER_OURS_N = NBRANCH_RAILS; UNDER_OURS = (unsigned char*)el_alloc((usize)(NBRANCH_RAILS + 1)); memset((void*)UNDER_OURS, 0, (usize)(NBRANCH_RAILS + 1));
     int r0, r1; scan_roads(sc, r0, r1); memset((void*)ABUTS, 0, sizeof(ABUTS)); memset((void*)DIPS, 0, sizeof(DIPS));
     for (int i = 0; i < rd.nspans && i < 256; i++) {
         const RouteSpan& sp = rd.spans[i]; if (sp.s1 < SCAN_A || sp.s0 > SCAN_B) continue;
@@ -935,9 +935,12 @@ static int cut_cell(u32 key) {
 }
 // how far a place lies outside our own tracks (0: between the outermost of them; 1e9: beyond the line's ends)
 static double beside_ours(const RouteData& rd, double s, double lat) { const double left = route_left(rd, s); return s < 0 || s > route_length(rd) ? 1e9 : lat > 0 ? lat : lat < left ? left - lat : 0; }
+static bool strand_has(double x, double z); static int STRAND_GEN = -1, CUT_STRANDS = -1;
+// the route whose ground is asked for: the line in use's, or another's while its own strip is laid (There)
+static const RouteData& ground_route() { return LX && !AWAY ? *OTHER_RAIL.of[LX - 1].rd : line_route(); }
 static void cut_index() {
-    if (RAILS_AWAY || (CUT_OF == BRANCH_RAILS && CUT_N == NBRANCH_RAILS && CUT_SEC == BRANCH_SEC && CUT_GEN == LINE_GEN)) return;
-    CUT_OF = BRANCH_RAILS; CUT_N = NBRANCH_RAILS; CUT_SEC = BRANCH_SEC; CUT_GEN = LINE_GEN;
+    if (RAILS_AWAY || (CUT_OF == BRANCH_RAILS && CUT_N == NBRANCH_RAILS && CUT_SEC == BRANCH_SEC && CUT_GEN == LINE_GEN && CUT_STRANDS == STRAND_GEN)) return;
+    CUT_OF = BRANCH_RAILS; CUT_N = NBRANCH_RAILS; CUT_SEC = BRANCH_SEC; CUT_GEN = LINE_GEN; CUT_STRANDS = STRAND_GEN;
     CSEG.n = 0; CKEY.n = 0; CFIRST.n = 0; CLIST.n = 0; CNLEV = CNPLAIN = CNDUG = CNBED = 0;
     auto levelled = [](const SceneRail& p) { return (p.kind & TRACK_LEVELLED) && !(p.kind & (1 | 4096 | 8192)); };
     auto plain = [](const SceneRail& p) { return rail_other(p) && ((p.kind >> 3) & 15) < 15; };
@@ -946,7 +949,13 @@ static void cut_index() {
         if (!levelled(p) || p.next < 0 || !rail_here(i)) continue;
         const SceneRail& q = BRANCH_RAILS[p.next]; CSEG.push(YardSeg{p.x, p.z, p.y, q.x, q.z, q.y});
     }
-    CNLEV = CSEG.n;
+    auto strips = [&](auto&& kind) {                               // (and those beside another line's track, in its own strip)
+        for (int i = 0; i < OTHER_RAIL.n; i++) {
+            const SceneRail& p = OTHER_RAIL.rails[i]; if (!kind(p) || p.next < 0 || !strand_has(p.x, p.z)) continue;
+            const SceneRail& q = OTHER_RAIL.rails[p.next]; CSEG.push(YardSeg{p.x, p.z, p.y, q.x, q.z, q.y});
+        }
+    };
+    strips(levelled); CNLEV = CSEG.n;
     // the plain pieces that come within reach of our line (a piece is filed under the section nearest it: first by that
     // section's middle, then by where it lies)
     const RouteData& rd = line_route(); const int nsec = (int)(route_length(rd) / SECTION_LEN) + 1; const double reach = PLAIN_FAR + PLAIN_OUT;
@@ -960,7 +969,7 @@ static void cut_index() {
         if (m_min(beside_ours(rd, s0, l0), beside_ours(rd, s1, l1)) > reach) continue;
         isPlain[i] = 1; CSEG.push(YardSeg{p.x, p.z, p.y, q.x, q.z, q.y});
     }
-    CNPLAIN = CSEG.n;
+    strips(plain); CNPLAIN = CSEG.n;
     for (int i = 0; i < NBRANCH_RAILS; i++) {
         const SceneRail& p = BRANCH_RAILS[i]; if (!(p.kind & RAIL_DUG) || p.next < 0 || !rail_here(i)) continue;
         const SceneRail& q = BRANCH_RAILS[p.next]; isPlain[i] = 1; CSEG.push(YardSeg{p.x, p.z, p.y, q.x, q.z, q.y});
@@ -1065,7 +1074,7 @@ struct BedAt {
 };
 static double bed_cut(double x, double z, double y) {
     cut_index(); const int c = CNBED > CNDUG && !WORLD_BED_OLD ? cut_cell(cut_key(x, z)) : -1; if (c < 0) return y;
-    const RouteData& rd = line_route(); BedAt at; at.clear();
+    const RouteData& rd = ground_route(); BedAt at; at.clear();
     for (int round = 0; round < 2; round++) {
         for (int e = CFIRST[c]; e < CFIRST[c + 1]; e++) {
             const int k = CLIST[e]; if (k < CNDUG || k >= CNBED) continue;
@@ -1110,7 +1119,7 @@ static double track_cut(double x, double z, double y, bool held = false) {      
         return sy / sw;
     };
     auto ease = [](double t) { t = m_clamp(t, 0, 1); return t * t * (3 - 2 * t); };
-    const RouteData& rd = line_route(); double s = 0, lat = 0, dr = -1;      // (where the place lies by our line: found when it is first wanted)
+    const RouteData& rd = ground_route(); double s = 0, lat = 0, dr = -1;      // (where the place lies by our line: found when it is first wanted)
     auto ours = [&]() { if (dr < 0) { route_locate(rd, x, z, s, lat); dr = beside_ours(rd, s, lat); } return dr; };
     // a track laid at heights of its own
     if (dg < CUT_OUT && du > CUT_OWN) {
@@ -1181,11 +1190,69 @@ static bool shore_ground(const RouteData& rd, double x, double z, double& y) {
     }
     return false;
 }
+// ---- the strips of the other lines (after 0.3.57) ----
+// The ground about a line's track is that line's strip, whichever line is in use (the owner, 1 January 2027: "i mean everything about it should be shared right?"). The wide ground's net has a height every 25 m: between a corner on a
+// fill and the next one in the street at its foot it ran straight, and lay over half the roadway (Chicago Avenue by the Evanston line's embankment). So beside another line's track too the ground is as that line's own columns across the
+// track have it, its bank, its cutting and the dip under its bridges with it (strip_height), and it is drawn as its sections draw it, cut down to the streets there (strand_get; build_tile leaves room for it as for the line in use's own).
+// It gives way to the strip of the line in use, and a later line's to an earlier one's (OtherRailway::of's order): nothing of it within that one's edge, all of it from STRAND_GIVE metres on.
+const double STRAND_GIVE = 30.0, STRAND_CELL = 64.0, STRAND_ROADS = 180.0;      // (STRAND_ROADS: strand_road)
+struct Strand { const RouteData* rd; double a, b; int sec0, nsec; }; static Strand STRAND[LINE_COUNT]; static int NSTRAND = 0, STRANDS_UPTO = LINE_COUNT; static const World* STRAND_W = nullptr;      // (a, b: from where to where along that line; of the lines before STRANDS_UPTO alone is the ground asked for while one is laid on it; the world they lie in)
+static unsigned char* STRAND_MAP = nullptr; static int SMX0, SMZ0, SMX, SMZ;      // (STRAND_GEN, further up: for which line in use they are laid out) which of them come near a square of STRAND_CELL metres: a bit each, 128 the line in use
+static void strands_drop();
+static void strands_init(const World& w, const RouteData& rd) {      // (where they lie; they are the ground once what they go by is worked out: other_works_init)
+    strands_drop(); NSTRAND = 0; STRAND_GEN = LINE_GEN; STRANDS_UPTO = LINE_COUNT; STRAND_W = &w; if (STRAND_MAP) { el_free(STRAND_MAP); STRAND_MAP = nullptr; } if (!OTHER_RAIL.lines) return;
+    double x0 = 1e30, x1 = -1e30, z0 = 1e30, z1 = -1e30; const double R = STRIP_HALF + STRAND_GIVE + 20;
+    for (int k = 0; k < OTHER_RAIL.lines; k++) {
+        const OtherLine& O = OTHER_RAIL.of[k]; Strand& T = STRAND[k]; T.rd = O.rd; T.sec0 = (int)(O.s0 / SECTION_LEN); T.nsec = (int)((O.s1 - 1) / SECTION_LEN) + 1 - T.sec0; T.a = T.sec0 * SECTION_LEN; T.b = (T.sec0 + T.nsec) * SECTION_LEN;
+        for (double s = T.a; s <= T.b; s += 25) { const V3 p = route_frame(*T.rd, s).p; x0 = m_min(x0, p.x); x1 = m_max(x1, p.x); z0 = m_min(z0, p.z); z1 = m_max(z1, p.z); }
+    }
+    if (!OTHER_STRIPS) return;
+    SMX0 = (int)m_floor((x0 - R) / STRAND_CELL); SMZ0 = (int)m_floor((z0 - R) / STRAND_CELL); SMX = (int)m_floor((x1 + R) / STRAND_CELL) - SMX0 + 1; SMZ = (int)m_floor((z1 + R) / STRAND_CELL) - SMZ0 + 1;
+    STRAND_MAP = (unsigned char*)el_alloc((usize)(SMX * SMZ)); memset((void*)STRAND_MAP, 0, (usize)(SMX * SMZ));
+    auto mark = [&](const RouteData& r, double a, double b, int bit, double R) {
+        for (double s = a; s <= b; s += 25) { const V3 p = route_frame(r, s).p; const int i0 = (int)m_floor((p.x - R) / STRAND_CELL) - SMX0, i1 = (int)m_floor((p.x + R) / STRAND_CELL) - SMX0, j0 = (int)m_floor((p.z - R) / STRAND_CELL) - SMZ0, j1 = (int)m_floor((p.z + R) / STRAND_CELL) - SMZ0;
+            for (int j = m_max(j0, 0); j <= j1 && j < SMZ; j++) for (int i = m_max(i0, 0); i <= i1 && i < SMX; i++) STRAND_MAP[j * SMX + i] |= (unsigned char)bit; }
+    };
+    for (int k = 0; k < OTHER_RAIL.lines; k++) mark(*STRAND[k].rd, STRAND[k].a, STRAND[k].b, 1 << k, R);
+    mark(rd, 0, route_length(rd), 128, STRAND_ROADS + 25);
+}
+static int strands_all() { return STRAND_MAP ? OTHER_RAIL.lines : 0; }
+static inline int strand_bits(double x, double z) {
+    if (!NSTRAND || STRAND_GEN != LINE_GEN) return 0; const int i = (int)m_floor(x / STRAND_CELL) - SMX0, j = (int)m_floor(z / STRAND_CELL) - SMZ0; return i < 0 || j < 0 || i >= SMX || j >= SMZ ? 0 : STRAND_MAP[j * SMX + i];
+}
+// How much of the ground at a place is the k-th one's, 0 to 1, by the strips that go before it
+static inline double strand_ramp(double off) { const double t = m_clamp((off - STRIP_HALF) / STRAND_GIVE, 0, 1); return t * t * (3 - 2 * t); }
+static double strand_share(double x, double z, int k) {
+    const int bits = strand_bits(x, z); double w = 1, s, l; if (!NSTRAND) return 0; if (!(bits & (128 | ((1 << k) - 1)))) return 1;
+    if (bits & 128) { const RouteData& rd = line_route(); route_locate(rd, x, z, s, l); if (s >= 0 && s <= strip_end(rd)) w = strand_ramp(m_abs(l)); }
+    for (int j = 0; j < k && w > 0; j++) if (bits >> j & 1) { route_locate(*STRAND[j].rd, x, z, s, l); if (s >= STRAND[j].a && s <= STRAND[j].b) w = m_min(w, strand_ramp(m_abs(l))); }
+    return w;
+}
+// Whose strip a place beyond the line in use's own lies in: which one, where along it and out from it, and its share there. False: nobody's
+static bool strand_at(double x, double z, int& k, double& s, double& lat, double& w) {
+    const int bits = strand_bits(x, z) & 127; if (!bits) return false;
+    for (k = 0; k < NSTRAND && k < STRANDS_UPTO; k++) if (bits >> k & 1) { const Strand& T = STRAND[k]; route_locate(*T.rd, x, z, s, lat); if (s >= T.a && s <= T.b && m_abs(lat) < STRIP_HALF) return (w = strand_share(x, z, k)) > 0; }
+    return false;
+}
+static bool strand_has(double x, double z) { const int n = NSTRAND; NSTRAND = strands_all(); int k; double s, lat, w; const bool in = strand_at(x, z, k, s, lat, w) && w >= 1; NSTRAND = n; return in; }      // (all of the ground there such a line's: whether or not they are the ground yet)
+// How far from that line's track a place of it is, where the strip stands for the wide ground (1e9: nowhere near one, or in its first or last 40 m, under which the wide ground goes on)
+static double strand_off(double x, double z) { int k; double s, lat, w; return strand_at(x, z, k, s, lat, w) && s >= STRAND[k].a + 40 && s <= STRAND[k].b - 40 ? m_abs(lat) : 1e9; }
+// What is worked out of a line (LX) and asked of line.h about one is that one's; the ground that is asked for meanwhile its own, or (away) the line in use's, as in a LineScope
+struct There { const LineAs as; const int lx; const bool was; explicit There(int k, bool away = false) : as(OTHER_RAIL.of[k].line), lx(LX), was(AWAY) { LX = 1 + k; AWAY = away; } ~There() { LX = lx; AWAY = was; } There(const There&) = delete; };
+static double wide_ground(const RouteData& rd, double x, double z);
 double world_ground(const RouteData& rd, double x, double z) {
     if (AWAY) { const Here here; return world_ground(line_route(), x, z); }
     double s, lat;
     route_locate(rd, x, z, s, lat);
     if (s >= 0 && s <= strip_end(rd) && m_abs(lat) < STRIP_HALF) return yard_cap(x, z, strip_height(rd, s, lat));
+    if (int k; NSTRAND && !LX && &rd == &line_route()) if (double w; strand_at(x, z, k, s, lat, w)) {
+        double y; { const There there(k); y = yard_cap(x, z, strip_height(*STRAND[k].rd, s, lat)); }
+        if (w < 1) { const double g = wide_ground(rd, x, z); y = g + (y - g) * w; } return y;
+    }
+    return wide_ground(rd, x, z);
+}
+// ... and beyond every strip
+static double wide_ground(const RouteData& rd, double x, double z) {
     // (beyond the columns the grid holds: the land out to the lake and in the west, shore_land.h; until 0.3.55 the row's last height carried on)
     // (in the west the main line's tiles reach past those columns, with the row's last height: there it stays that one, cut down to other railroads' beds as the tiles are)
     const int j = (int)m_clamp(m_floor((z - rd.gz0) / rd.gstep), 0, rd.gnz - 1); const bool main = &rd == &route_howard_dempster; double y; bool ours;
@@ -1961,7 +2028,7 @@ static void strip_net(StripNet& net, const RouteData& rd, double s0, const Vec<R
                 }
                 p.y = cut(p, i);
             }
-            if (!formation && !AWAY) p.y = yard_cap(p.x, p.z, p.y, on && rowSide[j] > 0);      // (the Harrison Street yard's bed; the cuts down to other tracks)
+            if (!formation) p.y = yard_cap(p.x, p.z, p.y, on && rowSide[j] > 0);      // (the Harrison Street yard's bed; the cuts down to other tracks)
             P[j * NC + i] = p; U[j * NC + i] = under; FX[j * NC + i] = formation && !under;
             if (ar) { ar->lat[i] = l; ar->src[i] = src[i]; (rowSide[j] > 0 ? ar->back[i] : ar->front[i]) = p; }
         }
@@ -1980,8 +2047,7 @@ static void strip_net(StripNet& net, const RouteData& rd, double s0, const Vec<R
     auto same = [&](int a, int b) { return m_abs(P[a].x - P[b].x) + m_abs(P[a].z - P[b].z) < 1e-4 && m_abs(P[a].y - P[b].y) < 1e-3; };
     static Vec<unsigned char> ONE; ONE.n = 0;                                                                       // 1: one place with the same column of the next row; 2: with the next column of this row
     for (int j = 0; j < R; j++) for (int i = 0; i < NC; i++) ONE.push((unsigned char)((walled_row(j) && same(j * NC + i, (j + 1) * NC + i) ? 1 : 0) + (i + 1 < NC && same(j * NC + i, j * NC + i + 1) ? 2 : 0)));
-    if (AWAY) for (int k = 0; k < R * NC; k++) LV[k] = 1e30f;
-    const bool watery = !AWAY && water_caps(rd, R, NC, P, FX, NOC, LV);
+    const bool watery = water_caps(rd, R, NC, P, FX, NOC, LV);
     // Points that lie on one another are one piece of ground, and what the water brings one of them down the others go with: the columns at a formation's edge (they stood apart, and one saw
     // through the bank beside the river at 90.68 mi, until 0.3.1), and the two rows along an abutment's wall where no bank stands. And a wing ends where the bank, going
     // out from the tracks, first comes down to WING_LEAST over the ground before it, or over the water: from there out the two are one as well, the lower of them, and no wall stands there.
@@ -2077,38 +2143,44 @@ struct StripDug {
     bool cell(int i, int& side, int& first, int& nu) const { side = i < 4 && on[0] ? 0 : i >= NC - 5 && on[1] ? 1 : -1; if (side < 0) return false; const int k = i - col(side, 0), *n = pieces(side); first = 0; for (int q = 0; q < k; q++) first += n[q]; nu = n[k]; return true; }
     void release() { D[0].release(); D[1].release(); }
 };
-// A stretch of another line (AWAY) lies on the ground of the line in use, and of its strip only the bank is laid: from the formation's edge out to where it first comes down to that ground, or to another track, and no farther than BANK_COLS of
-// the surveyed columns. over: 1 at the net's points that are on it; the others lie a little under the ground that is drawn, and so do the feet of the abutments' walls, which have no wing beyond the bank.
+// A section of another line's strip (strand_get) where a line before it has the ground, or a share of it (strand_share): the strip's land goes over into that ground, and where it has no share lies a little under it. Of the strip only the
+// bank stands there as it is: from the formation's edge out to where it first comes down to that ground, or to another track, and no farther than BANK_COLS of the surveyed columns (over: 1 at the net's points that are on it). The feet
+// of the abutments' walls, which have no wing beyond that bank, go with the ground.
 static bool track_within(V3 p, double r, int self, bool sideOnly, double above);
-static void bank_net(StripNet& net, const RouteData& rd, Vec<AbutRow>& rows, Vec<float>& over) {
+static void bank_net(StripNet& net, const RouteData& rd, const Vec<RoadCut>& cuts, Vec<AbutRow>& rows, const Vec<float>& share, Vec<float>& over) {
     const double UNDER = 0.3, LEAST = 0.12; const int BANK_COLS = 2, NC = net.NC; double lat[32]; int src[32]; over.n = 0;
     auto outward = [&](int src) { const int half = rd.noffs / 2; return src < 0 ? -1 : src >= half ? src - half : half - 1 - src; };      // (which of the surveyed columns on its side, from the track; -1: none of them)
     for (int k = 0; k < net.R * NC; k++) over.push(0);
     for (int j = 0; j < net.R; j++) {
+        bool whole = true; for (int i = 0; i < NC && whole; i++) whole = share[j * NC + i] >= 1; if (whole) continue;
         strip_cols(rd, net.rows[j], lat, src);
         for (int sd = 0; sd < 2; sd++) {
             bool on = true; const bool wall = walled(rd, net.rows[j], sd ? 1 : -1);      // (between walls there is no bank: retaining_walls)
             for (int i = NC / 2 - 1 + sd; i >= 0 && i < NC; i += sd ? 1 : -1) {
-                const int k = j * NC + i; V3& p = net.P[k]; const bool form = src[i] == COL_FORM_L || src[i] == COL_FORM_R;
-                if (form) { on = on && net.FX[k]; over[k] = on; continue; }
-                const double g = src[i] == COL_GRID ? p.y : world_ground(rd, p.x, p.z); on = on && !wall && src[i] != COL_GRID && outward(src[i]) < BANK_COLS && p.y > g + LEAST && !track_within(p, 4.0, -1, true, 3.0);
-                over[k] = on; if (!on) p.y = g - UNDER;
+                const int k = j * NC + i; V3& p = net.P[k]; const bool form = src[i] == COL_FORM_L || src[i] == COL_FORM_R; if (form && net.FX[k]) { over[k] = on; continue; }
+                const double w = share[k]; const int out = src[i] == COL_GRID ? 9 : outward(src[i]); on = on && !form && !wall && out < BANK_COLS;
+                bool wanted = on || (w > 0 && w < 1); for (int a = j > 0 ? j - 1 : j; a <= j + 1 && a < net.R && !wanted && w < 1; a++) for (int b = i > 0 ? i - 1 : i; b <= i + 1 && b < NC; b++) wanted = wanted || share[a * NC + b] > 0 || out <= BANK_COLS;      // (the ground there is asked for only where a cell of it will be drawn)
+                if (!wanted) continue; double g; { const Here here; g = world_ground(line_route(), p.x, p.z); }
+                on = on && p.y > g + LEAST && !track_within(p, 4.0, -1, true, 3.0);
+                over[k] = on; if (!on && w < 1) p.y = cut_ground(cuts, p.x, p.z, g + (p.y - g) * w - UNDER * (1 - w));
             }
         }
     }
     for (int q = 0; q < rows.n; q++) {
-        AbutRow& r = rows[q]; int j = 0; while (j < net.R && !(net.rowAb[j] == r.span * 2 + r.end && net.rowSide[j] > 0)) j++;
-        for (int i = 0; i < r.n && j < net.R; i++) { const double g = world_ground(rd, r.front[i].x, r.front[i].z) - UNDER; r.back[i].y = over[j * NC + i] > 0 ? net.P[j * NC + i].y : g; r.front[i].y = m_min(r.front[i].y, g); if (!(over[j * NC + i] > 0)) r.front[i].y = r.back[i].y; }
+        AbutRow& r = rows[q]; int j = 0; while (j + 1 < net.R && !(net.rowAb[j] == r.span * 2 + r.end && net.rowAb[j + 1] == net.rowAb[j])) j++; if (j + 1 >= net.R) continue;
+        const V3 *const a = net.P + j * NC, *const b = a + NC; const bool first = net.rowSide[j] > 0; for (int i = 0; i < r.n; i++) { r.back[i].y = (first ? a : b)[i].y; r.front[i].y = (first ? b : a)[i].y; }
     }
 }
-static void build_terrain(MeshBuilder& mb, const RouteData& rd, V3 anchor, double s0, const Vec<RoadCut>& cuts, Vec<AbutRow>& rows_) {
-    static Vec<float> over; StripNet net; strip_net(net, rd, s0, cuts, rows_); const int idx = (int)(s0 / SECTION_LEN + 0.5); if (AWAY) bank_net(net, rd, rows_, over); else stand_keep(idx, net);
+// A section's ground, from its net. take: the cells of it that are wanted, a flag each at the place of its first point (null: a section of the line in use's own, all of it); water: what of it lies under a mapped water
+static void net_lay(MeshBuilder& mb, const RouteData& rd, V3 anchor, const StripNet& net, int idx, const unsigned char* take, Vec<V3>& water) {
     const int R = net.R, NC = net.NC; const double* const rows = net.rows; const int *const rowAb = net.rowAb, *const rowSide = net.rowSide; const V3* const P = net.P; const bool* const U = net.U; const float* const LV = net.LV; const bool watery = net.watery;
-    double lat[32]; int src[32];
-    u32 base = (u32)mb.v.n;
+    double lat[32]; int src[32]; static Vec<u32> VX; VX.n = 0; for (int k = 0; k < R * NC; k++) VX.push(0);      // (each point's vertex; of `take` only what its cells want)
+    auto wanted = [&](int j, int i) { for (int a = j - 1; a <= j; a++) for (int b = i - 1; b <= i; b++) if (b >= 0 && take[a * NC + b]) return true; return false; };
     for (int j = 1; j < R - 1; j++) {
+        bool any = !take; for (int i = 0; i < NC && !any; i++) any = wanted(j, i); if (!any) continue;
         strip_cols(rd, rows[j], lat, src);                  // (a bench's columns are not the same from row to row)
         for (int i = 0; i < NC; i++) {
+            if (take && !wanted(j, i)) continue;
             V3 p = P[j * NC + i];
             // across a doubled row, take the slope from the side this row belongs to
             int ja = j - 1, jb = j + 1;
@@ -2131,18 +2203,18 @@ static void build_terrain(MeshBuilder& mb, const RouteData& rd, V3 anchor, doubl
             bool form = (src[i] == COL_FORM_L || src[i] == COL_FORM_R) && !U[j * NC + i];
             Col col = form ? snowed(rgb(0.40 + 0.05 * h, 0.37 + 0.05 * h, 0.33 + 0.04 * h), 0.55, h)   // cinders
                            : ground_colour(p.x, p.z, rows[j], h, h2, m_clamp((1 - n.y) * 6, 0, 1));
-            mb.vert(p - anchor, n, col); if (!AWAY) stand_paint(idx, j * NC + i, col, n);
+            VX[j * NC + i] = mb.vert(p - anchor, n, col); if (!take) stand_paint(idx, j * NC + i, col, n);
         }
     }
     // farm land (fields.h): the strip cut along the fields' edges, as the tiles beyond it are
     double fx0 = 1e30, fz0 = 1e30, fx1 = -1e30, fz1 = -1e30; for (int k = 0; k < R * NC; k++) { fx0 = m_min(fx0, P[k].x); fx1 = m_max(fx1, P[k].x); fz0 = m_min(fz0, P[k].z); fz1 = m_max(fz1, P[k].z); }
-    const bool farm = !AWAY && fields_in(fx0, fz0, fx1, fz1); FieldMesh fm = {&mb, anchor, {}, {}}; double la0[32], la1[32]; int s2_[32]; FIELD_TRIS.n = 0;
+    const bool farm = fields_in(fx0, fz0, fx1, fz1); FieldMesh fm = {&mb, anchor, {}, {}}; double la0[32], la1[32]; int s2_[32]; if (!take) FIELD_TRIS.n = 0;
     auto crop = [&](const u32* ix, const V3* Q, double oa, double ob, double oc, int brk) {
-        const int f = field_tri(fm, ix, Q); if (!f) return;
+        const int f = field_tri(fm, ix, Q); if (!f || take) return;
         auto light = [&](int k) { const float* n = mb.v[(int)ix[k]].n; return V3{n[0], n[1], n[2]}; }; FIELD_TRIS.push(RowTri{{Q[0], Q[1], Q[2]}, {light(0), light(1), light(2)}, {(float)m_abs(oa), (float)m_abs(ob), (float)m_abs(oc)}, f, brk});
     };
-    auto lay = [&](int ka, int kb, int kc, double oa, double ob, double oc, int brk) {       // (each by its place in P; the vertices begin at its second row)
-        const u32 ix[3] = {base + (u32)(ka - NC), base + (u32)(kb - NC), base + (u32)(kc - NC)}; const V3 Q[3] = {P[ka], P[kb], P[kc]};
+    auto lay = [&](int ka, int kb, int kc, double oa, double ob, double oc, int brk) {       // (each by its place in P)
+        const u32 ix[3] = {VX[ka], VX[kb], VX[kc]}; const V3 Q[3] = {P[ka], P[kb], P[kc]};
         crop(ix, Q, oa, ob, oc, brk);
     };
     StripDug dug; dug.make(net);
@@ -2153,8 +2225,8 @@ static void build_terrain(MeshBuilder& mb, const RouteData& rd, V3 anchor, doubl
         for (int i = 0; i < NC - 1; i++) {
             const V3 &pa = P[(j + 1) * NC + i], &pb = P[(j + 1) * NC + i + 1], &pd = P[(j + 2) * NC + i], &pe = P[(j + 2) * NC + i + 1];
             if (m_abs(pa.x - pb.x) + m_abs(pa.z - pb.z) < 1e-4 && m_abs(pd.x - pe.x) + m_abs(pd.z - pe.z) < 1e-4) continue;      // (a bench's columns where there is none)
-            u32 a = base + (u32)(j * NC + i), b = a + 1, d = a + (u32)NC, e = d + 1;
-            if (AWAY) { const int k = (j + 1) * NC + i; if (over[k] > 0.02 || over[k + 1] > 0.02 || over[k + NC] > 0.02 || over[k + NC + 1] > 0.02) { mb.tri(a, b, e); mb.tri(a, e, d); } continue; }
+            const int ka = (j + 1) * NC + i; if (take && !take[ka]) continue;
+            const u32 a = VX[ka], b = VX[ka + 1], d = VX[ka + NC], e = VX[ka + NC + 1];
             int side, first, nu; const float* const wet = LV + (j + 1) * NC + i;      // (not about an abutment's wall, nor where a water lies over it)
             auto even = [&](int r) {                          // (nor beside an abutment's row, but for a level yard's ground out where that row has no step in it)
                 if (rowAb[r] < 0) return true; if (!dug.bed[side]) return false; const int o = rowAb[r - 1] == rowAb[r] ? r - 1 : r + 1;
@@ -2165,15 +2237,18 @@ static void build_terrain(MeshBuilder& mb, const RouteData& rd, V3 anchor, doubl
                 if (dug_lay(mb, anchor, corner, nu, StripDug::NV, [&](int p, int q) { return dug.at(side, first + p, q0 + q); }, [&](int p, int q) { return dug.deep(side, first + p, q0 + q); },
                             [&](const u32* ix, const V3* Q, bool cut, const double* u) { if (farm && !cut) crop(ix, Q, out(u[0]), out(u[1]), out(u[2]), 0); else mb.tri(ix[0], ix[1], ix[2]); }, dug.bed[side], [](int, int) { return 0.0; })) continue;
             }
-            if (farm) { const int k = (j + 1) * NC + i; lay(k, k + 1, k + NC + 1, la0[i], la0[i + 1], la1[i + 1], broke); lay(k, k + NC + 1, k + NC, la0[i], la1[i + 1], la1[i], breaks); }
+            if (farm) { lay(ka, ka + 1, ka + NC + 1, la0[i], la0[i + 1], la1[i + 1], broke); lay(ka, ka + NC + 1, ka + NC, la0[i], la1[i + 1], la1[i], breaks); }
             else { mb.tri(a, b, e); mb.tri(a, e, d); }
             if (watery) {
-                const int ka = (j + 1) * NC + i, kb = ka + 1, kd = ka + NC, ke = kd + 1;
-                water_fill(WFILL, pa, pb, pe, LV[ka], LV[kb], LV[ke]); water_fill(WFILL, pa, pe, pd, LV[ka], LV[ke], LV[kd]);
+                const int kb = ka + 1, kd = ka + NC, ke = kd + 1;
+                water_fill(water, pa, pb, pe, LV[ka], LV[kb], LV[ke]); water_fill(water, pa, pe, pd, LV[ka], LV[ke], LV[kd]);
             }
         }
     }
-    fm.release(); net.release(); dug.release();
+    fm.release(); dug.release();
+}
+static void build_terrain(MeshBuilder& mb, const RouteData& rd, V3 anchor, double s0, const Vec<RoadCut>& cuts, Vec<AbutRow>& rows) {
+    StripNet net; strip_net(net, rd, s0, cuts, rows); const int idx = (int)(s0 / SECTION_LEN + 0.5); stand_keep(idx, net); net_lay(mb, rd, anchor, net, idx, nullptr, WFILL); net.release();
 }
 
 // ---- the ground as drawn ----
@@ -2199,27 +2274,41 @@ static void stand_keep(int idx, const StripNet& net) {
     for (int j = 0; j < net.R; j++) k.rows[j] = (float)(net.rows[j] - idx * SECTION_LEN) + (net.rowAb[j] >= 0 && j + 1 < net.R && net.rowAb[j + 1] == net.rowAb[j] ? 10000.0f : 0.0f);      // (an abutment's step begins here: no ground from this row to the next)
 }
 static void stand_paint(int idx, int i, Col c, V3 n) { if (idx >= 0) STAND[idx].look[i] = {c, {(signed char)(n.x * 127), (signed char)(n.y * 127), (signed char)(n.z * 127), 0}}; }
-// the height of a section's mesh over a place: false where it has none (water: how deep the water lies over it there, water_over)
-static bool stand_height(const StandNet& k, double x, double z, double ds, double& y, double* water = nullptr, Col* col = nullptr, V3* light = nullptr) {
-    const double px = x - k.at.x, pz = z - k.at.z; const int NC = k.NC; auto row = [&](int j) { return k.rows[j] >= 5000 ? k.rows[j] - 10000.0f : k.rows[j]; };
+// the triangle of a net that lies over a place: its three points, a to c, and the place's shares of them. rows: how far along the section each lies, 10000 more where an abutment's step begins; at(k, p): the k-th point, from some place near
+template <class Row, class At> static bool net_find(int R, int NC, double px, double pz, double ds, Row row, At at, int tri[3], double share[3]) {
     auto in = [&](int a, int b, int c) {
-        const float *A = k.p + a * 3, *B = k.p + b * 3, *C = k.p + c * 3; const double d = (double)(B[2] - C[2]) * (A[0] - C[0]) + (double)(C[0] - B[0]) * (A[2] - C[2]); if (m_abs(d) < 1e-6) return false;
+        float A[3], B[3], C[3]; at(a, A); at(b, B); at(c, C); const double d = (double)(B[2] - C[2]) * (A[0] - C[0]) + (double)(C[0] - B[0]) * (A[2] - C[2]); if (m_abs(d) < 1e-6) return false;
         const double u = ((B[2] - C[2]) * (px - C[0]) + (C[0] - B[0]) * (pz - C[2])) / d, v = ((C[2] - A[2]) * (px - C[0]) + (A[0] - C[0]) * (pz - C[2])) / d; if (u < -1e-4 || v < -1e-4 || u + v > 1 + 1e-4) return false;
-        y = k.at.y + u * A[1] + v * B[1] + (1 - u - v) * C[1];
-        if (water) *water = k.lvl ? water_over(x, z, k.at.y + A[1], k.at.y + B[1], k.at.y + C[1], k.lvl[a], k.lvl[b], k.lvl[c], u, v, 1 - u - v) : 0;
-        if (col && light) {
-            const StandLook &q = k.look[a], &r = k.look[b], &t = k.look[c]; if (!q.c.a || !r.c.a || !t.c.a) return false; const double w = 1 - u - v; auto mix = [&](double i, double j, double l) { return i * u + j * v + l * w; };
-            *col = {(u8)(mix(q.c.r, r.c.r, t.c.r) + 0.5), (u8)(mix(q.c.g, r.c.g, t.c.g) + 0.5), (u8)(mix(q.c.b, r.c.b, t.c.b) + 0.5), 255}; *light = normalize(V3{mix(q.n[0], r.n[0], t.n[0]), mix(q.n[1], r.n[1], t.n[1]), mix(q.n[2], r.n[2], t.n[2])});
-        }
-        return true;
+        tri[0] = a; tri[1] = b; tri[2] = c; share[0] = u; share[1] = v; share[2] = 1 - u - v; return true;
     };
-    int at = 0; while (at + 2 < k.R && row(at + 1) <= ds) at++;              // (the rows about a bridge on the slant lie on the slant: then it is one further off)
-    for (int off = 0; off < k.R; off++)
+    auto along = [&](int j) { const float r = row(j); return r >= 5000 ? r - 10000.0f : r; };
+    int from = 0; while (from + 2 < R && along(from + 1) <= ds) from++;      // (the rows about a bridge on the slant lie on the slant: then it is one further off)
+    for (int off = 0; off < R; off++)
         for (int sg = off ? -1 : 1; sg <= 1; sg += 2) {
-            const int j = at + sg * off; if (j < 0 || j + 1 >= k.R || k.rows[j] >= 5000) continue;
+            const int j = from + sg * off; if (j < 0 || j + 1 >= R || row(j) >= 5000) continue;
             for (int i = 0; i + 1 < NC; i++) { const int a = j * NC + i, d = a + NC; if (in(a, a + 1, d + 1) || in(a, d + 1, d)) return true; }
         }
     return false;
+}
+// the height of a section's mesh over a place: false where it has none (water: how deep the water lies over it there, water_over)
+static bool stand_height(const StandNet& k, double x, double z, double ds, double& y, double* water = nullptr, Col* col = nullptr, V3* light = nullptr) {
+    int t[3]; double w[3]; if (!net_find(k.R, k.NC, x - k.at.x, z - k.at.z, ds, [&](int j) { return k.rows[j]; }, [&](int i, float* p) { for (int a = 0; a < 3; a++) p[a] = k.p[i * 3 + a]; }, t, w)) return false;
+    const float *A = k.p + t[0] * 3, *B = k.p + t[1] * 3, *C = k.p + t[2] * 3; y = k.at.y + w[0] * A[1] + w[1] * B[1] + w[2] * C[1];
+    if (water) *water = k.lvl ? water_over(x, z, k.at.y + A[1], k.at.y + B[1], k.at.y + C[1], k.lvl[t[0]], k.lvl[t[1]], k.lvl[t[2]], w[0], w[1], w[2]) : 0;
+    if (col && light) {
+        const StandLook &q = k.look[t[0]], &r = k.look[t[1]], &o = k.look[t[2]]; if (!q.c.a || !r.c.a || !o.c.a) return false; auto mix = [&](double i, double j, double l) { return i * w[0] + j * w[1] + l * w[2]; };
+        *col = {(u8)(mix(q.c.r, r.c.r, o.c.r) + 0.5), (u8)(mix(q.c.g, r.c.g, o.c.g) + 0.5), (u8)(mix(q.c.b, r.c.b, o.c.b) + 0.5), 255}; *light = normalize(V3{mix(q.n[0], r.n[0], o.n[0]), mix(q.n[1], r.n[1], o.n[1]), mix(q.n[2], r.n[2], o.n[2])});
+    }
+    return true;
+}
+// The same of a section of another line's strip, which is made here and now if it is not there (strand_get)
+struct StrandNet { int k = -1, sec = 0, stage = 0; unsigned used = 0; StripNet net; Vec<RoadCut> cuts; Vec<AbutRow> rows; Vec<float> share, over; double x0, z0, x1, z1; };      // k, sec: of which line's (OTHER_RAIL.of), which; stage: how far it is made (STRAND_MADE: to its end); share, over: bank_net's; x0 to z1: the box that holds its points
+static const StrandNet& strand_get(int k, int sec);
+static bool strand_height(int k, int sec, double x, double z, double s, double& y) {
+    if (sec < STRAND[k].sec0 || sec >= STRAND[k].sec0 + STRAND[k].nsec) return false; const StrandNet& N = strand_get(k, sec); const StripNet& n = N.net; const V3 o = n.P[0]; int t[3]; double w[3];
+    if (!net_find(n.R, n.NC, x - o.x, z - o.z, s - sec * SECTION_LEN, [&](int j) { return (float)(n.rows[j] - sec * SECTION_LEN) + (n.rowAb[j] >= 0 && j + 1 < n.R && n.rowAb[j + 1] == n.rowAb[j] ? 10000.0f : 0.0f); },
+                  [&](int i, float* p) { p[0] = (float)(n.P[i].x - o.x); p[1] = 0; p[2] = (float)(n.P[i].z - o.z); }, t, w)) return false;
+    y = n.P[t[0]].y * w[0] + n.P[t[1]].y * w[1] + n.P[t[2]].y * w[2]; return true;
 }
 // The wide ground's triangles reach in over the strip's outer part: those with no corner within 55 m of the track are drawn (build_tile), uncut. Is a place under one of them?
 const double TILE_IN = 55.0;
@@ -2227,7 +2316,7 @@ static bool tile_over(const RouteData& rd, double x, double z) {
     const double fx = (x - rd.gx0) / rd.gstep, fz = (z - rd.gz0) / rd.gstep; const int i = (int)m_floor(fx), j = (int)m_floor(fz); const double end = strip_end(rd);
     if (i < 0 || j < 0 || i >= rd.gnx - 1 || j >= rd.gnz - 1) return false;
     const int c[3][2] = {{i, j}, {i + 1, j + 1}, {fx - i >= fz - j ? i + 1 : i, fx - i >= fz - j ? j : j + 1}};
-    for (const auto& q : c) { double s, lat; route_locate(rd, rd.gx0 + q[0] * rd.gstep, rd.gz0 + q[1] * rd.gstep, s, lat); if (s >= 40 && s <= end - 40 && m_abs(lat) < TILE_IN) return false; }
+    for (const auto& q : c) { const double nx = rd.gx0 + q[0] * rd.gstep, nz = rd.gz0 + q[1] * rd.gstep; double s, lat; route_locate(rd, nx, nz, s, lat); if ((s >= 40 && s <= end - 40 && m_abs(lat) < TILE_IN) || strand_off(nx, nz) < TILE_IN) return false; }
     return true;
 }
 // the colour and the light the ground of a section is drawn in at a place of it (over its ends: at the end), for earth laid on that ground
@@ -2244,13 +2333,17 @@ static double stand_from(const RouteData& rd, double x, double z, int only) {
     if (AWAY) { const Here here; return stand_from(line_route(), x, z, -1); }
     double s, lat, y; route_locate(rd, x, z, s, lat);
     if (WORLD_STAND_OLD) return world_ground(rd, x, z);
+    auto top = [&](double h) { if (m_abs(lat) > 24 && !DUG_OFF && !WORLD_BED_OLD) h = dug_cut(x, z, h); return m_abs(lat) > 40 && tile_over(rd, x, z) ? m_max(h, yard_cap(x, z, grid_height(rd, x, z)) - wide_dip_over(rd, x, z) - water_drop(rd, x, z)) : h; };
     if (s >= 0 && s <= strip_end(rd) && m_abs(lat) < STRIP_HALF && STAND_GEN == LINE_GEN) {
-        auto top = [&](double h) { if (m_abs(lat) > 24 && !DUG_OFF && !WORLD_BED_OLD) h = dug_cut(x, z, h); return m_abs(lat) > 40 && tile_over(rd, x, z) ? m_max(h, yard_cap(x, z, grid_height(rd, x, z)) - wide_dip_over(rd, x, z) - water_drop(rd, x, z)) : h; };
         const int k = only >= 0 ? only : (int)(s / SECTION_LEN); const double ds = s - k * SECTION_LEN; const int near = only >= 0 ? -1 : ds < 9.9 ? k - 1 : ds > SECTION_LEN - 9.9 ? k + 1 : -1;      // (a section's mesh is worked out for 10 m beyond its ends)
         if (ds < -9.95 || ds > SECTION_LEN + 9.95) return world_ground(rd, x, z);
         if (k < STAND.n && STAND[k].p && stand_height(STAND[k], x, z, ds, y)) return top(y);
         if (near >= 0 && near < STAND.n && STAND[near].p && stand_height(STAND[near], x, z, s - near * SECTION_LEN, y)) return top(y);
         return world_ground(rd, x, z);
+    }
+    if (int k; &rd == &line_route() && !(s >= 0 && s <= strip_end(rd) && m_abs(lat) < STRIP_HALF)) if (double w, s1, l1; strand_at(x, z, k, s1, l1, w)) {      // (another line's strip: lat is from here on the place's from that track)
+        lat = l1; const int q = (int)(s1 / SECTION_LEN); const double ds = s1 - q * SECTION_LEN;
+        return strand_height(k, q, x, z, s1, y) || (ds < 9.9 && strand_height(k, q - 1, x, z, s1, y)) || (ds > SECTION_LEN - 9.9 && strand_height(k, q + 1, x, z, s1, y)) ? top(y) : world_ground(rd, x, z);
     }
     y = lake_bed(rd, x, z, world_ground(rd, x, z)) - water_drop(rd, x, z); return DUG_OFF ? y : m_max(y, bed_cut(x, z, y));      // (a level yard's bank stands as it is by the water)
 }
@@ -2681,7 +2774,22 @@ static void build_track_range(MeshBuilder& mb, const RouteData& rd, V3 anchor, d
 
 // ---- roads ----
 static const int MAX_OVERS = 512;
-static float OVER_L[MAX_OVERS], OVER_R[MAX_OVERS];      // how far left and right of our line a street bridge's span reaches: over the other tracks beside ours too (set in world_init)
+static float OVER_L_OF[LINE_COUNT][MAX_OVERS], OVER_R_OF[LINE_COUNT][MAX_OVERS];      // how far left and right of our line a street bridge's span reaches: over the other tracks beside ours too (overs_init)
+#define OVER_L OVER_L_OF[LX]
+#define OVER_R OVER_R_OF[LX]
+static void overs_init(const World& w) {
+    const RouteData& rd = *w.route; const SceneData& sc = *w.scene;
+    for (int i = 0; i < sc.novers && i < MAX_OVERS; i++) {
+        OVER_L[i] = 0; OVER_R[i] = 0; const double s = sc.overs[i].s; if (s < SCAN_A || s > SCAN_B) continue; const Frame f = route_frame(rd, s);
+        for (int k = 0; k < NBRANCH_RAILS; k++) {
+            const SceneRail& p = BRANCH_RAILS[k];
+            if ((p.x - f.p.x) * (p.x - f.p.x) + (p.z - f.p.z) * (p.z - f.p.z) > 60 * 60 || (p.kind & 1) || !rail_here(k)) continue;
+            double s_, lat; route_locate(rd, p.x, p.z, s_, lat);
+            if (m_abs(s_ - s) > 25 || m_abs(lat) > 50) continue;
+            if (lat < 0) OVER_L[i] = (float)m_min((double)OVER_L[i], lat - 3.6); else OVER_R[i] = (float)m_max((double)OVER_R[i], lat + 3.6);
+        }
+    }
+}
 // The level length of a street bridge's deck, along the street from where it crosses our line
 // (t0 back, t1 on, in the direction of the bridge's u): 26 m either way, or as far as it takes to
 // carry it over every track under it and 8 m beyond.
@@ -2756,9 +2864,56 @@ const double X_LEVEL = 3.0;
 struct XSpot { double s, slope, half; float cx, cz; int road; float ux, uz; };      // road: the piece of street that crosses (-1: two pieces that meet on the track); ux, uz: the street's way there
 static Vec<XSpot> XSPOTS_OF[LINE_COUNT];
 #define XSPOTS XSPOTS_OF[LX]
+// Streets in another line's strip (strand_at) go by that line's ground as its own streets do by its: by its land, with the dip under its bridges, and near its track the ground is cut down to them and not they held up by it (road_points). But from
+// the edge of the line in use's own strip to STRAND_ROADS metres from its track they keep the levels they have without all that: they are evened out along 60 m (road_points_make), and the line in use's strip, which is cut down to them,
+// is the same with the other line there as without it. How much they go by it at a place, 0 to 1, and which line's it is, and where along it and from it the place lies:
+static double strand_road(double x, double z, int& k, double& s, double& lat) {
+    double w, s0, l0; if (!(strand_bits(x, z) & 127) || LX || AWAY || !strand_at(x, z, k, s, lat, w)) return 0;
+    if (!(strand_bits(x, z) & 128)) return w; const RouteData& rd = line_route(); route_locate(rd, x, z, s0, l0); if (s0 < 0 || s0 > strip_end(rd)) return w;
+    const double t = m_clamp((m_abs(l0) - STRAND_ROADS) / 20, 0, 1); return m_min(w, t * t * (3 - 2 * t));
+}
+// how much a street is held up by the highest of the ground across its width, lat from a track at s (road_points_make)
+static double street_hold(const RouteData& rd, double s, double lat) { return s < 0 || s > strip_end(rd) ? 1 : m_clamp((m_abs(lat) - (route_bridge_weight(rd, s, 8) > 0 ? 75 : 40)) / 20, 0, 1); }
+static double strand_hold(double x, double z) { int k; double s, lat; const double u = strand_road(x, z, k, s, lat); if (u <= 0) return 1; const There there(k); return 1 + (street_hold(*STRAND[k].rd, s, lat) - 1) * u; }
+// ... and up to the deck of a street's bridge over the track, the i-th of the scene's
+static double over_slant_hold(const World& w, int i, double x, double z);
+static double over_hold(const World& w, int i, double x, double z, double g) {
+    const SceneOver& o = w.scene->overs[i];
+    V3 c = route_frame(*w.route, o.s).p;
+    double d = m_sqrt((x - c.x) * (x - c.x) + (z - c.z) * (z - c.z));
+    if (d > 200) return g;
+    // level the whole length of the span (over our tracks and any others beside them), then down to the ground within 45 m
+    double t0, t1; over_span(w, i, t0, t1);
+    double ul = m_sqrt(o.ux * o.ux + o.uz * o.uz), ux = o.ux / ul, uz = o.uz / ul;
+    double t = (x - c.x) * ux + (z - c.z) * uz, p = m_abs((x - c.x) * uz - (z - c.z) * ux);
+    double out = t < t0 + 26 ? t0 + 26 - t : t > t1 - 26 ? t - (t1 - 26) : 0;
+    d = m_sqrt(out * out + p * p);
+    const double hold = LX ? 0 : over_slant_hold(w, i, x, z);      // (a street that slants through the bridge is over the tracks far beyond that: level there too)
+    if (d > 75 && hold <= 0) return g;
+    double k = 1 - m_clamp((d - 26) / 45, 0, 1);
+    k = k * k * (3 - 2 * k);
+    if (hold > k) k = hold;
+    double deck = world_over_level(w, i);
+    return deck > g ? g + (deck - g) * k : g;
+}
+struct StrandOver { float x, z; int k, i; }; static Vec<StrandOver> STRAND_OVERS; static World STRAND_AS[LINE_COUNT];      // the bridges of streets over the other lines' tracks; and the world as each of those lines has it: its route and its scene
+static double strand_overs(double x, double z, double g) {
+    int k; double s, lat; if (!(strand_bits(x, z) & 127) || LX || AWAY) return g; const double u = strand_road(x, z, k, s, lat); if (u <= 0) return g; double y = g;
+    for (int i = 0; i < STRAND_OVERS.n; i++) { const StrandOver& o = STRAND_OVERS[i]; if ((x - o.x) * (x - o.x) + (z - o.z) * (z - o.z) > 200 * 200) continue; const There there(o.k); y = over_hold(STRAND_AS[o.k], o.i, x, z, y); }
+    return g + (y - g) * u;
+}
+static double strand_dip(double x, double z, double g) { int k; double s, lat; const double u = strand_road(x, z, k, s, lat); if (u <= 0) return g; const There there(k); return g + (bridge_dip(*STRAND[k].rd, x, z, g) - g) * u; }
+// the land a street goes by: in such a strip its ground, and out where the wide ground's squares lie over it (TILE_IN) no lower than they; elsewhere what it was without, `plain`
+template <class Plain> static double strand_land(const RouteData& rd, double x, double z, Plain plain) {
+    int k; double s, lat; const double u = strand_road(x, z, k, s, lat), g = u < 1 ? plain() : 0; if (u <= 0) return g;
+    const double y = world_ground(rd, x, z); return g + ((m_abs(lat) > TILE_IN ? m_max(y, grid_height(rd, x, z)) : y) - g) * u;
+}
+static double road_land(const RouteData& rd, double x, double z) {
+    if (!NSTRAND || &rd != &line_route()) return world_ground(rd, x, z);
+    return strand_land(rd, x, z, [&]() { const int n = NSTRAND; NSTRAND = 0; const double g = world_ground(rd, x, z); NSTRAND = n; return g; });
+}
 // bring a street's own grade g up to the rails at a grade crossing, and up to the
 // deck where it bridges the track
-static double over_slant_hold(const World& w, int i, double x, double z);
 static double road_adjust(const World& w, double x, double z, double g, bool crossings = true) {
     const RouteData& rd = *w.route;
     // At a level crossing: any street's (0.2.17: it was the gated ones only, and every street within 40 m of one was raised;
@@ -2789,27 +2944,9 @@ static double road_adjust(const World& w, double x, double z, double g, bool cro
         k = k * k * (3 - 2 * k);
         g = g + (route_frame(rd, s).p.y - 0.13 - g) * k;
     }
-    g = bridge_dip(rd, x, z, g);      // under a railway bridge of ours: the street's dip
-    for (int i = 0; i < w.scene->novers; i++) {
-        const SceneOver& o = w.scene->overs[i];
-        V3 c = route_frame(rd, o.s).p;
-        double d = m_sqrt((x - c.x) * (x - c.x) + (z - c.z) * (z - c.z));
-        if (d > 200) continue;
-        // level the whole length of the span (over our tracks and any others beside them), then down to the ground within 45 m
-        double t0, t1; over_span(w, i, t0, t1);
-        double ul = m_sqrt(o.ux * o.ux + o.uz * o.uz), ux = o.ux / ul, uz = o.uz / ul;
-        double t = (x - c.x) * ux + (z - c.z) * uz, p = m_abs((x - c.x) * uz - (z - c.z) * ux);
-        double out = t < t0 + 26 ? t0 + 26 - t : t > t1 - 26 ? t - (t1 - 26) : 0;
-        d = m_sqrt(out * out + p * p);
-        const double hold = over_slant_hold(w, i, x, z);      // (a street that slants through the bridge is over the tracks far beyond that: level there too)
-        if (d > 75 && hold <= 0) continue;
-        double k = 1 - m_clamp((d - 26) / 45, 0, 1);
-        k = k * k * (3 - 2 * k);
-        if (hold > k) k = hold;
-        double deck = world_over_level(w, i);
-        if (deck > g) g = g + (deck - g) * k;
-    }
-    return g;
+    g = strand_dip(x, z, bridge_dip(rd, x, z, g));      // under a railway bridge of ours, or of another line's: the street's dip
+    for (int i = 0; i < w.scene->novers; i++) g = over_hold(w, i, x, z, g);
+    return strand_overs(x, z, g);
 }
 static double landing_hold(const World& w, double x, double z);
 // A street knows nothing of a railroad's cutting (Undug); but where it crosses such a track on the level it comes to the rails, its surface (0.13 to 0.15 m over this) just under their heads for 2.6 m either way of the track's middle and its own
@@ -2818,7 +2955,7 @@ static double dug_crossing(double x, double z, double y) {
     double d, rails; if (!dug_rails(x, z, 7.0, 1e9, d, rails)) return y;
     const double to = rails - 0.19, t = m_clamp((d - 2.6) / 4.4, 0, 1); return m_abs(y - to) > 0.45 ? y : to + (y - to) * t * t * (3 - 2 * t);
 }
-static double road_base(const World& w, double x, double z) { Undug land; return m_max(road_adjust(w, x, z, dug_crossing(x, z, world_ground(*w.route, x, z))), landing_hold(w, x, z)); }
+static double road_base(const World& w, double x, double z) { Undug land; return m_max(road_adjust(w, x, z, dug_crossing(x, z, road_land(*w.route, x, z))), landing_hold(w, x, z)); }
 // Streets meet on the level. Each street takes its height from the ground under its own centre line, so
 // where one came down a slope to another it reached the other's level only at the other's middle: it
 // stood proud of the roadway, or sank under it, across half the street. A street is at the level of
@@ -4719,7 +4856,7 @@ static bool road_points_make(const World& w, const SceneRoad& road, Vec<V3>& pts
                     break;
                 }
         }
-    for (int i = 0; i < pts.n; i++) pts[i].y = m_max(world_ground(rd, pts[i].x, pts[i].z), road.kind <= 3 ? gully_hold(w, pts[i].x, pts[i].z) : -1e9);
+    for (int i = 0; i < pts.n; i++) pts[i].y = m_max(road_land(rd, pts[i].x, pts[i].z), road.kind <= 3 ? gully_hold(w, pts[i].x, pts[i].z) : -1e9);
     if (road.kind >= ROAD_WATER) return true;
     if (bridge && !overTrack) {                         // any other bridge: straight from one end to the other
         const double h0 = m_max(pts[0].y, landing_hold(w, pts[0].x, pts[0].z)), h1 = m_max(pts[pts.n - 1].y, landing_hold(w, pts[pts.n - 1].x, pts[pts.n - 1].z));      // (each end where the street that meets it is held)
@@ -4731,14 +4868,14 @@ static bool road_points_make(const World& w, const SceneRoad& road, Vec<V3>& pts
         for (int i = 1; i + 1 < pts.n; i++) { double cur = pts[i].y; pts[i].y = (prev + 2 * cur + pts[i + 1].y) / 4; prev = cur; }
     }
     for (int i = 0; i < pts.n; i++) {
-        double g = world_ground(rd, pts[i].x, pts[i].z), ts, lat;
+        double g = road_land(rd, pts[i].x, pts[i].z), ts, lat;
         // the ground is cut down to the street only near the track; further out the street must not sink below it
         route_locate(rd, pts[i].x, pts[i].z, ts, lat);
-        double hold = ts < 0 || ts > strip_end(rd) ? 1 : m_clamp((m_abs(lat) - (route_bridge_weight(rd, ts, 8) > 0 ? 75 : 40)) / 20, 0, 1);
+        double hold = m_min(street_hold(rd, ts, lat), strand_hold(pts[i].x, pts[i].z));
         if (g > pts[i].y) pts[i].y += (g - pts[i].y) * hold;
-        if (road.width > ROAD_WIDE && road.kind <= 3) {         // on the highest ground across its width, not its middle's alone
+        if (hold > 0 && road.width > ROAD_WIDE && road.kind <= 3) {         // on the highest ground across its width, not its middle's alone
             V3 t = pts[i < pts.n - 1 ? i + 1 : i] - pts[i > 0 ? i - 1 : i]; t.y = 0; const V3 o = normalize(cross(t, V3{0, 1, 0})) * (road.width / 2);
-            for (int k = -4; k <= 4; k++) { const V3 e = pts[i] + o * (k / 4.0); pts[i].y = m_max(pts[i].y, pts[i].y + (world_ground(rd, e.x, e.z) - 0.03 - pts[i].y) * hold); }
+            for (int k = -4; k <= 4; k++) { const V3 e = pts[i] + o * (k / 4.0); pts[i].y = m_max(pts[i].y, pts[i].y + (road_land(rd, e.x, e.z) - 0.03 - pts[i].y) * hold); }
         }
         if (road.kind <= 3) pts[i].y = dug_crossing(pts[i].x, pts[i].z, pts[i].y);
         LAT.push(lat); TS.push(ts); RAW.push(road_adjust(w, pts[i].x, pts[i].z, pts[i].y, false));
@@ -5105,12 +5242,12 @@ static void gather_cuts(const World& w, int idx, Vec<RoadCut>& cuts, bool roads,
 }
 // The streets that lie in their dips under our bridges, well under the land and far enough out for the wide ground to be drawn over them (wide_dip): each street of the scene
 // about such a bridge, 5 m at a time, at the level its dip gives it there.
-static void dip_lids_init(const World& w) {
-    const RouteData& rd = *w.route; const SceneData& sc = *w.scene; DIP_CUTS.n = 0; DIP_LIDS.n = 0;
+static void dip_lids_init(const World& w) {      // (another line's, k, where its strip is the ground: to those of the line in use)
+    const RouteData& rd = *w.route; const SceneData& sc = *w.scene; if (!LX) { DIP_CUTS.n = 0; DIP_LIDS.n = 0; }
     for (int i = 0; i < rd.nspans && i < 256; i++) {
         const RouteSpan& sp = rd.spans[i];
         if (sp.kind != SPAN_BRIDGE || sp.s1 - sp.s0 > 80 || (sp.s0 < ROUTE_HOWARD && line_on_main(sp.s0)) || ABUTS[i][0].kerb <= 0) continue;
-        const double mid = (sp.s0 + sp.s1) / 2, reach = DIPS[i].reach; const V3 c = route_frame(rd, mid).p; const int first = DIP_CUTS.n, idx = (int)(mid / SECTION_LEN);
+        const double mid = (sp.s0 + sp.s1) / 2, reach = DIPS[i].reach; const V3 c = route_frame(rd, mid).p; const int first = DIP_CUTS.n, idx = (int)(mid / SECTION_LEN); if (LX && strand_share(c.x, c.z, LX - 1) < 1) continue;
         for (int k = idx - 2; k <= idx + 2; k++) {
             if (k < 0 || k >= sc.nsec) continue;
             for (int r = sc.roadSec[k]; r < sc.roadSec[k + 1]; r++) {
@@ -10785,13 +10922,20 @@ void world_shore_span(double& north, double& south) { north = SHORE_ROUGH[SHORE_
 const int FAR_WATERS = NFAR_CITY;                                // (Tile::areas: the bit of a square of bare land that a mapped water runs through, past every line's own ground: water_runs)
 static double tile_x(const World& w, int i) { return w.route->gx0 + i * TILE_CELLS * w.route->gstep; }
 static double tile_z(const World& w, int j) { return w.route->gz0 + j * TILE_CELLS * w.route->gstep; }
+// The sections of the other lines' strips (strand_get) that come into a square about a place, `half` to either side of it, and those a tile may have cells of: each(k, section)
+template <class Each> static void strand_about(double cx, double cz, double half, Each each) {
+    const double far = half * 1.415 + m_sqrt(SECTION_LEN * SECTION_LEN / 4 + STRIP_HALF * STRIP_HALF) + 20; if (!NSTRAND) return;
+    bool any = false; for (double z = -half; z <= half && !any; z += half / 4) for (double x = -half; x <= half && !any; x += half / 4) any = (strand_bits(cx + x, cz + z) & 127) != 0; if (!any) return;
+    for (int k = 0; k < NSTRAND; k++) for (int i = STRAND[k].sec0; i < STRAND[k].sec0 + STRAND[k].nsec; i++) { const V3 p = route_frame(*STRAND[k].rd, (i + 0.5) * SECTION_LEN).p; if ((p.x - cx) * (p.x - cx) + (p.z - cz) * (p.z - cz) < far * far) each(k, i); }
+}
+template <class Each> static void strand_sections(const World& w, int ti, int tj, Each each) { const double half = TILE_CELLS * w.route->gstep / 2; strand_about(tile_x(w, ti) + half, tile_z(w, tj) + half, half, each); }
 static void build_tile(World& w, int ti, int tj) {
     const RouteData& rd = *w.route;
     Tile& t = w.tiles[tj * w.ntx + ti];
     const int N = TILE_CELLS + 1, i0 = ti * TILE_CELLS, j0 = tj * TILE_CELLS;
     t.anchor = {tile_x(w, ti), rd.gbase, tile_z(w, tj)};
     MeshBuilder mb;
-    bool nearTrack[N * N], wetNode[N * N]; double OFF[N * N];    // (how far from our track, along the line; 1e9 beyond its ends)
+    bool nearTrack[N * N], wetNode[N * N]; double OFF[N * N];    // (how far from our track, or from that of another line whose strip is the ground there; 1e9 beyond their ends)
     // The tile's nodes and two more each way, as they are drawn: the data's ground, the lake's bed where the data has the
     // lake (below), the Harrison Street yard's bed; and then brought under every mapped water body whose outline passes
     // (water_caps: two more each way, so that neighbouring tiles make the same of the nodes they share and of the slopes
@@ -10831,7 +10975,8 @@ static void build_tile(World& w, int ti, int tj) {
             mb.vert(V3{x - t.anchor.x, LP[(j + 2) * M + i + 2].y - rd.gbase, z - t.anchor.z}, n, gc);
             bool nr = false;
             if (t.near) { nr = s >= 40 && s <= end - 40 && m_abs(lat) < TILE_IN; }      // the strip stops at the ends of the line
-            nearTrack[j * N + i] = nr; OFF[j * N + i] = s >= 40 && s <= end - 40 ? m_abs(lat) : 1e9;
+            const double other = strand_off(x, z); nr = nr || other < TILE_IN;      // (and another line's strip stands for this ground)
+            nearTrack[j * N + i] = nr; OFF[j * N + i] = m_min(s >= 40 && s <= end - 40 ? m_abs(lat) : 1e9, other);
         }
     Vec<V3> fill; FieldMesh fm = {&mb, t.anchor, {}, {}};
     const bool farm = fields_in(LP[2 * M + 2].x, LP[2 * M + 2].z, LP[(N + 1) * M + N + 1].x, LP[(N + 1) * M + N + 1].z);
@@ -10942,6 +11087,15 @@ static void build_tile(World& w, int ti, int tj) {
             if (!nearTrack[a] && !nearTrack[b] && !nearTrack[e]) { lay(a, e, b, la, le, lb); if (watery) water_fill(fill, LP[la], LP[le], LP[lb], LV[la], LV[le], LV[lb]); }
             if (!nearTrack[a] && !nearTrack[e] && !nearTrack[d]) { lay(a, d, e, la, ld, le); if (watery) water_fill(fill, LP[la], LP[ld], LP[le], LV[la], LV[ld], LV[le]); }
         }
+    // and the strips of the other lines: every cell with a share of the ground whose middle lies in this tile
+    strand_sections(w, ti, tj, [&](int k, int sec) {
+        const StrandNet& S = strand_get(k, sec); const StripNet& n = S.net; static Vec<unsigned char> take; take.n = 0; for (int i = 0; i < n.R * n.NC; i++) take.push(0); bool any = false;
+        for (int j = 1; j < n.R - 2; j++) for (int i = 0; i + 1 < n.NC; i++) {
+            const int a = j * n.NC + i, d = a + n.NC; if (S.share[a] <= 0 && S.share[a + 1] <= 0 && S.share[d] <= 0 && S.share[d + 1] <= 0) continue;
+            const V3 m = (n.P[a] + n.P[a + 1] + n.P[d] + n.P[d + 1]) * 0.25; if (m.x >= tx0 && m.x < tx0 + size && m.z >= tz0 && m.z < tz0 + size) take[a] = any = true;
+        }
+        if (any) { const There there(k, true); net_lay(mb, *STRAND[k].rd, t.anchor, n, sec, take.d, fill); }
+    });
     fm.release(); BED.release();
     const int auditGround = mb.io.n;
     // the mapped water bodies' surface: over what of each triangle of the ground lies under it (water_fill)
@@ -11036,8 +11190,33 @@ static void far_deck(MeshBuilder& mb, const RouteData& rd, const SceneRoad& R, c
         r0 = r;
     }
 }
-// The ground's level there as it is drawn, which its streets are laid at and its trees stand on (from the route's base; whatever lowers the wide ground belongs in here too)
-static double far_level(const RouteData& rd, double x, double z) { return grid_height(rd, x, z); }
+// The ground's level there as it is drawn, which its trees stand on (whatever lowers the wide ground belongs in here too); and the land its streets are laid by, in another line's strip that line's (strand_road)
+static double far_level(const RouteData& rd, double x, double z) { int k; double s, lat, w; return strand_at(x, z, k, s, lat, w) ? stand_from(rd, x, z, -1) : grid_height(rd, x, z); }
+double world_far_level(const RouteData& rd, double x, double z) { return far_level(rd, x, z); }
+bool world_other_strip(double x, double z) { int k; double s, lat, w; return strand_at(x, z, k, s, lat, w); }
+static double far_land(const RouteData& rd, double x, double z) { Undug land; return strand_land(rd, x, z, [&]() { return grid_height(rd, x, z); }); }
+// The points of a street's middle every 5 m, at its level: on the highest of the ground across its whole width (no ground is cut away under it there, as there is beside a line's track: strand_hold), evened out along it; a bridge over water
+// straight from one end to the other
+static void far_street_points(const RouteData& rd, const SceneRoad& R, const float* q, Vec<V3>& P) {
+    static Vec<double> G; P.n = 0; G.n = 0; const double hw = R.width / 2, out = hw + street_edge(R).out;
+    for (int i = 0; i + 1 < R.n; i++) {
+        const V3 a = {q[i * 2], 0, q[i * 2 + 1]}, b = {q[i * 2 + 2], 0, q[i * 2 + 3]}; const int n = (int)(length(b - a) / 5) + 1;
+        for (int k = i ? 1 : 0; k <= n; k++) P.push(a + (b - a) * ((double)k / n));
+    }
+    for (int i = 0; i < P.n; i++) {
+        V3 d = P[i + 1 < P.n ? i + 1 : i] - P[i ? i - 1 : i]; const V3 r = normalize(cross(d, V3{0, 1, 0})); double y = -1e9; const bool beside = strand_bits(P[i].x, P[i].z) & 127; const double hold = beside ? strand_hold(P[i].x, P[i].z) : 1;
+        for (int k = -2; k <= 2; k++) { if (k && hold <= 0) continue; const double o = k == 0 ? 0 : (k < 0 ? -1 : 1) * (m_abs((double)k) < 1.5 ? hw : out); y = m_max(y, far_land(rd, P[i].x + r.x * o, P[i].z + r.z * o) - (k == -2 || k == 2 ? 0.08 : 0.04)); }
+        if (beside) {
+            if (hold > 0 && hold < 1) { const double g = far_land(rd, P[i].x, P[i].z) - 0.04; y = g + (y - g) * hold; }
+            y = strand_overs(P[i].x, P[i].z, strand_dip(P[i].x, P[i].z, y));
+            for (int k = -1; k <= 1; k++) { const V3 e = P[i] + r * (k * hw); const double o = strand_off(e.x, e.z); if (o > TILE_IN && o < STRIP_HALF) y = m_max(y, grid_height(rd, e.x, e.z) - wide_dip_over(rd, e.x, e.z) - 0.04); }      // (out there the wide ground's squares lie over the strip, and only in the dips are they cut down)
+        }
+        G.push(y);
+    }
+    if (R.flags & ROAD_BRIDGE) { for (int i = 0; i < P.n; i++) P[i].y = G[0] + (G[P.n - 1] - G[0]) * i / (P.n - 1); return; }
+    for (int i = 0; i < P.n; i++) P[i].y = G[i];
+    for (int pass = 0; pass < 6; pass++) { double was = P[0].y; for (int i = 1; i + 1 < P.n; i++) { const double y = P[i].y; P[i].y = m_max(G[i], (was + 2 * y + P[i + 1].y) / 4); was = y; } }
+}
 // A street there: its roadway and, wider and under it, its walks, as two flat strips that lie all but on the ground (gfx.h, marks); on a bridge over water the deck's two sides as well. A railroad: the cinders its tracks
 // lie on, over the streets it crosses, and no track.
 // (A railroad's strip is not laid where its tracks are: where one of the world's side tracks runs along it on a bank of its own, or the C&NW's bank lies there: cnw_bank.h.)
@@ -11050,13 +11229,25 @@ static bool far_rail_laid(const RouteData& rd, const SceneRoad& R, const float* 
 }
 static void far_street(MeshBuilder& mb, const RouteData& rd, const SceneRoad& R, const float* q, V3 anchor) {
     if (R.kind == FAR_RAILROAD && R.n > 1 && far_rail_laid(rd, R, q)) return;
-    static Vec<V3> P; P.n = 0; const bool deck = R.flags & ROAD_BRIDGE;
-    auto level = [&](V3 p) { p.y = far_level(rd, p.x, p.z) + 0.10; return p; };
-    for (int i = 0; i + 1 < R.n; i++) {                          // a point every 25 m or so, but for those that lie in line with the ones about them
+    static Vec<V3> P; P.n = 0; const bool deck = R.flags & ROAD_BRIDGE; bool beside = false;
+    auto level = [&](V3 p) { p.y = far_land(rd, p.x, p.z) + 0.10; return p; };
+    for (int i = 0; i + 1 < R.n && R.kind <= 3 && !beside; i++) { const double x = q[i * 2 + 2] - q[i * 2], z = q[i * 2 + 3] - q[i * 2 + 1]; const int n = (int)(m_sqrt(x * x + z * z) / 25) + 1; for (int k = 0; k <= n && !beside; k++) beside = (strand_bits(q[i * 2] + x * k / n, q[i * 2 + 1] + z * k / n) & 127) != 0; }
+    if (beside) {                                                // (by another line's track, whose ground is no even slope from corner to corner: of its points as it lies close by, those that matter, 5 cm in height and plan)
+        static Vec<V3> Q; far_street_points(rd, R, q, Q);
+        for (int a = 0, b; a < Q.n; a = b) {
+            V3 p = Q[a]; p.y += 0.10; P.push(p);
+            for (b = a + 1; b + 1 < Q.n && b < a + 12; b++) {
+                const V3 d = Q[b + 1] - Q[a]; const double l = m_max(m_sqrt(d.x * d.x + d.z * d.z), 1e-6); bool in = true;
+                for (int m = a + 1; m <= b && in; m++) { const V3 e = Q[m] - Q[a]; const double u = (e.x * d.x + e.z * d.z) / (l * l); in = m_abs(e.x * d.z - e.z * d.x) < 0.05 * l && m_abs(d.y * u - e.y) < 0.05; }
+                if (!in) break;
+            }
+        }
+    }
+    for (int i = 0; i + 1 < R.n && !beside; i++) {               // a point every 25 m or so, but for those that lie in line with the ones about them
         const V3 a = {q[i * 2], 0, q[i * 2 + 1]}, b = {q[i * 2 + 2], 0, q[i * 2 + 3]}; const int n = (int)(length(b - a) / 25) + 1; V3 last = level(a); P.push(last);
         for (int k = 1; k < n; k++) { const V3 c = level(a + (b - a) * ((double)k / n)), e = level(a + (b - a) * ((k + 1.0) / n)); if (!deck && m_abs(c.y - (last.y * 1 + e.y * (length(c - last) / m_max(length(e - c), 1e-6))) / (1 + length(c - last) / m_max(length(e - c), 1e-6))) > 0.04) { P.push(c); last = c; } }
     }
-    P.push(level(V3{q[(R.n - 1) * 2], 0, q[(R.n - 1) * 2 + 1]})); if (P.n < 2) return;
+    if (!beside) P.push(level(V3{q[(R.n - 1) * 2], 0, q[(R.n - 1) * 2 + 1]})); if (P.n < 2) return;
     const bool rail = R.kind == FAR_RAILROAD; const Col road = rail ? snowed(rgb(0.30, 0.285, 0.27), 0.75) : snowed(R.flags & ROAD_BRICK ? rgb(0.42, 0.27, 0.22) : R.kind <= 1 ? rgb(0.49, 0.48, 0.46) : rgb(0.385, 0.385, 0.385), 0.32), walk = snowed(rgb(0.60, 0.585, 0.55), 0.8);
     const double hw = R.width / 2; const bool walks = !rail && street_edge(R.flags).walks; const double full = hw + (walks ? X_WALKS : 0);
     auto strip = [&](double half, double lift, int mark, Col col) {
@@ -11064,7 +11255,7 @@ static void far_street(MeshBuilder& mb, const RouteData& rd, const SceneRoad& R,
         for (int i = 0; i < P.n; i++) {
             V3 d = {0, 0, 0}; if (i) d = d + normalize(V3{P[i].x - P[i - 1].x, 0, P[i].z - P[i - 1].z}); if (i + 1 < P.n) d = d + normalize(V3{P[i + 1].x - P[i].x, 0, P[i + 1].z - P[i].z});
             d = normalize(d); const V3 r = {-d.z, 0, d.x}, o = P[i] - anchor + V3{0, lift, 0}, up = marked(V3{0, 1, 0}, mark);
-            double l[2] = {0, 0}; if (!deck && !rail) for (int k = 0; k < 2; k++) l[k] = m_max(level(P[i] + r * (k ? full : -full)).y - P[i].y, 0);      // (where the ground slopes across it: no lower than that is at the walks' outer edges; the roadway in one plane with them)
+            double l[2] = {0, 0}; if (!deck && !rail && !beside) for (int k = 0; k < 2; k++) l[k] = m_max(level(P[i] + r * (k ? full : -full)).y - P[i].y, 0);      // (where the ground slopes across it: no lower than that is at the walks' outer edges; the roadway in one plane with them)
             const double u = (1 - half / full) / 2, a = l[0] + (l[1] - l[0]) * u, b = l[1] - (l[1] - l[0]) * u;
             const u32 v = mb.vert(o - r * half + V3{0, a, 0}, up, col); mb.vert(o + r * half + V3{0, b, 0}, up, col); if (i) { mb.tri(was, was + 1, v + 1); mb.tri(was, v + 1, v); } was = v;
         }
@@ -11177,29 +11368,14 @@ static void far_glows(MeshBuilder& gb, const RouteData& rd, const SceneRoad& R, 
     });
 }
 static void far_street_near(MeshBuilder& mb, MeshBuilder& lt, const World& w, const SceneRoad& R, const float* q, int id, V3 anchor) {
-    const RouteData& rd = *w.route; static Vec<V3> P, sw; static Vec<double> G; P.n = 0; G.n = 0; if (R.n < 2 || (R.flags & (ROAD_TUNNEL | ROAD_WITH_TRACK))) return;
-    for (int i = 0; i + 1 < R.n; i++) {
-        const V3 a = {q[i * 2], 0, q[i * 2 + 1]}, b = {q[i * 2 + 2], 0, q[i * 2 + 3]}; const int n = (int)(length(b - a) / 5) + 1;
-        for (int k = i ? 1 : 0; k <= n; k++) P.push(a + (b - a) * ((double)k / n));
-    }
-    far_carriages(w, R, q, id);
+    const RouteData& rd = *w.route; static Vec<V3> P, sw; if (R.n < 2 || (R.flags & (ROAD_TUNNEL | ROAD_WITH_TRACK))) return;
+    far_street_points(rd, R, q, P); far_carriages(w, R, q, id);
     if (R.kind == ROAD_PATH) {      // (a lane, or a walk in a park: as build_roads lays it)
         const bool lane = R.width > 4 || m_abs(R.width - 2.2) < 0.01; const Col earth = snowed(rgb(0.55, 0.52, 0.45), 0.6); for (int i = 0; i < P.n; i++) P[i].y = far_level(rd, P[i].x, P[i].z);
         off_lake(P, [&](const Vec<V3>& Q) { off_roadways(Q, [&](const Vec<V3>& L) { if (lane) lane_on_ground(mb, w, L, R.width, 0.09, earth, anchor); else ribbon(mb, L.d, L.n, R.width, 0.07, earth, anchor, nullptr, false, Col{}); }); }); return;
     }
-    // its level: on the highest of the ground across its whole width, evened out along it (no ground is cut away under it here, as there is beside the line)
     const StreetEdge edge = street_edge(R); const double lift = R.kind <= 1 ? 0.15 : 0.13; const Col c = roadway_colour(R, id); const bool deck = R.flags & ROAD_BRIDGE;
-    for (int i = 0; i < P.n; i++) {
-        V3 d = P[i + 1 < P.n ? i + 1 : i] - P[i ? i - 1 : i]; const V3 r = normalize(cross(d, V3{0, 1, 0})); double y = -1e9;
-        for (int k = -2; k <= 2; k++) { const double o = k == 0 ? 0 : (k < 0 ? -1 : 1) * (m_abs((double)k) < 1.5 ? R.width / 2 : R.width / 2 + edge.out); y = m_max(y, far_level(rd, P[i].x + r.x * o, P[i].z + r.z * o) - (k == -2 || k == 2 ? 0.08 : 0.04)); }
-        G.push(y);
-    }
-    if (deck) for (int i = 0; i < P.n; i++) P[i].y = G[0] + (G[P.n - 1] - G[0]) * i / (P.n - 1);      // (over the water: straight from one end to the other)
-    else {
-        for (int i = 0; i < P.n; i++) P[i].y = G[i];
-        for (int pass = 0; pass < 6; pass++) { double was = P[0].y; for (int i = 1; i + 1 < P.n; i++) { const double y = P[i].y; P[i].y = m_max(G[i], (was + 2 * y + P[i + 1].y) / 4); was = y; } }
-    }
-    if (deck) { G.n = 0; for (int i = 0; i < P.n; i++) G.push(0.9); ribbon(mb, P.d, P.n, R.width, lift, c, anchor, G.d, true, CONCRETE); return; }
+    if (deck) { static Vec<double> G; G.n = 0; for (int i = 0; i < P.n; i++) G.push(0.9); ribbon(mb, P.d, P.n, R.width, lift, c, anchor, G.d, true, CONCRETE); return; }
     STREETS_SEC = -1; far_joints(R, q, id, PIECE_ENDS); const int n = P.n;
     road_ribbon(mb, P.d, n, R.width, lift, c, anchor); CARRIAGES_LEVEL = true; street_banks(mb, rd, P.d, nullptr, nullptr, nullptr, n, R.width, lift, edge, anchor); CARRIAGES_LEVEL = false;
     for (int side = -1; side <= 1 && edge.walks; side += 2) { sw.n = 0; for (int i = 0; i < n; i++) sw.push(P[i] + normalize(cross(piece_way(P.d, n, i), V3{0, 1, 0})) * (side * (R.width / 2 + 1.7))); walk_ribbon(mb, sw, anchor, true, true); }
@@ -11350,7 +11526,8 @@ static FarWant far_wants(const World& w, V3 here) {
     return f;
 }
 static double far_tile(const FarWant& f, const double* reach, const Tile& t) { double r = t.bare ? f.all : -1e9; for (int k = 0; k <= NFAR_CITY; k++) if ((t.areas >> k & 1) && t.off <= f.off[k]) r = m_max(r, reach[k]); return r; }
-static void tile_measure(const World& w, Tile& t, int ti, int tj);
+static void tile_measure(const World& w, Tile& t, int ti, int tj); static bool strands_ahead(const World& w, int ti, int tj); static bool strands_ahead(double x, double z, double half);
+const double RAIL_OFF = 2200, RAIL_LIFT = 5000, RAIL_GROUND = 800;      // m: how far from the track of the line in use a train has the others; how much farther from 70 m over the rails up (from 8 m on, as the country about them); and how much farther than the country its ground
 const int FAR_AT_ONCE = 4, FAR_BLDS = 120;         // steps of it a frame, in a run: they are small, 30 buildings each; and in a train's run none begun when so many buildings have been made in that frame
 // What of it is wanted about the train, the nearest first: a step of one tile a frame in a run (idle: the frame has built nothing else), a whole tile at a call for `piece`, all of it with maxBuilds 0. The tiles of it still to come.
 static int far_build(World& w, V3 here, int maxBuilds, bool piece, bool idle) {
@@ -11364,6 +11541,7 @@ static int far_build(World& w, V3 here, int maxBuilds, bool piece, bool idle) {
         if (at < 0 && !FARW.on) return 0;
         if (maxBuilds < 0 || !idle) return want;                 // (they are only counted; or the frame has had its work)
         if (!FARW.on) { FARW.cell = at; FARW.step = 0; FARW.on = true; }
+        if (const FarCell& C = *far_ref(FARW.cell).cell; maxBuilds && !piece && strands_ahead(w, C.ti, C.tj)) return want;
         if (maxBuilds && !piece) { for (int k = 0, made = 0; k < FAR_AT_ONCE && FARW.on && (w.roam || made < FAR_BLDS); k++) { made += FARW.step < 4 ? far_ref(FARW.cell).cell->nb[FARW.step] : 0; far_step(w, FARW); } return want; }
         while (FARW.on) far_step(w, FARW);
         if (piece) return want - 1;
@@ -11373,35 +11551,122 @@ static int far_build(World& w, V3 here, int maxBuilds, bool piece, bool idle) {
 // While one of these stands, what this file lays is a stretch of another line, the k-th of OTHER_RAIL.of: its route and its scene (w), the world's side tracks by its sections, what was worked out of it when the line in use was chosen (LX,
 // other_works_init), and whatever is asked of line.h about the line. The ground stays the line in use's (AWAY).
 struct LineScope {
-    const LineAs as; const SceneRail* rails; const short* sec; int* chain; int n; bool lean; World w;
-    LineScope(const World& world, int k) : as(OTHER_RAIL.of[k].line), rails(BRANCH_RAILS), sec(BRANCH_SEC), chain(CHAIN_OF), n(NBRANCH_RAILS), lean(LEAN), w(world) {
+    const LineAs as; const SceneRail* rails; const short* sec; int* chain; int n, lx; bool lean, away, railsAway; World w;
+    LineScope(const World& world, int k) : as(OTHER_RAIL.of[k].line), rails(BRANCH_RAILS), sec(BRANCH_SEC), chain(CHAIN_OF), n(NBRANCH_RAILS), lx(LX), lean(LEAN), away(AWAY), railsAway(RAILS_AWAY), w(world) {
         yard_segs(); grade_index(); cut_index();                 // (what the ground goes by is the list in use's)
         static int* whole = nullptr; if (rails != BRANCH_RAILS_MAIN && !whole) { whole = (int*)el_alloc(sizeof(int) * (usize)(NBRANCH_RAILS_MAIN + 1)); for (int i = 0, c = -1; i < NBRANCH_RAILS_MAIN; i++) { if (!i || BRANCH_RAILS_MAIN[i - 1].next != i) c++; whole[i] = c; } }
         if (rails != BRANCH_RAILS_MAIN) CHAIN_OF = whole;
         BRANCH_RAILS = BRANCH_RAILS_MAIN; NBRANCH_RAILS = NBRANCH_RAILS_MAIN; BRANCH_SEC = line_rail_sec(OTHER_RAIL.of[k].line);
         LX = 1 + k; AWAY = RAILS_AWAY = true; LEAN = false; w.route = OTHER_RAIL.of[k].rd; w.scene = OTHER_RAIL.of[k].sc;
     }
-    ~LineScope() { BRANCH_RAILS = rails; NBRANCH_RAILS = n; BRANCH_SEC = sec; CHAIN_OF = chain; LX = 0; AWAY = RAILS_AWAY = false; LEAN = lean; }
+    ~LineScope() { BRANCH_RAILS = rails; NBRANCH_RAILS = n; BRANCH_SEC = sec; CHAIN_OF = chain; LX = lx; AWAY = away; RAILS_AWAY = railsAway; LEAN = lean; }
     LineScope(const LineScope&) = delete;
 };
 void world_as_call(const World& w, int k, void (*f)(const World&, void*), void* with) { const LineScope S(w, k); f(S.w, with); }
+// ---- the other lines' strips as they are drawn (strand_at) ----
+// A section of such a strip is that line's own: its columns and rows, its walls, benches and bridges (strip_net), cut down to the tracks beside it and to the streets that are drawn there. Near a line that goes before it its land goes over
+// into the ground as it is there (bank_net). Its cells are laid with the tiles of the wide ground that their middles lie in; but those with no share of the ground, of which the bank alone is seen, with that line's own section (own_section).
+// The last STRANDS_HELD that were asked for are kept: for the tiles they lie in, and for what stands there (stand_from).
+const int STRANDS_HELD = 64, STRAND_MADE = 4; static StrandNet STRANDS[STRANDS_HELD]; static unsigned STRAND_CLOCK = 0;
+static void strand_drop(StrandNet& N) { if (N.k < 0) return; if (N.stage > 2) N.net.release(); N.cuts.release(); N.rows.release(); N.share.release(); N.over.release(); N.k = -1; N.stage = 0; }
+// The streets that are drawn about it: the line in use's own, as its sections lay them (area -1), and the town's. each(its number, the street, its outline, area)
+template <class Each> static void strand_streets(const World& w, const StrandNet& N, Each each) {
+    const RouteData &rd = *w.route, &by = *STRAND[N.k].rd; const SceneData& sc = *w.scene;
+    auto near = [&](const SceneRoad& R, const float* q) {
+        const double m = 20 + R.width; double x0 = 1e18, z0 = 1e18, x1 = -1e18, z1 = -1e18; for (int i = 0; i < R.n; i++) { x0 = m_min(x0, q[i * 2]); x1 = m_max(x1, q[i * 2]); z0 = m_min(z0, q[i * 2 + 1]); z1 = m_max(z1, q[i * 2 + 1]); }
+        return x1 > N.x0 - m && x0 < N.x1 + m && z1 > N.z0 - m && z0 < N.z1 + m;
+    };
+    double a = 1e18, b = -1e18; for (int e = 0; e < 9; e++) { const Frame f = route_frame(by, (N.sec + (e / 3) * 0.5) * SECTION_LEN); double s, l; route_locate(rd, f.p.x + f.r.x * STRIP_HALF * (e % 3 - 1), f.p.z + f.r.z * STRIP_HALF * (e % 3 - 1), s, l); a = m_min(a, s); b = m_max(b, s); }
+    for (int k = m_max((int)(a / SECTION_LEN) - 2, 0); k <= (int)(b / SECTION_LEN) + 2 && k < sc.nsec; k++) for (int r = sc.roadSec[k]; r < sc.roadSec[k + 1]; r++) { const SceneRoad& R = sc.roads[r]; const float* q = sc.rpts + R.first * 2; if (R.kind < ROAD_WATER && near(R, q)) each(NFAR_CITY << 24 | r, R, q, -1); }
+    const double size = TILE_CELLS * rd.gstep;
+    for (int f = 0; f < NFAR_CITY; f++) if (const FarCity* F = FAR_CITY[f]) for (int i = 0; i < F->ncells; i++) {
+        const FarCell& C = F->cells[i]; const double x = tile_x(w, C.ti), z = tile_z(w, C.tj); if (x > N.x1 + size || x + 2 * size < N.x0 || z > N.z1 + size || z + 2 * size < N.z0) continue;
+        for (int r = C.road; r < C.road + C.nroad; r++) { const SceneRoad& R = far_road(*F, r); const float* q = F->rpts + R.first * 2; if (R.kind <= 3 && R.n > 1 && !(R.flags & (ROAD_BRIDGE | ROAD_TUNNEL)) && near(R, q)) each(f << 24 | r, R, q, f); }
+    }
+}
+// The points of one of them at its level (road_points, far_street_points); none: no street on the ground there
+static void strand_street(const World& w, const SceneRoad& R, const float* q, int area, Vec<V3>& P) {
+    if (area >= 0) { far_street_points(*w.route, R, q, P); return; }
+    static Vec<double> drop, L0, T0, A0; static Vec<XRun> runs; bool bridge, over; vec_copy(L0, RP_LAT); vec_copy(T0, RP_TS); vec_copy(A0, RP_ABOVE);      // (another street may be in the making)
+    if (!road_points(w, R, P, drop, bridge, over, &runs) || bridge) P.n = 0;
+    vec_copy(RP_LAT, L0); vec_copy(RP_TS, T0); vec_copy(RP_ABOVE, A0);
+}
+// How the strip is cut down to them. A street passes several sections, and is worked out once for them all: the last STREETS_HELD points of them are kept. False: the frame's work is done (STREETS_ONCE points of them), and there are more
+struct StrandStreet { int id, first, n; }; static Vec<StrandStreet> STREETS; static Vec<RoadCut> STREET_CUTS; const int STREETS_HELD = 20000, STREETS_ONCE = 60;
+static bool strand_cuts(const World& w, StrandNet& N, bool whole) {
+    if (STREET_CUTS.n > STREETS_HELD) STREETS.n = STREET_CUTS.n = 0;
+    int work = 0; bool all = true; static Vec<V3> P; const int first = N.cuts.n;
+    strand_streets(w, N, [&](int id, const SceneRoad& R, const float* q, int area) {
+        int at = 0; while (at < STREETS.n && STREETS[at].id != id) at++; if (at == STREETS.n && (!all || (work >= STREETS_ONCE && !whole))) { all = false; return; }
+        if (at == STREETS.n) { strand_street(w, R, q, area, P); work += P.n + 4; STREETS.push(StrandStreet{id, STREET_CUTS.n, P.n}); for (int i = 0; i < P.n; i++) STREET_CUTS.push(RoadCut{(float)P[i].x, (float)P[i].z, (float)P[i].y, R.width / 2 + 1.7f + 0.9f, 1e9f}); }
+        const double m = 20 + R.width; for (int i = STREETS[at].first; i < STREETS[at].first + STREETS[at].n; i++) { const RoadCut& c = STREET_CUTS[i]; if (c.x > N.x0 - m && c.x < N.x1 + m && c.z > N.z0 - m && c.z < N.z1 + m) N.cuts.push(c); }
+    });
+    if (!all) N.cuts.n = first; return all;
+}
+static void strands_drop() { for (StrandNet& N : STRANDS) strand_drop(N); STREETS.n = STREET_CUTS.n = 0; }
+// The net of a section: where it is kept, made or not; and the next piece of its making (whole: all that is left of it): true when it is there
+static StrandNet& strand_at_all(int k, int sec) {
+    StrandNet* at = STRANDS; for (StrandNet& N : STRANDS) if (N.k == k && N.sec == sec) { N.used = ++STRAND_CLOCK; return N; }
+    for (StrandNet& N : STRANDS) { if (N.k < 0) { at = &N; break; } if (N.used < at->used) at = &N; }
+    strand_drop(*at); StrandNet& N = *at; N.k = k; N.sec = sec; N.used = ++STRAND_CLOCK; N.x0 = N.z0 = 1e18; N.x1 = N.z1 = -1e18; const RouteData& rd = *STRAND[k].rd;
+    for (int j = -1; j <= 21; j++) { const Frame f = route_frame(rd, sec * SECTION_LEN + j * 10); for (int e = -1; e <= 1; e += 2) { const V3 p = f.p + f.r * (e * STRIP_HALF); N.x0 = m_min(N.x0, p.x); N.x1 = m_max(N.x1, p.x); N.z0 = m_min(N.z0, p.z); N.z1 = m_max(N.z1, p.z); } }
+    return N;
+}
+static bool strand_make(StrandNet& N, bool whole) {
+    const World& w = *STRAND_W; const RouteData& rd = *STRAND[N.k].rd;
+    for (; N.stage < STRAND_MADE; N.stage++) {
+        if (N.stage == 0) { const LineScope S(w, N.k); gather_cuts(S.w, N.sec, N.cuts, false); }
+        else if (N.stage == 1) { if (!strand_cuts(w, N, whole)) return false; }
+        else if (N.stage == 2) {
+            const There there(N.k); strip_net(N.net, rd, N.sec * SECTION_LEN, N.cuts, N.rows); N.share.n = N.over.n = 0; for (int i = 0; i < N.net.R * N.net.NC; i++) N.share.push((float)strand_share(N.net.P[i].x, N.net.P[i].z, N.k));
+            bool all = true; for (int i = 0; i < N.share.n && all; i++) all = N.share[i] >= 1; if (all) { N.cuts.release(); N.stage++; }      // (all of the ground is this line's)
+        } else {
+            { const LineScope S(w, N.k); tracks_near_build(S.w, N.sec); } STRANDS_UPTO = N.k; { const There there(N.k); bank_net(N.net, rd, N.cuts, N.rows, N.share, N.over); } STRANDS_UPTO = LINE_COUNT; N.cuts.release();
+            if (WORK.on) tracks_near_build(w, WORK.idx);         // (a section in the making has the tracks about it gathered)
+        }
+        if (!whole) { N.stage++; return N.stage == STRAND_MADE; }
+    }
+    return true;
+}
+static const StrandNet& strand_get(int k, int sec) { StrandNet& N = strand_at_all(k, sec); strand_make(N, true); return N; }
+// (the tests') The ground about section `sec` of the k-th other line, tile by tile to WORLD_AUDIT_TRI (each of a run of sections once: `last` the one asked for before it), and the streets that are drawn there, to `street`
+void world_strip_audit(World& w, int k, int sec, int last, void (*street)(const SceneRoad& R, const Vec<V3>& at)) {
+    for (int tj = 0; tj < w.ntz; tj++) for (int ti = 0; ti < w.ntx; ti++) {
+        bool now = false, was = false; strand_sections(w, ti, tj, [&](int l, int s) { now = now || (l == k && s == sec); was = was || (l == k && last >= 0 && s >= last && s < sec); }); Tile& t = w.tiles[tj * w.ntx + ti]; if (!now || was || t.loaded) continue;
+        if (!t.reach) tile_measure(w, t, ti, tj); build_tile(w, ti, tj); mesh_free(t.mesh); t.loaded = false; w.tilesLoaded--;
+    }
+    static Vec<V3> P; strand_streets(w, strand_get(k, sec), [&](int, const SceneRoad& R, const float* q, int area) { if (R.kind > 3 || (R.flags & ROAD_WITH_TRACK)) return; strand_street(w, R, q, area, P); if (P.n) street(R, P); });      // (one that the track lies in is laid with that: build_street)
+}
+bool world_strip_whole(int k, double x, double z) { return strand_share(x, z, k) >= 1; }      // (is that line's strip all of the ground at a place of it)
+// A piece of the making of those that are wanted about a place, or by a tile, for a frame of a run: true if there was one to do, false when they are all there
+static bool strands_ahead(double x, double z, double half) { bool made = false; strand_about(x, z, half, [&](int k, int sec) { if (made) return; StrandNet& N = strand_at_all(k, sec); if (N.stage < STRAND_MADE) { strand_make(N, false); made = true; } }); return made; }
+static bool strands_ahead(const World& w, int ti, int tj) { const double half = TILE_CELLS * w.route->gstep / 2; return strands_ahead(tile_x(w, ti) + half, tile_z(w, tj) + half, half); }
 static void other_works_init(const World& w) {
-    for (int k = 1; k < LINE_COUNT; k++) { PLATS_OF[k].n = PLATS_OF[k].nhigh = 0; NWIRE_OF[k] = 0; XSPOTS_OF[k].n = 0; TRESTLE_OF[k] = -1; SCENE_OF[k] = nullptr; }
+    for (int k = 1; k < LINE_COUNT; k++) { PLATS_OF[k].n = PLATS_OF[k].nhigh = 0; NWIRE_OF[k] = 0; XSPOTS_OF[k].n = 0; TRESTLE_OF[k] = -1; SCENE_OF[k] = nullptr; memset((void*)ABUTS_OF[k], 0, sizeof(ABUTS_OF[k])); memset((void*)DIPS_OF[k], 0, sizeof(DIPS_OF[k])); }
     for (int k = 0; k < OTHER_RAIL.lines; k++) {
-        const OtherLine& O = OTHER_RAIL.of[k]; if (O.own >= O.s1) continue;
-        const LineScope S(w, k); SCENE_OF[LX] = O.sc; SCAN_A = O.own - 600; SCAN_B = O.s1 + 600;
-        crossings_scan(*O.rd, *O.sc); crossings_scan_joints(*O.rd, *O.sc); wire_supports(*O.rd, *O.sc); abut_init(S.w); plats_init(*O.rd, *O.sc);
+        const OtherLine& O = OTHER_RAIL.of[k]; const bool laid = O.own < O.s1;      // (laid: its railway comes in its own sections, or some of it does; what its ground goes by is wanted of every line)
+        const LineScope S(w, k); SCAN_A = O.s0 - 600; SCAN_B = O.s1 + 600;
+        crossings_scan(*O.rd, *O.sc); crossings_scan_joints(*O.rd, *O.sc); if (laid) { SCENE_OF[LX] = O.sc; wire_supports(*O.rd, *O.sc); } abut_init(S.w); plats_init(*O.rd, *O.sc); overs_init(S.w);
         SCAN_A = -1e30; SCAN_B = 1e30;
+    }
+    NSTRAND = strands_all(); STRAND_OVERS.n = 0;
+    for (int k = 0; k < NSTRAND; k++) {
+        World& o = STRAND_AS[k]; o = w; o.route = OTHER_RAIL.of[k].rd; o.scene = OTHER_RAIL.of[k].sc; { const There there(k); dip_lids_init(o); }
+        for (int i = 0; i < o.scene->novers && i < MAX_OVERS; i++) { const double s = o.scene->overs[i].s; if (s < STRAND[k].a || s > STRAND[k].b) continue; const V3 c = route_frame(*o.route, s).p; if (strand_share(c.x, c.z, k) >= 1) STRAND_OVERS.push(StrandOver{(float)c.x, (float)c.z, k, i}); }
     }
 }
 // A section of another line, in full, in `of` shares: its railway as lay_line has it; the bank it lies on, with its bridges and the street it runs in; and the side tracks beside it, but for those that are here already.
 const int OWN_SHARES = 6;
 static void own_section(MeshBuilder& mb, const World& w, int idx, V3 anchor, int share, int of) {
-    static MeshBuilder far; static const Vec<RoadCut> none; static Vec<AbutRow> rows; const RouteData& rd = *w.route; const double s0 = idx * SECTION_LEN;
+    static MeshBuilder far; const RouteData& rd = *w.route; const double s0 = idx * SECTION_LEN;
     tracks_near_build(w, idx);
     if (share < 5) lay_line(mb, mb, far, w, idx, anchor, share);
     else if (share == 5) {
-        build_terrain(mb, rd, anchor, s0, none, rows); lay_bridges(mb, rd, anchor, s0, rows);
+        const StrandNet& S = strand_get(LX - 1, idx); const int NC = S.net.NC; static Vec<unsigned char> take; static Vec<V3> water; take.n = 0; bool any = false; for (int i = 0; i < S.net.R * NC; i++) take.push(0);
+        for (int j = 1; j < S.net.R - 2 && S.over.n; j++) for (int i = 0; i + 1 < NC; i++) {      // (the bank where the ground is another's; the rest is the tiles')
+            const int a = j * NC + i, d = a + NC; const float *h = &S.share[0], *o = &S.over[0]; if (h[a] <= 0 && h[a + 1] <= 0 && h[d] <= 0 && h[d + 1] <= 0 && (o[a] > 0 || o[a + 1] > 0 || o[d] > 0 || o[d + 1] > 0)) take[a] = any = true;
+        }
+        if (any) net_lay(mb, rd, anchor, S.net, idx, take.d, water); water.n = 0; lay_bridges(mb, rd, anchor, s0, S.rows);
         if (line_street_overlaps(s0 - 20, s0 + SECTION_LEN + 20)) build_street(mb, far, w, idx, anchor);
     } else build_branches(mb, mb, far, w, idx, anchor, share - OWN_SHARES, of - OWN_SHARES);
     far.clear();
@@ -11530,7 +11795,6 @@ static void rails_make(World& w) {                               // all of it, p
     }
     w.railFar = mb.finish();
 }
-const double RAIL_OFF = 2200, RAIL_LIFT = 5000;      // m: how far from the track of the line in use a train has the others; and how much farther from 70 m over the rails up (from 8 m on, as the country about them)
 bool world_rail_seen(const World& w, int c) { return w.roam || w.rail[c].off < RAIL_OFF + RAIL_LIFT * m_clamp((w.high - 8) / 62, 0, 1); }
 // A part of it near the eye. A section of that line's own is laid as that line has it (own_section); a square by the routine that draws every section's side tracks (build_branches), with the list of side tracks put aside for this one while
 // it does. The next share of it (RAIL_SHARE pieces of side track; the stands at their switches come with the first), or with `whole` all of it. True: it is there.
@@ -11541,6 +11805,8 @@ static bool rails_near(World& w, int c, bool whole) {
         rails_drop(); int n = 0; for (int i = 0; i < OTHER_RAIL.n; i++) n += OTHER_RAIL.rails[i].sec == RAIL_SEC + c && OTHER_RAIL.rails[i].next >= 0 && !(OTHER_RAIL.rails[i].kind & (524288 | 1048576));
         j.cell = c; j.share = 0; j.of = (n <= RAIL_SHARE ? 1 : 2 + n / RAIL_SHARE) + (C.of < 0 ? 0 : OWN_SHARES);
     }
+    { const V3 at = C.of < 0 ? anchor : route_frame(*OTHER_RAIL.of[C.of].rd, (C.i + 0.5) * SECTION_LEN).p; while (strands_ahead(at.x, at.z, C.of < 0 ? RAIL_CELL / 2 : SECTION_LEN / 2)) if (!whole) return false; }      // (the ground it stands on, for whatever asks for it: none of it may be made in the middle of that)
+    if (C.of >= 0) strand_get(C.of, C.i);
     if (C.of >= 0) { const LineScope S(w, C.of); do own_section(j.mb, S.w, C.i, anchor, j.share, j.of); while (++j.share < j.of && whole); }
     else {
         const SceneRail* rails = BRANCH_RAILS; const short* sec = BRANCH_SEC; int* chain = CHAIN_OF; const int n = NBRANCH_RAILS; const bool lean = LEAN; MeshBuilder nb, fb;
@@ -11610,7 +11876,7 @@ void world_audit(World& w, double from, double to) {
 }
 
 void world_init(World& w, const RouteData& rd, const SceneData& sc) {
-    AREAS = SCENE_OF[0] = &sc;
+    AREAS = SCENE_OF[0] = &sc; strands_init(w, rd);
     crossings_scan(rd, sc);
     crossings_scan_joints(rd, sc);
     wire_supports(rd, sc);
@@ -11647,20 +11913,10 @@ void world_init(World& w, const RouteData& rd, const SceneData& sc) {
     abut_init(w);
     plats_init(rd, sc);
     dip_lids_init(w);
-    for (int i = 0; i < sc.novers && i < MAX_OVERS; i++) {
-        OVER_L[i] = 0; OVER_R[i] = 0;
-        for (int k = 0; k < NBRANCH_RAILS; k++) {
-            const SceneRail& p = BRANCH_RAILS[k];
-            Frame f = route_frame(rd, sc.overs[i].s);
-            if ((p.x - f.p.x) * (p.x - f.p.x) + (p.z - f.p.z) * (p.z - f.p.z) > 60 * 60 || (p.kind & 1) || !rail_here(k)) continue;
-            double s_, lat; route_locate(rd, p.x, p.z, s_, lat);
-            if (m_abs(s_ - sc.overs[i].s) > 25 || m_abs(lat) > 50) continue;
-            if (lat < 0) OVER_L[i] = (float)m_min((double)OVER_L[i], lat - 3.6); else OVER_R[i] = (float)m_max((double)OVER_R[i], lat + 3.6);
-        }
-    }
+    overs_init(w);
     w.showConfidence = false; w.hideUndated = false; w.hideSrc = 0; w.roam = false;
     w.season = SE = Season{LEAF_FULL, false, 1.0}; fields_season(0, false, 1);
-    w.dir = 1; other_yards_init(); other_crossings_init(w); other_works_init(w);
+    w.dir = 1; pave_init(rd); other_yards_init(); other_works_init(w); other_crossings_init(w);
 }
 
 double world_lamplight_from(const Section& s, V3 eye, int which) {
@@ -11706,6 +11962,7 @@ int world_eye(World& w, V3 eye, int maxBuilds) {
             }
         }
         if ((bi < 0 && fi < 0) || (maxBuilds && builds >= maxBuilds)) break;
+        if (fi >= 0 && maxBuilds) if (const FarCell& C = *far_ref(fi).cell; strands_ahead(w, C.ti, C.tj)) { builds++; continue; }
         if (fi >= 0 && fq >= 4) {
             MeshBuilder mb, lt; FarPart& P = w.far[fi]; far_yard(mb, &lt, w, fi, fq - 4, P.anchor, true, nullptr, nullptr); P.close[fq] = mb.finish(); P.lamps[fq - 4] = lt.finish(); builds++;
             if (!P.close[fq].id) P.lo[fq][0] = 1e30f, P.hi[fq][0] = -1e30f;      // (nothing came of it: not asked for again)
@@ -11756,6 +12013,7 @@ static void world_build(World& w, double s, int maxBuilds, bool piece, int left[
         const bool full = WORLD_FORCE_FORM ? WORLD_FORCE_FORM == 1 : form_full(*w.route, a, b, s, fback, ffore), again = sec.loaded;
         if (again && (sec.full == full || (!full && form_full(*w.route, a, b, s, fback + KEEP_MARGIN, ffore + KEEP_MARGIN)))) continue;
         if (WORK.on || (maxBuilds && builds >= maxBuilds) || (nearest >= 0 && i != nearest)) { left[0]++; continue; }
+        if (maxBuilds && !piece && (again || a > s + SECTION_AT_ONCE || b < s - SECTION_AT_ONCE)) if (const V3 m = route_frame(*w.route, (a + b) / 2).p; strands_ahead(m.x, m.z, 600)) { WORLD_DID[0] = -1; left[0]++; builds++; continue; }      // (what stands beside another line's track near it stands on that one's ground)
         if (!again && WORLD_SPLIT_TEST) { build_section(w, i, false); section_free(w, sec, true); build_section(w, i, true, true); }
         else if (maxBuilds && !piece) section_begin(WORK, i, full, again);
         else build_section(w, i, full, again);
@@ -11787,9 +12045,9 @@ static void world_build(World& w, double s, int maxBuilds, bool piece, int left[
             if (busy || (maxBuilds && builds >= maxBuilds)) { left[1]++; continue; }
             if (!t.reach) { tile_measure(w, t, ti, tj); if (t.reach == 2 && d > far_tile(far, far.want, t)) continue; }
             if (choose) { left[1]++; if (d < cd) { cd = d; ci = ti; cj = tj; } continue; }
-            WORLD_DID[0] = -1; WORLD_DID[1] = ti; WORLD_DID[2] = tj; build_tile(w, ti, tj); builds++;
+            WORLD_DID[0] = -1; WORLD_DID[1] = ti; WORLD_DID[2] = tj; if (maxBuilds && !piece && strands_ahead(w, ti, tj)) left[1]++; else build_tile(w, ti, tj); builds++;
         }
-    if (ci >= 0) { WORLD_DID[0] = -1; WORLD_DID[1] = ci; WORLD_DID[2] = cj; build_tile(w, ci, cj); left[1]--; }
+    if (ci >= 0) { WORLD_DID[0] = -1; WORLD_DID[1] = ci; WORLD_DID[2] = cj; if (!strands_ahead(w, ci, cj)) { build_tile(w, ci, cj); left[1]--; } }
     if (w.nfar) left[1] += far_build(w, here, maxBuilds, piece, w.roam || (!WORK.on && !busy && !(maxBuilds > 0 && builds)));
     left[1] += shore_land_build(w, here, maxBuilds, piece, !WORK.on && !busy && !(maxBuilds > 0 && (builds || ci >= 0)));      // (the land out to the lake: a piece in a frame that has built nothing else)
 }
@@ -11811,7 +12069,8 @@ static void tile_measure(const World& w, Tile& t, int ti, int tj) {
     const double size = TILE_CELLS * w.route->gstep, cx = tile_x(w, ti) + size / 2, cz = tile_z(w, tj) + size / 2, reach = quality().farReach; double ts, lat; route_locate(*w.route, cx, cz, ts, lat); const V3 np = route_frame(*w.route, m_clamp(ts, 0, route_length(*w.route))).p;
     const double dt = m_sqrt((cx - np.x) * (cx - np.x) + (cz - np.z) * (cz - np.z));
     const double bx = m_clamp(cx, BANK_BOX[0], BANK_BOX[2]), bz = m_clamp(cz, BANK_BOX[1], BANK_BOX[3]);      // (the C&NW's bank stands on its ground wherever the free camera comes to it, however far from the line in use it runs: cnw_bank.h)
-    t.reach = dt <= reach + size * 0.71 ? 1 : 2; t.areas = t.reach == 1 ? 0 : (unsigned char)far_city_at(ti, tj); t.off = (float)dt; t.near = dt < size * 0.71 + 60;
+    bool strand = false; strand_sections(w, ti, tj, [&](int, int) { strand = true; });
+    t.reach = dt <= reach + size * 0.71 ? 1 : 2; t.areas = t.reach == 1 ? 0 : (unsigned char)far_city_at(ti, tj); t.near = dt < size * 0.71 + 60; t.off = (float)(strand ? dt - RAIL_GROUND : dt);      // (the ground of another line's strip is there as far off as its railway is: world_rail_seen)
     if (t.reach == 2 && !t.areas && water_runs(w, ti, tj)) t.areas = 1 << FAR_WATERS;
     t.bare = t.reach == 2 && !t.areas && m_abs(cx - bx) + m_abs(cz - bz) + bank_off(bx, bz) < size;
 }

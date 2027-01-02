@@ -359,7 +359,8 @@ static double ground_from(const LineData* L) {     // LINE_GROUND on that line (
     if (!L || L->s0 >= ROUTE_HOWARD - 1000) return ROUTE_HOWARD + 150;
     double g = L->s0; for (int i = 0; i < L->rd->nspans; i++) if (L->rd->spans[i].s0 <= g + 50) g = m_max(g, L->rd->spans[i].s1); return g;
 }
-LineAs::LineAs(int id) : was(LINE), ground(LINE_GROUND) { LINE = id; ASK = line_data(id); LINE_GROUND = ground_from(ASK); }
+static double ground_of(int id) { static double G[LINE_COUNT]; static bool have[LINE_COUNT]; if (!have[id]) { have[id] = true; G[id] = ground_from(line_data(id)); } return G[id]; }      // (asked for at every place of another line's ground)
+LineAs::LineAs(int id) : was(LINE), ground(LINE_GROUND) { LINE = id; ASK = line_data(id); LINE_GROUND = ground_of(id); }
 LineAs::~LineAs() { LINE = was; ASK = line_data(was); LINE_GROUND = ground; }
 const RouteData& line_route_of(int id) { return id == line_used() ? line_route() : id == LINE_MAIN ? route_howard_dempster : ORD[id]; }
 const SceneData& line_scene_of(int id) { return id == line_used() ? line_scene() : id == LINE_MAIN ? scene_howard_dempster : *line_data(id)->sc; }
@@ -504,7 +505,7 @@ bool other_station(int k, const SceneStation& st) {
     }
     return true;
 }
-bool OTHER_TRACKS = true;      // (for the tools: tools/shot.cpp, OTHERTRACKS=0)
+bool OTHER_TRACKS = true, OTHER_STRIPS = true;      // (for the tools: tools/shot.cpp, OTHERTRACKS=0, OTHERSTRIPS=0)
 // The side tracks that are drawn with another line's railway short of its `own`: that line's own list (its yard), and after them what of the world's list nobody has (WHOSE: too far from the line in use) and lies within AREA of the
 // junction, the same place for every line, or of `mid`, the middle of what is seen of the other line, but for the lines' own tracks. (The Ravenswood had only what lay about the main line's middle, up by Howard Street: the C&NW's bank ended south of Diversey Avenue there.)
 // A length at a time, from the last point that is there of the track to the next one, so that the two go on into one another.
@@ -584,9 +585,16 @@ static void other_lines() {
     // Where the land stands over a track's bed it lies in a cutting (src/world.cpp, RAIL_DUG), and where it stands up into a bridge's girders it is taken down under them: the line in use's ground is not cut down to the other lines' tracks
     // as their own is. Not for a track on the C&NW's bank or its bridges, which is ground of its own (cnw_bank.h), nor in a yard whose tracks lie on the ground as it is (none of whose height is given)
     const double BED = 0.45, OVER = 0.20;      // (m: as high over the bed the land may lie, and the ties still stand out of it)
+    auto strip = [&](double x, double z) {     // (within another line's own strip, which has the beds of its tracks in it, and clear of the strip of a line before it: src/world.cpp, strand_at)
+        for (int k = -1; k < A.lines && OTHER_STRIPS; k++) {
+            const RouteData& rd = k < 0 ? line_route() : *A.of[k].rd; double s, l; route_locate(rd, x, z, s, l); l = m_abs(l); if (k < 0 ? s < 0 || s > route_length(rd) : s < m_floor(A.of[k].s0 / SECTION_LEN) * SECTION_LEN || s > A.of[k].s1) continue;
+            if (l < STRIP_HALF + 30) return k >= 0 && l < STRIP_HALF;
+        }
+        return false;
+    };
     for (int i = 0; i < ORAIL.n; i++) {
         SceneRail& p = ORAIL[i]; const bool steel = p.kind & RK_STEEL; if ((p.kind & 8192) || (steel && (p.kind & RAIL_BANK_SPAN)) || ((p.kind & RK_YARD) && !(p.kind & RK_FULL))) continue;
-        if (grid_height(line_route(), p.x, p.z) > p.y - (steel ? RAIL_GIRDERS : 0) - BED + OVER) p.kind |= RK_DUG;
+        if (grid_height(line_route(), p.x, p.z) > p.y - (steel ? RAIL_GIRDERS : 0) - BED + OVER && !strip(p.x, p.z)) p.kind |= RK_DUG;
     }
     SceneRail* r = grab<SceneRail>(ORAIL.n + 1); put(r, ORAIL.d, ORAIL.n); r[ORAIL.n] = SceneRail{0, 0, 0, -1, -1, 0}; RailCell* c = grab<RailCell>(OCELL.n); put(c, OCELL.d, OCELL.n);
     A.rails = r; A.n = ORAIL.n; A.cells = c; A.ncells = OCELL.n; ORAIL.release(); OCELL.release();

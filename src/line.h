@@ -54,6 +54,7 @@ extern const LineData line_evanston, line_ravenswood;
 // beside it (LineAs). Short of it a part is a square of RAIL_CELL metres, and its tracks are drawn as every side track is.
 const double RAIL_CELL = 200.0; const int RAIL_SEC = 100000;      // (the parts are numbered from there on, clear of every line's sections)
 const double RAIL_GIRDERS = 1.9;            // m: how much lower than under a track's bed the land is kept under another line's bridge (RAIL_DUG, src/world.cpp): clear of its girders
+extern bool OTHER_STRIPS;                  // the ground about another line's track is that line's own strip (src/world.cpp, strand_at); false, for the tools (tools/shot.cpp, OTHERSTRIPS=0): the wide ground, as until 0.3.57
 struct RailCell { int of, i, j; };          // of -1: a square, from i * RAIL_CELL on in x and from j * RAIL_CELL on in z; else the i-th section of OtherRailway::of[of]
 // rd, sc: that line's route and scene from the start, distances its own; s0, s1: from where to where its stations and its tracks stand here; cross: its level crossings there
 struct OtherLine { int line; const RouteData* rd; const SceneData* sc; double s0, s1, own; const SceneCrossing* cross; int ncross; };

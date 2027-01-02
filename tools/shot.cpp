@@ -536,6 +536,7 @@ int main(int argc, char** argv) {
           for (int i = 0; i < NSKYLINE; i++) { const SkyTier& t = SKYLINE[i]; if (t.y0 < 1 && skyline_church_model(t.building) && fabs(x - t.x) < t.ew / 2 && fabs(z - t.z) < t.ns / 2) return true; }
           return skyline_in_kit(x, z) >= 0; }; }
     { extern bool OTHER_TRACKS; if (getenv("OTHERTRACKS")) OTHER_TRACKS = atoi(getenv("OTHERTRACKS")) != 0; }      // 0: without that line's railway
+    if (getenv("OTHERSTRIPS")) OTHER_STRIPS = atoi(getenv("OTHERSTRIPS")) != 0;      // 0: the wide ground about it, and not that line's own strip (src/line.h)
     { extern bool OTHER_CITY; if (getenv("OTHERCITY")) OTHER_CITY = atoi(getenv("OTHERCITY")) != 0; }      // 0: without the city about another line that is seen far off from this one (src/line.cpp, other_city)
     if (getenv("LAKEFRONT") && !atoi(getenv("LAKEFRONT"))) far_area(&LAKEFRONT) = nullptr;
     if (getenv("RAVENCITY") && !atoi(getenv("RAVENCITY"))) far_area(&FAR_RAVENSWOOD) = nullptr;
