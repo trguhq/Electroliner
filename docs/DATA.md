@@ -16686,6 +16686,11 @@ The project owner, with a picture from the air over the Burnham Canal: "major ja
   outline that goes on from them.
 - Out on the bare land, past our own ground, a water with an outline is not drawn. It was cut into the land there all the same, and left dry hollows along the Root River west of 80 mi; only the creeks are cut there now.
 - The waters at the lake's level (the Root River in Racine, the North Shore Channel) are cut by their outlines as the lagoons are, and no longer by the survey's net.
+- **The North Shore Channel on the Evanston line's own run** still had its banks in brown teeth, where the main line's view of the same place was clean: that line's map has the Channel in one piece that runs on past Howard Street, and the rule
+  left out every water that did. Such a one is cut in two there now (`in_two`, `POOLS_TO`, `water_setup`).
+- **Speckles on the Channel's bank** from the main line: the wide ground lies hidden under the strip along another line's track, but the squares along the strip's edge did not know how much of them was hidden and lay as high as the strip
+  (`strand_by`). Where a bank is cut it lies 45 to 90 cm under the strip now, as the two nets have its foot in pieces of different sizes. Found by the check of the other lines' railways, which had not been run since the rivers' new banks.
+- **LEFT**: south of Howard Street the waters have their banks by the survey's net as before. Downtown the Chicago River's stand in teeth for that, where in 1950 it ran between dock walls; told to the project owner on 2 January.
 - **NOT DONE**: the Pike River's mouth at Kenosha has today's outline; the map of 1958 has it some 30 m narrower on the east side.
 
 ## Long frames while the next stretch is built (2 January 2027; for 0.3.59)

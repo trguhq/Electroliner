@@ -1246,6 +1246,12 @@ static bool strand_at(double x, double z, int& k, double& s, double& lat, double
 static bool strand_has(double x, double z) { const int n = NSTRAND; NSTRAND = strands_all(); int k; double s, lat, w; const bool in = strand_at(x, z, k, s, lat, w) && w >= 1; NSTRAND = n; return in; }      // (all of the ground there such a line's: whether or not they are the ground yet)
 // How far from that line's track a place of it is, where the strip stands for the wide ground (1e9: nowhere near one, or in its first or last 40 m, under which the wide ground goes on)
 static double strand_off(double x, double z) { int k; double s, lat, w; return strand_at(x, z, k, s, lat, w) && s >= STRAND[k].a + 40 && s <= STRAND[k].b - 40 ? m_abs(lat) : 1e9; }
+// ... and for the 40 m beyond its edge as well: of a square of the wide ground that lies partly under such a strip, which part (build_tile: without it the squares along the edge were not lowered, and came through in speckles)
+static double strand_by(double x, double z) {
+    const int bits = strand_bits(x, z) & 127; double s, lat;
+    for (int k = 0; bits && k < NSTRAND && k < STRANDS_UPTO; k++) if (bits >> k & 1) { const Strand& T = STRAND[k]; route_locate(*T.rd, x, z, s, lat); if (s >= T.a + 40 && s <= T.b - 40 && m_abs(lat) < STRIP_HALF + 40 && strand_share(x, z, k) > 0) return m_abs(lat); }
+    return 1e9;
+}
 // What is worked out of a line (LX) and asked of line.h about one is that one's; the ground that is asked for meanwhile its own, or (away) the line in use's, as in a LineScope
 struct There { const LineAs as; const int lx; const bool was; explicit There(int k, bool away = false) : as(OTHER_RAIL.of[k].line), lx(LX), was(AWAY) { LX = 1 + k; AWAY = away; } ~There() { LX = lx; AWAY = was; } There(const There&) = delete; };
 static double wide_ground(const RouteData& rd, double x, double z);
@@ -1551,6 +1557,7 @@ static bool water_sides_in(double x0, double z0, double x1, double z1) {
 // milwaukee"). The ground's mesh is cut at the outline (build_tile, net_lay), and the wall stands there (dock_walls).
 static const float DOCKS[][4] = {{-21500, -114100, -18800, -111500}}, DOCK_ENDS[][2] = {{-18976, -111637}, {-18873, -111658}, {-19866, -113978}};      // (DOCK_ENDS: the middles of the sides where the Milwaukee River goes on without them: to the Kinnickinnic, into the harbor, north of Juneau Avenue)
 static bool docked(const SceneArea& A) { for (const auto& d : DOCKS) if (A.x0 > d[0] && A.z0 > d[1] && A.x1 < d[2] && A.z1 < d[3]) return true; return false; }
+static const double POOLS_TO = -200;      // (z: the waters that lie north of here, which is Howard Street, have the ground cut by their outlines: WPOOL)
 static const double RIVER_HEAD[2] = {-19705, -109800};      // the Kinnickinnic, Milwaukee, by South 1st Street: south-west of a line through there, from the south-east to the north-west, it is a river, and beyond the lake's shore of 1950 has it (shore_land.h)
 static void water_setup() {
     if (WBUSY) return;
@@ -1633,21 +1640,26 @@ static void water_setup() {
         WB.push(B);
     };
     static Vec<float> PART; PART.n = 0; PART.reserve(4096);      // (never grown once one of its outlines is in use)
+    // one outline as two, on either side of a line (past(x, z): how far beyond it, less than 0 before it), each `lap` metres on over it, so that neither has a bank there
+    auto in_two = [&](const SceneArea& A, const float* q, auto past, double lap) {
+        if (PART.n + A.n * 4 + 16 >= 4096) return false;
+        for (int up = 0; up < 2; up++) {
+            const int from = PART.n; auto out = [&](int k) { const double d = past(q[k * 2], q[k * 2 + 1]); return (up ? d : -d) - lap; };
+            for (int k = 0; k < A.n; k++) {
+                const int j = (k + 1) % A.n; const double a = out(k), b = out(j); if (a < 0) { PART.push(q[k * 2]); PART.push(q[k * 2 + 1]); }
+                if ((a < 0) != (b < 0)) { const double t = a / (a - b); for (int e = 0; e < 2; e++) PART.push((float)(q[k * 2 + e] + (q[j * 2 + e] - q[k * 2 + e]) * t)); }
+            }
+            take(SceneArea{0, (PART.n - from) / 2, 2, 1e9f, 1e9f, -1e9f, -1e9f}, PART.d + from, nullptr);
+        }
+        return true;
+    };
     for (int a = 0; a < sc.nareas + SHORE_NWATERS; a++) {      // (the scene's, and after them those that only the land out there has: shore_land.h)
         if (a >= sc.nareas) { const ShoreWater& W = SHORE_WATERS[a - sc.nareas]; take(SceneArea{W.first, W.n, 2, 1e9f, 1e9f, -1e9f, -1e9f}, SHORE_WATER_PTS + W.first * 2, &W); continue; }
         const SceneArea& A = sc.areas[a]; const float* const q = sc.apts + A.first * 2;
         // (a river that comes down to the lake's own shore is two waters: as far as that reaches it is told there, and above it its banks are cut like an inland one's)
-        if (A.kind == 2 && A.x0 < RIVER_HEAD[0] && A.x1 > RIVER_HEAD[0] && A.z0 < RIVER_HEAD[1] - 1500 && A.z1 > RIVER_HEAD[1] + 1000 && PART.n + A.n * 4 + 16 < 4096) {
-            for (int up = 0; up < 2; up++) {
-                const int from = PART.n; auto past = [&](int k) { return (q[k * 2] - RIVER_HEAD[0]) - (q[k * 2 + 1] - RIVER_HEAD[1]); }; auto in = [&](int k) { return (past(k) < 0) == (up == 1); };
-                for (int k = 0; k < A.n; k++) {
-                    const int j = (k + 1) % A.n; if (in(k)) { PART.push(q[k * 2]); PART.push(q[k * 2 + 1]); }
-                    if (in(k) != in(j)) { const double t = past(k) / (past(k) - past(j)); for (int e = 0; e < 2; e++) PART.push((float)(q[k * 2 + e] + (q[j * 2 + e] - q[k * 2 + e]) * t)); }
-                }
-                take(SceneArea{0, (PART.n - from) / 2, 2, 1e9f, 1e9f, -1e9f, -1e9f}, PART.d + from, nullptr);
-            }
-            continue;
-        }
+        if (A.kind == 2 && A.x0 < RIVER_HEAD[0] && A.x1 > RIVER_HEAD[0] && A.z0 < RIVER_HEAD[1] - 1500 && A.z1 > RIVER_HEAD[1] + 1000 && in_two(A, q, [](double x, double z) { return (x - RIVER_HEAD[0]) - (z - RIVER_HEAD[1]); }, 0)) continue;
+        // (and one that runs on south past Howard Street is two, its banks cut by its outline north of there: the Evanston line's map has the North Shore Channel in one piece, and its own run had the banks in teeth where the main line's view of them was clean)
+        if (A.kind == 2 && A.z0 < POOLS_TO - 1000 && A.z1 > POOLS_TO && in_two(A, q, [](double, double z) { return z - (POOLS_TO - 15); }, 12)) continue;
         take(A, q, nullptr);
     }
     hs.release();
@@ -1670,7 +1682,7 @@ static void water_setup() {
     memset((void*)WDROP, 0, sizeof WDROP);
     WPOOL.n = WPY.n = 0; Vec<StreamPool> pools; Vec<int> from;
     for (int b = 0; b < WB.n; b++) {
-        WBody& B = WB[b]; B.pool = -1; if (B.out || B.told || B.z1 > -200 || WORLD_POOLS_OFF) continue;
+        WBody& B = WB[b]; B.pool = -1; if (B.out || B.told || B.z1 > POOLS_TO || WORLD_POOLS_OFF) continue;
         B.pool = WPOOL.n; WPOOL.push(b); from.push(WPY.n); const int f = WPY.n; for (int k = 0; k < B.n; k++) WPY.push(B.falls ? (float)water_level(rd, b, B.q[k * 2], B.q[k * 2 + 1]) : B.surface);
         for (int pass = 0; pass < 4 && B.falls && B.n > 4; pass++) { float was = WPY[f + B.n - 1]; const float first = WPY[f]; for (int k = 0; k < B.n; k++) { const float y = WPY[f + k], next = k + 1 < B.n ? WPY[f + k + 1] : first; WPY[f + k] = (was + 2 * y + next) / 4; was = y; } }      // (where it falls: evenly along it)
     }
@@ -11682,7 +11694,7 @@ static void build_tile(World& w, int ti, int tj) {
             bool nr = false;
             if (t.near) { nr = s >= 40 && s <= end - 40 && m_abs(lat) < TILE_IN; }      // the strip stops at the ends of the line
             const double other = strand_off(x, z); nr = nr || other < TILE_IN;      // (and another line's strip stands for this ground)
-            nearTrack[j * N + i] = nr; OFF[j * N + i] = m_min(s >= 40 && s <= end - 40 ? m_abs(lat) : 1e9, other);
+            nearTrack[j * N + i] = nr; OFF[j * N + i] = m_min(s >= 40 && s <= end - 40 ? m_abs(lat) : 1e9, other < 1e8 ? other : strand_by(x, z));
         }
     Vec<V3> fill; FieldMesh fm = {&mb, t.anchor, {}, {}};
     const bool farm = fields_in(LP[2 * M + 2].x, LP[2 * M + 2].z, LP[(N + 1) * M + N + 1].x, LP[(N + 1) * M + N + 1].z);
@@ -11822,6 +11834,9 @@ static void build_tile(World& w, int ti, int tj) {
         auto raw = [&](int p, int q) { const int c = (Q0 + q) * DUG_W + P0 + p; double v = DUG_D[c]; if (wet && !(floor && BED[c].wet)) { v = floor ? m_max(v, 0.0) : 0; if (creek && CH[c] < 1e8f) v = m_min(v, CH[c] - land(P0 + p, Q0 + q)); } return v; };
         // (beside a square in wider pieces, whether it is this tile's or the next one's, the side between them runs straight from every second place to the next: known by the side itself)
         const int k = fine(P0, P0 + DUG_N, Q0, Q0 + DUG_N) ? 1 : 2; const bool side[4] = {k == 1 && !fine(P0, P0 + DUG_N, Q0, Q0), k == 1 && !fine(P0, P0 + DUG_N, Q0 + DUG_N, Q0 + DUG_N), k == 1 && !fine(P0, P0, Q0, Q0 + DUG_N), k == 1 && !fine(P0 + DUG_N, P0 + DUG_N, Q0, Q0 + DUG_N)};
+        // (how far under the strip this ground goes where it is cut: by a water with an outline much farther, since the two nets have its banks in pieces of other sizes and at the foot of one, where the ground turns level, the wider ones lie up to 0.75 m higher: they
+        // came through in speckles along the North Shore Channel. 2 January 2027)
+        const double sunk = k == 2 ? 0.9 : pond ? 0.45 : 0.15;
         auto deep = [&](int p, int q) { return (p & 1) && p > 0 && p < DUG_N && ((q == 0 && side[0]) || (q == DUG_N && side[1])) ? (raw(p - 1, q) + raw(p + 1, q)) / 2 : (q & 1) && q > 0 && q < DUG_N && ((p == 0 && side[2]) || (p == DUG_N && side[3])) ? (raw(p, q - 1) + raw(p, q + 1)) / 2 : raw(p, q); };      // (not past the side's ends, where only the light asks: three pieces over the tile's edge that read a row outside the net, and the corner was lit by whatever lay there)
         auto under = [&](int p, int q) { const double u = (double)p / DUG_N, v = (double)q / DUG_N; return m_clamp((STRIP_HALF - (off[0] * (1 - u) * (1 - v) + off[1] * u * (1 - v) + off[N] * (1 - u) * v + off[N + 1] * u * v)) / 2.5, 0, 1); }; const float* const nigh = NIGH + j * N + i;
         auto low = [&](int p, int q) { if (!strip) return 0.0; const double u = (double)p / DUG_N, v = (double)q / DUG_N, by = nigh[0] * (1 - u) * (1 - v) + nigh[1] * u * (1 - v) + nigh[N] * (1 - u) * v + nigh[N + 1] * u * v; return under(p, q) * m_max(by > 0 || m_abs(deep(p, q)) > 0.02 ? 0.15 : 0.0, wet ? 0.0 : 1.6 * by); };
@@ -11834,7 +11849,7 @@ static void build_tile(World& w, int ti, int tj) {
         auto height = [&](int p, int q) { if (!quay || p < 0 || q < 0 || p > DUG_N || q > DUG_N) return land(P0 + p, Q0 + q); const double u = (double)p / DUG_N, v = (double)q / DUG_N; return u >= v ? hq[0] + (hq[1] - hq[0]) * u + (hq[3] - hq[1]) * v : hq[0] + (hq[2] - hq[0]) * v + (hq[3] - hq[2]) * u; };
         auto under_water = [&](const int (*c)[2]) { if (!pond) return false; for (int e = 0; e < 3; e++) if (POND[(Q0 + c[e][1]) * DUG_W + P0 + c[e][0]] != 2) return false; return true; };      // (a piece of the bed that the water hides)
         return dug_lay(mb, V3{t.anchor.x, rd.gbase, t.anchor.z}, corner, DUG_N / k, DUG_N / k,
-                       [&](int p, int q) { const bool in = strip && !floor && p >= 0 && q >= 0 && p <= DUG_N && q <= DUG_N && m_abs(deep(p, q)) > 0.02; return V3{x0 + p * st, height(p, q) - (in ? 0.15 * under(p, q) : 0), z0 + q * st}; }, deep,
+                       [&](int p, int q) { const bool in = strip && !floor && p >= 0 && q >= 0 && p <= DUG_N && q <= DUG_N && m_abs(deep(p, q)) > 0.02; return V3{x0 + p * st, height(p, q) - (in ? sunk * under(p, q) : 0), z0 + q * st}; }, deep,
                        [&](const u32* ix, const V3* Q, bool cut, const double* u, const int (*c)[2]) {
                            if (under_water(c)) return;
                            if (quay) { double r[3]; for (int k = 0; k < 3; k++) r[k] = DOCK[(Q0 + c[k][1]) * DUG_W + P0 + c[k][0]] + DOCK_LAP; rim_split(mb, V3{t.anchor.x, rd.gbase, t.anchor.z}, ix, Q, u, r, [](const u32*, const V3*, const double*) {}, [&](const u32* i, const V3*, const double*) { mb.tri(i[0], i[1], i[2]); }); return; }
