@@ -418,7 +418,7 @@ void building_far(MeshBuilder& mb, const RouteData& rd, const SceneBuilding& b, 
     for (int i = 0; i < n; i++) area += p[i].x * p[(i + 1) % n].z - p[(i + 1) % n].x * p[i].z;
     if (area < 0) for (int i = 0; i < n / 2; i++) { P2 t = p[i]; p[i] = p[n - 1 - i]; p[n - 1 - i] = t; }      // (clockwise from above, as building_emit has them)
     area = m_abs(area) / 2;
-    for (int i = 0; i < n; i++) { const double g = grid_height(rd, p[i].x, p[i].z); gmin = m_min(gmin, g); gmax = m_max(gmax, g); cx += p[i].x / n; cz += p[i].z / n; }
+    for (int i = 0; i < n; i++) { const double g = world_far_level(rd, p[i].x, p[i].z); gmin = m_min(gmin, g); gmax = m_max(gmax, g); cx += p[i].x / n; cz += p[i].z / n; }
     double base = gmin - 0.3; for (int i = 0; i < n; i++) { const double wl = world_water_near(rd, p[i].x, p[i].z, 30.0); if (wl < 1e29) base = m_min(base, wl - 0.3); }      // (by the water's edge the walls are carried down to it)
     const int seed = b.seed, type = b.type, levels = b.levels; const bool works = type == B_INDUSTRIAL, blind = type == B_GARAGE;
     const double floorY = gmax + (type == B_HOUSE || type == B_FLAT || type == B_APARTMENT ? 0.9 : blind ? 0.05 : 0.25), eave = floorY + levels * (works ? WORKS_STOREY : blind ? 2.5 : STOREY), top = eave + (blind ? 0.15 : 0.75);
@@ -505,7 +505,7 @@ void building_emit(MeshBuilder& mb, const RouteData& rd, const SceneBuilding& b,
     int seed = b.seed, type = b.type, levels = b.levels;
     bool raised = type == B_HOUSE || type == B_FLAT || type == B_APARTMENT;
     // (its walls go down to the ground one sees all round it, which beside a street in a cutting lies lower than the land its corners were set by)
-    double foot = gmin; if (m_abs(tlat) < 140) for (int i = 0; i < n; i++) for (int k = 0; k < 3; k++) { const P2 &e0 = p[i], &e1 = p[(i + 1) % n]; const double u = k / 3.0; foot = m_min(foot, world_stand(rd, e0.x + (e1.x - e0.x) * u, e0.z + (e1.z - e0.z) * u)); }
+    double foot = gmin; if (m_abs(tlat) < 140 || world_other_strip(cx, cz)) for (int i = 0; i < n; i++) for (int k = 0; k < 3; k++) { const P2 &e0 = p[i], &e1 = p[(i + 1) % n]; const double u = k / 3.0; foot = m_min(foot, world_stand(rd, e0.x + (e1.x - e0.x) * u, e0.z + (e1.z - e0.z) * u)); }
     double base = m_max(foot, gmin - 8.0) - 0.3, floorY = gmax + (raised ? 0.9 : type == B_GARAGE ? 0.05 : 0.25);
     if (building_floor && area < 60 && b.levels <= 2) floorY = m_max(floorY, building_floor(cx, cz) + 0.15);      // (a bridge tender's house: a storey above the deck)
     // (by the water's edge the ground as drawn falls to the water within the last cell of its mesh: the walls are carried down to it)

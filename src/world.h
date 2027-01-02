@@ -135,6 +135,7 @@ struct World; void world_switches(World& w, double from, double to);
 // (`from` and `to`: only what lies beside this much of the line; the farm land's check, tools/shot.cpp FIELDCHECK, asks for
 // a stretch, for word of each mesh as it begins, tiles as well as sections, and for the rows of its crops)
 void world_audit(World& w, double from = -1e30, double to = 1e30);
+void world_strip_audit(World& w, int k, int sec, int last, void (*street)(const SceneRoad& R, const Vec<V3>& at)); bool world_strip_whole(int k, double x, double z);      // the same of the ground along another line's track (src/world.cpp, strand_get)
 extern void (*WORLD_AUDIT_MESH)(int kind, int which); extern void (*WORLD_AUDIT_ROWS)(const MeshBuilder& crops, V3 anchor, bool stands);      // kind: 0 a section, 1 a tile
 // (the tests' count of the trees) While WORLD_TREE is set, every tree that is planted is told to it: where, how high, how far its crown goes to either side, and whether it has the far city's plain form. world_plant plants those of
 // one section, or after the sections of one tile of the far city, by themselves and keeps none. WORLD_TREES_ANYWHERE: landmarks or no (as it was until 0.3.54).
@@ -152,6 +153,8 @@ double world_crops_off(const World& w, int i, V3 eye);                   // how 
 bool same_name(const char* a, const char* b);                            // (two names of the tables)
 double world_ground(const RouteData& rd, double x, double z);            // the land as surveyed, graded for our tracks: what the streets and the side tracks are laid by
 double world_stand(const RouteData& rd, double x, double z);             // the ground as it is drawn there, cut down to the streets, the side tracks and the water: what everything else stands on (north of Howard Street, while the section is held)
+double world_far_level(const RouteData& rd, double x, double z);      // the same out in the country beyond the line's reach (far_city.h)
+bool world_other_strip(double x, double z);                              // does a place lie in the strip along another line's track, which is that line's own ground, cut down to the streets and the tracks (src/world.cpp, strand_at)
 bool world_wet(const RouteData& rd, double x, double z);                 // does the water, as it is drawn, lie over the ground there (the same land and the same while)
 struct World; void world_stand_ready(const World& w, double a, double b);      // make that ground ready from a to b along the line, before its sections are built (the stations' mesh); world_stand_done: let it go again
 void world_stand_done(const World& w);

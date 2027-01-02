@@ -1202,11 +1202,70 @@ static void check_planted(int line) {
 //   the side tracks beside them.
 //   Its trains: the same ones at the same places by the clock from the main line as from the Evanston line; the Evanston's run to Linden Avenue and from there, and the North Shore's on past Howard Street on both lines.
 //   Its level crossings: their gates are down whenever a train is on one, and up between trains.
+//   The ground about its track, as far out as its own strip reaches: as it is drawn there, it has the height that it has in that line's own world; and no street that is drawn there lies under it (Chicago Avenue by the Evanston line's embankment lay half
+//   under the lawn, seen from the North Shore's line: until 0.3.57), but where that line's own world has the same: the corner of a bank beside a bridge.
+struct GroundTri { float a[3], b[3], c[3]; int next; }; struct GroundSet { GroundTri* t; int n, head[1 << 16]; }; static GroundSet GOWN[LINE_COUNT], GNOW, *GROUND_TO = nullptr; const double GCELL = 20.0; const int MGTRI = 2500000;
+static int ground_slot(int i, int j) { return (int)(((unsigned)i * 73856093u ^ (unsigned)j * 19349663u) & 0xffff); }
+static void ground_tri(V3 a, V3 b, V3 c, Col, Col, Col, int kind) {
+    if (kind) return; GroundSet& G = *GROUND_TO; const V3 p[3] = {a, b, c}; double lo[2] = {1e30, 1e30}, hi[2] = {-1e30, -1e30}; for (const V3& q : p) { lo[0] = fmin(lo[0], q.x); lo[1] = fmin(lo[1], q.z); hi[0] = fmax(hi[0], q.x); hi[1] = fmax(hi[1], q.z); }
+    for (int j = (int)floor(lo[1] / GCELL); j <= (int)floor(hi[1] / GCELL); j++) for (int i = (int)floor(lo[0] / GCELL); i <= (int)floor(hi[0] / GCELL); i++) {
+        if (G.n >= MGTRI) return; GroundTri& t = G.t[G.n]; for (int k = 0; k < 3; k++) { float* q = k == 0 ? t.a : k == 1 ? t.b : t.c; q[0] = (float)p[k].x; q[1] = (float)p[k].y; q[2] = (float)p[k].z; } int& h = G.head[ground_slot(i, j)]; t.next = h; h = G.n++;
+    }
+}
+static void ground_begin(GroundSet& G) { if (!G.t) G.t = (GroundTri*)malloc(sizeof(GroundTri) * MGTRI); G.n = 0; for (int& h : G.head) h = -1; GROUND_TO = &G; WORLD_AUDIT_TRI = ground_tri; }
+static double ground_drawn(const GroundSet& G, double x, double z) {      // the highest of the ground's triangles over a place
+    double y = -1e9; for (int k = G.head[ground_slot((int)floor(x / GCELL), (int)floor(z / GCELL))]; k >= 0; k = G.t[k].next) {
+        const float *A = G.t[k].a, *B = G.t[k].b, *C = G.t[k].c; const double d = (double)(B[2] - C[2]) * (A[0] - C[0]) + (double)(C[0] - B[0]) * (A[2] - C[2]); if (fabs(d) < 1e-6) continue;
+        const double u = ((B[2] - C[2]) * (x - C[0]) + (C[0] - B[0]) * (z - C[2])) / d, v = ((C[2] - A[2]) * (x - C[0]) + (A[0] - C[0]) * (z - C[2])) / d; if (u >= -1e-6 && v >= -1e-6 && u + v <= 1 + 1e-6) y = fmax(y, u * A[1] + v * B[1] + (1 - u - v) * C[1]);
+    }
+    return y;
+}
+static struct { int k, sec, looked, under, holes, own; double most; V3 at; } STRIP;
+static void strip_street(const SceneRoad& R, const Vec<V3>& P) {
+    const OtherLine& O = OTHER_RAIL.of[STRIP.k];
+    for (int i = 0; i + 1 < P.n; i++) for (int h = 0; h < 2; h++) for (int e = -2; e <= 2; e++) {
+        V3 d = P[i + 1] - P[i]; d.y = 0; d = normalize(d); const V3 r = {-d.z, 0, d.x}, q = P[i] + (P[i + 1] - P[i]) * (h * 0.5) + r * (R.width / 2 * e / 2.0); double s, l; route_locate(*O.rd, q.x, q.z, s, l);
+        if (fabs(l) > 90 || s < STRIP.sec * SECTION_LEN || s >= (STRIP.sec + 1) * SECTION_LEN || s > O.s1 || !world_strip_whole(STRIP.k, q.x, q.z)) continue;
+        bool crossing = false; for (int c = 0; c < O.ncross && !crossing; c++) crossing = fabs(O.cross[c].s - s) < O.cross[c].width / 2 + 12 && fabs(l) < 14; if (crossing) continue;      // (over the rails it is laid as a piece of its own)
+        const double g = ground_drawn(GNOW, q.x, q.z), over = g - (q.y + (R.kind <= 1 ? 0.15 : 0.13)); STRIP.looked++; if (g < -1e8) { STRIP.holes++; if (getenv("STRIPS")) printf("  hole at (%.1f, %.1f), %.0f of line %d, %.1f off\n", q.x, q.z, s, O.line, l); continue; }
+        if (over <= 0.05) continue; const double own = ground_drawn(GOWN[O.line], q.x, q.z); if (own > g - 0.1) { STRIP.own++; continue; }
+        STRIP.under++; if (getenv("STRIPS")) printf("  under by %.2f at (%.1f, %.1f), %.0f of line %d, %.1f off; kind %d width %.1f street %.2f, own ground %.2f\n", over, q.x, q.z, s, O.line, l, R.kind, R.width, q.y, own); if (over > STRIP.most) { STRIP.most = over; STRIP.at = q; }
+    }
+}
+static void check_strips(Sim& s, int line) {
+    for (int k = 0; k < OTHER_RAIL.lines; k++) {
+        const OtherLine& O = OTHER_RAIL.of[k]; STRIP = {k, 0, 0, 0, 0, 0, 0, V3{0, 0, 0}}; ground_begin(GNOW); const int a = (int)(O.s0 / SECTION_LEN), b = (int)((O.s1 - 1) / SECTION_LEN); int places = 0, off = 0, far = 0; double sum = 0, most = 0; V3 at = {0, 0, 0};
+        for (int sec = a; sec <= b; sec++) {
+            STRIP.sec = sec; world_strip_audit(s.world, k, sec, a, strip_street);
+            for (double q = sec * SECTION_LEN + 5; q < (sec + 1) * SECTION_LEN && q < O.s1; q += 10) for (int e = 0; e < 15; e++) {
+                static const int AT[15] = {-90, -70, -50, -32, -20, -11, -7, 0, 7, 11, 20, 32, 50, 70, 90}; const int l = AT[e]; const Frame f = route_frame(*O.rd, q); const V3 p = f.p + f.r * (double)l; double s1, l1; route_locate(*O.rd, p.x, p.z, s1, l1); if (fabs(s1 - q) > 1 || !world_strip_whole(k, p.x, p.z)) continue;
+                const double g = ground_drawn(GNOW, p.x, p.z), own = ground_drawn(GOWN[O.line], p.x, p.z), d = fabs(g - own); if (own < -1e8 || world_wet(*s.world.route, p.x, p.z)) continue; places++; if (g < -1e8) { STRIP.holes++; continue; } sum += d * d; off += d > 0.15; far += d > 0.5; if (d > most) { most = d; at = p; }
+                if (d > 0.3 && getenv("STRIPS")) printf("  off by %.2f at (%.1f, %.1f), %.0f of line %d, %d off\n", g - own, p.x, p.z, q, O.line, l);
+            }
+        }
+        int tracks = 0, buried = 0, there = 0;
+        for (int j = 0; j < OTHER_RAIL.n; j++) {                 // (the tracks in it, its own and those beside it: none under the ground that is drawn, but where that line's own world has it over them as well)
+            const SceneRail& p = OTHER_RAIL.rails[j]; double s1, l1; route_locate(*O.rd, p.x, p.z, s1, l1); if ((p.kind & 8192) || fabs(l1) > 90 || s1 < O.s0 || s1 > O.s1 || !world_strip_whole(k, p.x, p.z)) continue;
+            const double g = ground_drawn(GNOW, p.x, p.z), own = ground_drawn(GOWN[O.line], p.x, p.z); tracks++; if (g < p.y - 0.17) continue; if (own > p.y - 0.17) { there++; continue; } buried++;
+            if (getenv("STRIPS")) printf("  buried by %.2f (own %.2f) at (%.0f, %.0f), %.0f of line %d, %.0f off, kind %d\n", g - p.y + 0.17, own - p.y + 0.17, p.x, p.z, s1, O.line, l1, p.kind);
+        }
+        printf("line %d: line %d's strip: %d places of tracks, %d under the ground, %d there as well\n", line, O.line, tracks, buried, there);
+        CHECK(GNOW.n < MGTRI && GOWN[O.line].n < MGTRI, "line %d: room for the ground (%d, %d)", line, GNOW.n, GOWN[O.line].n); CHECK(!STRIP.holes, "line %d: no ground at %d places in line %d's strip", line, STRIP.holes, O.line);
+        CHECK(!STRIP.under, "line %d: in line %d's strip %d of %d places of the streets lie under the ground that is drawn, the worst %.2f m at (%.0f, %.0f)", line, O.line, STRIP.under, STRIP.looked, STRIP.most, STRIP.at.x, STRIP.at.z); CHECK(STRIP.looked > 2000, "line %d: %d places of streets in line %d's strip", line, STRIP.looked, O.line);
+        CHECK(buried == 0, "line %d: %d places of tracks in line %d's strip lie under the ground", line, buried, O.line); CHECK(places > 5000 && off * 25 < places && far * 250 < places, "line %d: the ground in line %d's strip is not at the height it has in that line's own world: at %d of %d places more than 15 cm off, at %d more than 50, the most %.2f m at (%.0f, %.0f)", line, O.line, off, places, far, most, at.x, at.z);
+        printf("line %d: the ground about line %d's track: %.3f m (rms) off what it is in its own world, %d of %d places more than 15 cm, the most %.2f; %d places of the streets, %d under it (and %d there too)\n", line, O.line, sqrt(sum / fmax(places, 1)), off, places, most, STRIP.looked, STRIP.under, STRIP.own);
+    }
+    WORLD_AUDIT_TRI = nullptr;
+}
 static void test_other_lines() {
     const int STEP = 20, MOST = 9000; struct Ref { V3 p; double s; }; static Ref ref[LINE_COUNT][MOST]; int nref[LINE_COUNT] = {}; const int OWN[LINE_COUNT] = {524288, 1048576, 0}, ALONE = 256;
     for (int id = 0; id < LINE_COUNT; id++) {                          // each line's own tracks past where they run clear of the others', in its own world
         line_use(id); const RouteData& rd = line_route(); CHECK(&line_route_of(id) == &rd, "line %d: its own route", id);
         for (double q = ROUTE_HOWARD + 300; id != LINE_RAVENSWOOD && q < route_length(rd) - 1 && q < ROUTE_HOWARD + 20000; q += STEP) { const Frame f = route_frame(rd, q); for (int t = 0; t <= ROUTE_TRACKS; t++) { const double l = t ? route_track(rd, q, t - 1) : 0; if (l < TRACK_ABSENT && nref[id] < MOST) ref[id][nref[id]++] = {f.p + f.r * l, q}; } }
+    }
+    for (int id = 0; id < LINE_COUNT; id++) {                          // (and the ground about them)
+        WORLD_NO_BUILD = true; sim_line(id); sim_init(); ground_begin(GOWN[id]); double a = 1e18, b = 0; for (int line = 0; line < LINE_COUNT; line++) { if (line == id) continue; line_use(line); for (int k = 0; k < OTHER_RAIL.lines; k++) if (OTHER_RAIL.of[k].line == id) { a = fmin(a, OTHER_RAIL.of[k].s0); b = fmax(b, OTHER_RAIL.of[k].s1); } }
+        sim_line(id); sim_init(); world_audit(sim_get().world, a, b); WORLD_AUDIT_TRI = nullptr; WORLD_NO_BUILD = false;
     }
     struct Train { int kind, no; V3 p; }; static Train at[LINE_COUNT][NSL_MAX_TRAINS + CTA_MAX_TRAINS]; int nat[LINE_COUNT] = {};
     for (int line = 0; line < LINE_COUNT; line++) {
@@ -1222,7 +1281,8 @@ static void test_other_lines() {
         }
         for (int j = 0; j < O.n; j++) {
             const SceneRail& a = O.rails[j]; const bool own = a.kind & (OWN[0] | OWN[1]), on = a.next == j + 1, before = j && O.rails[j - 1].next == j;
-            if (!(a.kind & (8192 | 4096 | 33554432)) && (own || ((a.kind >> 3) & 15) == 15) && world_ground(rd, a.x, a.z) > a.y - 0.17) { under++; CHECK(false, "line %d: the ground lies %.2f m over the ties of another line's %s at (%.0f, %.0f)", line, world_ground(rd, a.x, a.z) - a.y + 0.17, own ? "track" : "side track", a.x, a.z); }      // (the ties' tops lie 0.17 m under the rails'; not in tunnel or an open cut, nor on a bridge of the C&NW's bank)
+            bool strip = false; for (int k = 0; k < O.lines && !strip; k++) { double q, l; route_locate(*O.of[k].rd, a.x, a.z, q, l); strip = fabs(l) < 90 && q > O.of[k].s0 && q < O.of[k].s1 && world_strip_whole(k, a.x, a.z); }      // (the ground as it is drawn there: check_strips)
+            if (!strip && !(a.kind & (8192 | 4096 | 33554432)) && (own || ((a.kind >> 3) & 15) == 15) && world_ground(rd, a.x, a.z) > a.y - 0.17) { under++; CHECK(false, "line %d: the ground lies %.2f m over the ties of another line's %s at (%.0f, %.0f)", line, world_ground(rd, a.x, a.z) - a.y + 0.17, own ? "track" : "side track", a.x, a.z); }      // (the ties' tops lie 0.17 m under the rails'; not in tunnel or an open cut, nor on a bridge of the C&NW's bank)
             if (!own) continue;
             if (on == before || (a.kind & ALONE)) continue;
             ends++; double best = 1e9; const V3 p = {a.x, a.y, a.z};
@@ -1233,6 +1293,7 @@ static void test_other_lines() {
             { double q, l; route_locate(rd, p.x, p.z, q, l); if (q > 0 && q < route_length(rd) && fabs(l) < 30 && fabs(route_frame(rd, q).p.y - p.y) < 0.6) for (int t = 0; t <= ROUTE_TRACKS; t++) { const double w = t ? route_track(rd, q, t - 1) : 0; if (w < TRACK_ABSENT) best = fmin(best, fabs(l - w)); } }
             CHECK(edge || best < 1.0, "line %d: another line's own track ends at (%.0f, %.0f), the next one %.1f m off", line, p.x, p.z, best > 1e8 ? -1.0 : best);
         }
+        check_strips(s, line); if (getenv("STRIPS")) { WORLD_NO_BUILD = false; continue; }
         // half an hour of its trains
         sim_other_trains(true); sim_player_train(0); sim_free_camera(route_length(rd) - 400, 1950, 157, 10 * 3600.0, 1); static int downs[MAX_CROSSINGS], ups[MAX_CROSSINGS]; for (int i = 0; i < MAX_CROSSINGS; i++) downs[i] = ups[i] = 0;
         bool to = false, from = false; double nsl[LINE_COUNT] = {}; int late = 0; const V3 linden = route_frame(line_route_of(LINE_EVANSTON), 33206).p;
