@@ -16656,4 +16656,34 @@ on, clear of the new tracks, by the rule there was.
 - The rule for graded yards (`yard_grade`, flag 8388608) stands down everywhere today: its tracks lie spread over the whole line, and it gives up where they cover more than 6 km2.
 - The running lines at x -19,500 to -19,860 south of Chase Yard are the Milwaukee Road's, not the C&NW's.
 - At our bridges over other railroads (89.83 and 90.47 mi) the outside girders are left out over the tracks that pass below, as if those crossed on our level.
-- The Kinnickinnic north of Chase Avenue is drawn with gaps.
+- The Kinnickinnic north of Chase Avenue was drawn with gaps (one river since 0.3.59: below).
+
+## Dock walls in Milwaukee; streets that hung in the air; rivers piece to piece (2 January 2027; for 0.3.59)
+The project owner, with a picture from the air over the Burnham Canal: "major jaggies under bridge in milwaukee"; and of the picture that showed it mended: "that street in "now" kinnickinick river... is just hagning there".
+
+### The docks (`DOCKS`, `dock_walls`, `src/world.cpp`; `stream_dock`, `src/streams.h`)
+- **Where.** The Menomonee from its mouth to the west edge of the yards, the South Menomonee and Burnham Canals with their slips, and the Milwaukee River from the harbor to Juneau Avenue: ten outlines traced on the county's photograph of
+  1951 (`data/valley_1951.json`, `water`). In the survey the land falls to the water from one point of its net to the next, 25 m on, and that slope stood in teeth along every canal.
+- **The ground** ends at the outline, and what the survey has between the last point on the land and the water is filled level to it (`tools/dock_ground.py`: about 530 points of the wide ground, 222 heights beside our track). One water lies
+  over all of them, 2.2 m deep for whatever stands in it. Three sides stay open, where the river goes on without walls: to the Kinnickinnic, into the harbor, north of Juneau Avenue.
+- **The wall**: a timber face from under the water to the land behind, a coping along the top, decking over the crooked strip between the two. ESTIMATED: its look, and its height, which is the land's (2 to 3 m over the water).
+- **Bridges.** The two tracks over the Burnham Canal west of National Avenue and one of the two at the river's mouth run on plain girders: until now they lay on the water. In 1951 both places had swing trusses; NOT MODELED. The viaduct's
+  columns and the other tracks' bents go down to the bed.
+- **The Kinnickinnic** is one river from our bridge (90.7 mi) to South 1st Street, where the lake's own shore of 1950 takes over. It was drawn twice before, by the map's outline and by the shore's, and where the two differed it had gaps.
+- A test (`test_docks`): in 3,302 places between walls the water lies whole, with no ground over it; in 2,705 beside them the land stands clear of it; no track crosses it but on a bridge.
+
+### Streets
+- **A yard of 1950 clears the streets laid over it since**, unless its list (`streets_kept`, `data/yards_1950.json`) names them. South Chase Avenue went with Chase Yard, and its bridge over the Kinnickinnic led to nothing; West St. Paul Avenue
+  along the Milwaukee Road's freight houses was missing because the map spells it Saint Paul; West 18th Street, Chicago, between its bridge and the Rock Island. All three are on the photographs of 1951 and 1938, and on the list.
+- **A bridge over nothing but a freeway** (`over_freeways`, `tools/far_city.py`): none of the freeways was open in June 1950, and none is drawn, but 52 streets still had their bridges over them, slabs with parapets lying on the ground: Lincoln,
+  Maple, Mitchell, Lapham and Greenfield beside our track in Milwaukee, 35th Street and State Street in Chicago. They are streets on the ground now. 33 keep their bridge: where the survey still has the freeway's cut, a hollow more than
+  1.5 m deep, or where the ground there is not the main line's.
+- **A bridge mapped in several pieces** on a divided road kept to its own carriageway's line, 5 to 10 m beside the street, which is drawn once on the middle line. It goes with the street.
+- Checked by looking for every street bridge with an end where no street goes on: 26 before, 17 now, each 540 m from our track or more, most of them where the scene ends.
+
+### Rivers that the map has as a line
+- They are drawn 28 m wide in pieces of 120 m, and each piece was squared off by itself: at every bend a wedge of land stood into the river. The pieces share their corners now (`_river_sides`, `tools/build_scene.py`) and reach 12 m into an
+  outline that goes on from them.
+- Out on the bare land, past our own ground, a water with an outline is not drawn. It was cut into the land there all the same, and left dry hollows along the Root River west of 80 mi; only the creeks are cut there now.
+- The waters at the lake's level (the Root River in Racine, the North Shore Channel) are cut by their outlines as the lagoons are, and no longer by the survey's net.
+- **NOT DONE**: the Pike River's mouth at Kenosha has today's outline; the map of 1958 has it some 30 m narrower on the east side.
