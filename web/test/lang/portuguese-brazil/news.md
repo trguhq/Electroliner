@@ -2,6 +2,7 @@
 Feliz Ano Novo!
 
 * serviço jogável na linha Ravenswood; as linhas Evanston e Ravenswood ainda não estão refinadas; estamos testando os limites do motor do jogo
+* linha da costa precisa; o terreno entre a via e o lago foi modelado (sem novos edifícios)
 
 # 31 de dezembro de 2026
 
