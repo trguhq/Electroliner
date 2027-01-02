@@ -48,7 +48,8 @@ PLACES = ['data/nash_sidings_1950.json', 'data/pettibone_yard_1950.json', 'data/
           # the side tracks the period air photographs have and the model lacked (29 December 2026; docs/DATA.md, "Sidings and passing tracks as on the period photographs")
           'data/dempster_layover_1950.json', 'data/deerpath_team_track_1950.json', 'data/great_lakes_tracks_1950.json',
           'data/edison_court_yard_1950.json', 'data/zion_tracks_1950.json', 'data/racine_quarry_1950.json',
-          'data/chase_yard_1950.json']                                  # the Chicago & North Western's yard at Milwaukee (1 January 2027)
+          'data/chase_yard_1950.json',                                  # the Chicago & North Western's yard at Milwaukee (1 January 2027)
+          'data/cnw_joins_1950.json']                                   # its Skokie branch south of the interchange, and the crossover at Valley (2 January 2027)
 
 
 class Line:

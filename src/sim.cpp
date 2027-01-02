@@ -3168,7 +3168,7 @@ void sim_step(double dt) {
             for (int q = 0; q < n; q++) { spans[ns * 2] = sp[q][0] - 10; spans[ns * 2 + 1] = sp[q][1] + 10; ns++; }
         }
         {   // (after 0.2.82) the trains on the yards' tracks, for the streets that cross those tracks
-            int ml[24], nm = 0; double ma[24], mb[24];
+            int ml[TRAFFIC_MOVES], nm = 0; double ma[TRAFFIC_MOVES], mb[TRAFFIC_MOVES];
             if (g->mv && !g->freeCam) { ml[nm] = move_leg(); ma[nm] = g->mvArc - train_len() - 10; mb[nm] = g->mvArc + (m_abs(t.v) > 0.2 ? m_max(m_abs(t.v) * 20, 30.0) : 0.0); nm++; }
             for (int k = 0; k < NSL_MAX_TRAINS && nm < 8; k++) {
                 const NslTrain& o = g->nsl.trains[k]; if (!g->nsl.on || !o.live || !o.move) continue;
@@ -3176,7 +3176,7 @@ void sim_step(double dt) {
             }
             {   // (not yet published) ... and the Chicago & North Western's freights on its own tracks (src/cnw.h): what each has of its course, or will have in 20 s
                 int cc[CNW_MAX_TRAINS]; double ca[CNW_MAX_TRAINS], cb[CNW_MAX_TRAINS]; const int n = cnw_holds(g->cnw, 20.0, cc, ca, cb, CNW_MAX_TRAINS);
-                for (int q = 0; q < n && nm < 24; q++) { ml[nm] = CNW_LEG0 + cc[q]; ma[nm] = ca[q]; mb[nm] = cb[q]; nm++; }
+                for (int q = 0; q < n && nm < TRAFFIC_MOVES; q++) { ml[nm] = CNW_LEG0 + cc[q]; ma[nm] = ca[q]; mb[nm] = cb[q]; nm++; }
             }
             traffic_moves(*g->traffic, ml, ma, mb, nm);
         }

@@ -22,8 +22,8 @@ Which tracks.
 
 Courses. The tracks are a graph: a track's points in order, tracks that share an end point, and a step sideways of up
 to 9 m from a track's end onto a track that runs on beside it (where the map has one track end beside another without a
-switch, or the Skokie branch ends between the New Line's two tracks at Valley: the trains swing across there over
-90 m, src/cnw.cpp). An end that meets nothing and lies 600 m or more from our lines is an edge of the map. For every two
+switch: the trains would swing across there over 90 m, src/cnw.cpp. No course has such a step since 2 January 2027; the
+last was where the Skokie branch came up to the New Line at Valley). An end that meets nothing and lies 600 m or more from our lines is an edge of the map. For every two
 edges that a train can run between without turning round, the shortest way is one course and the shortest way that
 keeps off it where it can is the other; the C&NW ran left-handed on double track, so each takes the trains for which it
 is the left-hand track. Where there is one track, both are that track.
@@ -112,6 +112,15 @@ def main():
         d = cKDTree(np.vstack(samples[lb])).query(XZ)[0]
         for c, (a, b) in enumerate(chains):
             if label[c] is None and b - a > 1 and (d[a:b] < OSM_NEAR).mean() >= 0.75: label[c] = lb
+    # ... and what carries one of them on where the map has lost a piece of it (tools/cnw_bank.py, carried_on: the bridge over Main Street, Evanston): a short length between two of their ends that join no other track of theirs
+    def open_end(p):          # the line one of whose tracks ends here and joins none of the others, or None
+        on = {int(chain_of[j]) for j in np.nonzero(np.hypot(*(XZ - p).T) < JOIN)[0] if label[chain_of[j]] is not None}
+        if len(on) != 1: return None
+        k = on.pop(); return label[k] if min(np.hypot(*(XZ[e] - p)) for e in (chains[k][0], chains[k][1] - 1)) < JOIN else None
+    for c, (a, b) in enumerate(chains):
+        if label[c] is None and b - a > 1 and clen(c) < 250.0 and not (kind[a:b] & WIRED).any():
+            e0, e1 = open_end(XZ[a]), open_end(XZ[b - 1])
+            if e0 is not None and e0 == e1: label[c] = e0; print('carried on over a gap in the map: %.0f m of %s at (%.0f, %.0f)' % (clen(c), e0, *XZ[a]))
     # At Clybourn the old main line joins the line from the north-west, and its trains go on over the tracks they share as far as the place that lies farthest from our lines (by Goose Island, a mile
     # off); from there on those tracks come up to the 'L' again. A length of track is parted at that place, and its first part is the main line's.
     south = bank.p[-1]
@@ -164,8 +173,8 @@ def main():
             for cj, (d, j) in best.items():
                 if d <= JOIN: edge(e, j, d + 0.01); joined_end.add(e); joined_end.add(j)
                 elif abs(float(tan[e] @ tan[j])) > 0.95: edge(e, j, d + STEP_COST); steps[(min(e, j), max(e, j))] = d
-            # ... and a gap in one track: its next length begins up to GAP_MAX further on, in line with it (the table leaves a track
-            # out for the length of a bridge of its own over our line: north of Howard Street, 22 m)
+            # ... and a gap in one track: its next length begins up to GAP_MAX further on, in line with it (none since 2 January 2027: until then the two
+            # tracks over Main Street, Evanston, had one of 21 m, where the extracts of the map that are read do not quite meet)
             for q in tree.query_ball_point(XZ[e], GAP_MAX):
                 j = int(idx[q]); cj = chain_of[j]
                 if cj == c or cj in best or j not in (chains[cj][0], chains[cj][1] - 1): continue

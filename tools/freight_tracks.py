@@ -55,7 +55,8 @@ PLACES = ['data/pettibone_yard_1950.json', 'data/oakton_interchange_1950.json', 
           # the side tracks the period air photographs have and the model lacked (29 December 2026)
           'data/dempster_layover_1950.json', 'data/deerpath_team_track_1950.json', 'data/great_lakes_tracks_1950.json',
           'data/edison_court_yard_1950.json', 'data/zion_tracks_1950.json', 'data/racine_quarry_1950.json',
-          'data/chase_yard_1950.json']      # the Chicago & North Western's yard and engine terminal beside our bridge over its line along the Kinnickinnic (1 January 2027)
+          'data/chase_yard_1950.json',      # the Chicago & North Western's yard and engine terminal beside our bridge over its line along the Kinnickinnic (1 January 2027)
+          'data/cnw_joins_1950.json']       # its Skokie branch south of the interchange, and the crossover at Valley (2 January 2027)
 YARD, GRADED, STEEL, BENT = 4, 8388608, 1, 2
 LEVELLED = 16777216      # the ground is cut down to this track's bed (src/world.cpp: track_cut): on every track laid here, which is drawn at the height given
 BEDDED = 268435456       # the ground is brought to this track's bed, cut or filled, piece by piece (src/world.cpp: BED_GRADED)

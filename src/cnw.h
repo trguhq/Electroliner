@@ -18,14 +18,14 @@ struct CnwRun { int from, to; };          // a run of BRANCH_RAILS' points, both
 // its first point, by which a table made for other tracks is known and left alone.
 struct CnwCourse { int first, n; unsigned char line, out; short twin; unsigned char single; float len, x0, z0; };
 // Track two courses have in common: from a0 to a1 along course c and from b0 to b1 along course d; same: they run it
-// the same way. Two trains are not on it at once.
+// the same way. Two trains are not on it at once, but for one well behind another that goes the same way.
 struct CnwZone { short c; float a0, a1; short d; float b0, b1; unsigned char same; };
 extern const int CNW_RAILS_N;
 extern const CnwRun CNW_RUNS[]; extern const CnwCourse CNW_COURSES[]; extern const int CNW_NCOURSES;
 extern const CnwZone CNW_ZONES[]; extern const int CNW_NZONES;
 
 // ---- the trains ----
-const int CNW_MAX_TRAINS = 8, CNW_MAX_CARS = 128, CNW_MAX_COURSES = 32;
+const int CNW_MAX_TRAINS = 20, CNW_MAX_CARS = 128, CNW_MAX_COURSES = 32;
 // s: its front, metres along its course (its rear end is off the map while s is less than its length, its front while s
 // is more than the course's); v: m/s; top: the speed it makes; trip: which of the day's trains it is; held: standing or
 // slowing for a train on our line where the two railroads cross on the level, or for one of its own road's
@@ -63,7 +63,7 @@ bool cnw_whistling(const Cnw& c, int train);              // sounding its horn f
 int cnw_courses();                                        // the courses in use (0: the table was made for other tracks)
 double cnw_course_length(int course);
 V3 cnw_course_point(int course, double arc);
-int cnw_trips();                                          // the day's trains
+int cnw_trips(); int cnw_unplaced();                      // the day's trains; and how many of them the plan found no room for (none, or there are more than a length of single track can take)
 // trip i: its course, when its front comes onto the map (seconds after midnight), the speed it makes, and its vehicles on day `day`
 int cnw_trip(int i, int day, int* course, double* enter, double* top, FreightCar* cars, int max, double* len);
 // (tools) put train `slot` on a course with its front at arc, making `top`, as trip `trip` of the day: for pictures
