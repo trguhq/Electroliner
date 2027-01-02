@@ -1876,7 +1876,7 @@ static const WDrop* water_square(const RouteData& rd, double x, double z, double
 }
 static double water_drop(const RouteData& rd, double x, double z) {
     double u, v, d = 0; if (const WDrop* K = water_square(rd, x, z, u, v)) d = u >= v ? K->d00 + u * (K->d10 - K->d00) + v * (K->d11 - K->d10) : K->d00 + v * (K->d01 - K->d00) + u * (K->d11 - K->d01);
-    if (const int* l; stream_cell(x, z, &l)) { const double h = grid_height(rd, x, z) - d; d += h - stream_cut(x, z, h); }      // (and a stream's channel: streams.h)
+    if (const int* l; stream_cell(x, z, &l)) { const double h = wide_ground(rd, x, z) - d; d += h - stream_cut(x, z, h); }      // (and a stream's channel: streams.h)
     return d;
 }
 // A stream's channel in the ground beside our own track, which lies at y there without it: our bank stands across it, 1 in 1.5 from the formation's edge down.
@@ -2163,6 +2163,29 @@ template <class At, class Deep, class Tri, class Low> static bool dug_lay(MeshBu
         const int c3[3][2] = {{p, q}, {half ? p : p + 1, q + 1}, {p + 1, half ? q + 1 : q}}; u32 ix[3]; V3 Q[3]; double across[3]; bool cut = false;
         for (int k = 0; k < 3; k++) { ix[k] = v0 + (u32)(c3[k][1] * (nu + 1) + c3[k][0]); Q[k] = Y[c3[k][1]][c3[k][0]]; across[k] = (double)c3[k][0] / nu; cut = cut || in[c3[k][1]][c3[k][0]]; }
         tri(ix, Q, cut, across, c3);
+    }
+    return true;
+}
+// (see world.h)
+template <class In, class Out> static void rim_split(MeshBuilder& mb, V3 anchor, const u32* ix, const V3* Q, const double* across, const double* r, In in, Out out);
+bool world_stream_cell(MeshBuilder& mb, V3 anchor, const Vertex corner[4], double x0, double z0, double size, const V3* land, const int* side, int n, int skirt, double deep) {
+    const int N = 10; if (!stream_in(x0, z0, x0 + size, z0 + size)) return false;
+    const StreamLand L = {land, n};
+    int edge = 0; for (int k = 0; k < n; k++) edge += side[k] > 3;      // (where the lake cuts the cell)
+    static V3 P[N + 1 + 2 * DUG_M][N + 1 + 2 * DUG_M]; static double D[N + 1 + 2 * DUG_M][N + 1 + 2 * DUG_M];
+    for (int q = -DUG_M; q <= N + DUG_M; q++) for (int p = -DUG_M; p <= N + DUG_M; p++) { V3& o = P[q + DUG_M][p + DUG_M]; o = V3{x0 + size * p / N, 0, z0 + size * q / N}; o.y = L.height(o.x, o.z); D[q + DUG_M][p + DUG_M] = stream_cut(o.x, o.z, o.y) - o.y; }
+    const u32 v0 = (u32)mb.v.n; auto all = [&](const u32* ix, const V3*, const double*) { mb.tri(ix[0], ix[1], ix[2]); }; auto none = [](const u32*, const V3*, const double*) {};
+    const bool laid = dug_lay(mb, anchor, corner, N, N, [&](int p, int q) { return P[q + DUG_M][p + DUG_M]; }, [&](int p, int q) { return D[q + DUG_M][p + DUG_M]; },
+        [&](const u32* ix, const V3* Q, bool, const double* u, const int (*)[2]) {
+            if (!edge) { all(ix, Q, u); return; }
+            double r[3] = {1e9, 1e9, 1e9}; for (int k = 0; k < n; k++) if (side[k] > 3) { const V3 &a = land[k], &b = land[(k + 1) % n]; const double ex = b.x - a.x, ez = b.z - a.z, l = m_max(m_sqrt(ex * ex + ez * ez), 1e-6); for (int c = 0; c < 3; c++) r[c] = m_min(r[c], ((Q[c].x - a.x) * ez - (Q[c].z - a.z) * ex) / l); }
+            rim_split(mb, anchor, ix, Q, u, r, none, all);
+        }, false, [](int, int) { return 0.0; });
+    if (!laid) return false;
+    for (int e = 0; e < 4; e++) if (skirt >> e & 1) for (int k = 0; k < N; k++) {      // (turned down at its sides as the land's other cells are, but along the channel's own floor)
+        const int p[2] = {e == 0 ? 0 : e == 1 ? k : e == 2 ? N : N - k, e == 0 ? 0 : e == 1 ? k + 1 : e == 2 ? N : N - k - 1}, q[2] = {e == 0 ? k : e == 1 ? N : e == 2 ? N - k : 0, e == 0 ? k + 1 : e == 1 ? N : e == 2 ? N - k - 1 : 0}; u32 top[2], low[2]; bool dry = true;
+        for (int c = 0; c < 2; c++) { top[c] = v0 + (u32)(q[c] * (N + 1) + p[c]); const Vertex v = mb.v[(int)top[c]]; dry = dry && v.p[1] + anchor.y > LAKE_SURFACE; low[c] = mb.vert(V3{v.p[0], v.p[1] - deep, v.p[2]}, V3{v.n[0], v.n[1], v.n[2]}, Col{v.c[0], v.c[1], v.c[2], v.c[3]}); }
+        if (dry) { mb.tri(top[0], low[0], top[1]); mb.tri(top[1], low[0], low[1]); }
     }
     return true;
 }
@@ -11190,12 +11213,17 @@ static void build_tile(World& w, int ti, int tj) {
             if (lakeNode[la] && lakeNode[lb] && lakeNode[ld] && lakeNode[le]) continue;
             // (a square that the lake's edge of 1950 runs through: its land as far as that, and no bed beyond)
             ShoreCut cut; if (shore_square(LP[la].x, LP[la].z, cut)) {
-                const int at[4] = {a, d, e, b}, lp[4] = {la, ld, le, lb}; u32 ix[8]; int n = 0;
+                const int at[4] = {a, d, e, b}, lp[4] = {la, ld, le, lb}; u32 ix[8]; int n = 0, side[8], shore = -1; V3 land[8];
                 for (int q = 0; q < 4; q++) {
-                    const int f = (q + 1) & 3; if (cut.dry[q]) ix[n++] = (u32)at[q];
+                    const int f = (q + 1) & 3; if (cut.dry[q]) { land[n] = LP[lp[q]]; side[n] = q; ix[n++] = (u32)at[q]; }
                     if (cut.cut[q] < 0) continue;
                     const int dry = cut.dry[q] ? q : f; const Vertex v = mb.v[at[dry]]; const V3 o = LP[lp[q]] + (LP[lp[f]] - LP[lp[q]]) * cut.cut[q]; const Col was = {v.c[0], v.c[1], v.c[2], 255};
+                    land[n] = V3{o.x, LAKE_SURFACE + 0.17, o.z}; side[n] = cut.dry[q] ? 4 : q; if (cut.dry[q]) shore = n;
                     ix[n++] = mb.vert(V3{o.x - t.anchor.x, LAKE_SURFACE + 0.17 - rd.gbase, o.z - t.anchor.z}, normalize(V3{v.n[0], v.n[1] + 1.0, v.n[2]}), SE.snow || !cut.open[q] ? was : world_wet_sand(was, LP[lp[dry]].y - LAKE_SURFACE));
+                }
+                if (n > 2 && shore >= 0 && !nearTrack[a] && !nearTrack[b] && !nearTrack[d] && !nearTrack[e]) {      // (a stream runs out into the lake there)
+                    auto as = [&](int q) { return cut.dry[q] ? mb.v[at[q]] : mb.v[(int)ix[shore]]; }; const Vertex corner[4] = {as(0), as(3), as(1), as(2)};
+                    if (world_stream_cell(mb, V3{t.anchor.x, rd.gbase, t.anchor.z}, corner, LP[la].x, LP[la].z, rd.gstep, land, side, n, 0, 0)) continue;
                 }
                 for (int q = 1; q + 1 < n; q++) mb.tri(ix[0], ix[q], ix[q + 1]);
                 continue;
@@ -12181,7 +12209,7 @@ static bool water_runs(const World& w, int ti, int tj) {
     if (!AREAS) return false;
     if (WFOR != AREAS || WGEN != LINE_GEN) water_setup();
     const RouteData& rd = *w.route; const double size = TILE_CELLS * rd.gstep, x0 = tile_x(w, ti) - 50, z0 = tile_z(w, tj) - 50, part = (size + 100) / 2; bool runs = false; double y; if (z0 > SHORE_ENDS[3] || line_near(LINE_MAIN, x0 + part, z0 + part, y) > SHORE_ENDS[2]) return false;
-    for (int q = 0; q < 4 && !runs; q++) { const double x = x0 + (q & 1) * part, z = z0 + (q >> 1) * part; runs = water_sides_in(x, z, x + part, z + part) || stream_in(x + 50, z + 50, x + part - 50, z + part - 50); }
+    for (int q = 0; q < 4 && !runs; q++) { const double x = x0 + (q & 1) * part, z = z0 + (q >> 1) * part; runs = water_sides_in(x, z, x + part, z + part); }
     for (int j = 0; j <= TILE_CELLS && runs; j++) for (int i = 0; i <= TILE_CELLS && runs; i++) runs = shore_corner(x0 + 50 + i * rd.gstep, z0 + 50 + j * rd.gstep, y) == SHORE_LAND;
     return runs;
 }

@@ -18,7 +18,7 @@ inline double stream_foot(const StreamSeg& g, double x, double z, double& y, dou
     const double dx = g.bx - g.ax, dz = g.bz - g.az, l2 = dx * dx + dz * dz, u = l2 > 1e-9 ? m_clamp(((x - g.ax) * dx + (z - g.az) * dz) / l2, 0, 1) : 0, ex = g.ax + dx * u - x, ez = g.az + dz * u - z;
     y = g.ay + (g.by - g.ay) * u; half = g.ah + (g.bh - g.ah) * u; return m_sqrt(ex * ex + ez * ez);
 }
-inline double stream_allows(double d, double y, double half) { return y - STREAM_UNDER + m_max(0.0, d - half - STREAM_SHELF) * STREAM_BANK; }      // how high the ground may stand so far from its middle
+inline double stream_allows(double d, double y, double half) { return m_max(y - STREAM_UNDER, LAKE_SURFACE + 0.04) + m_max(0.0, d - half - STREAM_SHELF) * STREAM_BANK; }      // how high the ground may stand so far from its middle (by the lake never under that one's surface, which lies beneath the land)
 double stream_cut(double x, double z, double y, double* most = nullptr);      // the ground there: y, the land's, or the channel's where that lies lower (most: how high the channel's slope lets it stand there, whatever the land; 1e9 out of its reach)
 // The banks of other railroads' tracks across or beside them, which stand in the channel: 1 in 1.5 from the ballast's foot down (given by src/world.cpp, which knows the tracks; asked for with the channel in stream_cut)
 struct StreamBank { float ax, az, ay, bx, bz, by; }; const double STREAM_BANK_RUN = 1.5, STREAM_BANK_REACH = 20.0; void stream_banks_are(const StreamBank* b, int n); int stream_banks_got(const StreamBank** b);
@@ -28,4 +28,6 @@ inline double stream_bank(const StreamBank& g, double x, double z) {
 }
 bool stream_at(double x, double z, double reach, double& off, double& level, double& half);      // the nearest water no more than reach away: how far its edge is (less than 0: in it), how high it stands, half its width; false: none
 bool stream_wet(double x, double z);                        // is the place in the water of one
-void stream_ribbon(MeshBuilder& mb, double x0, double z0, double x1, double z1, V3 anchor);      // the water of those pieces whose middle lies in the box
+struct StreamLand { const V3* p; int n; double height(double x, double z) const; };      // a piece of the land as a fan of triangles from its first point, and how high it stands at a place (in that triangle, or by the nearest one's plane)
+// The water of those pieces whose middle lies in the box. over: laid on that land, a little above it, where it is seen from so far that no channel is cut for it
+void stream_ribbon(MeshBuilder& mb, double x0, double z0, double x1, double z1, V3 anchor, const StreamLand* over = nullptr);
