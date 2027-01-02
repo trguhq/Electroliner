@@ -1080,11 +1080,26 @@ for w, _in in zip(_pw, _pin):
             p = np.array(cur); ps, pd = locate(p.mean(0))
             if pd[0] < road_reach(ps[0]) and len(p) > 1 and not on_shore50(p.mean(0))[0] and not off_ground(p.mean(0))[0]: roads.append((sec_of(ps[0]), 5, 0, t.get('width_1950') or (3.6 if hw in ('service', 'track') else 1.7), p))
             cur = [b]; run = 0
+# The narrow rivers and the streams, the ponds of 1950 and the lakes of later years, all north of Howard Street (data/streams_1950.json, tools/build_streams.py; 2 January 2027). A river that the simulator lays in a channel of its own
+# (src/streams.h) has no strip of water here; nothing is built and no tree stands in one; the lakes dug since are left out, and the ponds that today's map has not go in with its waters.
+STREAMS_1950 = json.load(open(os.path.join(ROOT, 'data/streams_1950.json')))
+from scipy.spatial import cKDTree as _StreamTree
+_stream_tree = _StreamTree(np.vstack([np.array(o_['pts'], float)[:, :2] for o_ in STREAMS_1950['streams']]))
+def has_stream(pts_, r_=40.0): return _stream_tree.query(np.atleast_2d(np.asarray(pts_, float)))[0] < r_
+def _stream_strips():
+    """each stream's water with a step beside it, as outlines of 20 pieces or so"""
+    for o_ in STREAMS_1950['streams']:
+        q_ = np.array(o_['pts'], float); d_ = np.gradient(q_[:, :2], axis=0); d_ /= np.maximum(np.linalg.norm(d_, axis=1), 1e-9)[:, None]; n_ = np.stack([-d_[:, 1], d_[:, 0]], axis=1) * (q_[:, 3] / 2 + 1.0)[:, None]
+        for k_ in range(0, len(q_) - 1, 20): e_ = slice(k_, k_ + 21); yield np.vstack([q_[e_, :2] + n_[e_], (q_[e_, :2] - n_[e_])[::-1]])
+def _not_in_1950(ring_):
+    """is this one of the lakes of later years"""
+    c_ = ring_.mean(0); return any(np.linalg.norm(np.mean(r_['ring'], axis=0) - c_) < 60 and abs(poly_area_(np.array(r_['ring'], float)) / max(poly_area_(ring_), 1) - 1) < 0.25 for r_ in STREAMS_1950['not_in_1950'])
 # watercourses are drawn like roads: the North Shore Channel
 for w in ways.values():
     if w['tags'].get('waterway') not in ('canal', 'river'): continue
     s, d = locate(w['xz'])
     if d.min() > ROAD_REACH and not in_wedge(w['xz']).any(): continue
+    if w['xz'][:, 1].max() < -200 and np.mean(has_stream(w['xz'])) > 0.5: continue
     pts = w['xz']; cur = [pts[0]]; run = 0
     for a, b in zip(pts[:-1], pts[1:]):
         run += np.linalg.norm(b - a); cur.append(b)
@@ -1147,10 +1162,12 @@ for w in ways.values():
     if not big or ar_ < 1500 or any(k_ in nm for k_ in ('Fountain', 'Storage', 'Golf', 'Pool')): continue
     if locate(p)[1].min() > 1500 and not in_wedge(p).any() and w['id'] not in _far_w: continue
     p = _dp(np.vstack([p, p[:1]]), 1.0)[:-1]
-    if len(p) >= 3: water_rings.append(p)
+    if len(p) >= 3 and not _not_in_1950(w['xz'][:-1]): water_rings.append(p)
+water_rings += [np.array(o_['ring'], float) for o_ in STREAMS_1950['ponds'] if GROUND_XZ is None]
 LAKE_1950 = [np.array([proj(a_, b_) for a_, b_ in g_['poly']]) for g_ in GP_GROUNDS if g_['kind'] == 'shore' and ('Lake Michigan' in g_['name'] or 'Harbor' in g_['name'])]
 water_rings += LAKE_1950
-_wtest = [(r_.min(0), r_.max(0), r_) for r_ in water_rings]
+_n_outlines = len(water_rings)
+_wtest = [(r_.min(0), r_.max(0), r_) for r_ in water_rings] + ([(r_.min(0), r_.max(0), r_) for r_ in _stream_strips()] if GROUND_XZ is None else [])
 _wt_lo, _wt_hi = (np.array([w_[k_] for w_ in _wtest]).reshape(-1, 2) for k_ in (0, 1))
 def _bodies_at(lo_, hi_): return np.nonzero((_wt_lo[:, 0] <= hi_[0]) & (_wt_hi[:, 0] >= lo_[0]) & (_wt_lo[:, 1] <= hi_[1]) & (_wt_hi[:, 1] >= lo_[1]))[0]      # those whose boxes meet this one
 def _in_water(pt): return any(inside(_wtest[i_][2], pt)[0] for i_ in _bodies_at(pt, pt))
@@ -2338,7 +2355,7 @@ def on_far_rail(pts, more=0.0):
 for _rw_f, _rw_n, _rw_name in ([] if LINE else [('west', 600000, 'beyond the two bends and before them')]) + ([('ravenswood', 640000, "along the Ravenswood 'L'")] if LINE in ('', 'ravenswood') else []):
     _rw_p = os.path.join(ROOT, 'data/reconstructed_%s.json' % _rw_f); _rw_new = []; _rw_off = {}
     if not os.path.exists(_rw_p): continue
-    _wstr = water_rings[len(_wtest):]; _ws_lo, _ws_hi = (np.array([f_(w_, axis=0) for w_ in _wstr]).reshape(-1, 2) for f_ in (np.min, np.max))                                 # (the rivers' and canals' own strips where they have no outline: _wet does not know them)
+    _wstr = water_rings[_n_outlines:]; _ws_lo, _ws_hi = (np.array([f_(w_, axis=0) for w_ in _wstr]).reshape(-1, 2) for f_ in (np.min, np.max))                                 # (the rivers' and canals' own strips where they have no outline: _wet does not know them)
     _rlo, _rhi = (np.array([getattr(b_[7], f_)(0) for b_ in blds]) for f_ in ('min', 'max')); _rw_at = {}      # (_rw_at: those set, by the squares of 40 m they reach into)
     def _squares(p_): (x0, z0), (x1, z1) = np.floor(p_.min(0) / 40).astype(int), np.floor(p_.max(0) / 40).astype(int); return [(x_, z_) for x_ in range(x0, x1 + 1) for z_ in range(z0, z1 + 1)]
     for i_, b_ in enumerate(json.load(open(_rw_p))['buildings']):

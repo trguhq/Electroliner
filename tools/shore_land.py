@@ -54,7 +54,7 @@ def traced(data):
 
 def grid():
     t = open(os.path.join(ROOT, 'src/gen/route_howard_dempster.cpp')).read(); ints = lambda n: np.array([int(k) for k in re.findall(r'-?\d+', re.search(n + r'\[\]\s*=\s*\{(.*?)\}', t, re.S).group(1))])
-    g, g0, gn = ints('short grid'), ints('grow0'), ints('grown'); r = re.search(r'\n  (-?[\d.]+), (-?[\d.]+), ([\d.]+), (\d+), (\d+), ([\d.]+), grid', t); x0, z0, step, nx, nz, base = [float(q) for q in r.groups()]
+    g, g0, gn = ints('short grid'), ints('grow0'), ints('grown'); r = re.search(r'\n  (-?[\d.]+), (-?[\d.]+), ([\d.]+), (\d+), (\d+), ([\d.]+), grid', t[t.rindex('const RouteData route_'):]); x0, z0, step, nx, nz, base = [float(q) for q in r.groups()]
     a = np.full((int(nz), int(nx)), np.nan, np.float32); off = np.r_[0, np.cumsum(gn)]
     for j in range(int(nz)): a[j, g0[j]:g0[j] + gn[j]] = g[off[j]:off[j + 1]] * 0.1 + base
     p = re.search(r'static const double pts\[\] = \{(.*?)\n\};', t, re.S); line = np.array([float(q) for q in re.findall(r'-?\d+\.?\d*', p.group(1))]).reshape(-1, 3)[:, [0, 2]]

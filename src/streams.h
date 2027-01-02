@@ -1,0 +1,31 @@
+// The streams and rivers along the line north of Howard Street that are too narrow for the map to have an outline of them (2 January 2027; the project owner: "i'm more interested in what we've missed along our tracks than in
+// the new land"; "Let's add the suggested water"): the Pike River, Kellogg, Bull, Barnes and Pettibone Creeks, the Skokie River and the North Branch above their lagoons, and a few that run into them. Each is a middle line with
+// the height of its water and its width at every point (data/streams_1950.json, tools/build_streams.py). It lies in a channel of its own, which is cut into the ground's mesh in small pieces as a railroad's cutting is
+// (src/world.cpp, dug_lay): beside the water a strip a little under it, and from there the bank, as steep as earth lies, up to the land, whatever its height; so a brook in a field has a low bank and one in a ravine its slopes.
+// The water is a ribbon along the middle line, and runs on under every bank that is laid across it: our track's, a street's, another railroad's (each has a culvert there: culverts_find). The ground that things are set on,
+// world_ground, does not know of the channel, as of no water: what stands in it or beside it is carried down by water_drop.
+#pragma once
+#include "world.h"
+struct StreamLine { float x, z, y; int first, n; };         // its first point, and where its steps lie (STREAM_STEPS: from point to point x and z in decimetres, the height of the water in centimetres; the width there in decimetres)
+extern const short STREAM_STEPS[][4]; extern const StreamLine STREAM_LINES[]; extern const int NSTREAM_LINES, NSTREAM_STEPS;
+struct StreamSeg { float ax, az, ay, ah, bx, bz, by, bh, anx, anz, bnx, bnz; int line; };      // from a to b, downstream; ay: the water's height, ah: half its width; anx, anz: how far its edge lies to the right of the middle there (to the left as far)
+const double STREAM_SHELF = 2.2, STREAM_UNDER = 0.15, STREAM_BANK = 0.6, STREAM_REACH = 24.0;      // the strip beside the water, its depth under the surface, the bank's slope; how far from the middle line the channel is asked for
+int stream_segs(const StreamSeg** out);                     // all of them, laid out once
+bool stream_in(double x0, double z0, double x1, double z1);      // may one's channel reach into this box
+// The pieces that may reach a place (those of its square of 64 m): each(seg)
+int stream_cell(double x, double z, const int** list);
+inline double stream_foot(const StreamSeg& g, double x, double z, double& y, double& half) {      // how far a place lies from that piece's middle line; the water's height and half its width at the nearest place of it
+    const double dx = g.bx - g.ax, dz = g.bz - g.az, l2 = dx * dx + dz * dz, u = l2 > 1e-9 ? m_clamp(((x - g.ax) * dx + (z - g.az) * dz) / l2, 0, 1) : 0, ex = g.ax + dx * u - x, ez = g.az + dz * u - z;
+    y = g.ay + (g.by - g.ay) * u; half = g.ah + (g.bh - g.ah) * u; return m_sqrt(ex * ex + ez * ez);
+}
+inline double stream_allows(double d, double y, double half) { return y - STREAM_UNDER + m_max(0.0, d - half - STREAM_SHELF) * STREAM_BANK; }      // how high the ground may stand so far from its middle
+double stream_cut(double x, double z, double y, double* most = nullptr);      // the ground there: y, the land's, or the channel's where that lies lower (most: how high the channel's slope lets it stand there, whatever the land; 1e9 out of its reach)
+// The banks of other railroads' tracks across or beside them, which stand in the channel: 1 in 1.5 from the ballast's foot down (given by src/world.cpp, which knows the tracks; asked for with the channel in stream_cut)
+struct StreamBank { float ax, az, ay, bx, bz, by; }; const double STREAM_BANK_RUN = 1.5, STREAM_BANK_REACH = 20.0; void stream_banks_are(const StreamBank* b, int n); int stream_banks_got(const StreamBank** b);
+inline double stream_bank(const StreamBank& g, double x, double z) {
+    const double dx = g.bx - g.ax, dz = g.bz - g.az, l2 = dx * dx + dz * dz, u = l2 > 1e-9 ? m_clamp(((x - g.ax) * dx + (z - g.az) * dz) / l2, 0, 1) : 0, ex = g.ax + dx * u - x, ez = g.az + dz * u - z;
+    return g.ay + (g.by - g.ay) * u - 0.45 - m_max(0.0, m_sqrt(ex * ex + ez * ez) - 2.4) / STREAM_BANK_RUN;
+}
+bool stream_at(double x, double z, double reach, double& off, double& level, double& half);      // the nearest water no more than reach away: how far its edge is (less than 0: in it), how high it stands, half its width; false: none
+bool stream_wet(double x, double z);                        // is the place in the water of one
+void stream_ribbon(MeshBuilder& mb, double x0, double z0, double x1, double z1, V3 anchor);      // the water of those pieces whose middle lies in the box

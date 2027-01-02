@@ -203,8 +203,8 @@ bool world_bench(const RouteData& rd, double s, int side, double& edge);
 double world_platform_clear(int span, int end);             // how near the abutment `end` (0 near, 1 far) of the railway bridge `span` a platform comes
 // a deep ravine passes under our bank there (src/gen/culverts.cpp, made by tools/build_culverts.py): its place on the track; big: a mapped stream, or a small bridge on the period's
 // photographs or chart; its floor's course away from the track, right of it and left of it: from, n points of RAVINE (x, z)
-enum { CULVERT_PIPE, CULVERT_ARCH, CULVERT_NONE };                // what carries our track over it: a concrete culvert; a concrete arch, span and rise given; nothing of ours (a stream that only streets cross)
-struct CulvertAt { float x, z; int big, kind; int from[2], n[2]; float span, rise; };
+enum { CULVERT_PIPE, CULVERT_ARCH, CULVERT_NONE };                // what carries our track over it: a concrete culvert; a concrete arch: its span, its rise and how far over the water it springs; nothing of ours (a stream that only streets cross)
+struct CulvertAt { float x, z; int big, kind; int from[2], n[2]; float span, rise, foot; };
 extern const CulvertAt CULVERTS[]; extern const int NCULVERTS; extern const float RAVINE[];
 const int CULVERT_NUMBERS = 16;
 // (for the tests) their mouths as drawn between s0 and s1, 16 numbers each: 0, 1 the foot of the bank before it, along our track and out from it; 2 its floor's height; 3, 4 the opening's height and width; 5 the way's level over it; 6 1 under a
