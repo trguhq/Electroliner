@@ -262,7 +262,7 @@
    ]
   }
  ],
- "about_waters": "Rivers, canals and lagoons of the land west of the 'L' in Chicago that no line's own scene has (the scenes' rivers run on over it as they are): the survey's outlines of today (USGS National Hydrography Dataset, public domain), an island joined to the shore by a slit. The lagoons are the West Parks' of 1870 to 1910; the canal's is of 1900. Their levels are the survey's (tools/shore_land.py).",
+ "about_waters": "Rivers, canals and lagoons of the land west of the 'L' in Chicago that no line's own scene has (the scenes' rivers run on over it as they are): the survey's outlines of today (USGS National Hydrography Dataset, public domain), an island joined to the shore by a slit. The lagoons are the West Parks' of 1870 to 1910; the canal's is of 1900. Their levels are the survey's (tools/shore_land.py). The Menomonee's (2 January 2027; the project owner: \"the menomonee river just stops in a wall? it should go west on the map right?\") is traced on Milwaukee County's air photograph of 1951, good to about 4 m; its water is ASSUMED to stand with the lake all the way, as it did below the Falk plant.",
  "waters": [
   {
    "name": "the Chicago Sanitary and Ship Canal from Western Avenue on, with the Collateral Channel",
@@ -376,6 +376,13 @@
     [1404, 24647], [1414, 24647], [1429, 24664], [1435, 24700], [1433, 24728], [1436, 24752], [1435, 24780], [1453, 24781], [1462, 24768], [1462, 24732], [1459, 24713], [1472, 24678],
     [1472, 24646], [1464, 24643], [1444, 24644], [1439, 24637], [1438, 24622], [1434, 24614], [1389, 24617], [1368, 24614], [1323, 24619], [1309, 24618], [1238, 24626], [1228, 24631],
     [1214, 24646], [1204, 24650], [1194, 24648], [1187, 24662], [1192, 24742], [1199, 24768], [1199, 24789], [1194, 24809], [1185, 24882], [1184, 24917], [1190, 24956], [1200, 24975]
+   ]
+  },
+  {
+   "name": "the Menomonee River in Milwaukee, from just past the 16th Street viaduct to just past the 35th Street viaduct, where the land we have ends",
+   "level": 0,
+   "ring": [
+    [-21540, -112555], [-22262, -112555], [-22325, -112550], [-22400, -112542], [-22467, -112532], [-22500, -112526], [-22540, -112516], [-22575, -112510], [-22600, -112500], [-22635, -112482], [-22655, -112471], [-22675, -112460], [-22683, -112445], [-22690, -112420], [-22697, -112395], [-22699, -112345], [-22700, -112260], [-22700, -112200], [-22699, -112150], [-22701, -112100], [-22712, -112068], [-22724, -112054], [-22746, -112040], [-22771, -112028], [-22798, -112018], [-22842, -112007], [-22897, -111984], [-22925, -111969], [-22952, -111951], [-22991, -111936], [-23046, -111917], [-23101, -111892], [-23156, -111867], [-23200, -111848], [-23249, -111832], [-23288, -111812], [-23315, -111793], [-23348, -111775], [-23387, -111765], [-23420, -111757], [-23480, -111736], [-23510, -111718], [-23555, -111680], [-23590, -111657], [-23590, -111629], [-23555, -111648], [-23510, -111690], [-23480, -111707], [-23430, -111725], [-23400, -111731], [-23365, -111741], [-23337, -111746], [-23299, -111765], [-23255, -111786], [-23200, -111808], [-23145, -111834], [-23090, -111859], [-23035, -111882], [-22952, -111916], [-22925, -111925], [-22870, -111939], [-22842, -111951], [-22804, -111975], [-22760, -111999], [-22732, -112021], [-22700, -112050], [-22692, -112060], [-22677, -112085], [-22672, -112115], [-22667, -112150], [-22665, -112180], [-22667, -112205], [-22664, -112250], [-22663, -112317], [-22653, -112345], [-22651, -112400], [-22650, -112425], [-22641, -112432], [-22630, -112441], [-22600, -112451], [-22560, -112464], [-22525, -112475], [-22480, -112485], [-22458, -112488], [-22400, -112498], [-22350, -112503], [-22300, -112509], [-22250, -112512], [-22200, -112512], [-21900, -112512], [-21540, -112511]
    ]
   }
  ]

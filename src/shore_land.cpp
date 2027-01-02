@@ -119,7 +119,14 @@ double shore_west(const RouteData& rd, double z0, double z1) {
 // ---- the three grades ----
 const int CELLS = 32, BLOCKS = 4, GRADES = 3; static const int STEP[GRADES] = {1, 2, 8};
 struct Part { int ti, tj; Mesh mesh; V3 anchor; int first[BLOCKS * BLOCKS], count[BLOCKS * BLOCKS]; };
-const double WATERS_FROM = 0;      // (from Howard Street on south the land has its rivers, canals and lagoons, in every grade; north of it not yet: there a tile of the line's own kind is laid where one runs on past the lines' ground, src/world.cpp, water_runs)
+const double WATERS_FROM = 0;      // (from Howard Street on south the land has every river, canal and lagoon, in every grade; north of it those of its own table alone, as the Menomonee in Milwaukee, which would else end where our own ground does: waters_by. A tile of the line's own kind is laid where a scene's runs on past the lines' ground in between: src/world.cpp, water_runs)
+static bool waters_by(double x0, double z0, double x1, double z1) {
+    if (z1 > WATERS_FROM) return true;
+    static float B[32][4]; static int n = -1;
+    if (n < 0) for (n = 0; n < SHORE_NWATERS && n < 32; n++) { const float* q = SHORE_WATER_PTS + SHORE_WATERS[n].first * 2; float* b = B[n]; b[0] = b[2] = q[0]; b[1] = b[3] = q[1]; for (int k = 1; k < SHORE_WATERS[n].n; k++) for (int e = 0; e < 2; e++) { b[e] = m_min(b[e], q[k * 2 + e]); b[e + 2] = m_max(b[e + 2], q[k * 2 + e]); } }
+    for (int k = 0; k < n; k++) if (x1 > B[k][0] && x0 < B[k][2] && z1 > B[k][1] && z0 < B[k][3]) return true;
+    return false;
+}
 const int FINE_MOST = 48, MIDDLE_MOST = 120, COARSE_X0 = -1, COARSE_Z0 = -1, COARSE_NX = 6, COARSE_NZ = 23;
 struct PierRun { V3 mid; double half; int first, count; }; const int PIERS_MOST = 60; const double PIERS_SEEN = 14000;      // the harbours' breakwaters and piers, one mesh of them all, a run each
 struct ShoreLand {
@@ -136,12 +143,12 @@ static void tile_of(const RouteData& rd, int i, int j, int& ti, int& tj) { ti = 
 static bool covered(World& w, int i, int j) { int ti, tj; tile_of(*w.route, i, j, ti, tj); return world_tile_there(w, ti, tj); }      // does a tile lie over this cell of 25 m
 
 // (share: only as much of it as a frame of a run has time for, PART_MOST: false: there is more to come, for the next call for the same square. Until 0.3.58 a square took one frame, 6 to 14 thousandths of a second of it: 2 January 2027.)
-static struct { int grade, ti, tj, block; bool water, beach; } MAKING = {-1, 0, 0, 0, false, false};      // the square begun, and the next of its blocks
+static struct { int grade, ti, tj, block, cell; bool water, beach; } MAKING = {-1, 0, 0, 0, 0, false, false};      // the square begun, the next of its blocks, and the next cell in that (a block with both banks of a river in it took 20 thousandths of a second by itself)
 const int PART_MOST = 420;      // (new corners, whose colour is what takes the time, and as much again for every four triangles)
 static bool build_part(World& w, int grade, Part& P, bool share) {
     const RouteData& rd = *w.route; const int s = STEP[grade], i0 = P.ti * CELLS * s, j0 = P.tj * CELLS * s, M = CELLS + 3; const bool even = even_with(rd); static u8 K[35 * 35]; static double Y[35 * 35]; static int V[35 * 35]; static Col C[35 * 35]; static V3 N[35 * 35]; static float D[35 * 35];
-    static V3 P3[35 * 35]; static float LV[35 * 35]; static Vec<V3> WATER; static MeshBuilder mb; static Part HAD; const bool on = share && MAKING.grade == grade && MAKING.ti == P.ti && MAKING.tj == P.tj;
-    if (on) P = HAD; else { mb.clear(); WATER.n = 0; MAKING = {grade, P.ti, P.tj, 0, false, false}; }
+    static Vec<V3> WATER; static MeshBuilder mb; static Part HAD; const bool on = share && MAKING.grade == grade && MAKING.ti == P.ti && MAKING.tj == P.tj;
+    if (on) P = HAD; else { mb.clear(); WATER.n = 0; MAKING = {grade, P.ti, P.tj, 0, 0, false, false}; }
     P.anchor = V3{MAIN.gx0 + i0 * CELL, SHORE_Y, MAIN.gz0 + j0 * CELL};
     if (!on) for (int b = 0; b < M; b++) for (int a = 0; a < M; a++) {
         const int q = b * M + a, i = i0 + (a - 1) * s, j = j0 + (b - 1) * s; Y[q] = SHORE_Y; V[q] = -1; K[q] = (u8)corner(i, j, Y[q]);
@@ -152,10 +159,8 @@ static bool build_part(World& w, int grade, Part& P, bool share) {
             if (by && by < 4) { V3 p; if (world_corner_drawn(rd, gi, gj, p)) { K[q] = DRY; Y[q] = p.y; } else { K[q] = WET; Y[q] = SHORE_Y; } }
         }
     }
-    // the mapped waters: the corners by them brought down (P3, LV, for the surface laid over them below; a little lower still in the coarse grade, which is seen from so far that the two would flicker)
-    bool& water = MAKING.water; if (!on) water = P.anchor.z + CELLS * s * CELL > WATERS_FROM;
-    if (water && !on) { for (int b = 0; b < M; b++) for (int a = 0; a < M; a++) P3[b * M + a] = V3{P.anchor.x + (a - 1) * s * CELL, Y[b * M + a], P.anchor.z + (b - 1) * s * CELL}; water = water_caps(rd, M, M, P3, nullptr, nullptr, LV, grade ? 1000 : LAND_SHELF); }
-    if (water && !on) for (int q = 0; q < M * M; q++) if (K[q] == DRY && P3[q].y < Y[q]) Y[q] = P3[q].y - (grade == 2 ? 1.0 : 0.0);
+    // the mapped waters: in the fine grade their banks are cut as by our own lines (world_stream_cell), in the others, which are seen from so far that it does not tell, the water is laid on the land, a little over it
+    bool& water = MAKING.water; if (!on) water = waters_by(P.anchor.x - s * CELL, P.anchor.z - s * CELL, P.anchor.x + (CELLS + 1) * s * CELL, P.anchor.z + (CELLS + 1) * s * CELL); const double lift = grade == 2 ? 1.6 : 0.6;
     auto at = [&](int a, int b) { return V3{(a - 1) * s * CELL, 0, (b - 1) * s * CELL}; };
     if (!on) MAKING.beach = grade < 2 && !w.season.snow && sand_by(i0 - s, j0 - s, s, M, D); const bool beach = MAKING.beach; int made = on ? 0 : water ? PART_MOST / 2 : PART_MOST / 8; const int tri0 = mb.io.n / 3;
     auto vert = [&](int a, int b) {
@@ -187,11 +192,12 @@ static bool build_part(World& w, int grade, Part& P, bool share) {
             if (grade) { const StreamLand over = {land, n}; stream_ribbon(mb, x0, z0, x0 + e, z0 + e, P.anchor, &over); }
             else {
                 auto as = [&](int a, int b) { return K[b * M + a] == DRY ? mb.v[vert(a, b)] : mb.v[(int)ix[shore]]; }; const Vertex corner[4] = {as(a, b), as(a + 1, b), as(a, b + 1), as(a + 1, b + 1)};
-                if (world_stream_cell(mb, P.anchor, corner, x0, z0, e, land, side, n, skirt, deep)) { stream_ribbon(mb, x0, z0, x0 + e, z0 + e, P.anchor); return; }
+                if (world_stream_cell(mb, P.anchor, corner, x0, z0, e, land, side, n, skirt, deep, water)) { made += water ? 60 : 0; stream_ribbon(mb, x0, z0, x0 + e, z0 + e, P.anchor); return; }
             }
         }
         if (dry == 4) {      // (the same diagonal as the wide ground's)
-            mb.tri(ix[0], ix[2], ix[3]); mb.tri(ix[0], ix[1], ix[2]); if (water) { const int w = b * M + a, t = w + M, e = t + 1, r = w + 1; water_fill(WATER, P3[w], P3[e], P3[r], LV[w], LV[e], LV[r], 9); water_fill(WATER, P3[w], P3[t], P3[e], LV[w], LV[t], LV[e], 9); }
+            mb.tri(ix[0], ix[2], ix[3]); mb.tri(ix[0], ix[1], ix[2]); if (water && grade) { auto on = [&](int a, int b) { return at(a, b) + V3{P.anchor.x, Y[b * M + a], P.anchor.z}; }; const V3 w = on(a, b), t = on(a, b + 1), e = on(a + 1, b + 1), r = on(a + 1, b); const double most = grade == 2 ? 110 : 60; made += 8 * (water_drape(WATER, w, e, r, lift, most) + water_drape(WATER, w, t, e, lift, most));
+                const V3 c4[4] = {w, t, e, r}, off[4] = {{-0.15, 0, 0}, {0, 0, 0.15}, {0.15, 0, 0}, {0, 0, -0.15}}; for (int k = 0; k < 4; k++) if (skirt >> k & 1) water_hem(WATER, c4[k], c4[(k + 1) & 3], off[k], lift, deep); }
         }
         else for (int k = 1; k + 1 < n; k++) mb.tri(ix[0], ix[k], ix[k + 1]);
         for (int k = 0; k < n && skirt; k++) {
@@ -201,18 +207,20 @@ static bool build_part(World& w, int grade, Part& P, bool share) {
         }
     };
     for (int& k = MAKING.block; k < BLOCKS * BLOCKS; k++) {
-        if (share && made + (mb.io.n / 3 - tri0) / 4 > PART_MOST) { HAD = P; return false; }
-        const int S = CELLS / BLOCKS, a0 = (k & 3) * S, b0 = (k >> 2) * S; P.first[k] = mb.io.n;
-        for (int b = b0; b < b0 + S; b++) for (int a = a0; a < a0 + S; a++) {
+        const int S = CELLS / BLOCKS, a0 = (k & 3) * S, b0 = (k >> 2) * S; if (!MAKING.cell) P.first[k] = mb.io.n;
+        for (int& c = MAKING.cell; c < S * S; c++) {
+            if (share && made + (mb.io.n / 3 - tri0) / 4 > PART_MOST) { HAD = P; return false; }
+            const int a = a0 + c % S, b = b0 + c / S;
             const int i = i0 + a * s, j = j0 + b * s; int skirt = (a == 0) | (b == CELLS - 1) << 1 | (a == CELLS - 1) << 2 | (b == 0) << 3;      // (west, south, east, north)
             if (grade < 2) {
                 // where the line's own tiles lie nothing is laid; but in the middle grade a whole block of it, for when the tile is not held (the main line's: shore_land_draws)
-                const int c = s / 2; const bool in = covered(w, i + c, j + c); if (in && !(grade == 1 && even)) { if (s == 1 || even) continue; }
+                const int h = s / 2; const bool in = covered(w, i + h, j + h); if (in && !(grade == 1 && even)) { if (s == 1 || even) continue; }
                 if (s == 2 && !even) { int part = 0; for (int e = 0; e < 4; e++) part += covered(w, i + (e & 1), j + (e >> 1)); if (part == 4) continue; }
-                const bool mine = covered(w, i + c, j + c); const int I[4] = {i - 1, i + c, i + s, i + c}, J[4] = {j + c, j + s, j + c, j - 1}; for (int e = 0; e < 4; e++) if (covered(w, I[e], J[e]) != mine) skirt |= 1 << e;
+                const bool mine = covered(w, i + h, j + h); const int I[4] = {i - 1, i + h, i + s, i + h}, J[4] = {j + h, j + s, j + h, j - 1}; for (int e = 0; e < 4; e++) if (covered(w, I[e], J[e]) != mine) skirt |= 1 << e;
             }
             cell(a + 1, b + 1, skirt);
         }
+        MAKING.cell = 0;
         water_emit(mb, WATER, P.anchor); WATER.n = 0;
         P.count[k] = mb.io.n - P.first[k];
     }

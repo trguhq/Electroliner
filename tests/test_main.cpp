@@ -703,7 +703,7 @@ static void test_docks() {
         WORLD_AUDIT_TRI = spot_tri; world_audit_about(s.world, (a.x + b.x) / 2, (a.z + b.z) / 2, 120, 120); WORLD_AUDIT_TRI = nullptr;
         for (int i = 0; i < nspots; i++) { double away, level, half; const auto& q = SPOTS[i]; if (!stream_at(q.x, q.z, 0, away, level, half) || away > -1) continue; open++; if (q.water < LAKE_SURFACE) { hole++; at[0] = q.x; at[1] = q.z; } if (q.land > q.water) { dry++; at[0] = q.x; at[1] = q.z; } }
     }
-    CHECK(ends == 4 && open > 5000 && !hole && !dry, "where the docks' walls end: %d ends, %d places in the water, %d without any, %d with ground over it (the last at %.0f, %.0f)", ends, open, hole, dry, at[0], at[1]);
+    CHECK(ends == 6 && open > 5000 && !hole && !dry, "where the docks' walls end: %d ends, %d places in the water, %d without any, %d with ground over it (the last at %.0f, %.0f)", ends, open, hole, dry, at[0], at[1]);
     printf("where the docks' walls end: %d places in the water of %d openings; %d points of track over the water between docks\n", open, ends / 2, over);
 }
 // Road vehicles that cross under the 6th Street viaduct in Milwaukee (93.0 to 93.6 mi) stay on the ground. Until 0.3.3 a street there took the viaduct's deck for its own level, and its

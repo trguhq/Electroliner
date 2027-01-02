@@ -45,8 +45,7 @@ Col world_land_colour(const RouteData& rd, double x, double z, double steep, dou
 // (a beach on the open lake: the land's colour going over into sand towards the water, where no bluff stands; away: how far from the water, over: how high over it; and the sand at the water itself)
 Col world_sandy(Col land, double away, double over);
 Col world_wet_sand(Col land, double over);
-// (the mapped waters, cut into a lattice of the land as into the lines' own ground: the corners brought down under them; their surface over a triangle of it, as triangles added to out; and those put into a mesh)
-bool water_caps(const RouteData& rd, int R, int C, V3* P, const bool* fixed0, const unsigned char* noCell, float* lvl, double shelf = 0);      // (shelf: how high over the water a bank may stand that goes down to it within one cell, so that the water's edge is the outline's; 0: as by our own lines)
-const double LAND_SHELF = 12;      // (and in the coarser grades any)
-void water_fill(Vec<V3>& out, V3 a, V3 b, V3 c, float la, float lb, float lc, double piece = 5);      // (piece: cut to the outline in pieces so wide, metres)
+// (the mapped waters laid on a triangle of the land, so much over it, as triangles added to out; and those put into a mesh)
+int water_drape(Vec<V3>& out, V3 a, V3 b, V3 c, double lift, double most);      // (most: in parts no wider than that; how many it took. Near the free camera a river's bank is cut as by our own lines: world_stream_cell)
+void water_hem(Vec<V3>& out, V3 a, V3 b, V3 off, double lift, double deep);
 void water_emit(MeshBuilder& mb, const Vec<V3>& tris, V3 anchor);

@@ -16718,6 +16718,24 @@ Told that the Chicago River's banks downtown stood in teeth like Milwaukee's had
   and the test had looked no farther than 650 m from the track (`shore_square`, `src/shore_land.cpp`).
 - **LEFT**: the ground east of the Tribune Tower stands at today's plaza, some 6 m higher than in 1950, and the wall there with it. The South Pond in Lincoln Park, 1.5 km from the track, has its west bank in steps where the bare land draws it.
 
+## The Menomonee goes on west; streams through the middle of their bridges (2 January 2027; for 0.3.62)
+The project owner: "the menomonee river just stops in a wall? it should go west on the map right? why a wall?"; and "at berryville the river runs under our tracks but the bridge next to it has land where the river should be".
+
+- **The Menomonee.** Its outline of 1951 had been traced as far as the window of the photograph that the valley's buildings were taken from, just short of the 16th Street viaduct, and the end was walled up like a dock. It is traced on now, on Milwaukee County's
+  photograph of 1951, past 27th Street and the Falk plant to just past the 35th Street viaduct, 2.5 km farther, where the land we have ends, two miles west of the track. The dock walls run to just past the 16th Street viaduct, where our own ground ends
+  (`data/valley_1951.json`; `DOCK_ENDS`, `src/world.cpp`). From there on it is one of the bare land's own rivers (`data/shore_1950.json`, `waters`). NOT MODELED: the walls that went on to about 24th Street, the coal docks along them, and the bridges at 27th Street.
+  ASSUMED: its water stands with the lake all the way.
+- **The Kinnickinnic** ended in the same way at the edge of our own ground. It goes on as a creek to the edge of the land (National Hydrography Dataset; 6 to 9 m wide on the photograph of 1951), and Wilson Park Creek, which had ended at the last street we have there, runs into it by Jackson Park.
+- **The bare land's rivers** (`src/shore_land.cpp`) are cut by their outline now as our own lagoons are. Until now the net's corners, 25 m apart, were brought down under the water, and the land stood into it in teeth; that way is gone from the program. Near the free camera the bank is cut in pieces of 5 m and the
+  water laid by the outline alone, each level by itself (`world_stream_cell`); farther off the water is laid on the land, 0.6 m over it, 1.6 m in the coarsest grade, and cut to the outline (`water_drape`), with its edge turned down in the water's colour where a finer grade begins (`water_hem`). It holds for Chicago's west side too: the
+  Sanitary Canal, the North Branch, the parks' lagoons, the South Pond in Lincoln Park. North of Howard Street the land draws of the waters with an outline its own alone (`waters_by`). Its table is made anew with the bed of such a river closed up from bank to bank (`tools/shore_land.py`); it had not been since the docks were
+  made, and 951 of its corners there agree with our own ground again.
+- **The North Branch by Pulaski Road** was there twice, by its outline and as the scene's pieces 28 m wide, at two levels; the pieces are left out where the land has the river (`_lands_own`, `tools/build_scene.py`).
+- **Under a street bridge** a stream runs through the middle, square to the road, if the survey's line would take it within 3 m of an abutment (`through_bridges`, `tools/build_streams.py`): at Berryville (66.16 mi), where it came at 43 degrees and ran into the abutment and the road's bank, and under three roads over the
+  North Branch (26.44, 26.84 and 27.28 mi). In truth those bridges stand askew and the rivers run straight.
+- **The order** when a river changes: `dock_ground.py`, `shore_land.py`, `build_streams.py trace NAME` and `build_streams.py`, the scenes.
+- Looked for besides: every place where a river of the scene ends short of the lake, another water or the land's edge. Left over were three scraps 9 to 29 m long, nameless pieces under a road or a track of rivers that have a course of their own since 0.3.58 (at 22.74, 46.11 and 83.85 mi); such a scrap is left out now (`_scraps`, `tools/build_scene.py`).
+
 ## A route picked in the chooser is loaded when the run is begun (2 January 2027; for 0.3.60)
 The project owner: "selecting a new route shouldn't reload the route until you hit "start the run"".
 

@@ -147,6 +147,11 @@ def main():
     # the narrow banks of roads and railroads, but for the ravines and the bluffs by the lake; and all of it a little smoother
     disc = np.hypot(*np.mgrid[-3:4, -3:4]) <= 3.3; rows = np.array([line[np.abs(line[:, 1] - min(z, line[:, 1].max())) < 400, 0].min(initial=1e9) for z in Z[:, 0]])[:, None]; city = smooth((Z - 50) / 600) * (X < rows); k = slice(int(np.argmax(city.any(1))), None)
     g[k] += (nd.grey_closing(g[k], footprint=disc) - g[k]) * city[k]      # (first the cuttings in Chicago west of the line are closed up, and its rivers with them: those are cut in as they are drawn)
+    for w_ in data['waters']:      # (and the bed of any of the land's own rivers north of Howard Street in the same way, the Menomonee's, from bank to bank)
+        q = np.array(w_['ring'] + w_['ring'][:1], float)
+        if q[:, 1].max() > -200: continue
+        u = (slice(*np.searchsorted(Z[:, 0], (q[:, 1].min() - 400, q[:, 1].max() + 400))), slice(*np.searchsorted(X[0], (q[:, 0].min() - 400, q[:, 0].max() + 400)))); off = cKDTree(dense(q)).query(np.stack([X[u].ravel(), Z[u].ravel()], 1))[0].reshape(X[u].shape)
+        off[inside([q], X[u], Z[u])] = 0; was = g[u].copy(); g[u] += (nd.grey_closing(g[u], footprint=disc) - g[u]) * (1 - smooth((off - 50) / 75)); print('%s: its bed closed up, %d corners by 0.3 m and more, %.1f m at most' % (w_['name'][:40], (g[u] - was > 0.3).sum(), (g[u] - was).max()))
     lowest = nd.grey_opening(g, footprint=disc); g = g + (lowest - g) * smooth((near - 1200) / 600)
     w = dry.astype(np.float32); g = np.where(dry, nd.gaussian_filter(g * w, 0.9) / np.maximum(nd.gaussian_filter(w, 0.9), 1e-3), g)
     # how far each corner lies from the track, and which squares lie west of it
