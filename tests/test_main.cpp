@@ -13,6 +13,7 @@
 #include "../src/navy_camps.h"
 #include "../src/snow.h"
 #include "../src/shore_land.h"
+#include "../src/streams.h"
 #include "../src/quality.h"
 #include <time.h>
 #include "../src/gfx_soft.h"
