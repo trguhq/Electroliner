@@ -126,7 +126,7 @@ double stream_cut(double x, double z, double y, double* most, const int* only, i
     if (most) *most = 1e9;
     lay(); const int c = cell_of(key_of((int)m_floor(x / CELL), (int)m_floor(z / CELL))); if (c < 0) return y; double to = 1e9;
     PoolNear near[6]; int np = 0;
-    for (int i = only ? 0 : FIRST[c]; i < (only ? n : FIRST[c + 1]); i++) { const StreamSeg& g = SEG[only ? only[i] : LIST[i]]; double w, h; const double d = stream_foot(g, x, z, w, h); if (g.line < 0) pool_note(near, np, g.line, d, w); else if (d < STREAM_REACH) to = m_min(to, stream_allows(d, w, h)); }
+    for (int i = only ? 0 : FIRST[c]; i < (only ? n : FIRST[c + 1]); i++) { const StreamSeg& g = SEG[only ? only[i] : LIST[i]]; double w, h; const double d = stream_foot(g, x, z, w, h); if (g.line < 0) pool_note(near, np, g.line, g.anx == DOCK_SHARED ? 1e6 : d, w); else if (d < STREAM_REACH) to = m_min(to, stream_allows(d, w, h)); }
     pools_near(near, np, x, z, [&](int p, double d, double w, bool in) { if (POOL[p].wall) { if (in && docks) to = m_min(to, w - DOCK_DEEP); } else if (in) to = m_min(to, ISLE(p, x, z) ? stream_isle(w, y) : stream_bed(d, w)); else if (d < STREAM_REACH && !behind(x, z)) to = m_min(to, stream_allows(d, w, 0)); });
     if (most) *most = to;
     to = m_min(to, y); if (to < y && BFIRST.n) for (int i = BFIRST[c]; i < BFIRST[c + 1]; i++) to = m_max(to, m_min(y, stream_bank(BANK[BLIST[i]], x, z)));
@@ -144,7 +144,7 @@ bool stream_quay(double x, double z) {
 }
 bool stream_at(double x, double z, double reach, double& off, double& level, double& half) {
     const int* l; const int n = stream_cell(x, z, &l); off = 1e9; PoolNear near[6]; int np = 0;
-    for (int i = 0; i < n; i++) { const StreamSeg& g = SEG[l[i]]; double w, h; const double d = stream_foot(g, x, z, w, h); if (g.line < 0) pool_note(near, np, g.line, d, w); else if (d - h < off) { off = d - h; level = w; half = h; } }
+    for (int i = 0; i < n; i++) { const StreamSeg& g = SEG[l[i]]; double w, h; const double d = stream_foot(g, x, z, w, h); if (g.line < 0) pool_note(near, np, g.line, g.anx == DOCK_SHARED ? 1e6 : d, w); else if (d - h < off) { off = d - h; level = w; half = h; } }
     pools_near(near, np, x, z, [&](int p, double d, double w, bool in) { const double o = in && !ISLE(p, x, z) ? -d : d; if (o < off) { off = o; level = w; half = 0; } });
     return off <= reach;
 }
