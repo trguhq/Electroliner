@@ -1,8 +1,10 @@
 # 1 ianuarie 2027
 Un an nou fericit!
 
-* curse jucabile pe linia Ravenswood; liniile Evanston și Ravenswood nu sunt încă finisate; testăm limitele motorului de joc
+* curse jucabile pe linia Ravenswood; liniile Evanston și Ravenswood nu sunt încă finisate; testăm limitele motorului de joc și eliminăm codul duplicat
 * linie exactă a țărmului, iar terenul dintre cale și lac este modelat (fără clădiri noi)
+* au fost adăugate uscatul și apele care lipseau în jurul zonei existente a hărții
+* au fost adăugate apele care lipseau din zona existentă a hărții
 
 # 31 decembrie 2026
 

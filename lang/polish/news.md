@@ -1,8 +1,10 @@
 # 1 stycznia 2027
 Szczęśliwego Nowego Roku!
 
-* grywalne kursy na linii Ravenswood; linie Evanston i Ravenswood nie są jeszcze dopracowane; sprawdzamy granice możliwości silnika gry
+* grywalne kursy na linii Ravenswood; linie Evanston i Ravenswood nie są jeszcze dopracowane; sprawdzamy granice możliwości silnika gry i usuwamy powielony kod
 * dokładna linia brzegowa i wymodelowany teren między torem a jeziorem (bez nowych budynków)
+* dodano brakujący ląd i wody wokół dotychczasowego obszaru mapy
+* dodano brakujące wody w obrębie dotychczasowego obszaru mapy
 
 # 31 grudnia 2026
 

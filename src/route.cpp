@@ -232,10 +232,13 @@ static bool subway_touches(const double* T) {
     return false;
 }
 int subway_node(const RouteData& rd, double x, double z, int stored) {
-    // (asked for every node of every query of the ground there: each node's answer is worked out once for the line in use)
-    static const RouteData* FOR = nullptr; static int I0, J0, NI, NJ; static short* CAP = nullptr;      // CAP: the level a node is held down to, decimetres above gbase (32767: left alone)
-    if (FOR != &rd) {
-        FOR = &rd;
+    // (asked for every node of every query of the ground there: each node's answer is worked out once for every line that is asked of, the line in use and those whose own strips are seen from it)
+    struct Caps { const RouteData* rd; int gen, I0, J0, NI, NJ; short* cap; }; static Caps KEPT[4]; static int next = 0;      // cap: the level a node is held down to, decimetres above gbase (32767: left alone)
+    Caps* K = KEPT; while (K < KEPT + 4 && (K->rd != &rd || K->gen != LINE_GEN)) K++;
+    if (K == KEPT + 4) { K = KEPT + next; next = (next + 1) & 3; K->rd = nullptr; }
+    int &I0 = K->I0, &J0 = K->J0, &NI = K->NI, &NJ = K->NJ; short*& CAP = K->cap;
+    if (K->rd != &rd) {
+        K->rd = &rd; K->gen = LINE_GEN;
         I0 = (int)m_floor((SUBWAY_BOX[0] - rd.gx0) / rd.gstep); J0 = (int)m_floor((SUBWAY_BOX[1] - rd.gz0) / rd.gstep);
         NI = (int)m_floor((SUBWAY_BOX[2] - rd.gx0) / rd.gstep) - I0 + 2; NJ = (int)m_floor((SUBWAY_BOX[3] - rd.gz0) / rd.gstep) - J0 + 2;
         if (!CAP) CAP = (short*)el_alloc(sizeof(short) * 64 * 64);
@@ -346,6 +349,14 @@ int far_cover(double x, double z) {
         return in ? 0 : G.cover[j * G.nx + i];
     }
     return 0;
+}
+
+double far_town_off(double x, double z) {
+    double d2 = 1e18;
+    for (const FarCity* c : FAR_CITY) for (int n = c ? c->ground.ntown : 0, a = 0, b = n - 1; a < n; b = a++) {
+        const float *p = c->ground.town + b * 2, *q = c->ground.town + a * 2; const double ex = q[0] - p[0], ez = q[1] - p[1], l2 = ex * ex + ez * ez, u = l2 > 0 ? m_clamp(((x - p[0]) * ex + (z - p[1]) * ez) / l2, 0, 1) : 0, dx = p[0] + ex * u - x, dz = p[1] + ez * u - z; d2 = m_min(d2, dx * dx + dz * dz);
+    }
+    return d2 < 1e17 ? m_sqrt(d2) : 1e9;
 }
 
 double grid_height(const RouteData& rd, double x, double z) {

@@ -135,6 +135,7 @@ struct World; void world_switches(World& w, double from, double to);
 // (`from` and `to`: only what lies beside this much of the line; the farm land's check, tools/shot.cpp FIELDCHECK, asks for
 // a stretch, for word of each mesh as it begins, tiles as well as sections, and for the rows of its crops)
 void world_audit(World& w, double from = -1e30, double to = 1e30);
+void world_strip_audit(World& w, int k, int sec, int last, void (*street)(const SceneRoad& R, const Vec<V3>& at)); bool world_strip_whole(int k, double x, double z);      // the same of the ground along another line's track (src/world.cpp, strand_get)
 extern void (*WORLD_AUDIT_MESH)(int kind, int which); extern void (*WORLD_AUDIT_ROWS)(const MeshBuilder& crops, V3 anchor, bool stands);      // kind: 0 a section, 1 a tile
 // (the tests' count of the trees) While WORLD_TREE is set, every tree that is planted is told to it: where, how high, how far its crown goes to either side, and whether it has the far city's plain form. world_plant plants those of
 // one section, or after the sections of one tile of the far city, by themselves and keeps none. WORLD_TREES_ANYWHERE: landmarks or no (as it was until 0.3.54).
@@ -152,6 +153,13 @@ double world_crops_off(const World& w, int i, V3 eye);                   // how 
 bool same_name(const char* a, const char* b);                            // (two names of the tables)
 double world_ground(const RouteData& rd, double x, double z);            // the land as surveyed, graded for our tracks: what the streets and the side tracks are laid by
 double world_stand(const RouteData& rd, double x, double z);             // the ground as it is drawn there, cut down to the streets, the side tracks and the water: what everything else stands on (north of Howard Street, while the section is held)
+double world_far_level(const RouteData& rd, double x, double z);      // the same out in the country beyond the line's reach (far_city.h)
+bool world_other_strip(double x, double z);                              // does a place lie in the strip along another line's track, which is that line's own ground, cut down to the streets and the tracks (src/world.cpp, strand_at)
+// A cell of the land out to the lake and in the west (shore_land.h) that a stream runs through: that stream's channel cut into it in small pieces (its water is laid by the caller: stream_ribbon). land: the outline of its dry part as it stands, in the order that
+// shows its upper side, laid as a fan from the first; side: which side of the cell each of that outline's sides runs along (west, south, east, north; 4: along the lake); corner: the cell's four as they are drawn, the near row and the far one. False: none runs there, and nothing is laid
+bool world_stream_cell(MeshBuilder& mb, V3 anchor, const Vertex corner[4], double x0, double z0, double size, const V3* land, const int* side, int n, int skirt, double deep);
+void world_waters_ready();                                  // the scene's waters laid out for the line in use, if they are not yet (streams.cpp asks)
+bool world_mapped_water(const RouteData& rd, double x, double z);        // (for the tests) does the place lie in the outline of a mapped water
 bool world_wet(const RouteData& rd, double x, double z);                 // does the water, as it is drawn, lie over the ground there (the same land and the same while)
 struct World; void world_stand_ready(const World& w, double a, double b);      // make that ground ready from a to b along the line, before its sections are built (the stations' mesh); world_stand_done: let it go again
 void world_stand_done(const World& w);
@@ -200,9 +208,14 @@ bool world_bench(const RouteData& rd, double s, int side, double& edge);
 double world_platform_clear(int span, int end);             // how near the abutment `end` (0 near, 1 far) of the railway bridge `span` a platform comes
 // a deep ravine passes under our bank there (src/gen/culverts.cpp, made by tools/build_culverts.py): its place on the track; big: a mapped stream, or a small bridge on the period's
 // photographs or chart; its floor's course away from the track, right of it and left of it: from, n points of RAVINE (x, z)
-struct CulvertAt { float x, z; int big; int from[2], n[2]; };
+enum { CULVERT_PIPE, CULVERT_ARCH, CULVERT_NONE };                // what carries our track over it: a concrete culvert; a concrete arch: its span, its rise and how far over the water it springs; nothing of ours (a stream that only streets cross)
+struct CulvertAt { float x, z; int big, kind; int from[2], n[2]; float span, rise, foot; };
 extern const CulvertAt CULVERTS[]; extern const int NCULVERTS; extern const float RAVINE[];
-int world_culverts(const World& w, double s0, double s1, double* out, int cap);      // (for the tests) their mouths as drawn between s0 and s1: 8 numbers each: s, lat, the floor's height, the opening's height and width, the way's level over it, 1 under a road, how far out from its middle
+const int CULVERT_NUMBERS = 16;
+// (for the tests) their mouths as drawn between s0 and s1, 16 numbers each: 0, 1 the foot of the bank before it, along our track and out from it; 2 its floor's height; 3, 4 the opening's height and width; 5 the way's level over it; 6 1 under a
+// road; 7, 8 how far out from the way's middle the wall stands, and the bank's foot; 9 the wall's top, its coping with it; 10 the bank as it was there; 11 the water's level in it (-1e9: none); 12, 13 the way out of it; 14 how far the wings'
+// ends stand over the ground there; 15 where the way's bank begins
+int world_culverts(const World& w, double s0, double s1, double* out, int cap);
 double world_crossing_place(const SceneCrossing& c, V3& way);      // where along the line the street of a gated crossing meets it, as drawn, and its way there
 bool world_in_roadway(const SceneData& sc, int sec, double x, double z);      // whether a place in or beside that section lies in the roadway of a street
 int world_crossing_spots(double* out, int cap);      // (for the tools) the level crossings: s, street, x, z, the street's way (x, z)

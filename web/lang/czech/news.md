@@ -1,8 +1,10 @@
 # 1. ledna 2027
 Šťastný nový rok!
 
-* hratelný provoz na lince Ravenswood; linky Evanston a Ravenswood zatím nejsou vyladěné; zkoušíme, kde má herní engine své meze
+* hratelný provoz na lince Ravenswood; linky Evanston a Ravenswood zatím nejsou vyladěné; zkoušíme, kde má herní engine své meze a odstraňujeme duplicitní kód
 * přesná linie břehu a vymodelovaná krajina mezi tratí a jezerem (bez nových budov)
+* doplněna chybějící krajina a voda kolem dosavadního území mapy
+* doplněna chybějící voda uvnitř dosavadního území mapy
 
 # 31. prosince 2026
 

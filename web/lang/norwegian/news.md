@@ -1,8 +1,10 @@
 # 1. januar 2027
 Godt nytt år!
 
-* spillbar togtrafikk på Ravenswood-linjen; Evanston- og Ravenswood-linjen er ennå ikke finpusset; vi prøver ut grensene for spillmotoren
+* spillbar togtrafikk på Ravenswood-linjen; Evanston- og Ravenswood-linjen er ennå ikke finpusset; vi prøver ut grensene for spillmotoren og fjerner duplisert kode
 * nøyaktig strandlinje, og landet mellom sporet og innsjøen er modellert (ingen nye bygninger)
+* manglende land og vann rundt det eksisterende kartområdet er lagt til
+* manglende vann innenfor det eksisterende kartområdet er lagt til
 
 # 31. desember 2026
 

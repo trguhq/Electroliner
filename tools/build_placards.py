@@ -186,6 +186,7 @@ for la_, lo_ in LAKE:
 # a stream's line where a river is a ditch, and the scene draws none there (the owner, 31 December 2026, of the Skokie River at
 # 38.6 mi: "says skokie river by the tracks but there is no river"). So run this after the scene has been built.
 RIVER_WET = 15.0
+STREAMS = json.load(open(os.path.join(ROOT, 'data/streams_1950.json')))['streams']
 def drawn_water():
     out = []
     for f in ['scene_howard_dempster'] + ['scene_' + n for n in _own]:
@@ -193,6 +194,9 @@ def drawn_water():
         a = np.array([float(v) for v in part('static const float apts[] = {').split(',') if v.strip()]); a = a[:len(a) // 2 * 2].reshape(-1, 2)
         for r in re.findall(r'\{(\d+),(\d+),(\d+),', part('static const SceneArea areas[] = {')):
             if r[2] == '2' and int(r[1]) > 2: out.append(a[int(r[0]):int(r[0]) + int(r[1])])
+    for o in STREAMS:                                                   # (and the streams the simulator lays in channels of their own: src/streams.h)
+        q = np.array(o['pts'], float); d = np.gradient(q[:, :2], axis=0); d /= np.maximum(np.hypot(*d.T), 1e-9)[:, None]; w = np.stack([-d[:, 1], d[:, 0]], axis=1) * q[:, 3:4] / 2
+        out += [np.vstack([q[k:k + 21, :2] + w[k:k + 21], (q[k:k + 21, :2] - w[k:k + 21])[::-1]]) for k in range(0, len(q) - 1, 20)]
     return out
 DRAWN = drawn_water(); _dlo, _dhi = np.array([p.min(0) for p in DRAWN]), np.array([p.max(0) for p in DRAWN])
 def from_drawn(x, z):
@@ -212,6 +216,14 @@ for w in ways.values():
     if t.get('waterway') not in ('river', 'canal') and not (t.get('waterway') == 'stream' and n.endswith(' River')): continue
     if n in WATER_LATER or len(w['geometry']) < 2: continue
     _rivers.setdefault(water_name(n), []).append(dense(np.array([proj(g_['lat'], g_['lon']) for g_ in w['geometry']])))
+# (the streams by their own courses: tools/build_streams.py. The North Branch above its West Fork goes by the name the map has for it now)
+_own_course = {}
+for o in STREAMS:
+    q = np.array(o['pts'], float)[:, :2]
+    for up in (True, False):
+        k = (q[:, 1] < -7547.0) == up
+        if o['name'] and k.sum() > 1: _own_course.setdefault('Middle Fork, North Branch' if o['name'] == 'North Branch Chicago River' and up else o['name'], []).append(dense(q[k]))
+for n, q in _own_course.items(): _rivers[n] = ([] if n != 'North Branch Chicago River' else _rivers.get(n, [])) + q
 for n in sorted(_rivers):
     pts = np.vstack(_rivers[n]); d = off_line(pts)
     score = np.where(d >= 80, d, 160 - d); order = np.argsort(score, kind='stable')

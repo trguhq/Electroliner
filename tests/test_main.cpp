@@ -13,6 +13,7 @@
 #include "../src/navy_camps.h"
 #include "../src/snow.h"
 #include "../src/shore_land.h"
+#include "../src/streams.h"
 #include "../src/quality.h"
 #include <time.h>
 #include "../src/gfx_soft.h"
@@ -448,15 +449,16 @@ static void test_standing() {
     }
     CHECK((beside > 20 || sim_line_in_use() != LINE_MAIN) && !onSide && !among, "streets over our tracks with another track of the same crossing: %d ways, %d with a waiting vehicle on that track, %d with one among the tracks (the last at %.2f mi)", beside, onSide, among, at / 1609.344);
 
-    // the ground at Horlicks Road, in its cutting, 25 m to each side; the Waukegan River's ravine; and the lake's shore north of Loyola, over the wide ground's tiles (l0, l1: metres right of the track; more: the stretch whose tiles are wanted)
-    const struct { double s0, s1, l0, l1, more; const char* what; } LAND[] = {{117000, 117400, -25, 25, 0, "Horlicks Road"}, {74000, 74400, -190, 190, 0, "the Waukegan River"}, {24440, 24640, 340, 700, 700, "the lake's shore"}};
+    // the ground at Horlicks Road, in its cutting, 25 m to each side; the Waukegan River's ravine; a shore of the Skokie lagoons and the lake's north of Loyola, over the wide ground's tiles (l0, l1: metres right of the track; more: the stretch whose tiles are wanted)
+    const struct { double s0, s1, l0, l1, more; const char* what; } LAND[] = {{117000, 117400, -25, 25, 0, "Horlicks Road"}, {74000, 74400, -190, 190, 0, "the Waukegan River"}, {45900, 46200, 560, 900, 900, "the Skokie lagoons"}, {24440, 24640, 340, 700, 700, "the lake's shore"}};
     for (const auto& L : LAND) {
         nspots = 0; const double gap = L.l1 > 100 ? 4 : 2.5; for (double q = L.s0 + 2; q < L.s1 && nspots < 24000; q += gap) for (double l = L.l0; l <= L.l1; l += gap) { if (fabs(l) < 5) continue; const Frame f = route_frame(rd, q); const V3 p = f.p + f.r * l; SPOTS[nspots++] = {p.x, p.z, -1e9, -1e9}; }
         qsort(SPOTS, nspots, sizeof SPOTS[0], spot_order); for (int h = 0, k = 0; h <= 4096; h++) { while (k < nspots && spot_bin(SPOTS[k].x, SPOTS[k].z) < h) k++; spot_at[h] = k; }
         WORLD_AUDIT_TRI = spot_tri; world_audit(s.world, L.s0 - L.more, L.s1 + L.more); WORLD_AUDIT_TRI = nullptr; world_stand_ready(s.world, L.s0, L.s1); int seen = 0, off = 0, water = 0, wrong = 0; double most = 0;
         for (int k = 0; k < nspots; k++) {
             const auto& q = SPOTS[k]; if (q.land < -1e8) continue;
-            const double d = fabs(world_stand(rd, q.x, q.z) - q.land); seen++; off += d > 0.1; most = fmax(most, d); const bool wet = q.water > q.land - 0.02; water += wet; wrong += wet != world_wet(rd, q.x, q.z);
+            double away, level, half; const bool bank = stream_at(q.x, q.z, 14, away, level, half);      // (the slopes of a stream's channel, laid in pieces of 2.5 m: their edges fall between the pieces' corners)
+            const double d = fabs(world_stand(rd, q.x, q.z) - q.land); seen++; off += d > (bank ? 0.4 : 0.1); most = fmax(most, d); const bool wet = q.water > q.land - 0.02; water += wet; wrong += wet != world_wet(rd, q.x, q.z);
         }
         CHECK(seen > nspots / 3 && off * 100 < seen, "%s: the ground things are stood on is not the ground drawn at %d places of %d (%.2f m at most)", L.what, off, seen, most);
         CHECK(wrong * 100 < seen && (L.l1 < 100 || water > 50), "%s: %d places of %d in the drawn water, %d told wrongly", L.what, water, seen, wrong);
@@ -524,22 +526,55 @@ static void test_by_pieces() {
     }
     sim_other_trains(false); sim_quality(3); printf("set up by pieces as at once: %d sections\n", sections);
 }
-// The deep ravines that pass under the line (data/culverts_1950.json): each has a mouth on both sides of the tracks, on the ground as it is drawn (or half a metre under drawn water), its
-// wall no higher than the way over it, clear of the rails. Until 0.3.3 a ditch ended at the bank (Wilson Park Creek, 88.38 mi); from 0.3.4 to 0.3.6 every shallow one had a culvert too, and
-// a street that came to such a ravine went down into it: it crosses level now, with a culvert of its own. And no crop stands in one.
+// The ground as it is laid at a few places: the highest of its triangles over each (test_culverts)
+static struct { double x, z, y, want; int what; } LAID[1000]; static int nlaid = 0;      // (what: 0 in a culvert's notch, whose floor lies at `want`; 1 behind its wall, where the bank stood so high; 2 over a stream's water, whose level that is)
+static void laid_tri(V3 a, V3 b, V3 c, Col, Col, Col, int kind) {
+    if (kind) return;
+    const double den = (b.z - c.z) * (a.x - c.x) + (c.x - b.x) * (a.z - c.z), x0 = fmin(a.x, fmin(b.x, c.x)), x1 = fmax(a.x, fmax(b.x, c.x)), z0 = fmin(a.z, fmin(b.z, c.z)), z1 = fmax(a.z, fmax(b.z, c.z)); if (fabs(den) < 1e-9) return;
+    for (int k = 0; k < nlaid; k++) {
+        auto& q = LAID[k]; if (q.x < x0 || q.x > x1 || q.z < z0 || q.z > z1) continue;
+        const double u = ((b.z - c.z) * (q.x - c.x) + (c.x - b.x) * (q.z - c.z)) / den, v = ((c.z - a.z) * (q.x - c.x) + (a.x - c.x) * (q.z - c.z)) / den; if (u < -1e-6 || v < -1e-6 || u + v > 1 + 1e-6) continue;
+        q.y = fmax(q.y, u * a.y + v * b.y + (1 - u - v) * c.y);
+    }
+}
+// The deep ravines that pass under the line (data/culverts_1950.json), and the streams: each has a mouth on both sides of the tracks. Since 0.3.58 (the owner, 2 January 2027: they "extrude the land/embankment out instead of cut into it") its
+// concrete stands in a notch cut into the bank: the wall as far in as the bank is as high as it is, clear of the rails and no higher than the way over it; its floor at the foot of the bank on the ground as it is drawn (or under the water there);
+// in the notch the ground is gone down to the floor, behind the wall it lies as it did; and no wing stands out over the ground at its end. Where a stream passes under us the mouth stands on its middle line, its opening is at least as wide as the
+// water, and no earth lies over that from the wall to a few metres beyond the bank's foot (the owner, 2 January 2027: "the water does not run to the hole in the culvert"); a stream that runs on in a pipe has a mouth on its one side. Until 0.3.3 a ditch ended at the bank (Wilson Park Creek, 88.38 mi); from 0.3.4 to 0.3.6 every shallow one
+// had a culvert too, and a street that came to such a ravine went down into it: it crosses level now, with a culvert of its own. And no crop stands in one.
 static void test_culverts() {
-    sim_init(); const World& w = sim_get().world; const RouteData& rd = *w.route; const SceneData& sc = *w.scene; static double o[8 * 200]; int mouths = 0, less = 0, off = 0, high = 0, near = 0, shallow = 0, streets = 0, sag = 0, bare = 0, crops = 0; double where = 0;
+    sim_init(); World& w = sim_get().world; const RouteData& rd = *w.route; const SceneData& sc = *w.scene; const int N = CULVERT_NUMBERS; static double o[CULVERT_NUMBERS * 200]; int mouths = 0, less = 0, lifted = 0, high = 0, near = 0, shallow = 0, streets = 0, sag = 0, bare = 0, crops = 0, proud = 0, filled = 0, dug = 0, covered = 0, narrow = 0, water = 0; double where = 0;
     for (int c = 0; c < NCULVERTS; c++) {
-        const CulvertAt& C = CULVERTS[c]; double s, lat; route_locate(rd, C.x, C.z, s, lat); CHECK(fabs(lat) < 3, "culvert %d lies %.1f m from our track", c, lat);
-        const double s0 = floor(s / 200) * 200; const int n = world_culverts(w, s0, s0 + 200, o, 200); int side[2] = {0, 0};
+        const CulvertAt& C = CULVERTS[c]; if (C.kind == CULVERT_NONE) continue; double s, lat; route_locate(rd, C.x, C.z, s, lat); CHECK(fabs(lat) < 3, "culvert %d lies %.1f m from our track", c, lat);
+        const double s0 = floor(s / 200) * 200; const int n = world_culverts(w, s0, s0 + 200, o, 200); int side[2] = {0, 0}; double off, level, half; const Frame mid = route_frame(rd, s); bool stream = false; for (double a = -30; a <= 30 && !stream; a += 1) stream = stream_at(mid.p.x + mid.t.x * a, mid.p.z + mid.t.z * a, 4, off, level, half);
+        nlaid = 0;
+        auto lay = [&](double x, double z, double want, int what) { if (nlaid < 1000) LAID[nlaid++] = {x, z, -1e9, want, what}; };
         for (int i = 0; i < n; i++) {
-            const double* q = o + i * 8; if (fabs(q[0] - s) > 27 && q[6] == 0) continue; const Frame f = route_frame(rd, q[0]); const V3 p = f.p + f.r * q[1]; const double g = world_stand(rd, p.x, p.z), wall = q[2] + 1.1 * q[3] + 0.34; mouths++;
-            if (q[2] < g - 0.06 || (q[2] > g + 0.06 && !world_wet(rd, p.x, p.z))) { off++; where = q[0]; }
-            if (wall > q[5] + 0.05) { high++; where = q[0]; }
+            const double* q = o + i * N; if (fabs(q[0] - s) > 27 && q[6] == 0) continue; const Frame f = route_frame(rd, q[0]); const V3 p = f.p + f.r * q[1], out = {q[12], 0, q[13]}; const double g = world_stand(rd, p.x, p.z); const bool wet = q[11] > -1e8; mouths++;
+            if (wet ? q[2] > q[11] - 0.1 : fabs(q[2] - g) > 0.06) { lifted++; where = q[0]; printf("a culvert's floor at %.3f mi: %.2f, the ground %.2f, the water %.2f\n", q[0] / 1609.344, q[2], g, q[11]); }
+            if (q[9] > q[5] + 0.15) { high++; where = q[0]; printf("a culvert's wall at %.3f mi: %.2f over the way\n", q[0] / 1609.344, q[9] - q[5]); }
+            if (q[9] < q[10] - 0.05 || q[9] > q[10] + 0.75 || q[14] > (wet ? 1.0 : 0.5) || q[7] > q[8] - 0.3) { proud++; where = q[0]; printf("a culvert at %.3f mi: its wall %.2f over the bank, its wings' ends %.2f over the ground, %.1f m in from the bank's foot\n", q[0] / 1609.344, q[9] - q[10], q[14], q[8] - q[7]); }
+            for (int k = 0; k < 2; k++) { const V3 at = p - out * ((q[8] - q[7]) * (k ? 0.75 : 0.35)); lay(at.x, at.z, q[2], 0); }
+            if (const V3 at = p - out * (q[8] - q[7] + 1.2); q[6] == 0) lay(at.x, at.z, world_stand(rd, at.x, at.z), 1);      // (in our own bank)
+            if (double o1, l1, h1; stream_at(p.x, p.z, 12, o1, l1, h1)) {
+                const V3 along = {-out.z, 0, out.x}; double a = 0, wide = 6; if (q[4] < 2 * h1) { narrow++; where = q[0]; }
+                for (double d = q[7] + 0.15; d < q[8] + 3.5; d += 0.4, wide = 0.6) {
+                    const V3 m = p - out * (q[8] - d); double most = 1e9, l = 0, h = 0; for (double b = a - wide, to = a + wide; b <= to; b += 0.1) if (stream_at(m.x + along.x * b, m.z + along.z * b, 12, o1, l1, h1) && o1 < most) { most = o1; a = b; l = l1; h = h1; }
+                    for (int e = -1; e <= 1 && most < 0; e++) { const V3 at = m + along * (a + e * (h - 0.1)); lay(at.x, at.z, l, 2); }
+                }
+            }
             if (q[6] > 0) continue;
-            side[q[1] > 0]++; if (q[1] > 0 ? q[1] < 3.8 : q[1] > route_left(rd, q[0]) - 3.8) { near++; where = q[0]; }
+            side[q[1] > 0]++; if (q[7] < q[15] + 0.3 || (q[1] > 0 ? q[1] < 3.8 : q[1] > route_left(rd, q[0]) - 3.8)) { near++; where = q[0]; }
         }
-        if (!side[0] || !side[1]) { less++; where = s; }
+        WORLD_AUDIT_TRI = laid_tri; world_audit(w, s0, s0 + 199); WORLD_AUDIT_TRI = nullptr;
+        for (int k = 0; k < nlaid; k++) {
+            const auto& q = LAID[k]; if (q.y < -1e8) continue; const double over = q.y - q.want; if (q.what == 2) { water++; if (over > -0.02) { covered++; where = s; } continue; }
+            if (q.what ? fabs(over) > (stream ? 0.35 : 0.05) : over > 0.35) { filled++; where = s; printf("the ground about a culvert at %.3f mi: %s %.2f\n", s / 1609.344, q.what ? "behind its wall it is out by" : "in its notch it stands over the floor by", over); } else dug++;      // (a stream's channel is laid in pieces up to 2.5 m wide)
+        }
+        for (int k = 0; k < 2; k++) {                            // (a stream that runs on in a pipe on one side: no mouth there)
+            bool runs = !stream; for (double out = 12; out <= 20 && !runs; out += 2) for (double a = -20; a <= 20 && !runs; a += 1) { const V3 at = mid.p + mid.r * (k ? out : -out) + mid.t * a; runs = stream_at(at.x, at.z, 0, off, level, half); }
+            if (runs && !side[k]) { less++; where = s; printf("the culvert at %.3f mi has no mouth on the %s side\n", s / 1609.344, k ? "right" : "left"); }
+        }
         for (int sd = 0; sd < 2; sd++) {
             // how deep it lies 12 to 45 m out, below the lower of the two shoulders 8 to 44 m to its sides
             const float* e = RAVINE + C.from[sd] * 2; double deep = 0; int at = 0;
@@ -561,15 +596,42 @@ static void test_culverts() {
                         const double x = q[k * 2] + ux * t, z = q[k * 2 + 1] + uz * t; double rim[2] = {-1e9, -1e9}, low = world_ground(rd, x, z); for (double v = 2; v <= 40; v += 2) for (int d = 0; d < 2; d++) rim[d] = fmax(rim[d], world_ground(rd, x + ux / W * (d ? v : -v), z + uz / W * (d ? v : -v)));
                         if (fmin(rim[0], rim[1]) - low < 1.5) continue;      // (no more than a dip there)
                         streets++; const double y = world_road_ground(w, x, z, true); if (y < fmin(rim[0], rim[1]) - 0.6) { sag++; where = s; printf("a street sinks into the ravine at %.2f mi: %.2f, its rims %.2f and %.2f\n", s / 1609.344, y, rim[0], rim[1]); }
-                        double rs, rl; route_locate(rd, x, z, rs, rl); const double a0 = floor(rs / 200) * 200; const int m = world_culverts(w, a0, a0 + 200, o, 200); int two = 0; for (int j = 0; j < m; j++) if (o[j * 8 + 6] > 0 && fabs(o[j * 8] - rs) < 25 && fabs(o[j * 8 + 1] - rl) < 25) two++; if (two < 2) { bare++; where = rs; }
+                        double rs, rl; route_locate(rd, x, z, rs, rl); const double a0 = floor(rs / 200) * 200; const int m = world_culverts(w, a0, a0 + 200, o, 200); int two = 0; for (int j = 0; j < m; j++) if (o[j * N + 6] > 0 && fabs(o[j * N] - rs) < 32 && fabs(o[j * N + 1] - rl) < 32) two++; if (two < 2) { bare++; where = rs; }
                     }
                 }
             }
-            if (at && deep / at < 2.0) { shallow++; where = s; }
+            if (at && deep / at < 2.0 && !stream) { shallow++; where = s; }      // (a stream passes under us however low its banks are)
         }
     }
-    CHECK(NCULVERTS > 0 && !less && !off && !high && !near && !shallow && !sag && !bare && !crops, "%d culverts: %d without a mouth on each side, %d mouths off the ground, %d walls higher than the way, %d by the rails, %d at a shallow ditch; streets over a ravine: %d sink into it, %d without a culvert; %d places with a crop in one (the last at %.2f mi)", NCULVERTS, less, off, high, near, shallow, sag, bare, crops, where / 1609.344);
-    printf("culverts: %d, with %d mouths; streets over a deep ravine: %d\n", NCULVERTS, mouths, streets);
+    CHECK(NCULVERTS > 0 && !less && !lifted && !high && !near && !shallow && !sag && !bare && !crops && !proud && !filled && dug > mouths && !covered && !narrow && water > 500, "%d culverts: %d without a mouth on a side, %d mouths off the ground, %d walls higher than the way, %d standing out of their bank, %d places with earth in a notch or none behind it, %d by the rails, %d at a shallow ditch; %d places of %d with earth over a stream's water, %d openings narrower than it; streets over a ravine: %d sink into it, %d without a culvert; %d places with a crop in one (the last at %.2f mi)", NCULVERTS, less, lifted, high, proud, filled, near, shallow, covered, water, narrow, sag, bare, crops, where / 1609.344);
+    printf("culverts: %d, with %d mouths; the water looked at in %d places; streets over a deep ravine: %d\n", NCULVERTS, mouths, water, streets);
+}
+// The streams that lie in channels of their own (src/streams.h, data/streams_1950.json; 2 January 2027): none runs uphill; the ground as it is drawn lies under the water everywhere but at the banks laid across it, our track's,
+// another railroad's or a street's; each ends in another water, in the lake or where the land ends, and not in the open; no building stands in one. And none of the lakes that were dug since 1950 is drawn.
+static void test_streams() {
+    sim_init(); const World& w = sim_get().world; const RouteData& rd = *w.route; const SceneData& sc = *w.scene; const StreamSeg* g; const int n = stream_segs(&g), *l; int up = 0, dry = 0, loose = 0, built = 0, places = 0, open = 0; double at[2] = {0, 0}, miles = 0;
+    auto near_way = [&](double x, double z) {                    // is a bank laid across about there
+        for (int i = 0; i < NBRANCH_RAILS; i++) if (!(BRANCH_RAILS[i].kind & 1) && hypot(BRANCH_RAILS[i].x - x, BRANCH_RAILS[i].z - z) < 24) return true;
+        for (int r = 0; r < sc.roadSec[sc.nsec]; r++) { const SceneRoad& R = sc.roads[r]; if (R.kind > 3) continue; const float* q = sc.rpts + R.first * 2; for (int k = 0; k + 1 < R.n; k++, q += 2) { const double dx = q[2] - q[0], dz = q[3] - q[1], u = fmin(1, fmax(0, ((x - q[0]) * dx + (z - q[1]) * dz) / fmax(dx * dx + dz * dz, 1e-9))); if (hypot(q[0] + dx * u - x, q[1] + dz * u - z) < R.width / 2 + 16) return true; } }
+        return false;
+    };
+    for (int i = 0; i < n; i++) {
+        const StreamSeg& e = g[i]; miles += hypot(e.bx - e.ax, e.bz - e.az) / 1609.344; if (e.by > e.ay + 0.011) { up++; at[0] = e.ax; at[1] = e.az; }
+        double s, lat; const double x = (e.ax + e.bx) / 2, z = (e.az + e.bz) / 2; route_locate(rd, x, z, s, lat); if (fabs(lat) < 22) continue; if (fabs(lat) < 120) world_stand_ready(w, s - 20, s + 20);
+        for (int k = -1; k <= 1; k++) {
+            const double L = hypot(e.bx - e.ax, e.bz - e.az), h = (e.ah + e.bh) / 2 * 0.8 * k, px = x - (e.bz - e.az) / L * h, pz = z + (e.bx - e.ax) / L * h, y = (e.ay + e.by) / 2; double lv = 0, off, half; if (!stream_at(px, pz, 0, off, lv, half)) continue;
+            places++; if (world_stand(rd, px, pz) > fmin(lv, y) - 0.03 && !near_way(px, pz)) { dry++; at[0] = px; at[1] = pz; }
+        }
+    }
+    for (int i = 0; i < n; i++) if (i + 1 == n || g[i + 1].line != g[i].line) {
+        const double x = g[i].bx, z = g[i].bz; bool in = false; for (int dz = -2; dz <= 2 && !in; dz++) for (int dx = -2; dx <= 2 && !in; dx++) { double y; const double px = x + dx * 15, pz = z + dz * 15; in = world_mapped_water(rd, px, pz) || shore_land_at(px, pz, y) != SHORE_LAND; const int m = stream_cell(px, pz, &l); double w0, h0; for (int k = 0; k < m && !in; k++) in = g[l[k]].line != g[i].line && stream_foot(g[l[k]], px, pz, w0, h0) < h0 + 2; }
+        if (double s0, l0; !in) { route_locate(rd, x, z, s0, l0); in = fabs(l0) < 6; }      // (into a pipe under our own track: PIPED, tools/build_streams.py)
+        in = in || near_way(x, z);                               // (or under a street: the last one we have there)
+        if (!in && g[i].by > LAKE_SURFACE + 1.0) { double s, lat; route_locate(rd, x, z, s, lat); if (fabs(lat) < 3000) { loose++; at[0] = x; at[1] = z; } else open++; }
+    }
+    for (int b = 0; b < sc.bldSec[sc.nsec]; b++) { const SceneBuilding& B = sc.blds[b]; const float* q = sc.bpts + B.first * 2; double x = 0, z = 0; for (int k = 0; k < B.n; k++) { x += q[k * 2] / B.n; z += q[k * 2 + 1] / B.n; } if (stream_wet(x, z)) { built++; at[0] = x; at[1] = z; } }
+    CHECK(n > 5000 && !up && !dry && !loose && !built, "streams: %d pieces; %d run uphill, %d places of %d under the ground, %d ends in the open, %d buildings in one (the last at %.0f, %.0f)", n, up, dry, places, loose, built, at[0], at[1]);
+    printf("streams: %.0f miles, %d places looked at\n", miles, places);
 }
 // Road vehicles that cross under the 6th Street viaduct in Milwaukee (93.0 to 93.6 mi) stay on the ground. Until 0.3.3 a street there took the viaduct's deck for its own level, and its
 // traffic climbed 9 m into the air and drove across our bridge.
@@ -799,7 +861,28 @@ static void test_traffic_beyond(int line) {
     sim_free_camera_off(); CHECK(!traffic_beyond(*s.traffic) && traffic_count(*s.traffic) == before, "with the free camera put away there are %d places for vehicles, %d before it", traffic_count(*s.traffic), before);
     WORLD_NO_BUILD = built; sim_line(LINE_MAIN);
 }
-// The land out to the lake, the lake's edge of 1950 and the two miles of land in the west (src/shore_land.h): places known to have been land then, or water; no house of any line in the lake; the land level with the line's own ground
+// Every train that can be driven, on every line that has it, from every view: each is drawn, with the other trains about, by day and after dark, and in every view the train itself is there (the two trains of 4000s brought the program
+// down in 0.3.57 as soon as they were looked at from outside, from a slip in how their trolley poles were asked for: no check had looked at them from there)
+static void test_views() {
+    struct Case { const char* name; int line, coach, cta, from, to; }; static const Case CASES[] = {{"the Evanston Express", LINE_EVANSTON, 0, 4, 0, 1}, {"the Ravenswood's 4000s", LINE_RAVENSWOOD, 0, 6, 0, 1}, {"the Electroliner", LINE_MAIN, 0, 0, 0, 20}, {"the 700s", LINE_MAIN, 3, 0, 20, 8}, {"a freight", LINE_MAIN, -1, 0, 20, 26}};
+    int drawn = 0, on = -1; const int level = quality_level(); sim_quality(0);      // (the least of the world about them: it is the trains that are looked at)
+    for (const Case& c : CASES) {
+        if (c.line != on) { sim_line(c.line); sim_init(); on = c.line; }
+        Sim& s = sim_get(); sim_other_trains(true); sim_player_train(0); sim_consist_cta(c.cta); sim_consist(c.coach > 0 ? c.coach : 0); sim_consist_freight(c.coach < 0 ? 0 : -1);
+        for (int way = 0; way < 2; way++) {      // (from the line's one end by day, and from its other after dark)
+            const int last = line_route().nstops - 1, a = c.line == LINE_MAIN ? way ? c.to : c.from : way ? 0 : last, b = c.line == LINE_MAIN ? way ? c.from : c.to : way ? last : 0;
+            sim_configure(a, b, 1950, 157, (way ? 21.5 : 11.0) * 3600, 1); sim_reset_camera(); const int first = s.camera; int seen = 0;
+            for (int v = 0; v <= CAM_COUNT; v++) {
+                sim_frame(1.0 / 30, 96, 54); drawn++; seen |= 1 << s.camera; CHECK(soft_triangles_drawn() > 1000, "%s, view %d: %ld triangles", c.name, s.camera, soft_triangles_drawn());
+                sim_key(KEY_CAMERA, 1); sim_key(KEY_CAMERA, 0);
+            }
+            CHECK(seen == (1 << CAM_COUNT) - 1 && s.train.v == s.train.v, "%s: of its %d views the camera key gave %x, beginning with %d", c.name, CAM_COUNT, seen, first);
+            sim_key(KEY_FLY, 1); sim_key(KEY_FLY, 0); sim_frame(1.0 / 30, 96, 54);
+        }
+    }
+    sim_consist_cta(0); sim_consist(0); sim_consist_freight(-1); sim_quality(level); sim_line(LINE_MAIN); sim_init(); printf("every train from every view: %d pictures\n", drawn);
+}
+// The land out to the lake, the lake's edge of 1950, the two miles of land in the west and Chicago's to a mile past Kimball Avenue, with its rivers (src/shore_land.h): places known to have been land then, or water; no house of any line in the lake; the land level with the line's own ground
 // where the two meet, and the lake at its foot; its western end a little under the plain that begins there; what it takes to draw and to make, at six places and two qualities; and all of it let go again
 static void test_shore() {
     const struct { const char* name; double x, z; int is; } PLACES[] = {
@@ -807,7 +890,9 @@ static void test_shore() {
         {"the shore at Zion", -11100, -47244, SHORE_LAND}, {"Montrose Point", 3150, 6349, SHORE_LAND}, {"the lake off Evanston", 4600, -3370, SHORE_LAKE}, {"Milwaukee's bay", -17200, -113300, SHORE_LAKE}, {"Northwestern University's fill of 1964", 190, -3959, SHORE_LAKE},
         {"Milwaukee's island of 1991", -18222, -112722, SHORE_LAKE}, {"Winthrop Harbor's marina of 1989", -10436, -52520, SHORE_LAKE}, {"Juneau Park's lagoon", -18150, -114150, SHORE_LAKE}, {"Wilmette Harbor", -820, -6350, SHORE_LAKE}, {"a slip by the Kinnickinnic", -19250, -111060, SHORE_LAKE},
         {"the Adler Planetarium", 5517, 17027, SHORE_LAND}, {"Meigs Field", 5420, 18100, SHORE_LAND}, {"Burnham Harbor", 5130, 17550, SHORE_LAKE}, {"31st Street's harbor of 2012", 5790, 20350, SHORE_LAKE}, {"the lake off Northerly Island", 6300, 17800, SHORE_LAKE}, {"the Point at 55th Street", 8090, 24850, SHORE_LAND},
-        {"two miles west of Zion", -17450, -47901, SHORE_LAND}, {"two miles west of Oak Creek", -23350, -100846, SHORE_LAND}, {"the plain three miles west of Kenosha", -18900, -61884, SHORE_NOT_KNOWN}};
+        {"two miles west of Zion", -17450, -47901, SHORE_LAND}, {"two miles west of Oak Creek", -23350, -100846, SHORE_LAND}, {"the plain three miles west of Kenosha", -18900, -61884, SHORE_NOT_KNOWN},
+        {"Kimball Avenue at Touhy", -3313, 862, SHORE_LAND}, {"a mile west of Kimball at Lawrence", -4900, 5704, SHORE_LAND}, {"Garfield Park", -3500, 15700, SHORE_LAND}, {"a mile west of Kimball at 55th Street", -4900, 24100, SHORE_LAND}, {"the Loop", 3900, 15000, SHORE_LAND},
+        {"the plain in Cicero", -7200, 17000, SHORE_NOT_KNOWN}, {"the plain in Skokie, past the corner", -9600, 3500, SHORE_NOT_KNOWN}, {"the lake off Oak Street", 4700, 12800, SHORE_LAKE}, {"Lake Shore Drive at Oak Street", 4150, 13050, SHORE_LAND}};
     for (int line = LINE_COUNT - 1; line >= LINE_MAIN; line--) {
         sim_line(line); sim_init(); const SceneData& sc = *sim_get().world.scene; int wet = 0; double y = 0, at[2] = {0, 0};
         for (int i = 0; i < sc.bldSec[sc.nsec]; i++) { const SceneBuilding& b = sc.blds[i]; const float* q = sc.bpts + b.first * 2; bool all = b.n > 0; for (int k = 0; k < b.n && all; k++) all = shore_corner(q[k * 2], q[k * 2 + 1], y) == SHORE_LAKE; if (all) { wet++; at[0] = q[0]; at[1] = q[1]; } }
@@ -822,16 +907,16 @@ static void test_shore() {
         for (int tj = 0; tj < w.ntz; tj++) {
             int ti = side ? 0 : w.ntx - 1; while (ti >= 0 && ti < w.ntx && !world_tile_there(w, ti, tj)) ti += side ? 1 : -1;
             for (int q = 0; q < TILE_CELLS && ti >= 0 && ti < w.ntx; q++) {
-                V3 p; if (!world_corner_drawn(rd, (ti + !side) * TILE_CELLS, tj * TILE_CELLS + q, p) || (side ? p.z > 2400 : p.z > 25250 || (p.z > 11400 && p.z < 14800))) continue;      // (from North Avenue to the river's mouth the lakefront has its own)
+                V3 p; if (!world_corner_drawn(rd, (ti + !side) * TILE_CELLS, tj * TILE_CELLS + q, p) || p.z > 25250) continue;
                 const int k = shore_land_at(p.x + (side ? -0.01 : 0.01), p.z + 0.01, y); if (k != SHORE_LAND) { double e; off += shore_corner(p.x, p.z, e) == SHORE_NOT_KNOWN && k == SHORE_NOT_KNOWN; continue; }
                 met++; if (m_abs(y - p.y) > step) { step = m_abs(y - p.y); where = p; }
             }
         }
         CHECK(met > (side ? 4500 : 2500) && !off && step < 0.05, "where the land %s meets the line's own ground: %d corners, %d without land beyond, a step of up to %.2f m, at (%.0f, %.0f)", side ? "in the west" : "out to the lake", met, off, step, where.x, where.z);
     }
-    int ends = 0; double over = 1e9, under = -1e9; for (double z = -117000; z < 1900; z += 100) { double west; const double plain = shore_plain(z, &west); if (west > 1e8) continue; ends++; for (double x = west + 350; x < west + 550; x += 50) { const int k = shore_land_at(x, z, y); if (k != SHORE_LAND) { ends = -100000; continue; } over = m_min(over, plain - y); under = m_max(under, plain - y); } ends -= shore_land_at(west - 400, z, y) != SHORE_NOT_KNOWN ? 100000 : 0; }
-    CHECK(ends > 1100 && over > 0.05 && under < 0.6, "where the land ends in the west it lies %.2f to %.2f m under the plain (%d rows)", over, under, ends);
-    const double EYES[][2] = {{5200, 17500}, {-17900, -112600}, {-9800, -78900}, {-900, -6900}, {3900, 8800}, {-16000, -47900}, {-21500, -104000}}; const int level = quality_level(), held = world_mesh_count(w); double worst = 0, most = 0; int parts = 0, runs = 0; static ShoreDraw D[SHORE_DRAWS];
+    int ends = 0; double over = 1e9, under = -1e9; for (double z = -117000; z < 25000; z += 100) { double west; const double plain = shore_plain(z, &west); if (west > 1e8) continue; ends++; for (double x = west + 350; x < west + 550; x += 50) { const int k = shore_land_at(x, z, y); if (k != SHORE_LAND) { ends = -100000; continue; } over = m_min(over, plain - y); under = m_max(under, plain - y); } ends -= shore_land_at(west - 400, z, y) != SHORE_NOT_KNOWN ? 100000 : 0; }
+    CHECK(ends > 1350 && over > 0.05 && under < 0.6, "where the land ends in the west it lies %.2f to %.2f m under the plain (%d rows)", over, under, ends);
+    const double EYES[][2] = {{5200, 17500}, {-17900, -112600}, {-9800, -78900}, {-900, -6900}, {3900, 8800}, {-16000, -47900}, {-21500, -104000}, {-2000, 20400}, {-1800, 8600}}; const int level = quality_level(), held = world_mesh_count(w); double worst = 0, most = 0; int parts = 0, runs = 0; static ShoreDraw D[SHORE_DRAWS];
     for (int q = 0; q < 2; q++) {
         sim_quality(q ? level : 0); w.roam = true;
         for (const auto& e : EYES) {
@@ -841,6 +926,14 @@ static void test_shore() {
         }
         shore_land_drop(w); w.roam = false;
     }
+    // the waters of the land in the west: each has its surface there, at its own level, in all three grades, and the land's corners in it lie under that (WATERS: a place in the middle of it, how high it stands)
+    const struct { const char* name; double x, z, y; } WATERS[] = {{"the Sanitary Canal at Kedzie Avenue", -2700, 20940, LAKE_SURFACE + 0.08}, {"Humboldt Park's lagoon", -2150, 12560, 0}, {"Douglas Park's lagoon", -2200, 17560, 0}, {"the North Branch at Belmont Avenue", -1828, 8417, LAKE_SURFACE + 0.08}};
+    w.roam = true;
+    for (const auto& p : WATERS) {
+        for (int left = 1; left;) left = shore_land_build(w, V3{p.x, 200, p.z}, 1, true, true);
+        const double level = world_water_near(rd, p.x, p.z, 5); CHECK(level < 1e9 && (p.y == 0 || fabs(level - p.y) < 0.02), "%s stands at %.2f m", p.name, level);
+    }
+    shore_land_drop(w); w.roam = false;
     CHECK(world_mesh_count(w) <= held, "%d meshes before the land was made, %d after it was let go", held, world_mesh_count(w)); CHECK(worst < 60, "a piece of it took %.0f ms to make", worst);
     printf("the shore: %d corners met, a step of %.2f m at most; up to %d pieces held, %d runs and %.0f thousand triangles drawn, a piece made in %.1f ms at most\n", met, step, parts, runs, most / 1000, worst);
 }
@@ -1171,11 +1264,70 @@ static void check_planted(int line) {
 //   the side tracks beside them.
 //   Its trains: the same ones at the same places by the clock from the main line as from the Evanston line; the Evanston's run to Linden Avenue and from there, and the North Shore's on past Howard Street on both lines.
 //   Its level crossings: their gates are down whenever a train is on one, and up between trains.
+//   The ground about its track, as far out as its own strip reaches: as it is drawn there, it has the height that it has in that line's own world; and no street that is drawn there lies under it (Chicago Avenue by the Evanston line's embankment lay half
+//   under the lawn, seen from the North Shore's line: until 0.3.57), but where that line's own world has the same: the corner of a bank beside a bridge.
+struct GroundTri { float a[3], b[3], c[3]; int next; }; struct GroundSet { GroundTri* t; int n, head[1 << 16]; }; static GroundSet GOWN[LINE_COUNT], GNOW, *GROUND_TO = nullptr; const double GCELL = 20.0; const int MGTRI = 4000000;
+static int ground_slot(int i, int j) { return (int)(((unsigned)i * 73856093u ^ (unsigned)j * 19349663u) & 0xffff); }
+static void ground_tri(V3 a, V3 b, V3 c, Col, Col, Col, int kind) {
+    if (kind) return; GroundSet& G = *GROUND_TO; const V3 p[3] = {a, b, c}; double lo[2] = {1e30, 1e30}, hi[2] = {-1e30, -1e30}; for (const V3& q : p) { lo[0] = fmin(lo[0], q.x); lo[1] = fmin(lo[1], q.z); hi[0] = fmax(hi[0], q.x); hi[1] = fmax(hi[1], q.z); }
+    for (int j = (int)floor(lo[1] / GCELL); j <= (int)floor(hi[1] / GCELL); j++) for (int i = (int)floor(lo[0] / GCELL); i <= (int)floor(hi[0] / GCELL); i++) {
+        if (G.n >= MGTRI) return; GroundTri& t = G.t[G.n]; for (int k = 0; k < 3; k++) { float* q = k == 0 ? t.a : k == 1 ? t.b : t.c; q[0] = (float)p[k].x; q[1] = (float)p[k].y; q[2] = (float)p[k].z; } int& h = G.head[ground_slot(i, j)]; t.next = h; h = G.n++;
+    }
+}
+static void ground_begin(GroundSet& G) { if (!G.t) G.t = (GroundTri*)malloc(sizeof(GroundTri) * MGTRI); G.n = 0; for (int& h : G.head) h = -1; GROUND_TO = &G; WORLD_AUDIT_TRI = ground_tri; }
+static double ground_drawn(const GroundSet& G, double x, double z) {      // the highest of the ground's triangles over a place
+    double y = -1e9; for (int k = G.head[ground_slot((int)floor(x / GCELL), (int)floor(z / GCELL))]; k >= 0; k = G.t[k].next) {
+        const float *A = G.t[k].a, *B = G.t[k].b, *C = G.t[k].c; const double d = (double)(B[2] - C[2]) * (A[0] - C[0]) + (double)(C[0] - B[0]) * (A[2] - C[2]); if (fabs(d) < 1e-6) continue;
+        const double u = ((B[2] - C[2]) * (x - C[0]) + (C[0] - B[0]) * (z - C[2])) / d, v = ((C[2] - A[2]) * (x - C[0]) + (A[0] - C[0]) * (z - C[2])) / d; if (u >= -1e-6 && v >= -1e-6 && u + v <= 1 + 1e-6) y = fmax(y, u * A[1] + v * B[1] + (1 - u - v) * C[1]);
+    }
+    return y;
+}
+static struct { int k, sec, looked, under, holes, own; double most; V3 at; } STRIP;
+static void strip_street(const SceneRoad& R, const Vec<V3>& P) {
+    const OtherLine& O = OTHER_RAIL.of[STRIP.k];
+    for (int i = 0; i + 1 < P.n; i++) for (int h = 0; h < 2; h++) for (int e = -2; e <= 2; e++) {
+        V3 d = P[i + 1] - P[i]; d.y = 0; d = normalize(d); const V3 r = {-d.z, 0, d.x}, q = P[i] + (P[i + 1] - P[i]) * (h * 0.5) + r * (R.width / 2 * e / 2.0); double s, l; route_locate(*O.rd, q.x, q.z, s, l);
+        if (fabs(l) > 90 || s < STRIP.sec * SECTION_LEN || s >= (STRIP.sec + 1) * SECTION_LEN || s > O.s1 || !world_strip_whole(STRIP.k, q.x, q.z)) continue;
+        bool crossing = false; for (int c = 0; c < O.ncross && !crossing; c++) crossing = fabs(O.cross[c].s - s) < O.cross[c].width / 2 + 12 && fabs(l) < 14; if (crossing) continue;      // (over the rails it is laid as a piece of its own)
+        const double g = ground_drawn(GNOW, q.x, q.z), over = g - (q.y + (R.kind <= 1 ? 0.15 : 0.13)); STRIP.looked++; if (g < -1e8) { STRIP.holes++; if (getenv("STRIPS")) printf("  hole at (%.1f, %.1f), %.0f of line %d, %.1f off\n", q.x, q.z, s, O.line, l); continue; }
+        if (over <= 0.05) continue; const double own = ground_drawn(GOWN[O.line], q.x, q.z); if (own > g - 0.1) { STRIP.own++; continue; }
+        STRIP.under++; if (getenv("STRIPS")) printf("  under by %.2f at (%.1f, %.1f), %.0f of line %d, %.1f off; kind %d width %.1f street %.2f, own ground %.2f\n", over, q.x, q.z, s, O.line, l, R.kind, R.width, q.y, own); if (over > STRIP.most) { STRIP.most = over; STRIP.at = q; }
+    }
+}
+static void check_strips(Sim& s, int line) {
+    for (int k = 0; k < OTHER_RAIL.lines; k++) {
+        const OtherLine& O = OTHER_RAIL.of[k]; STRIP = {k, 0, 0, 0, 0, 0, 0, V3{0, 0, 0}}; ground_begin(GNOW); const int a = (int)(O.s0 / SECTION_LEN), b = (int)((O.s1 - 1) / SECTION_LEN); int places = 0, off = 0, far = 0; double sum = 0, most = 0; V3 at = {0, 0, 0};
+        for (int sec = a; sec <= b; sec++) {
+            STRIP.sec = sec; world_strip_audit(s.world, k, sec, a, strip_street);
+            for (double q = sec * SECTION_LEN + 5; q < (sec + 1) * SECTION_LEN && q < O.s1; q += 10) for (int e = 0; e < 15; e++) {
+                static const int AT[15] = {-90, -70, -50, -32, -20, -11, -7, 0, 7, 11, 20, 32, 50, 70, 90}; const int l = AT[e]; const Frame f = route_frame(*O.rd, q); const V3 p = f.p + f.r * (double)l; double s1, l1; route_locate(*O.rd, p.x, p.z, s1, l1); if (fabs(s1 - q) > 1 || !world_strip_whole(k, p.x, p.z)) continue;
+                const double g = ground_drawn(GNOW, p.x, p.z), own = ground_drawn(GOWN[O.line], p.x, p.z), d = fabs(g - own); if (own < -1e8 || world_wet(*s.world.route, p.x, p.z)) continue; places++; if (g < -1e8) { STRIP.holes++; continue; } sum += d * d; off += d > 0.15; far += d > 0.5; if (d > most) { most = d; at = p; }
+                if (d > 0.3 && getenv("STRIPS")) printf("  off by %.2f at (%.1f, %.1f), %.0f of line %d, %d off\n", g - own, p.x, p.z, q, O.line, l);
+            }
+        }
+        int tracks = 0, buried = 0, there = 0;
+        for (int j = 0; j < OTHER_RAIL.n; j++) {                 // (the tracks in it, its own and those beside it: none under the ground that is drawn, but where that line's own world has it over them as well)
+            const SceneRail& p = OTHER_RAIL.rails[j]; double s1, l1; route_locate(*O.rd, p.x, p.z, s1, l1); if ((p.kind & 8192) || fabs(l1) > 90 || s1 < O.s0 || s1 > O.s1 || !world_strip_whole(k, p.x, p.z)) continue;
+            const double g = ground_drawn(GNOW, p.x, p.z), own = ground_drawn(GOWN[O.line], p.x, p.z); tracks++; if (g < p.y - 0.17) continue; if (own > p.y - 0.17) { there++; continue; } buried++;
+            if (getenv("STRIPS")) printf("  buried by %.2f (own %.2f) at (%.0f, %.0f), %.0f of line %d, %.0f off, kind %d\n", g - p.y + 0.17, own - p.y + 0.17, p.x, p.z, s1, O.line, l1, p.kind);
+        }
+        printf("line %d: line %d's strip: %d places of tracks, %d under the ground, %d there as well\n", line, O.line, tracks, buried, there);
+        CHECK(GNOW.n < MGTRI && GOWN[O.line].n < MGTRI, "line %d: room for the ground (%d, %d)", line, GNOW.n, GOWN[O.line].n); CHECK(!STRIP.holes, "line %d: no ground at %d places in line %d's strip", line, STRIP.holes, O.line);
+        CHECK(!STRIP.under, "line %d: in line %d's strip %d of %d places of the streets lie under the ground that is drawn, the worst %.2f m at (%.0f, %.0f)", line, O.line, STRIP.under, STRIP.looked, STRIP.most, STRIP.at.x, STRIP.at.z); CHECK(STRIP.looked > 2000, "line %d: %d places of streets in line %d's strip", line, STRIP.looked, O.line);
+        CHECK(buried == 0, "line %d: %d places of tracks in line %d's strip lie under the ground", line, buried, O.line); CHECK(places > 5000 && off * 25 < places && far * 250 < places, "line %d: the ground in line %d's strip is not at the height it has in that line's own world: at %d of %d places more than 15 cm off, at %d more than 50, the most %.2f m at (%.0f, %.0f)", line, O.line, off, places, far, most, at.x, at.z);
+        printf("line %d: the ground about line %d's track: %.3f m (rms) off what it is in its own world, %d of %d places more than 15 cm, the most %.2f; %d places of the streets, %d under it (and %d there too)\n", line, O.line, sqrt(sum / fmax(places, 1)), off, places, most, STRIP.looked, STRIP.under, STRIP.own);
+    }
+    WORLD_AUDIT_TRI = nullptr;
+}
 static void test_other_lines() {
     const int STEP = 20, MOST = 9000; struct Ref { V3 p; double s; }; static Ref ref[LINE_COUNT][MOST]; int nref[LINE_COUNT] = {}; const int OWN[LINE_COUNT] = {524288, 1048576, 0}, ALONE = 256;
     for (int id = 0; id < LINE_COUNT; id++) {                          // each line's own tracks past where they run clear of the others', in its own world
         line_use(id); const RouteData& rd = line_route(); CHECK(&line_route_of(id) == &rd, "line %d: its own route", id);
         for (double q = ROUTE_HOWARD + 300; id != LINE_RAVENSWOOD && q < route_length(rd) - 1 && q < ROUTE_HOWARD + 20000; q += STEP) { const Frame f = route_frame(rd, q); for (int t = 0; t <= ROUTE_TRACKS; t++) { const double l = t ? route_track(rd, q, t - 1) : 0; if (l < TRACK_ABSENT && nref[id] < MOST) ref[id][nref[id]++] = {f.p + f.r * l, q}; } }
+    }
+    for (int id = 0; id < LINE_COUNT; id++) {                          // (and the ground about them)
+        WORLD_NO_BUILD = true; sim_line(id); sim_init(); ground_begin(GOWN[id]); double a = 1e18, b = 0; for (int line = 0; line < LINE_COUNT; line++) { if (line == id) continue; line_use(line); for (int k = 0; k < OTHER_RAIL.lines; k++) if (OTHER_RAIL.of[k].line == id) { a = fmin(a, OTHER_RAIL.of[k].s0); b = fmax(b, OTHER_RAIL.of[k].s1); } }
+        sim_line(id); sim_init(); world_audit(sim_get().world, a, b); WORLD_AUDIT_TRI = nullptr; WORLD_NO_BUILD = false;
     }
     struct Train { int kind, no; V3 p; }; static Train at[LINE_COUNT][NSL_MAX_TRAINS + CTA_MAX_TRAINS]; int nat[LINE_COUNT] = {};
     for (int line = 0; line < LINE_COUNT; line++) {
@@ -1191,7 +1343,8 @@ static void test_other_lines() {
         }
         for (int j = 0; j < O.n; j++) {
             const SceneRail& a = O.rails[j]; const bool own = a.kind & (OWN[0] | OWN[1]), on = a.next == j + 1, before = j && O.rails[j - 1].next == j;
-            if (!(a.kind & (8192 | 4096 | 33554432)) && (own || ((a.kind >> 3) & 15) == 15) && world_ground(rd, a.x, a.z) > a.y - 0.17) { under++; CHECK(false, "line %d: the ground lies %.2f m over the ties of another line's %s at (%.0f, %.0f)", line, world_ground(rd, a.x, a.z) - a.y + 0.17, own ? "track" : "side track", a.x, a.z); }      // (the ties' tops lie 0.17 m under the rails'; not in tunnel or an open cut, nor on a bridge of the C&NW's bank)
+            bool strip = false; for (int k = 0; k < O.lines && !strip; k++) { double q, l; route_locate(*O.of[k].rd, a.x, a.z, q, l); strip = fabs(l) < 90 && q > O.of[k].s0 && q < O.of[k].s1 && world_strip_whole(k, a.x, a.z); }      // (the ground as it is drawn there: check_strips)
+            if (!strip && !(a.kind & (8192 | 4096 | 33554432)) && (own || ((a.kind >> 3) & 15) == 15) && world_ground(rd, a.x, a.z) > a.y - 0.17) { under++; CHECK(false, "line %d: the ground lies %.2f m over the ties of another line's %s at (%.0f, %.0f)", line, world_ground(rd, a.x, a.z) - a.y + 0.17, own ? "track" : "side track", a.x, a.z); }      // (the ties' tops lie 0.17 m under the rails'; not in tunnel or an open cut, nor on a bridge of the C&NW's bank)
             if (!own) continue;
             if (on == before || (a.kind & ALONE)) continue;
             ends++; double best = 1e9; const V3 p = {a.x, a.y, a.z};
@@ -1202,6 +1355,7 @@ static void test_other_lines() {
             { double q, l; route_locate(rd, p.x, p.z, q, l); if (q > 0 && q < route_length(rd) && fabs(l) < 30 && fabs(route_frame(rd, q).p.y - p.y) < 0.6) for (int t = 0; t <= ROUTE_TRACKS; t++) { const double w = t ? route_track(rd, q, t - 1) : 0; if (w < TRACK_ABSENT) best = fmin(best, fabs(l - w)); } }
             CHECK(edge || best < 1.0, "line %d: another line's own track ends at (%.0f, %.0f), the next one %.1f m off", line, p.x, p.z, best > 1e8 ? -1.0 : best);
         }
+        check_strips(s, line); if (getenv("STRIPS")) { WORLD_NO_BUILD = false; continue; }
         // half an hour of its trains
         sim_other_trains(true); sim_player_train(0); sim_free_camera(route_length(rd) - 400, 1950, 157, 10 * 3600.0, 1); static int downs[MAX_CROSSINGS], ups[MAX_CROSSINGS]; for (int i = 0; i < MAX_CROSSINGS; i++) downs[i] = ups[i] = 0;
         bool to = false, from = false; double nsl[LINE_COUNT] = {}; int late = 0; const V3 linden = route_frame(line_route_of(LINE_EVANSTON), 33206).p;
@@ -1907,6 +2061,7 @@ int main(int argc, char** argv) {
     if (argc > 1 && argv[1][0] == 'o') { test_one_ground(); test_one_country(); printf("%d checks, %d failed (one ground)\n", checks, fails); return fails ? 1 : 0; }      // `test one`: the ground and all that stands on it are one for all lines
     if (argc > 1 && argv[1][0] == 'b') { for (int line = LINE_COUNT - 1; line >= LINE_MAIN; line--) test_traffic_beyond(line); sim_init(); test_camera_from_afar(); printf("%d checks, %d failed (beyond the line)\n", checks, fails); return fails ? 1 : 0; }      // `test beyond`: the free camera over the other lines' country
     if (argc > 1 && argv[1][0] == 'r') { test_other_lines(); printf("%d checks, %d failed (the other lines' railways)\n", checks, fails); return fails ? 1 : 0; }      // `test railways`: each line sees every other's railway, as that line has it
+    if (argc > 1 && argv[1][0] == 'v') { test_views(); printf("%d checks, %d failed (the views)\n", checks, fails); return fails ? 1 : 0; }      // `test views`: every train from every view
     if (argc > 1 && argv[1][0] == 'w') { test_shore(); printf("%d checks, %d failed (the shore)\n", checks, fails); return fails ? 1 : 0; }      // `test water`: the land out to the lake, and its edge
     if (argc > 1 && argv[1][0] == 'l') { sim_init(); test_clear_of_tracks(); printf("%d checks, %d failed (landmarks and tracks)\n", checks, fails); return fails ? 1 : 0; }      // `test l`
     if (argc > 1 && argv[1][0] == 'e') { for (int line = LINE_COUNT - 1; line >= LINE_MAIN; line--) { sim_line(line); sim_init(); check_track_ends(line); check_houses_off_track(line); check_lots(line); check_planted(line); if (line == LINE_MAIN) { check_rail_beds(); check_over_rails(); } } printf("%d checks, %d failed (the ends of the tracks)\n", checks, fails); return fails ? 1 : 0; }      // `test ends`
@@ -1918,7 +2073,7 @@ int main(int argc, char** argv) {
     }
     const int half = argc > 2 && argv[1][0] == 'h' ? atoi(argv[2]) : 0;      // `test half 1` and `test half 2`: the full run in two, to be run side by side
     if (argc > 1 && !half) {
-        test_route(); test_fences(); test_standing(); test_by_pieces(); test_culverts(); test_under_the_viaduct(); test_only_what_is_seen(); test_flying(); for (int line = LINE_COUNT - 1; line >= LINE_MAIN; line--) test_traffic_beyond(line); test_shore(); test_one_ground(); test_one_country(); test_restrictions_shown(); test_dynamics(); test_articulation(); test_crossing_signals(); test_signals_behind_train(); test_roosevelt_turn(); test_change_ends(); test_controls(); test_handles_in_hand(); test_field_shunts(); test_far_landmarks(); test_snow(); test_smoke(); test_kit(); test_moving_parts(); test_camera_from_afar(); test_clear_of_tracks(); test_last_signal(); test_gauge_hud(); test_reservoir(); test_sound(); test_lit_seen(); test_branches(); test_short_run(); test_cta_loop(); test_light(); test_out_of_the_way();
+        test_route(); test_fences(); test_standing(); test_by_pieces(); test_views(); test_culverts(); test_streams(); test_under_the_viaduct(); test_only_what_is_seen(); test_flying(); for (int line = LINE_COUNT - 1; line >= LINE_MAIN; line--) test_traffic_beyond(line); test_shore(); test_one_ground(); test_one_country(); test_restrictions_shown(); test_dynamics(); test_articulation(); test_crossing_signals(); test_signals_behind_train(); test_roosevelt_turn(); test_change_ends(); test_controls(); test_handles_in_hand(); test_field_shunts(); test_far_landmarks(); test_snow(); test_smoke(); test_kit(); test_moving_parts(); test_camera_from_afar(); test_clear_of_tracks(); test_last_signal(); test_gauge_hud(); test_reservoir(); test_sound(); test_lit_seen(); test_branches(); test_short_run(); test_cta_loop(); test_light(); test_out_of_the_way();
         printf("%d checks, %d failed (quick)\n", checks, fails);
         return fails ? 1 : 0;
     }
