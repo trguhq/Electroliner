@@ -16433,7 +16433,6 @@ osm_way,lat,lon,year_built,assessor_class,type,levels,area_m2,confidence,status,
 -402543,43.014341,-87.915143,,,house,1,139,1,"read off the 1951 air photograph, kind and storeys as its dated neighbours'",air-photo+invented
 -402542,43.014341,-87.918246,,,house,2,115,1,"read off the 1951 air photograph, kind and storeys as its dated neighbours'",air-photo+invented
 -402541,43.014184,-87.910890,,,flat,2,159,1,"read off the 1951 air photograph, kind and storeys as its dated neighbours'",air-photo+invented
--402540,43.014148,-87.915965,,,house,1,127,1,"read off the 1951 air photograph, kind and storeys as its dated neighbours'",air-photo+invented
 -402539,43.014125,-87.910021,,,industrial,1,227,1,"read off the 1951 air photograph, kind and storeys as its dated neighbours'",air-photo+invented
 -402538,43.014088,-87.916265,,,house,1,142,1,"read off the 1951 air photograph, kind and storeys as its dated neighbours'",air-photo+invented
 -402537,43.014087,-87.910866,,,flat,2,144,1,"read off the 1951 air photograph, kind and storeys as its dated neighbours'",air-photo+invented
@@ -100557,7 +100556,7 @@ osm_way,lat,lon,year_built,assessor_class,type,levels,area_m2,confidence,status,
 405326847,41.860188,-87.642203,2008,295,house,4,384,0,dropped: built 2008,
 405326850,41.860144,-87.641484,2010,295,house,4,314,0,dropped: built 2010,
 405386704,43.032808,-87.912554,1951,,garage,1,32,0,dropped: in the water of 1951,
-405386707,43.032155,-87.911941,1892,,garage,1,28,0,dropped: nearer than 3 m to a track on the ground,
+405386707,43.032155,-87.911941,1892,,garage,1,26,0,dropped: in the water of 1951,
 405410176,41.868923,-87.640040,2011,638A,industrial,2,15471,0,dropped: built 2011,
 405410177,41.895092,-87.633807,2014,391,apartment,12,988,0,dropped: later than 1950 by the file of the landmark beside it (Lawson Y.M.C.A.),
 405410178,41.903427,-87.635089,2020,391,apartment,8,4154,0,dropped: built 2020,
