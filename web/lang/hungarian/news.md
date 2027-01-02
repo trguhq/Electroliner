@@ -1,10 +1,11 @@
-# 2027. január 1.
+# 2027. január 2.
 Boldog új évet!
 
 * játszható járatok a Ravenswood vonalon; az Evanston és a Ravenswood vonal még csiszolatlan; kísérletezünk a játékmotor határaival, és megszüntetjük az ismétlődő kódot
 * pontos partvonal, és elkészült a pálya és a tó közötti terep modellje (új épületek nélkül)
 * pótoltuk a meglévő térképterület körül hiányzó szárazföldet és vizeket
 * pótoltuk a meglévő térképterületen belül hiányzó vizeket
+* a vizek világosan körvonalazva az egész térképen (pl. a Chicago és a Menomonee folyó, különféle patakok)
 
 # 2026. december 31.
 

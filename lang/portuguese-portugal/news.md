@@ -1,10 +1,11 @@
-# 1 de janeiro de 2027
+# 2 de janeiro de 2027
 Feliz Ano Novo!
 
 * serviço jogável na linha Ravenswood; as linhas Evanston e Ravenswood ainda não estão aperfeiçoadas; estamos a testar os limites do motor de jogo e a eliminar código duplicado
 * linha de costa exata; o terreno entre a via e o lago foi modelado (sem edifícios novos)
 * acrescentadas a terra e a água que faltavam à volta da área atual do mapa
 * acrescentada a água que faltava dentro da área atual do mapa
+* águas claramente definidas em todo o mapa (por exemplo, os rios Chicago e Menomonee e vários ribeiros)
 
 # 31 de dezembro de 2026
 
