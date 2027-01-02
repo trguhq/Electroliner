@@ -4205,7 +4205,7 @@ _wc = _waters.has(np.array([np.asarray(b_[7], float).mean(0) for b_ in blds])) i
 def _ground_of(q_):
     g_ = np.stack(np.meshgrid(np.linspace(*q_[:, 0][[q_[:, 0].argmin(), q_[:, 0].argmax()]], 11)[1:-1], np.linspace(*q_[:, 1][[q_[:, 1].argmin(), q_[:, 1].argmax()]], 11)[1:-1]), -1).reshape(-1, 2); in_ = np.array(inside(q_, g_), bool); return g_[in_] if in_.any() else q_.mean(0)[None]
 for b_, k_ in zip(blds, _wc):
-    if k_ and _waters.has(_ground_of(np.asarray(b_[7], float))).mean() > 0.5: _wg.append(b_)
+    if k_ and _waters.has(_ground_of(np.asarray(b_[7], float))).mean() > 0.5 and not _tenders(b_): _wg.append(b_)
 if _wg: _wid = {id(b_) for b_ in _wg}; blds = [b_ for b_ in blds if id(b_) not in _wid]
 print('taken out of the water: %d trees, %d parking lots, %d buildings, at %s' % (_nw[0] - len(trees), _nw[1] - len(lots), len(_wg), [tuple(np.asarray(b_[7], float).mean(0).round(0).tolist()) for b_ in _wg][:12]))
 # ---- no building in another: the same one from two sources, or a stand-in inside a larger one (tools/neighbours.py) ----
