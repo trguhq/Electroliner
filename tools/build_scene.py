@@ -1180,7 +1180,7 @@ for w in ways.values():
     if not big or ar_ < 1500 or any(k_ in nm for k_ in ('Fountain', 'Storage', 'Golf', 'Pool')): continue
     if locate(p)[1].min() > 1500 and not in_wedge(p).any() and w['id'] not in _far_w: continue
     p = _dp(np.vstack([p, p[:1]]), 1.0)[:-1]
-    if w['id'] > -700000 or w['id'] < -800000: p = districts_1950.cut_at_docks(p, _dockq)
+    p = districts_1950.cut_at_docks(p, _dockq)      # (the map's, and ours of 1950 farther up the North Branch; one of those between docks itself stays as it is)
     if len(p) >= 3 and not _not_in_1950(w['xz'][:-1]): water_rings.append(p)
 water_rings += [np.array(o_['ring'], float) for o_ in STREAMS_1950['ponds'] if GROUND_XZ is None]
 LAKE_1950 = [np.array([proj(a_, b_) for a_, b_ in g_['poly']]) for g_ in GP_GROUNDS if g_['kind'] == 'shore' and ('Lake Michigan' in g_['name'] or 'Harbor' in g_['name'])]

@@ -36,7 +36,7 @@ def docks(root):
         if d.get('docks'): out.append([w['poly'] for w in d['water']])
     return out
 def cut_at_docks(p, waters):
-    """an outline of the map's, points of the world, where its water runs on into one of those between dock walls (waters: their outlines): cut off along the side by which that one goes on into it. Without that, the two lay over each other past the
+    """an outline of a water, points of the world, where it runs on into one of those between dock walls (waters: their outlines): cut off along the side by which that one goes on into it. Without that, the two lay over each other past the
     North Avenue bridge, and the open one's bank showed in strips on the other's wall (2 January 2027)"""
     import numpy as np
     def far(P, q):
