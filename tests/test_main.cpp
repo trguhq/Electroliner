@@ -34,6 +34,23 @@ static void set_up_afresh() {
 }
 #define sim_init() set_up_afresh()
 
+// The nearest place of a line, which is found in strides along it and from what is kept for each piece of ground (route_locate), is the one a search of every fourth point of it finds, near the track and far out, asked once or again
+static void test_locate() {
+    int off = 0, places = 0; double longest = 0, at[2] = {0, 0};
+    for (int id = 0; id < LINE_COUNT; id++) {
+        const RouteData& rd = line_route_of(id); u32 seed = 7 + (u32)id; auto rnd = [&]() { seed = seed * 1664525u + 1013904223u; return (seed >> 8) / (double)(1 << 24); };
+        for (int i = 0; i + 1 < rd.n; i++) longest = fmax(longest, hypot(rd.pts[i * 3 + 3] - rd.pts[i * 3], rd.pts[i * 3 + 5] - rd.pts[i * 3 + 2]) / rd.step);
+        for (int i = 0; i < 4000; i++) {
+            const int k = (int)(rnd() * (rd.n - 1)); const double far = i % 3 ? 120 : i % 2 ? 1500 : 9000, x = rd.pts[k * 3] + (rnd() * 2 - 1) * far, z = rd.pts[k * 3 + 2] + (rnd() * 2 - 1) * far; int best = 0; double bd = 1e30;
+            for (int j = 0; j < rd.n; j += 4) { const double dx = rd.pts[j * 3] - x, dz = rd.pts[j * 3 + 2] - z; if (dx * dx + dz * dz < bd) { bd = dx * dx + dz * dz; best = j; } }
+            double s, lat, s2, lat2, far2; route_locate(rd, x, z, s, lat); route_locate(rd, x + 3, z, s2, far2); route_locate(rd, x, z, s2, lat2); places++;      // (the third time from what is kept)
+            if (fabs(s / rd.step - best) > 4.001 && s > -0.5 * rd.step * 4 && best < rd.n - 5) { off++; at[0] = x; at[1] = z; } else if (s != s2 || lat != lat2) { off++; at[0] = x; at[1] = z; }
+        }
+    }
+    CHECK(!off, "%d places of %d have another nearest place of the line than a search of all of it finds, one at (%.0f, %.0f)", off, places, at[0], at[1]);
+    CHECK(longest < STRIDE_LONG, "two points of a line lie %.4f of its step apart: route_locate steps over ground by %.2f", longest, STRIDE_LONG);
+    printf("the nearest place of a line: as a whole search finds it at %d places\n", places);
+}
 static void test_route() {
     const RouteData& rd = route_howard_dempster;
     double L = route_length(rd);
@@ -2090,7 +2107,7 @@ int main(int argc, char** argv) {
     }
     const int half = argc > 2 && argv[1][0] == 'h' ? atoi(argv[2]) : 0;      // `test half 1` and `test half 2`: the full run in two, to be run side by side
     if (argc > 1 && !half) {
-        test_route(); test_fences(); test_standing(); test_by_pieces(); test_views(); test_culverts(); test_streams(); test_docks(); test_under_the_viaduct(); test_only_what_is_seen(); test_flying(); for (int line = LINE_COUNT - 1; line >= LINE_MAIN; line--) test_traffic_beyond(line); test_shore(); test_one_ground(); test_one_country(); test_restrictions_shown(); test_dynamics(); test_articulation(); test_crossing_signals(); test_signals_behind_train(); test_roosevelt_turn(); test_change_ends(); test_controls(); test_handles_in_hand(); test_field_shunts(); test_far_landmarks(); test_snow(); test_smoke(); test_kit(); test_moving_parts(); test_camera_from_afar(); test_clear_of_tracks(); test_last_signal(); test_gauge_hud(); test_reservoir(); test_sound(); test_lit_seen(); test_branches(); test_short_run(); test_cta_loop(); test_light(); test_out_of_the_way();
+        test_route(); test_locate(); test_fences(); test_standing(); test_by_pieces(); test_views(); test_culverts(); test_streams(); test_docks(); test_under_the_viaduct(); test_only_what_is_seen(); test_flying(); for (int line = LINE_COUNT - 1; line >= LINE_MAIN; line--) test_traffic_beyond(line); test_shore(); test_one_ground(); test_one_country(); test_restrictions_shown(); test_dynamics(); test_articulation(); test_crossing_signals(); test_signals_behind_train(); test_roosevelt_turn(); test_change_ends(); test_controls(); test_handles_in_hand(); test_field_shunts(); test_far_landmarks(); test_snow(); test_smoke(); test_kit(); test_moving_parts(); test_camera_from_afar(); test_clear_of_tracks(); test_last_signal(); test_gauge_hud(); test_reservoir(); test_sound(); test_lit_seen(); test_branches(); test_short_run(); test_cta_loop(); test_light(); test_out_of_the_way();
         printf("%d checks, %d failed (quick)\n", checks, fails);
         return fails ? 1 : 0;
     }

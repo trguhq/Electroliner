@@ -95,6 +95,7 @@ struct World {
     double high;                    // how high over its rails the view beside a train stands (m): over the roofs the city beyond the bends shows from farther along the line
     int nrail; RailPart* rail; Mesh railFar; V3 railAt; bool railMade;      // the other lines' railways (none: 0)
     bool busy;                      // the last world_update had something to build
+    int effort;                     // ... and how much of a section it did, in triangles of a building that take as long (world.cpp, STEP_EFFORT)
     struct ShoreLand* shore;        // the land out to the lake (shore_land.h)
 };
 void world_roam(World& w, bool on);                         // set World::roam; a change drops every section so it is rebuilt

@@ -126,6 +126,7 @@ inline int grid_at(const RouteData& rd, int i, int j) {
 double grid_height(const RouteData& rd, double x, double z);
 // nearest point of the track to (x, z): distance along it and offset to the right
 void route_locate(const RouteData& rd, double x, double z, double& s, double& lat);
+extern const double STRIDE_LONG;      // (two points of a track lie at most so many of its steps apart: what route_locate steps over goes by it)
 // A length of a line's track: n stations of rd from the first-th on, that one at s0 along the line. track_off: the nearest place of it to (x, z), how far along the line and how far off (every 40 m of it is looked at)
 struct TrackPart { const RouteData* rd; double s0; int first, n; };
 double track_off(const TrackPart& T, double x, double z, double& s);

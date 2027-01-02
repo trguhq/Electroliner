@@ -16687,3 +16687,35 @@ The project owner, with a picture from the air over the Burnham Canal: "major ja
 - Out on the bare land, past our own ground, a water with an outline is not drawn. It was cut into the land there all the same, and left dry hollows along the Root River west of 80 mi; only the creeks are cut there now.
 - The waters at the lake's level (the Root River in Racine, the North Shore Channel) are cut by their outlines as the lagoons are, and no longer by the survey's net.
 - **NOT DONE**: the Pike River's mouth at Kenosha has today's outline; the map of 1958 has it some 30 m narrower on the east side.
+
+## Long frames while the next stretch is built (2 January 2027; for 0.3.59)
+The project owner: "flying high in chase cam on ravenswood run south, there is some stuttering as we get into the city. is it from being up high or is it down low too?", and then: "it actually seemed like it was the animation of the train not updating
+smoothly more than the graphics stuttering or anything".
+
+- **High and low are alike** (camera 209 m over the rails and 16 m: the same number of long frames, at the same places). The train holds still against the camera to a quarter of a pixel even where frames come unevenly, and other trains and
+  the traffic move evenly. What was seen were single frames that took too long because the next block was being built in them, two to four times as often in the Loop as farther out.
+- **One leap of the camera was real**: where a Ravenswood or Evanston train turns from Van Buren Street into Wabash Avenue, a flying camera jumped 150 m and 29 degrees in one frame. Its bearings are the track 60 m before and behind the train,
+  and the track ahead of a train still to turn ran straight on (`loop_point`, `src/sim.cpp`: round with it now; the largest change of a step is 9 cm).
+- **How long the frames took**, each frame's own work here with nothing drawn, the Ravenswood run from Chicago Avenue round the Loop, 14,400 frames:
+
+| | 0.3.58 | now |
+|---|---|---|
+| the longest | 24.7 ms | 8.5 ms |
+| frames over 8 ms | 53 | 1 |
+| frames over 4 ms | not counted | 15 |
+
+  On the main line at 85 mph from Dempster Street to North Chicago Junction: the longest 16.4 ms and 9.1, over 8 ms 26 and 3. (The machine's own speed varies by a quarter from run to run.)
+- **What was made cheaper, with the same result:**
+  - `route_locate` (`src/route.cpp`), the nearest place of a line, a fifth of all the time: in strides along the line, and from a few runs of points kept for each 48 m of ground. Half the time near the track, a third far from it, and no longer
+    a whole search for every question inside the Loop.
+  - The ground beside the track was tried against every cut of the three sections about it for every one of its points; now against those that reach it (`CutGrid`, `src/world.cpp`): 9 ms to under 1.
+  - The fields' edges lay in bands right across the map, 500 edges each, and every small piece of ground by a stream was tried with a whole band twice: a grid (`src/fields.cpp`).
+  - A square of ground laid in small pieces asked for each depth up to 12 times (`dug_lay`).
+- **What goes on in the next frame:** a share of a section's buildings that has made 9,000 triangles; the packing, 60,000 corners a frame for all the section's meshes together; a landmark's near and close forms (model, snow, packing and handing
+  over, a frame each: `form_share`, which only Riverview Park had), which also wait for a frame in which the line's own building is light; a square of the bare land, a few of its 16 blocks at a time (`build_part`, `src/shore_land.cpp`).
+- **A frame that is late with its sections takes further steps only while they are light** (`STEP_EFFORT`, `EFFORT_MOST`): it took up to four of any kind, and where a train turns about in the Loop and a mile of line behind it is wanted at
+  once, those made the longest frames there were.
+- **Nothing that is drawn has changed by this**: all that is held at the end of 20 runs (the three lines, the free camera, four qualities, summer and winter) is the same to the last corner, its place, light and colour, and every triangle, by the
+  code before and after. One thing was not, by a fault of 0.3.58 that this brought to light: at the edge of some tiles of ground the light of a corner was read from a row outside its table (`deep`, `build_tile`), so it was lit by whatever
+  lay there. Mended.
+- A test (`test_locate`): at 12,000 places the nearest place of a line is the one a search of the whole line finds.

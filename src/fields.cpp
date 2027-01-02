@@ -8,18 +8,21 @@ bool FIELDS_OFF = false;
 
 namespace {
 // ---- where the edges are ----
-// The edges lie in bands of the world's z, each listed in every band it passes through. (All are moved by a millimetre or so, the
+// The edges lie in the squares of a grid, each listed in every square its box touches. (Until 0.3.58 in bands right across the map, and every small piece of ground by a stream or a cutting was tried with the 500 edges of its band: half the time of
+// the slowest tiles of ground.) They are given out in the order of bands of the world's z and, in a band, as they are numbered, as they always were: the ground is cut up in that order. (All are moved by a millimetre or so, the
 // same for all, so that none runs exactly through a corner of the ground's own grid, which stands at round figures.)
-const double BAND = 64.0, OFFX = 0.00137, OFFZ = 0.00071;
+const double BAND = 64.0, SQX = 256.0, SQZ = 128.0, OFFX = 0.00137, OFFZ = 0.00071;
 struct Edge { double x0, z0, x1, z1; int l, r; };
-double LOX, LOZ, HIX, HIZ; int NBANDS = 0; int *BAND_AT = nullptr, *BAND_LIST = nullptr; float* BOX = nullptr; Vec<int> TREED;      // (TREED: the boundaries with a row of trees)
+double LOX, LOZ, HIX, HIZ; int NSQX = 0, NSQZ = 0; int *SQ_AT = nullptr, *SQ_LIST = nullptr; float* BOX = nullptr; Vec<int> TREED;      // (TREED: the boundaries with a row of trees)
 int DAY = 185; bool SNOW = false; double GREEN = 1;
 // (summed in whole tenths before anything else: a point that two edges share comes out the same from both)
 Edge edge(int i) { const FieldEdge& e = FIELD_EDGES[i]; const int *o = FIELD_FROM[i >> 8]; return Edge{(o[0] + e.x0) * 0.1 + OFFX, (o[1] + e.z0) * 0.1 + OFFZ, (o[0] + e.x1) * 0.1 + OFFX, (o[1] + e.z1) * 0.1 + OFFZ, e.l & 16383, e.r}; }
 int band_of(double z) { return (int)m_floor((z - LOZ) / BAND); }
 int first_band(const Edge& e) { return band_of(m_min(e.z0, e.z1)); }
+int sqx(double x) { return (int)m_floor((x - LOX) / SQX); }
+int sqz(double z) { return (int)m_floor((z - LOZ) / SQZ); }
 void bands() {
-    if (NBANDS || !NFIELD_EDGES) return;
+    if (NSQZ || !NFIELD_EDGES) return;
     LOX = LOZ = 1e30; HIX = HIZ = -1e30; BOX = (float*)el_alloc(sizeof(float) * 4 * (usize)NFIELDS);
     for (int f = 0; f < NFIELDS; f++) { float* b = BOX + f * 4; b[0] = b[1] = 1e30f; b[2] = b[3] = -1e30f; }
     for (int i = 0; i < NFIELD_EDGES; i++) {
@@ -28,26 +31,29 @@ void bands() {
         LOX = m_min(LOX, x0); HIX = m_max(HIX, x1); LOZ = m_min(LOZ, z0); HIZ = m_max(HIZ, z1);
         for (int s = 0; s < 2; s++) { float* b = BOX + (s ? e.r : e.l) * 4; b[0] = (float)m_min(b[0], x0); b[1] = (float)m_min(b[1], z0); b[2] = (float)m_max(b[2], x1); b[3] = (float)m_max(b[3], z1); }
     }
-    NBANDS = band_of(HIZ) + 1; BAND_AT = (int*)el_alloc(sizeof(int) * (usize)(NBANDS + 1));
-    for (int b = 0; b <= NBANDS; b++) BAND_AT[b] = 0;
-    for (int i = 0; i < NFIELD_EDGES; i++) { const Edge e = edge(i); for (int b = first_band(e); b <= band_of(m_max(e.z0, e.z1)); b++) BAND_AT[b + 1]++; }
-    for (int b = 0; b < NBANDS; b++) BAND_AT[b + 1] += BAND_AT[b];
-    BAND_LIST = (int*)el_alloc(sizeof(int) * (usize)(BAND_AT[NBANDS] + 1)); int* at = (int*)el_alloc(sizeof(int) * (usize)(NBANDS + 1)); memcpy(at, BAND_AT, sizeof(int) * (usize)(NBANDS + 1));
-    for (int i = 0; i < NFIELD_EDGES; i++) { const Edge e = edge(i); for (int b = first_band(e); b <= band_of(m_max(e.z0, e.z1)); b++) BAND_LIST[at[b]++] = i; }
+    NSQX = sqx(HIX) + 1; NSQZ = sqz(HIZ) + 1; const int n = NSQX * NSQZ; SQ_AT = (int*)el_alloc(sizeof(int) * (usize)(n + 1));
+    auto each = [&](auto f) { for (int i = 0; i < NFIELD_EDGES; i++) { const Edge e = edge(i); for (int b = sqz(m_min(e.z0, e.z1)); b <= sqz(m_max(e.z0, e.z1)); b++) for (int a = sqx(m_min(e.x0, e.x1)); a <= sqx(m_max(e.x0, e.x1)); a++) f(i, b * NSQX + a); } };
+    for (int k = 0; k <= n; k++) SQ_AT[k] = 0;
+    each([&](int, int k) { SQ_AT[k + 1]++; }); for (int k = 0; k < n; k++) SQ_AT[k + 1] += SQ_AT[k];
+    SQ_LIST = (int*)el_alloc(sizeof(int) * (usize)(SQ_AT[n] + 1)); int* at = (int*)el_alloc(sizeof(int) * (usize)(n + 1)); memcpy(at, SQ_AT, sizeof(int) * (usize)(n + 1));
+    each([&](int i, int k) { SQ_LIST[at[k]++] = i; });
     el_free(at);
 }
 // the edges whose boxes meet a box, each once
+const int ORDER_MOST = 4096; int ORDER[ORDER_MOST + 1];
 int edges_in(double x0, double z0, double x1, double z1, int* out, int most) {
-    bands(); if (!NBANDS || x1 < LOX || x0 > HIX || z1 < LOZ || z0 > HIZ) return 0;
-    const int a = band_of(m_max(z0, LOZ)), b = band_of(m_min(z1, HIZ)); int n = 0;
-    for (int k = a; k <= b; k++)
-        for (int q = BAND_AT[k]; q < BAND_AT[k + 1]; q++) {
-            const Edge e = edge(BAND_LIST[q]);
-            if (m_max(e.x0, e.x1) < x0 || m_min(e.x0, e.x1) > x1 || m_max(e.z0, e.z1) < z0 || m_min(e.z0, e.z1) > z1) continue;
-            const int f = first_band(e); if ((f > a ? f : a) != k) continue;      // (seen in the band before)
-            if (n < most) out[n] = BAND_LIST[q];
-            n++;
+    bands(); if (!NSQZ || x1 < LOX || x0 > HIX || z1 < LOZ || z0 > HIZ) return 0;
+    const int a0 = sqx(m_max(x0, LOX)), a1 = sqx(m_min(x1, HIX)), b0 = sqz(m_max(z0, LOZ)), b1 = sqz(m_min(z1, HIZ)), band = band_of(m_max(z0, LOZ)); int n = 0;
+    static Vec<int> key; key.n = 0; auto later = [&](int i, int k) { return key[i] > k; };
+    for (int b = b0; b <= b1; b++) for (int a = a0; a <= a1; a++)
+        for (int q = SQ_AT[b * NSQX + a]; q < SQ_AT[b * NSQX + a + 1]; q++) {
+            const Edge e = edge(SQ_LIST[q]); const double ex0 = m_min(e.x0, e.x1), ez0 = m_min(e.z0, e.z1);
+            if (m_max(e.x0, e.x1) < x0 || ex0 > x1 || m_max(e.z0, e.z1) < z0 || ez0 > z1) continue;
+            const int fa = sqx(ex0), fb = sqz(ez0); if ((fa > a0 ? fa : a0) != a || (fb > b0 ? fb : b0) != b) continue;      // (seen in the square before)
+            const int f = first_band(e), k = f > band ? f : band; int at = n; key.push(0); while (at > 0 && (later(at - 1, k) || (key[at - 1] == k && ORDER[at - 1] > SQ_LIST[q]))) { key[at] = key[at - 1]; ORDER[at] = ORDER[at - 1]; at--; }
+            key[at] = k; if (n + 1 >= ORDER_MOST) return most; ORDER[at] = SQ_LIST[q]; n++;
         }
+    for (int i = 0; i < n && i < most; i++) out[i] = ORDER[i];
     return n < most ? n : most;
 }
 // on which side of a -> b a point lies: above 0 on its right as seen on the map (x east, z south)
@@ -147,7 +153,7 @@ double turn_of(double dx, double dz) { const double s = m_abs(dx) + m_abs(dz); i
 }
 
 void fields_season(int day, bool snow, double green) { DAY = day > 0 ? day : 185; SNOW = snow; GREEN = m_clamp(green, 0, 1); STAMP++; }
-bool fields_in(double x0, double z0, double x1, double z1) { bands(); return !FIELDS_OFF && NBANDS && x1 >= LOX && x0 <= HIX && z1 >= LOZ && z0 <= HIZ; }
+bool fields_in(double x0, double z0, double x1, double z1) { bands(); return !FIELDS_OFF && NSQZ && x1 >= LOX && x0 <= HIX && z1 >= LOZ && z0 <= HIZ; }
 int field_crop(int f) { return FIELDS[f].crop; }
 Col field_land(int f, double x, double z) { return ground_of(f, x, z); }
 Col fields_far() {
@@ -159,19 +165,20 @@ Col fields_far() {
     }
     at = STAMP; return was = col(s);
 }
-bool field_box(int f, double& x0, double& z0, double& x1, double& z1) { bands(); if (!NBANDS || f <= 0 || f >= NFIELDS) return false; const float* b = BOX + f * 4; x0 = b[0]; z0 = b[1]; x1 = b[2]; z1 = b[3]; return true; }
+bool field_box(int f, double& x0, double& z0, double& x1, double& z1) { bands(); if (!NSQZ || f <= 0 || f >= NFIELDS) return false; const float* b = BOX + f * 4; x0 = b[0]; z0 = b[1]; x1 = b[2]; z1 = b[3]; return true; }
 bool field_tree_row(int k, double& x0, double& z0, double& x1, double& z1, int& thick) {
     bands(); if (FIELDS_OFF || k >= TREED.n) return false;
     const Edge e = edge(TREED[k]); x0 = e.x0; z0 = e.z0; x1 = e.x1; z1 = e.z1; thick = FIELD_EDGES[TREED[k]].l >> 14; return true;
 }
 int field_at(double x, double z) {
-    bands(); if (!NBANDS || x < LOX || x > HIX || z < LOZ || z > HIZ) return 0;
-    const int b = band_of(z); double near = 1e30; int f = 0;             // the first edge met with going east: the field on this side of it
-    for (int q = BAND_AT[b]; q < BAND_AT[b + 1]; q++) {
-        const Edge e = edge(BAND_LIST[q]); if ((e.z0 > z) == (e.z1 > z)) continue;
-        const double at = e.x0 + (e.x1 - e.x0) * (z - e.z0) / (e.z1 - e.z0);
-        if (at > x && at < near) { near = at; f = side(e.x0, e.z0, e.x1, e.z1, x, z) > 0 ? e.r : e.l; }
-    }
+    bands(); if (!NSQZ || x < LOX || x > HIX || z < LOZ || z > HIZ) return 0;
+    const int b = sqz(z); double near = 1e30; int f = 0, which = -1;     // the first edge met with going east: the field on this side of it
+    for (int a = sqx(x); a < NSQX && near >= LOX + a * SQX; a++)
+        for (int q = SQ_AT[b * NSQX + a]; q < SQ_AT[b * NSQX + a + 1]; q++) {
+            const int i = SQ_LIST[q]; const Edge e = edge(i); if ((e.z0 > z) == (e.z1 > z)) continue;
+            const double at = e.x0 + (e.x1 - e.x0) * (z - e.z0) / (e.z1 - e.z0);
+            if (at > x && (at < near || (at == near && i < which))) { near = at; which = i; f = side(e.x0, e.z0, e.x1, e.z1, x, z) > 0 ? e.r : e.l; }
+        }
     return f;
 }
 double field_edge_near(double x, double z, double most) {

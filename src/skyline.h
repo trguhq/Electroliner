@@ -49,9 +49,9 @@ bool skyline_sheer(int building);       // whether its forms have a see-through 
 struct SkyNearer { int building; float near; };
 extern const SkyNearer SKYLINE_NEARER[]; extern const int NSKYLINE_NEARER;
 double skyline_nearer(int building);
-// A near or finest form that takes long to make can be made a piece at a time, a piece to a frame (sim.cpp, form_share): of how many pieces it is (1: at one go, as nearly all are), and piece k of it into mb, with its snow marks
+// A near or finest form can be made a piece at a time, a piece to a frame (sim.cpp, form_share): of how many pieces it is (the model, and then where snow lies on it; Riverview Park's model is several, each with its own), and piece k of it into mb
 int skyline_pieces(int building);
-void skyline_piece(MeshBuilder& mb, int building, int k, bool finest, V3 anchor, double sink);
+void skyline_piece(MeshBuilder& mb, int building, int k, bool finest, V3 anchor, double sink, V3 toTrack = V3{0, 0, 0});
 // ---- Parts that move ----
 // A landmark may have parts that move (a tower's parachutes, a carousel, a wheel): each a mesh of its own, in none of its still forms, and drawn as often and where the landmark's own code has it for the day of the year and the clock (seconds
 // since midnight). That is a function of these alone: nothing is kept from one frame to the next, and what moves stands still while the clock does. They are held as long as the landmark's far form is, always; but where its near form

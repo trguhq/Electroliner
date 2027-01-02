@@ -369,48 +369,36 @@ double grid_height(const RouteData& rd, double x, double z) {
     return rd.gbase + h * 0.1;
 }
 
+const double STRIDE_LONG = 1.02;      // (route.h)
 void route_locate(const RouteData& rd, double x, double z, double& s, double& lat) {
-    // The nearest of every fourth point. Asked millions of times as the world is built, of a
-    // line 16,000 points long, so the answer is narrowed in three steps. (1) Of every 64th
-    // point, those that could lie next to the nearest: the true nearest is within 160 m along
-    // the line of a 64th point that is at most 160 m further off than the nearest 64th point.
-    // (2) That short list is kept for each 48 m cell of ground (a query anywhere in the cell
-    // adds at most twice the cell's half-diagonal, 34 m, to the bound). (3) Every fourth
-    // point round each of the listed ones.
-    const int C = 64, NC = 6, TAB = 16384, NR = 4; const double CELL = 48.0, HD = 34.0;
-    struct Cell { int cx, cz; short n, of; int c[NC]; };                // of: which route it was asked of (the line in use's, or that of another line that is seen from it: each keeps its cells while the other is asked)
-    static Cell tab[TAB]; static const RouteData* tabFor[NR]; static int tabs = 0, tabGen = -1;
+    // The nearest of every fourth point, and then of the pieces of the line beside it. Asked millions of times as the world is built, of a line 30,000 points long. Two ways to it (2 January 2027):
+    //   - in strides along the line: where a point lies D off, none within D - d of it along the line can lie nearer than d, and all those are stepped over. d is at first how far the last answer lies from here, which was mostly asked near by.
+    //   - where the place is asked among many (the second time in a 48 m cell of ground) what may be the answer anywhere in the cell is kept with it: of every fourth point those that lie no farther from the cell's middle than the nearest of them
+    //     does and twice the cell's half-diagonal, 34 m, more: a few runs along the line, 20 to 30 points near the track.
+    // And the last place asked of each route is remembered, since one asks for its height, its colour and what grows there in turn. (Until 0.3.58 a cell kept every 64th point that could lie near, and every fourth point 160 m round each of
+    // them was asked: 130 places a question, and a thousand inside the Loop, where the line comes round on itself.)
+    const int NR = 4, NRUN = 6, TAB = 16384; const double CELL = 48.0, HD = 34.0;
+    struct Cell { int cx, cz; short n, of; int a[NRUN], b[NRUN]; };      // of: which route it was asked of (the line in use's, or that of another line that is seen from it: each keeps its cells while the other is asked); n: the runs; 0: asked once, none worked out yet; -1: too many to keep: in strides; -2: of no place yet
+    static Cell tab[TAB]; static const RouteData* tabFor[NR]; static int tabs = 0, tabGen = -1; static struct { bool has; int i; double x, z, s, lat; } last[NR];
     int of = 0; while (of < tabs && tabFor[of] != &rd) of++;
     if (tabGen != LINE_GEN || (of == tabs && tabs == NR)) { for (int i = 0; i < TAB; i++) tab[i].n = -2; tabs = of = 0; tabGen = LINE_GEN; }
-    if (of == tabs) tabFor[tabs++] = &rd;
-    int cx = (int)m_floor(x / CELL), cz = (int)m_floor(z / CELL);
-    Cell& ce = tab[((unsigned)(cx * 73856093) ^ (unsigned)(cz * 19349663) ^ (unsigned)(of * 5923)) & (TAB - 1)];
-    if (ce.n == -2 || ce.cx != cx || ce.cz != cz || ce.of != of) {
-        double mx = (cx + 0.5) * CELL, mz = (cz + 0.5) * CELL, bc = 1e30;
-        for (int i = 0; i < rd.n; i += C) { double dx = rd.pts[i * 3] - mx, dz = rd.pts[i * 3 + 2] - mz, d = dx * dx + dz * dz; if (d < bc) bc = d; }
-        double lim = m_sqrt(bc) + C * rd.step * 0.5 + 2 * HD + 10; lim *= lim;
-        ce.cx = cx; ce.cz = cz; ce.of = (short)of; ce.n = 0;
-        for (int i = 0; i < rd.n; i += C) {
-            double dx = rd.pts[i * 3] - mx, dz = rd.pts[i * 3 + 2] - mz;
-            if (dx * dx + dz * dz > lim) continue;
-            if (ce.n < NC) ce.c[ce.n++] = i; else { ce.n = -1; break; }          // too many to keep: this cell is searched in full each time
+    if (of == tabs) { last[tabs].has = false; last[tabs].i = 0; tabFor[tabs++] = &rd; }
+    if (last[of].has && last[of].x == x && last[of].z == z) { s = last[of].s; lat = last[of].lat; return; }
+    auto stride = [&](double D, double d) { const double k = (D - d) / (rd.step * STRIDE_LONG); return k > 4 ? (int)k & ~3 : 4; };
+    int cx = (int)m_floor(x / CELL), cz = (int)m_floor(z / CELL); int best = last[of].i; double bd = 1e30; auto ask = [&](int i) { const double ex = rd.pts[i * 3] - x, ez = rd.pts[i * 3 + 2] - z, d = ex * ex + ez * ez; if (d < bd) { bd = d; best = i; } return d; };
+    Cell& ce = tab[((unsigned)(cx * 73856093) ^ (unsigned)(cz * 19349663) ^ (unsigned)(of * 5923)) & (TAB - 1)]; const bool again = ce.n != -2 && ce.cx == cx && ce.cz == cz && ce.of == of;
+    if (again && ce.n == 0) {
+        const double mx = (cx + 0.5) * CELL, mz = (cz + 0.5) * CELL; auto off = [&](int i) { const double dx = rd.pts[i * 3] - mx, dz = rd.pts[i * 3 + 2] - mz; return m_sqrt(dx * dx + dz * dz); }; double near = off(best);
+        for (int i = 0; i < rd.n;) { const double D = off(i); near = m_min(near, D); i += stride(D, near); }
+        near += 2 * HD; int at = -99;
+        for (int i = 0; i < rd.n;) {
+            const double D = off(i); if (D > near) { i += stride(D, near); continue; }
+            if (i != at + 4) { if (ce.n == NRUN) { ce.n = -1; break; } ce.a[ce.n++] = i; }
+            ce.b[ce.n - 1] = at = i; i += 4;
         }
-    }
-    int best = 0; double bd = 1e30;
-    auto round_ = [&](int c) {
-        int a = c - C < 0 ? 0 : c - C, b = c + C > rd.n - 1 ? rd.n - 1 : c + C;
-        for (int i = a - a % 4; i <= b; i += 4) {
-            double ex = rd.pts[i * 3] - x, ez = rd.pts[i * 3 + 2] - z, d = ex * ex + ez * ez;
-            if (d < bd) { bd = d; best = i; }
-        }
-    };
-    if (ce.n >= 0) for (int k = 0; k < ce.n; k++) round_(ce.c[k]);
-    else {
-        double bc = 1e30;
-        for (int i = 0; i < rd.n; i += C) { double dx = rd.pts[i * 3] - x, dz = rd.pts[i * 3 + 2] - z, d = dx * dx + dz * dz; if (d < bc) bc = d; }
-        double lim = m_sqrt(bc) + C * rd.step * 0.5 + 10; lim *= lim;
-        for (int c = 0; c < rd.n; c += C) { double dx = rd.pts[c * 3] - x, dz = rd.pts[c * 3 + 2] - z; if (dx * dx + dz * dz <= lim) round_(c); }
-    }
+    } else if (!again) { ce.cx = cx; ce.cz = cz; ce.of = (short)of; ce.n = 0; }
+    if (again && ce.n > 0) for (int k = 0; k < ce.n; k++) for (int i = ce.a[k]; i <= ce.b[k]; i += 4) ask(i);
+    else { double near = m_sqrt(ask(best)); bd = 1e30; for (int i = 0; i < rd.n;) { const double D = m_sqrt(ask(i)); near = m_min(near, D); i += stride(D, near); } }
     int lo = best - 4 < 0 ? 0 : best - 4, hi = best + 4 > rd.n - 1 ? rd.n - 1 : best + 4;
     bd = 1e30;
     for (int i = lo; i < hi; i++) {
@@ -425,6 +413,7 @@ void route_locate(const RouteData& rd, double x, double z, double& s, double& la
             lat = ((x - ax) * -ez + (z - az) * ex) / l;           // right of travel is (-ez, ex)
         }
     }
+    last[of] = {true, best, x, z, s, lat};
 }
 double track_off(const TrackPart& T, double x, double z, double& s) {
     const double* p = T.rd->pts + T.first * 3; double best = 1e30; int at = 0;

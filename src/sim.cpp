@@ -2394,8 +2394,8 @@ const double NEARER_MAKE = 200, NEARER_DROP = 600;
 static Sim::SkyMoving* moving_of(int b) { for (auto& q : g->skyMoving) if (q.n && q.of == b) return &q; return nullptr; }
 static void moving_make(int b) { if (const int n = moving_of(b) ? 0 : skyline_moving(b)) for (auto& q : g->skyMoving) if (!q.n) { q.of = b; q.n = n; skyline_moving_build(b, q.m); return; } }
 static void moving_drop(int b) { if (Sim::SkyMoving* q = moving_of(b)) { for (int k = 0; k < q->n; k++) mesh_free(q->m[k]); q->n = 0; } }
-// A form of many triangles is made over several frames where the picture need not be whole at once (skyline.h, skyline_pieces): a piece of it to a frame, then its corners packed and handed over, a share
-// to a frame, as a section of the line is. One is in the making at a time: what was begun is finished before another is, and is let go where a frame has not asked for it (the eye has turned back).
+// A landmark's near or finest form is made over several frames where the picture need not be whole at once (skyline.h, skyline_pieces): a piece of it to a frame, then its corners packed and handed over, a share
+// to a frame, as a section of the line is. (Until 0.3.58 only Riverview Park's was, and each of the Loop's dozen close ones, model, snow and all, took one frame: 6 to 11 thousandths of a second of it.) One is in the making at a time: what was begun is finished before another is, and is let go where a frame has not asked for it (the eye has turned back).
 static struct { int b; bool finest, kept; int piece; MeshBuilder mb; } FORM = {-1, false, false, 0, {}};
 const int FORM_PACK = 60000, FORM_HAND = 1200000;        // (corners, bytes)
 static void form_let_go() { FORM.mb.clear(); FORM.b = -1; }
@@ -2403,15 +2403,18 @@ static bool form_begun(int b, bool finest) { return FORM.b == b && FORM.finest =
 static bool form_share(int b, bool finest, Mesh& out) {  // the next share of it; true: that was the last, and it is made
     if (!form_begun(b, finest)) { if (FORM.kept) return false; form_let_go(); FORM.b = b; FORM.finest = finest; FORM.piece = 0; }
     FORM.kept = true;
-    if (FORM.piece < skyline_pieces(b)) { skyline_piece(FORM.mb, b, FORM.piece++, finest, g->skyPos[b], g->skySink[b]); return false; }
+    if (FORM.piece < skyline_pieces(b)) { skyline_piece(FORM.mb, b, FORM.piece++, finest, g->skyPos[b], g->skySink[b], g->skyToTrack[b]); return false; }
     int most = FORM_HAND; if (!FORM.mb.pack(FORM_PACK) || !FORM.mb.hand(most)) return false;
     out = FORM.mb.finish(); FORM.b = -1; return true;
 }
-static void landmark_make(int b, bool share = false) {    // (share: only the next share of it, where it is made in pieces)
+static void landmark_make(int b, bool share = false) {    // (share: only the next share of it)
     if (g->skyHave[b]) return;
-    if (share && skyline_pieces(b) > 1) { if (!form_share(b, false, g->skyNear[b])) return; }
-    else g->skyNear[b] = skyline_build(g->skyPos[b], true, b, g->skySink[b], g->skyToTrack[b]);
-    if (skyline_depot(b) || skyline_church_model(b)) g->skySee[b] = skyline_build(g->skyPos[b], true, b, g->skySink[b], g->skyToTrack[b], &g->skyIn[b]);      // (seen into close to)
+    const bool rooms = skyline_depot(b) || skyline_church_model(b);
+    if (!g->skyNear[b].id) {
+        if (!share) g->skyNear[b] = skyline_build(g->skyPos[b], true, b, g->skySink[b], g->skyToTrack[b]);
+        else if (!form_share(b, false, g->skyNear[b]) || rooms) return;      // (what is seen through its windows: in a frame of its own)
+    }
+    if (rooms) g->skySee[b] = skyline_build(g->skyPos[b], true, b, g->skySink[b], g->skyToTrack[b], &g->skyIn[b]);      // (seen into close to)
     if (skyline_nearer(b)) moving_make(b);
     g->skyHave[b] = true;
 }
@@ -2430,6 +2433,7 @@ static void landmarks_update(V3 eye, int maxBuilds) {       // at most maxBuilds
             const double d = length(V3{g->skyPos[b].x - eye.x, 0, g->skyPos[b].z - eye.z}) - landmark_near(b);      // (how far the eye is from where its near form begins)
             if (g->skyHave[b]) { if (d > (nearer ? NEARER_DROP : Q.landmarkDrop)) landmark_drop(b); }
             else if (d < (nearer ? NEARER_MAKE : Q.landmarkMake)) { begun = begun || form_begun(b, false); if (d < best) { best = d; pick = b; } }
+            else if (g->skyNear[b].id) mesh_free(g->skyNear[b]);      // (made so far, its rooms not, and the eye gone)
         }
         if (pick < 0 || (maxBuilds && built >= maxBuilds)) break;
         if (begun) pick = FORM.b;
@@ -2453,7 +2457,7 @@ static void kit_update(V3 eye, int maxBuilds) {
         }
         if (pick < 0 || (maxBuilds && built >= maxBuilds)) break;
         if (begun) pick = FORM.b;
-        if (maxBuilds && skyline_pieces(pick) > 1) { if (g->skyHave[pick]) form_share(pick, true, g->skyClose[pick]); break; }      // (its near form first)
+        if (maxBuilds) { if (g->skyHave[pick]) form_share(pick, true, g->skyClose[pick]); break; }      // (its near form first)
         g->skyClose[pick] = skyline_build_close(g->skyPos[pick], pick, g->skySink[pick]);
         if (!g->skyClose[pick].id) break;
     }
@@ -2461,7 +2465,9 @@ static void kit_update(V3 eye, int maxBuilds) {
 // both, about an eye there: at most `maxBuilds` of either made in this frame (0: all that are wanted, whole)
 static void landmarks_about(V3 eye, int maxBuilds) {
     if (!maxBuilds) form_let_go();
-    FORM.kept = false; landmarks_update(eye, maxBuilds); kit_update(eye, maxBuilds);
+    FORM.kept = false; const bool fine = FORM.b >= 0 && FORM.finest;      // (the one begun goes on first)
+    if (fine) kit_update(eye, maxBuilds);
+    landmarks_update(eye, maxBuilds); if (!fine) kit_update(eye, maxBuilds);
     if (!FORM.kept) form_let_go();
 }
 static int freight_meshes_held();
@@ -3259,17 +3265,19 @@ static double southbound_back(const RouteData& rd, double s, double behind) {
     }
     return s;
 }
+// A place on the way round the Loop, by the count after the turn: on Van Buren, on the curve at Tower 12, then up Wabash on our own track. (Until 0.3.58 the track ahead of a train still to turn ran straight on, and as it turned a flying camera's
+// bearings swung about with it: the view leapt by 150 m in one frame. 2 January 2027.)
+static V3 loop_point(const RouteData& rd, double s) {
+    const double turn = g->loopB - PI / 2 * g->loopR; Frame fa; if (s >= g->loopB) return route_frame(rd, s).p;
+    if (s < turn && route_alt_frame(rd, g->loopA + (turn - s), fa)) return fa.p;
+    const double u = m_max(0.0, (s - turn) / (g->loopB - turn)), a = u * PI / 2; const Frame fb = route_frame(rd, g->loopB); route_alt_frame(rd, g->loopA, fa);
+    V3 p = g->loopC + g->loopM * (-g->loopR * m_cos(a)) + g->loopH * (g->loopR * m_sin(a)); p.y = fa.p.y + (fb.p.y - fa.p.y) * u; return p;
+}
 static V3 cta_track_point(const RouteData& rd, double behind) {
     const Train& t = g->train;
     double s = t.dir < 0 && t.s > line_split() - 200 ? southbound_back(rd, t.s, behind) : t.s - t.dir * behind; Frame f;
-    if (g->loopTurned && t.dir > 0 && s < g->loopB) {
-        if (s < g->turnS) { if (route_alt_frame(rd, g->loopA + (g->turnS - s), f)) return f.p; }      // still on Van Buren
-        double u = (s - g->turnS) / (g->loopB - g->turnS), a = u * PI / 2;                              // on the curve
-        Frame fa, fb = route_frame(rd, g->loopB); route_alt_frame(rd, g->loopA, fa);
-        V3 p = g->loopC + g->loopM * (-g->loopR * m_cos(a)) + g->loopH * (g->loopR * m_sin(a));
-        p.y = fa.p.y + (fb.p.y - fa.p.y) * u;
-        return p;
-    }
+    if (g->loopTurned && t.dir > 0 && s < g->loopB) return loop_point(rd, s);
+    if (t.dir < 0 && g->loopR > 0 && t.s >= g->loopA && s < g->loopA) return loop_point(rd, g->loopB - PI / 2 * g->loopR + (g->loopA - s));      // (ahead of a train that is still to turn: round with it)
     if (t.dir < 0) { if (route_alt_frame(rd, s, f)) return f.p; f = route_frame(rd, s); return f.p + f.r * route_southbound(rd, s); }
     f = route_frame(rd, s);
     return f.p;
@@ -4022,7 +4030,8 @@ void sim_draw(int w, int h) {
     v.eye = eye; v.r = normalize(cross(fwd, V3{0, 1, 0})); v.u = cross(v.r, fwd); v.b = fwd * -1.0;
     sound_update(*g, v.eye, v.r, v.u, g->frameDt);
     const Quality& Q = quality();        // the render quality: every distance below is its (quality.h)
-    landmarks_about(eye, g->settle ? 0 : 1);
+    // (a share of a landmark waits for a frame in which the line's own building has done little, half a second at the most)
+    static int waited = 0; if (g->settle || g->world.effort < 4000 || ++waited > 30) { waited = 0; landmarks_about(eye, g->settle ? 0 : 1); }
     // What is drawn only near to (the crossings' gates, the signals, the boards, the other trains and their detail, the
     // lamplight) goes by its distance from the eye: the motorman's or the passenger's in a train, the free camera's where
     // that is out. (Until 0.2.63 it went by the distance along the line from the train's front, or from the point of the
