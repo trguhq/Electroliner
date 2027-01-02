@@ -203,9 +203,6 @@ train.camera_about = Không lái tàu: đi bộ hoặc bay tới bất cứ đâ
 
 # === The maps ===
 
-# Written on the chooser's map while the other route is being made ready. {route} is Shore Line Route or Skokie Valley Route.
-map.starting = Đang khởi động trình mô phỏng trên {route}…
-map.follow = ga, bản đồ và bảng giờ tàu sẽ hiện ra ngay
 # After the names of the two ends of the run.
 map.start = {station} — ga đi
 map.destination = {station} — ga đến

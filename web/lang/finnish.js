@@ -99,8 +99,6 @@ window.ElWords = {
   "train.cta_about": "Ruuhkajuna 4000-sarjan vaunuista: Wilmettestä Evanstonin läpi, sitten pikajunana Loopille ja sen ympäri.",
   "train.ravenswood_about": "4000-sarjan vaunut Kimballista Loopille: kuusi tasoristeystä ja puinen pukkisilta, sitten ylös teräsrakenteelle.",
   "train.camera_about": "Ei omaa junaa: kävele tai lennä radan varrella missä ja milloin vain, samalla kun aikataulun junat kulkevat.",
-  "map.starting": "Käynnistetään simulaattoria: {route}…",
-  "map.follow": "asemat, kartat ja aikataulu tulevat aivan kohta",
   "map.start": "{station} – lähtö",
   "map.destination": "{station} – määränpää",
   "map.train": "juna",

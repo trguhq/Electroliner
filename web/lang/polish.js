@@ -99,8 +99,6 @@ window.ElWords = {
   "train.cta_about": "Pociąg godzin szczytu z wagonów serii 4000: z Wilmette przez Evanston, potem bez zatrzymań do pętli Loop i dookoła niej.",
   "train.ravenswood_about": "Wagony serii 4000 z Kimball do pętli Loop: sześć przejazdów w poziomie szyn i drewniana estakada, potem w górę, na stalową konstrukcję.",
   "train.camera_about": "Bez własnego pociągu: chodź lub lataj wzdłuż całej linii o dowolnej porze, a wokół kursują pociągi z rozkładu.",
-  "map.starting": "Uruchamianie symulatora na trasie {route}…",
-  "map.follow": "stacje, mapy i rozkład jazdy pojawią się za chwilę",
   "map.start": "{station} – start",
   "map.destination": "{station} – cel",
   "map.train": "pociąg",

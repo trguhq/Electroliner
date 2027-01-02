@@ -203,9 +203,6 @@ train.camera_about = Sin tren que conducir: a pie o volando, por toda la línea 
 
 # === The maps ===
 
-# Written on the chooser's map while the other route is being made ready. {route} is Shore Line Route or Skokie Valley Route.
-map.starting = Iniciando el simulador: {route}…
-map.follow = las estaciones, los mapas y el horario llegan en un momento
 # After the names of the two ends of the run.
 map.start = {station} — origen
 map.destination = {station} — destino

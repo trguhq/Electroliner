@@ -204,9 +204,6 @@ train.camera_about = No train of your own: walk or fly anywhere along the line, 
 
 # === The maps ===
 
-# Written on the chooser's map while the other route is being made ready. {route} is Shore Line Route, Skokie Valley Route or Ravenswood Route.
-map.starting = Starting the simulator on the {route}…
-map.follow = the stations, maps and timetable follow in a moment
 # After the names of the two ends of the run.
 map.start = {station} — start
 map.destination = {station} — destination

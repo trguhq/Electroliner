@@ -16718,6 +16718,16 @@ Told that the Chicago River's banks downtown stood in teeth like Milwaukee's had
   and the test had looked no farther than 650 m from the track (`shore_square`, `src/shore_land.cpp`).
 - **LEFT**: the ground east of the Tribune Tower stands at today's plaza, some 6 m higher than in 1950, and the wall there with it. The South Pond in Lincoln Park, 1.5 km from the track, has its west bank in steps where the bare land draws it.
 
+## A route picked in the chooser is loaded when the run is begun (2 January 2027; for 0.3.60)
+The project owner: "selecting a new route shouldn't reload the route until you hit "start the run"".
+
+- Once a run had been begun, picking a train or a route of another line in the chooser started the simulator afresh on that line at once: seconds of waiting, and the run in progress was gone. The chooser needs none of it: its maps, stations and
+  timetables are the page's own files. So a pick changes the chooser alone now (`useLine`, `web/electroliner.js`), and the simulator is started on the route chosen when Start is pressed (`bringSim`), behind the loading screen with its bar, as for the
+  first run.
+- The run in progress stands still behind the chooser as before, and the back button goes back to it. The chooser is set back to that run's train and route then (`leaveMenu`): the readouts over the run take the stations' names from the chooser's list,
+  and until now they were wrong after another train had been looked at.
+- Tried on desktop and as a phone: two trains and two routes picked over a run and left again, then runs begun on the Ravenswood and back on the main line.
+
 ## Long frames while the next stretch is built (2 January 2027; for 0.3.59)
 The project owner: "flying high in chase cam on ravenswood run south, there is some stuttering as we get into the city. is it from being up high or is it down low too?", and then: "it actually seemed like it was the animation of the train not updating
 smoothly more than the graphics stuttering or anything".

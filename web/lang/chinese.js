@@ -99,8 +99,6 @@ window.ElWords = {
   "train.cta_about": "4000 系高峰时段列车：从 Wilmette 出发，穿过 Evanston，随后快车直达 Loop 并绕行一圈。",
   "train.ravenswood_about": "4000 系列车从 Kimball 开往 Loop：经过六处平交道口和一座木栈桥，随后驶上钢结构高架。",
   "train.camera_about": "不驾驶列车：任何时刻都能沿线随处行走或飞行，时刻表上的列车照常运行。",
-  "map.starting": "正在启动 {route} 的模拟器…",
-  "map.follow": "车站、地图和时刻表稍后显示",
   "map.start": "{station}（出发）",
   "map.destination": "{station}（到达）",
   "map.train": "列车",

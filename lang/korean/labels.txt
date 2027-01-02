@@ -203,9 +203,6 @@ train.camera_about = 내 열차 없이, 시각표의 열차들이 다니는 노�
 
 # === The maps ===
 
-# Written on the chooser's map while the other route is being made ready. {route} is Shore Line Route or Skokie Valley Route.
-map.starting = {route} 시뮬레이터 시작하는 중…
-map.follow = 역, 지도, 시각표가 곧 나타납니다
 # After the names of the two ends of the run.
 map.start = {station} (출발)
 map.destination = {station} (도착)

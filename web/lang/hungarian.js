@@ -99,8 +99,6 @@ window.ElWords = {
   "train.cta_about": "Csúcsidei vonat a 4000-es sorozat kocsijaiból: Wilmette-ből Evanstonon át, majd gyorsvonatként a Loophoz és körbe rajta.",
   "train.ravenswood_about": "A 4000-es sorozat kocsijai Kimballtól a Loopig: hat szintbeli útátjáró és egy fahíd, aztán fel az acélszerkezetre.",
   "train.camera_about": "Saját vonat nélkül: sétálj vagy repülj a vonal mentén, ahol és amikor csak akarsz, miközben a menetrend vonatai járnak.",
-  "map.starting": "A szimulátor indítása: {route}…",
-  "map.follow": "mindjárt jönnek az állomások, a térképek és a menetrend",
   "map.start": "{station} – indulás",
   "map.destination": "{station} – érkezés",
   "map.train": "vonat",

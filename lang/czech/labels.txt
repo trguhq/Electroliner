@@ -203,9 +203,6 @@ train.camera_about = Bez vlastního vlaku: choďte nebo létejte kdekoli podél 
 
 # === The maps ===
 
-# Written on the chooser's map while the other route is being made ready. {route} is Shore Line Route or Skokie Valley Route.
-map.starting = Spouštění simulátoru na trase {route}…
-map.follow = stanice, mapy a jízdní řád se objeví za okamžik
 # After the names of the two ends of the run.
 map.start = {station} – start
 map.destination = {station} – cíl

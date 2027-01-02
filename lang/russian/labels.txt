@@ -203,9 +203,6 @@ train.camera_about = Без своего поезда: гуляйте или л�
 
 # === The maps ===
 
-# Written on the chooser's map while the other route is being made ready. {route} is Shore Line Route or Skokie Valley Route.
-map.starting = Запуск симулятора на маршруте {route}…
-map.follow = станции, карты и расписание появятся через мгновение
 # After the names of the two ends of the run.
 map.start = {station} — отправление
 map.destination = {station} — прибытие

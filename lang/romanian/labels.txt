@@ -203,9 +203,6 @@ train.camera_about = Fără tren de condus: pe jos sau în zbor, oriunde de-a lu
 
 # === The maps ===
 
-# Written on the chooser's map while the other route is being made ready. {route} is Shore Line Route or Skokie Valley Route.
-map.starting = Se pornește simulatorul: {route}…
-map.follow = stațiile, hărțile și orarul urmează imediat
 # After the names of the two ends of the run.
 map.start = {station} — plecare
 map.destination = {station} — sosire

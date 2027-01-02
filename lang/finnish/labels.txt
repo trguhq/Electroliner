@@ -203,9 +203,6 @@ train.camera_about = Ei omaa junaa: kävele tai lennä radan varrella missä ja 
 
 # === The maps ===
 
-# Written on the chooser's map while the other route is being made ready. {route} is Shore Line Route or Skokie Valley Route.
-map.starting = Käynnistetään simulaattoria: {route}…
-map.follow = asemat, kartat ja aikataulu tulevat aivan kohta
 # After the names of the two ends of the run.
 map.start = {station} – lähtö
 map.destination = {station} – määränpää
