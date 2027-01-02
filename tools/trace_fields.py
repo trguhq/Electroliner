@@ -288,6 +288,7 @@ def ravines():
     """the deep ravines that pass under the line (data/culverts_1950.json), as four-cornered pieces from bank to bank, by the course each is on"""
     for c in json.load(open(os.path.join(ROOT, 'data/culverts_1950.json')))['culverts']:
         for side in c['course']:
+            if len(side) < 2: continue
             q = np.array(side, float); p = q[:, :2]; t = np.gradient(p, axis=0); t /= np.maximum(np.hypot(*t.T), 1e-9)[:, None]; w = np.stack([-t[:, 1], t[:, 0]], 1); a, b = p + w * q[:, 2:3], p - w * q[:, 3:4]
             yield p, [np.array([a[i], a[i + 1], b[i + 1], b[i]]) for i in range(len(p) - 1)]
 def seen_by_eye(): p = os.path.join(ROOT, 'data/fields_seen.json'); return json.load(open(p)) if os.path.exists(p) else {}
