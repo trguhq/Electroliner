@@ -45,3 +45,4 @@ inline FarRef far_ref(int i) { for (const FarCity* c : FAR_CITY) { if (!c) conti
 // the ground's level at a place there, metres above the datum (false: not on such a net, or the net leaves it to the route's grid); over: asked for a place that the route's grid has a value for
 bool far_ground_at(double x, double z, double& level, bool over = false);
 int far_cover(double x, double z);      // what lies on the ground at the nearest node (0: nothing said)
+double far_town_off(double x, double z);      // how far outside the outline of a city's ground (FarGround::town) a place lies, metres: 1e9 with none about, or inside it

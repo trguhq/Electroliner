@@ -1901,14 +1901,13 @@ static int station_marks(double* mark) {
 // Beyond the ground that is modelled the land runs on flat to the horizon west of the lake, and the lake at its own level east
 // of its shore: two great sheets that meet where the westernmost of its water lies, row by row (shore_west, src/shore_land.cpp;
 // until 0.3.55 a disc about the camera, and the lake's sheet 0.4 m over it: 4.4 m too high). The lake's runs on under the land
-// for SHEET_UNDER, so that no gap shows at its edge. The plain lies at PLAIN_TOP, a little under Chicago's streets, and from
-// north of Howard Street on under the lake's own level, where the land by it is cut to its edge.
-// West of the line, where two miles of land lie beyond its own ground (shore_land.h), the plain is as high as the land is there on
-// the average (shore_plain), from PLAIN_UNDER within that one's last edge on, and from there it goes down, under the land, to the low one.
+// for SHEET_UNDER, so that no gap shows at its edge. South of the land (shore_land.h) the plain lies at PLAIN_TOP, a little under
+// Chicago's streets; under the land, from there north, below the lake's own level, so that it comes through in no river's valley.
+// West of the land it is as high as that is there on the average (shore_plain), from PLAIN_UNDER within its last edge on, and from there it goes down, under the land, to the low one.
 // Both are drawn with the horizon, from 120 m off (sim_draw): close about an eye that
 // is flown over the open lake a square of it lies at the lake's own level, NEAR_LAKE to each side; over the western plain likewise.
 const double NEAR_LAKE = 450, SHEET_UNDER = 300, PLAIN_UNDER = 550, PLAIN_DOWN = 400, PLAIN_TOP = SKYLINE_GROUND - 1.2, PLAIN_LOW = LAKE_SURFACE - 0.5;
-static double plain_level(double z) { const double t = m_clamp((-2000 - z) / 8000, 0, 1); return PLAIN_TOP + (PLAIN_LOW - PLAIN_TOP) * t * t * (3 - 2 * t); }
+static double plain_level(double z) { const double t = m_clamp((z - SHORE_ENDS[5] + 900) / 600, 0, 1); return PLAIN_LOW + (PLAIN_TOP - PLAIN_LOW) * t * t * (3 - 2 * t); }
 static void build_far_ground() {
     if (g->farGround.id) { mesh_free(g->farGround); mesh_free(g->farLake); mesh_free(g->nearLake); mesh_free(g->nearPlain); }
     bool snow = g->world.season.snow;
@@ -2830,7 +2829,7 @@ static bool change_ends(bool walked) {
 // The view starts FREE_START_H over the track FREE_START_BACK short of the station chosen, looking along the line the way it
 // runs north, a little down, with the station's name board ahead (a board nearer than 8 m is not drawn); W A S D move it level, the way the view looks (turned by the free look), Q and E down and up, Shift four times as
 // fast. Its pace grows with its height: a walk at the ground, a light aircraft's high up. It stays above the ground and the
-// lake, below 2,500 m, and within FREE_REACH of the line, where the scenery is.
+// lake, below 2,500 m, and within FREE_REACH of the line, where the scenery is, or in Chicago over the land to the west, as far as that is whole (shore_land.h).
 static const double FREE_START_H = 10, FREE_START_BACK = 45, FREE_REACH = 6000;
 void sim_free_camera(double s, int year, int dayOfYear, double clockSeconds, double dstHours) {
     const RouteData& rd = *g->world.route;
@@ -2884,7 +2883,8 @@ static void free_cam_step(double dt) {
     s = m_clamp(s, 0, route_length(rd));
     if (m_abs(lat) > FREE_REACH) {                                            // back towards the line
         Frame f = route_frame(rd, s); V3 d = {e.x - f.p.x, 0, e.z - f.p.z}; const double dl = length(d);
-        if (dl > 1e-6) { e.x = f.p.x + d.x / dl * FREE_REACH; e.z = f.p.z + d.z / dl * FREE_REACH; }
+        V3 a = e; if (dl > 1e-6) { a.x = f.p.x + d.x / dl * FREE_REACH; a.z = f.p.z + d.z / dl * FREE_REACH; }
+        const V3 b = {m_clamp(e.x, SHORE_ENDS[6], 0.0), e.y, m_clamp(e.z, 0.0, SHORE_ENDS[5] - SHORE_ENDS[4])}; e = length(a - e) < length(b - e) ? a : b;      // (to whichever of the two is nearer)
     }
     const double floor = cam_ground(e) + 1.7;
     if (e.y < floor) { e.y = floor; if (g->freeVel.y < 0) g->freeVel.y = 0; }
@@ -4339,7 +4339,7 @@ void sim_draw(int w, int h) {
         ctaP[c] = cta_player_car(rd, c, &ctaT[c]);
         if (inside) continue;
         draw(v, g->cta.inside[ctaT[c]], ctaP[c], false, DRAW_INDOOR | DRAW_SHADE); draw(v, g->cta.car[ctaT[c]], ctaP[c], false);
-        draw_cta_poles(v, ctaP[c], ctaT[c], t.s - t.dir * (c * (CTA_CAR_L + CTA_CAR_GAP) + CTA_CAR_L / 2), t.dir, true);
+        draw_cta_poles(v, ctaP[c], ctaT[c], LINE, t.s - t.dir * (c * (CTA_CAR_L + CTA_CAR_GAP) + CTA_CAR_L / 2), t.dir);
         if (n < 128) items[n++] = {&g->cta.car[ctaT[c]], ctaP[c], length(ctaP[c].o - eye)};
     }
     // the player's freight train: each vehicle in the form its distance asks for, the locomotives with the trailing pole on the wire

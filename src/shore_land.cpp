@@ -41,7 +41,8 @@ static int told(int i, int j, double& y, bool* carried = nullptr) {
     int a = 0; for (u32 k = SHORE_ROWS_AT[r]; k < SHORE_ROWS_AT[r + 1]; k++) { const int q = SHORE_RUNS[k] >> 14, n = SHORE_RUNS[k] & 16383; if (c < a + n) { if (q == DRY) y = 170 + LAND_H[(int)RUN_H[(int)k] + c - a] * 0.2; else if (q == CARRIED) { y = MAIN.gbase + grid_at(MAIN, i, j) * 0.1; if (carried) *carried = true; return DRY; } return q; } a += n; }
     return NONE;
 }
-int shore_corner(double x, double z, double& y) { open_table(); return told((int)m_floor((x - MAIN.gx0) / CELL + 0.5), (int)m_floor((z - MAIN.gz0) / CELL + 0.5), y); }
+static bool by_itself(double x, double z) { return x >= FAR_EAST[0] && z >= FAR_EAST[1] && z <= FAR_EAST[2]; }      // (the lakefront's own net)
+int shore_corner(double x, double z, double& y) { open_table(); return by_itself(x, z) ? NONE : told((int)m_floor((x - MAIN.gx0) / CELL + 0.5), (int)m_floor((z - MAIN.gz0) / CELL + 0.5), y); }
 // ... or by that line's own grid. ours: that line's tiles draw it, out of the grid or by what they carry on past it
 static int corner(int i, int j, double& y, bool* ours = nullptr) {
     bool carried = false; const int c = i - SHORE_I0, r = j - SHORE_J0, k = told(i, j, y, &carried); const bool held = j >= 0 && j < MAIN.gnz && i >= MAIN.grow0[j] && i < MAIN.grow0[j] + MAIN.grown[j]; V3 p; if (ours) *ours = held || carried;
@@ -90,7 +91,8 @@ int shore_land_at(double x, double z, double& y, bool* ours) {
 }
 bool shore_near(double x, double z) { open_table(); const int r = (int)m_floor((z - MAIN.gz0) / CELL) - SHORE_J0; return r >= 0 && r < SHORE_NJ - 1 && x > m_min(ROW_WEST[r], ROW_WEST[r + 1]) - 200; }
 bool shore_square(double x, double z, ShoreCut& c) {
-    open_table(); const int i = (int)m_floor((x - MAIN.gx0) / CELL + 0.5), j = (int)m_floor((z - MAIN.gz0) / CELL + 0.5); static const int A[4] = {0, 0, 1, 1}, B[4] = {0, 1, 1, 0}; int n = 0; double y;
+    open_table(); if (by_itself(x, z)) return false;
+    const int i = (int)m_floor((x - MAIN.gx0) / CELL + 0.5), j = (int)m_floor((z - MAIN.gz0) / CELL + 0.5); static const int A[4] = {0, 0, 1, 1}, B[4] = {0, 1, 1, 0}; int n = 0; double y;
     for (int e = 0; e < 4; e++) { const int k = told(i + A[e], j + B[e], y); if (!k) return false; c.dry[e] = k == DRY; n += c.dry[e]; }
     if (n == 0 || n == 4) return false;
     for (int e = 0; e < 4; e++) { const int f = (e + 1) & 3; c.cut[e] = -1; c.open[e] = false; if (c.dry[e] == c.dry[f]) continue; const bool first = A[e] < A[f] || B[e] < B[f]; const double t = cut_of(i + (first ? A[e] : A[f]), j + (first ? B[e] : B[f]), A[e] == A[f], &c.open[e]); c.cut[e] = t < 0 ? 0.5 : first ? t : 1 - t; }
@@ -101,6 +103,10 @@ double shore_plain(double z, double* west) {
     if (west) *west = m_max(a[0], b[0]) > 1e8f ? 1e9 : a[0] + (b[0] - a[0]) * (f - k);
     return a[1] + (b[1] - a[1]) * (f - k);
 }
+double shore_past(double x, double z, double away, bool west, bool north) {
+    auto off = [](double a, double b) { a = m_max(a, 0); b = m_max(b, 0); return m_sqrt(a * a + b * b); }; const double *E = SHORE_ENDS, south = z - E[5] + E[4];
+    double past = west ? m_min(off(away - E[2], z - E[3]), off(E[6] - x, south)) : 0; if (north) past = m_min(past, off(E[0] - x, E[1] - z)); return m_max(past, south);
+}
 double shore_west(const RouteData& rd, double z0, double z1) {
     open_table(); double w = 1e9; bool any = false;
     for (int r = (int)m_floor((z0 - MAIN.gz0) / CELL) - SHORE_J0; r <= (int)m_floor((z1 - MAIN.gz0) / CELL) - SHORE_J0; r++) if (r >= 0 && r < SHORE_NJ && ROW_WEST[r] < 1e8f) { w = m_min(w, ROW_WEST[r]); any = true; }
@@ -110,7 +116,7 @@ double shore_west(const RouteData& rd, double z0, double z1) {
 // ---- the three grades ----
 const int CELLS = 32, BLOCKS = 4, GRADES = 3; static const int STEP[GRADES] = {1, 2, 8};
 struct Part { int ti, tj; Mesh mesh; V3 anchor; int first[BLOCKS * BLOCKS], count[BLOCKS * BLOCKS]; };
-const double SHORE_SOUTH = 11425.0, SHORE_RIVER = 14775.0;      // (from North Avenue to the river's mouth the lakefront has ground of its own: tools/lakefront.py)
+const double WATERS_FROM = 0;      // (from Howard Street on south the land has its rivers, canals and lagoons, in every grade; north of it not yet: there a tile of the line's own kind is laid where one runs on past the lines' ground, src/world.cpp, water_runs)
 const int FINE_MOST = 48, MIDDLE_MOST = 120, COARSE_X0 = -1, COARSE_Z0 = -1, COARSE_NX = 6, COARSE_NZ = 23;
 struct PierRun { V3 mid; double half; int first, count; }; const int PIERS_MOST = 60; const double PIERS_SEEN = 14000;      // the harbours' breakwaters and piers, one mesh of them all, a run each
 struct ShoreLand {
@@ -138,6 +144,10 @@ static void build_part(World& w, int grade, Part& P) {
             if (by && by < 4) { V3 p; if (world_corner_drawn(rd, gi, gj, p)) { K[q] = DRY; Y[q] = p.y; } else { K[q] = WET; Y[q] = SHORE_Y; } }
         }
     }
+    // the mapped waters: the corners by them brought down (P3, LV, for the surface laid over them below; a little lower still in the coarse grade, which is seen from so far that the two would flicker)
+    static V3 P3[35 * 35]; static float LV[35 * 35]; static Vec<V3> WATER; bool water = P.anchor.z + CELLS * s * CELL > WATERS_FROM;
+    if (water) { for (int b = 0; b < M; b++) for (int a = 0; a < M; a++) P3[b * M + a] = V3{P.anchor.x + (a - 1) * s * CELL, Y[b * M + a], P.anchor.z + (b - 1) * s * CELL}; water = water_caps(rd, M, M, P3, nullptr, nullptr, LV, grade ? 1000 : LAND_SHELF); }
+    if (water) for (int q = 0; q < M * M; q++) if (K[q] == DRY && P3[q].y < Y[q]) Y[q] = P3[q].y - (grade == 2 ? 1.0 : 0.0);
     auto at = [&](int a, int b) { return V3{(a - 1) * s * CELL, 0, (b - 1) * s * CELL}; };
     const bool beach = grade < 2 && !w.season.snow && sand_by(i0 - s, j0 - s, s, M, D);
     auto vert = [&](int a, int b) {
@@ -163,7 +173,9 @@ static void build_part(World& w, int grade, Part& P) {
                 ix[n] = mb.vert(V3{o.x, 0.12, o.z}, normalize(N[d] + V3{0, 1, 0}), c); side[n++] = K[p] == DRY ? 4 : e;      // (the side that runs along the water has no skirt: the land's own edge is there)
             }
         }
-        if (dry == 4) { mb.tri(ix[0], ix[2], ix[3]); mb.tri(ix[0], ix[1], ix[2]); }      // (the same diagonal as the wide ground's)
+        if (dry == 4) {      // (the same diagonal as the wide ground's)
+            mb.tri(ix[0], ix[2], ix[3]); mb.tri(ix[0], ix[1], ix[2]); if (water) { const int w = b * M + a, t = w + M, e = t + 1, r = w + 1; water_fill(WATER, P3[w], P3[e], P3[r], LV[w], LV[e], LV[r], 9); water_fill(WATER, P3[w], P3[t], P3[e], LV[w], LV[t], LV[e], 9); }
+        }
         else for (int k = 1; k + 1 < n; k++) mb.tri(ix[0], ix[k], ix[k + 1]);
         for (int k = 0; k < n && skirt; k++) {
             if (side[k] > 3 || !(skirt >> side[k] & 1)) continue;
@@ -174,7 +186,7 @@ static void build_part(World& w, int grade, Part& P) {
     for (int k = 0; k < BLOCKS * BLOCKS; k++) {
         const int S = CELLS / BLOCKS, a0 = (k & 3) * S, b0 = (k >> 2) * S; P.first[k] = mb.io.n;
         for (int b = b0; b < b0 + S; b++) for (int a = a0; a < a0 + S; a++) {
-            const int i = i0 + a * s, j = j0 + b * s; if (const double z = MAIN.gz0 + j * CELL; z >= SHORE_SOUTH && z < SHORE_RIVER) continue; int skirt = (a == 0) | (b == CELLS - 1) << 1 | (a == CELLS - 1) << 2 | (b == 0) << 3;      // (west, south, east, north)
+            const int i = i0 + a * s, j = j0 + b * s; int skirt = (a == 0) | (b == CELLS - 1) << 1 | (a == CELLS - 1) << 2 | (b == 0) << 3;      // (west, south, east, north)
             if (grade < 2) {
                 // where the line's own tiles lie nothing is laid; but in the middle grade a whole block of it, for when the tile is not held (the main line's: shore_land_draws)
                 const int c = s / 2; const bool in = covered(w, i + c, j + c); if (in && !(grade == 1 && even)) { if (s == 1 || even) continue; }
@@ -183,6 +195,7 @@ static void build_part(World& w, int grade, Part& P) {
             }
             cell(a + 1, b + 1, skirt);
         }
+        water_emit(mb, WATER, P.anchor); WATER.n = 0;
         P.count[k] = mb.io.n - P.first[k];
     }
     P.mesh = mb.io.n ? mb.finish() : Mesh{}; mb.clear();

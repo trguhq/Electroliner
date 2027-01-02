@@ -351,6 +351,14 @@ int far_cover(double x, double z) {
     return 0;
 }
 
+double far_town_off(double x, double z) {
+    double d2 = 1e18;
+    for (const FarCity* c : FAR_CITY) for (int n = c ? c->ground.ntown : 0, a = 0, b = n - 1; a < n; b = a++) {
+        const float *p = c->ground.town + b * 2, *q = c->ground.town + a * 2; const double ex = q[0] - p[0], ez = q[1] - p[1], l2 = ex * ex + ez * ez, u = l2 > 0 ? m_clamp(((x - p[0]) * ex + (z - p[1]) * ez) / l2, 0, 1) : 0, dx = p[0] + ex * u - x, dz = p[1] + ez * u - z; d2 = m_min(d2, dx * dx + dz * dz);
+    }
+    return d2 < 1e17 ? m_sqrt(d2) : 1e9;
+}
+
 double grid_height(const RouteData& rd, double x, double z) {
     double fx = m_clamp((x - rd.gx0) / rd.gstep, 0, rd.gnx - 1.001), fz = m_clamp((z - rd.gz0) / rd.gstep, 0, rd.gnz - 1.001);
     int i = (int)fx, j = (int)fz;
