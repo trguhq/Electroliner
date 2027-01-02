@@ -10,7 +10,14 @@ struct StreamLine { float x, z, y; int first, n; };         // its first point, 
 extern const short STREAM_STEPS[][4]; extern const StreamLine STREAM_LINES[]; extern const int NSTREAM_LINES, NSTREAM_STEPS;
 struct StreamSeg { float ax, az, ay, ah, bx, bz, by, bh, anx, anz, bnx, bnz; int line; };      // from a to b, downstream; ay: the water's height, ah: half its width; anx, anz: how far its edge lies to the right of the middle there (to the left as far)
 const double STREAM_SHELF = 2.2, STREAM_UNDER = 0.15, STREAM_BANK = 0.6, STREAM_REACH = 24.0;      // the strip beside the water, its depth under the surface, the bank's slope; how far from the middle line the channel is asked for
-int stream_segs(const StreamSeg** out);                     // all of them, laid out once
+int stream_segs(const StreamSeg** out);                     // all of them, laid out once (and after them the sides of the waters with an outline, below)
+// The waters that have an outline of their own and stand over the lake, as a lagoon (src/world.cpp, water_setup): their banks are cut in the same way, from the outline out, and the ground in them lies under the water. Their sides
+// lie in the same squares as the streams' pieces, as pieces without a width, line = -1 - the water's number here; and a square wholly in one has one of its sides too, so that what is asked of a place there finds it.
+struct StreamPool { const float* q; const float* y; int n; float x0, z0, x1, z1; bool falls; int first; };      // its outline's points, the height of the water at each, its bounds; where its sides begin (set here)
+void stream_pools_are(const StreamPool* p, int n, bool (*holds)(int pool, double x, double z), bool (*isle)(int pool, double x, double z)); int stream_pools_got(const StreamPool** p);
+const double STREAM_DEEP = 0.75;                             // how much deeper than at its bank the ground lies in one, from 5 m out
+inline double stream_bed(double d, double y) { return y - STREAM_UNDER - m_min(STREAM_DEEP, d * 0.15); }      // the ground in one, so far from its outline
+inline double stream_isle(double y, double land) { return m_max(y - STREAM_UNDER, land - 0.35); }      // and where an island stands in it
 bool stream_in(double x0, double z0, double x1, double z1);      // may one's channel reach into this box
 // The pieces that may reach a place (those of its square of 64 m): each(seg)
 int stream_cell(double x, double z, const int** list);
