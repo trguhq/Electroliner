@@ -16469,6 +16469,8 @@ the major bodies of water as you go?"; "do it for the new land, we'll look at do
 - **Colour**: the open land's is one (`plain_land`), for the land, for the plain ground about the Ravenswood's houses and for the tiles on the bare land; about those houses the city's ground goes over into it in 300 m, where there was a straight edge.
 - **The free camera** may fly over all of it: within 6 km of the line as before, or as far as the land is whole.
 - **What it takes**: 0.03 MB of download; at nine places and two qualities up to 111 pieces held, 150 runs and 185,000 triangles drawn; a piece is made in 4 ms on the average, as before, the water in it with them.
+- **On the page**, 0.3.57 against 0.3.58 (with the ground along every line's track) on one machine, the processor's time a frame: a train from Howard Street 3.6 and 3.4 ms, as a phone 3.8 and 3.9; the free camera at full speed west from the Loop over the new
+  land 5.8 and 5.8, the same at Low 6.2 and 6.5, from Howard Street over Evanston 4.8 and 5.2; no more memory but at Low, 16 MB. Flown out of the Loop so fast one frame in fifty takes over 16 ms, the longest 48, in both versions: older, not looked into.
 - Not drawn: streets, houses, railroads and parks out there (the owner: bare land); islands under 700 m2 in the lagoons. ASSUMED: that the rest lay in 1950 as the survey of today has it.
 
 ### South of the river: the harbor, Northerly Island, Burnham Park (0.3.57)
