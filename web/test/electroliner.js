@@ -371,8 +371,9 @@ const OWN = (VQ.match(/^\?v=(\d+\.\d+\.\d+)$/) || [])[1] || '';   // this script
   // the Evanston branch on to Linden Avenue, Wilmette; 2 the Ravenswood line, the 'L' from the Loop to Clark Junction and the
   // branch on to Kimball and Lawrence Avenues. The simulator holds one line at a time: it is started on the line
   // chosen, and to change, the program is started afresh on the other from the bytes kept (the old one's meshes let go
-  // first). Before the simulator has been fetched a change of line is only noted.
-  let lineNow = 0;
+  // first). That is done when a run is begun: until then a line picked in the chooser changes the chooser alone, and a run
+  // in progress goes on (the owner, 2 January 2027: "selecting a new route shouldn't reload the route until you hit start").
+  let lineNow = 0, simLine = -1;                        // the line the chooser is on, and the one the simulator was started on
   // A long job of the simulator's, its own setting-up or a run's: with the loading screen up it is done a piece at a time (src/sim.cpp, sim_piece), the bar going from `from` to `to` and the page
   // painted some six times a second; without it, at once. (Until 0.3.4 always at once: the page stood still for the seconds it took, and the bar with it.) A page that is not seen has no bar to move.
   const byPieces = async (job, from, to, what) => {
@@ -385,7 +386,6 @@ const OWN = (VQ.match(/^\?v=(\d+\.\d+\.\d+)$/) || [])[1] || '';   // this script
     wasm.el_by_pieces(0);
   };
   const restartOn = async (id) => {
-    if (!wasmBytes) { lineNow = id; return; }
     for (const m of meshes.values()) { gl.deleteVertexArray(m.vao); gl.deleteBuffer(m.vbo); gl.deleteBuffer(m.ibo); }
     meshes.clear(); stats.meshes = 0; stats.meshBytes = 0;
     if (loading(0.3, T('loading.start'))) await painted();
@@ -393,19 +393,19 @@ const OWN = (VQ.match(/^\?v=(\d+\.\d+\.\d+)$/) || [])[1] || '';   // this script
     if (fresh.__wasm_call_ctors) fresh.__wasm_call_ctors();       // the static objects' first state, once (see the Makefile)
     wasm = fresh; memory = wasm.memory; f32 = u8 = null;
     if (id && wasm.el_line) wasm.el_line(id);
-    settingsToSim(true); await byPieces(() => wasm.el_init(), 0.32, 0.42, T('loading.landmarks')); settingsToSim(false); lineNow = id;
+    settingsToSim(true); await byPieces(() => wasm.el_init(), 0.32, 0.42, T('loading.landmarks')); settingsToSim(false); simLine = id;
     if (window.electroliner) { window.electroliner.wasm = wasm; window.electroliner.memory = memory; }
   };
-  // The first run begun: the loading screen goes up, and the simulator is fetched and started on the line chosen (bringSim),
-  // then the run set up (setUpRun, as every run is; the first behind the loading screen, after which the frames begin). False
-  // if that could not be done: the loading screen then says so, and its button goes back to the chooser as it was left, where
-  // Start tries again.
-  let simArrived = () => {};                            // (set at the foot of this file: the frames begin)
+  // A run begun while the simulator is not there yet, or stands on another route than the one chosen: the loading screen goes up, and the simulator is fetched, if it has not been, and started on that route (bringSim); then the run is
+  // set up (setUpRun, as every run is; such a one behind the loading screen, after which the frames begin, or go on). False if that could not be done: the loading screen then says so, and its button goes back to the chooser as it was
+  // left, where Start tries again.
+  let simArrived = () => {}, going = false;             // (set at the foot of this file: the frames begin; they go on while `going`)
   let titleTune = () => {};                             // (and the title screen's music told what to do)
   const bringSim = async () => {
     if (loadingUp()) return false;
-    loadEl.classList.remove('failed'); loadEl.classList.add('on'); loading(0, T('loading.download')); await painted();
-    try { wasmBytes = await fetchSim(); await restartOn(lineNow); } catch (e) { return loadFailed(e); }
+    going = false; run = null; slid.from = slid.to = 0;
+    loadEl.classList.remove('failed'); loadEl.classList.add('on'); loading(wasmBytes ? 0.3 : 0, T(wasmBytes ? 'loading.start' : 'loading.download')); await painted();
+    try { if (!wasmBytes) wasmBytes = await fetchSim(); await restartOn(lineNow); afterRestart(); } catch (e) { return loadFailed(e); }
     return true;
   };
   const loadFailed = (e) => {
@@ -723,7 +723,7 @@ const OWN = (VQ.match(/^\?v=(\d+\.\d+\.\d+)$/) || [])[1] || '';   // this script
   // The route at the top of the menu: the train's own, or a choice of the two where it can take either (the free camera)
   const fillRoutes = () => {
     const k = menu.kind; $('line').innerHTML = k.lines.map((id) => `<option value="${id}">${ROUTE_NAME(id)}</option>`).join('');
-    $('line').value = lineNow; $('line').disabled = k.lines.length < 2 || switching;
+    $('line').value = lineNow; $('line').disabled = k.lines.length < 2;
   };
   const runsOn = (sc, t) => {                           // does this train run on that date? if not, why not (the label that says so)
     const dow = t.date.getUTCDay(), tr = sc.tr;
@@ -748,35 +748,18 @@ const OWN = (VQ.match(/^\?v=(\d+\.\d+\.\d+)$/) || [])[1] || '';   // this script
     $('morebtn').addEventListener('click', () => col.scrollBy({ top: Math.max(120, col.clientHeight * 0.7), behavior: 'smooth' }));
     moreBelow();
   }
-  let switching = false;
-  const useLine = async (id) => {
-    await restartOn(id);
-    M = mapsOf(id);
-    ({ line: imgLine, route: imgRoute } = await imagesOf(M));
-    ALLSTOPS = M.route.stations; run = null; showVersion(); afterRestart();
+  const useLine = (id) => {                            // the chooser set to another route: its maps and stops (the maps' pictures come as they are loaded)
+    lineNow = id; M = mapsOf(id); ALLSTOPS = M.route.stations; imgLine = imgRoute = null; showVersion();
+    imagesOf(M).then((im) => { if (lineNow === id) { ({ line: imgLine, route: imgRoute } = im); drawMap(); } });
   };
-  const switchLine = async (id) => {                   // the simulator started afresh on the other route; false if it could not be
-    if (switching) return false;
-    switching = true; document.body.style.cursor = 'progress';
-    menu.switching = ROUTE_NAME(id);
-    for (const x of ['from', 'to', 'sched', 'start', 'line']) $(x).disabled = true;
-    if (wasm) $('ver').textContent = T('map.starting', { route: menu.switching });
-    drawMap(); await painted();
-    const done = () => { switching = false; menu.switching = null; document.body.style.cursor = ''; for (const x of ['from', 'to', 'sched', 'line']) $(x).disabled = false; };
-    try { await useLine(id); } catch (e) { console.error(e); showVersion(); done(); return false; }
-    done(); return true;
-  };
-  for (const b of document.querySelectorAll('.train')) b.onclick = async () => {
+  for (const b of document.querySelectorAll('.train')) b.onclick = () => {
     const k = TRAINS.find((t) => t.id === b.dataset.id), want = k.lines.includes(lineNow) ? lineNow : k.lines[0];
-    if (want !== lineNow) {
-      for (const t of document.querySelectorAll('.train')) t.classList.toggle('on', t.dataset.id === k.id);
-      if (!(await switchLine(want))) { fillRoutes(); refresh(); return; }
-    }
+    if (want !== lineNow) useLine(want);
     chooseTrain(k); refresh();
   };
-  $('line').onchange = async () => {
+  $('line').onchange = () => {
     const id = +$('line').value;
-    if (id !== lineNow && await switchLine(id)) chooseTrain(menu.kind);
+    if (id !== lineNow) { useLine(id); chooseTrain(menu.kind); }
     fillRoutes(); refresh();
   };
   chooseTrain(TRAINS[0]);
@@ -880,12 +863,6 @@ const OWN = (VQ.match(/^\?v=(\d+\.\d+\.\d+)$/) || [])[1] || '';   // this script
     const pr = prepare($('map')); if (!pr) return;
     const { c, w, h } = pr; menu.hit = [];
     const pad = 22;
-    if (menu.switching) {                               // the simulator being started afresh on another line
-      c.fillStyle = '#ece6d6'; c.fillRect(0, 0, w, h);
-      label(c, T('map.starting', { route: menu.switching }), w / 2, h / 2 - 10, 'center', 16, '#33200f', true);
-      label(c, T('map.follow'), w / 2, h / 2 + 14, 'center', 12, '#5a5244', false);
-      return;
-    }
     if (menu.whole) {                                   // the whole line, Chicago to Milwaukee
       const v = mview.whole; if (mview.wkey !== lineNow) { mview.wkey = lineNow; v.z = 1; v.dx = v.dy = 0; }
       v.top = 10; mvFix(v, w, h);
@@ -967,7 +944,7 @@ const OWN = (VQ.match(/^\?v=(\d+\.\d+\.\d+)$/) || [])[1] || '';   // this script
   addEventListener('resize', drawRunMap);
   const refresh = () => {
     $('shuntrow').style.display = menu.kind && menu.kind.id === 'electroliner' ? '' : 'none';      // only the Electroliner had them
-    const bk = $('backbtn'), bt = T(!run ? 'menu.back_title' : run.cam ? 'menu.back_camera' : 'menu.back_run');      // (no run before the first is begun, or once another route is chosen)
+    const bk = $('backbtn'), bt = T(!run ? 'menu.back_title' : run.cam ? 'menu.back_camera' : 'menu.back_run');      // (no run before the first is begun)
     bk.title = bt; bk.setAttribute('aria-label', bt); bk.lastChild.textContent = bt;
     $('from').value = menu.from; $('to').value = menu.to;
     const cam = !!(menu.kind && menu.kind.camera);
@@ -995,7 +972,6 @@ const OWN = (VQ.match(/^\?v=(\d+\.\d+\.\d+)$/) || [])[1] || '';   // this script
   let mapDue = false;
   const mapSoon = () => { if (mapDue) return; mapDue = true; requestAnimationFrame(() => { mapDue = false; drawMap(); }); };
   const mapZoom = (f, x, y) => {
-    if (menu.switching) return;
     const v = menu.whole ? mview.whole : mview.run, cv = $('map'), fx = x - cv.clientWidth / 2, fy = y - cv.clientHeight / 2, z2 = Math.max(1, Math.min(v.top, v.z * f));
     v.dx = fx - (fx - v.dx) * z2 / v.z; v.dy = fy - (fy - v.dy) * z2 / v.z; v.z = z2;      // the place under the fingers stays under them
     mapSoon();
@@ -1020,14 +996,23 @@ const OWN = (VQ.match(/^\?v=(\d+\.\d+\.\d+)$/) || [])[1] || '';   // this script
   addEventListener('resize', drawMap);
   // (Settings, Help and About stand side by side under the back button by their names; where a language's three are more than the column holds they are set a little smaller. A phone has their icons.)
   const threeSnug = () => { if (!document.body.classList.contains('phone')) snug($('setbtn').parentNode, [$('setbtn'), $('helpbtn'), $('aboutbtn')]); };
-  const openMenu = (open) => { if (open) openRunMap(false); menu.open = open; $('menu').classList.toggle('hidden', !open); $('pad').classList.toggle('hidden', open); if (open) { refresh(); threeSnug(); } titleTune(); };      // (the menus' tune comes and goes with it)
+  const openMenu = (open) => { if (open) { openRunMap(false); if (run) kept = { line: lineNow, kind: menu.kind, from: menu.from, to: menu.to, whole: menu.whole, sched: +$('sched').value }; } menu.open = open; $('menu').classList.toggle('hidden', !open); $('pad').classList.toggle('hidden', open); if (open) { refresh(); threeSnug(); } titleTune(); };      // (the menus' tune comes and goes with it)
   // The chooser's back button, and Escape with the chooser open: back to the run in progress (a phone or tablet, whose pad
   // has a Menu button, had no way out of the menu but to start another run), or with no run back to the title screen
-  const leaveMenu = () => { if (switching) return; if (run) openMenu(false); else showTitle(true); };
+  // (the run's own train and route are put back first if another was looked at: its stations' names and its map are the chooser's)
+  let kept = null;
+  const leaveMenu = () => {
+    if (!run) { showTitle(true); return; }
+    if (kept && (kept.line !== lineNow || kept.kind !== menu.kind)) {
+      if (kept.line !== lineNow) useLine(kept.line);
+      chooseTrain(kept.kind); $('sched').value = kept.sched; menu.train = kept.sched >= 0 ? SCHED[kept.sched] : null; menu.from = kept.from; menu.to = kept.to; menu.whole = kept.whole;
+    }
+    openMenu(false);
+  };
   $('backbtn').onclick = leaveMenu;
   $('start').onclick = async () => {
     titleTune(1.5);
-    if (!wasm && !(await bringSim())) return;      // the first run: the simulator comes now, behind the loading screen, which stays up until this run's first picture
+    if ((!wasm || simLine !== lineNow) && !(await bringSim())) return;      // the first run, or one on another route than the last: the simulator comes now, behind the loading screen, which stays up until this run's first picture
     const t = when();
     if (menu.kind.camera && wasm.el_free_camera) {         // no train: the camera over the station's track, the timetable trains running
       const st = ST[menu.from];
@@ -1101,7 +1086,7 @@ const OWN = (VQ.match(/^\?v=(\d+\.\d+\.\d+)$/) || [])[1] || '';   // this script
   let aboutLoaded = false;
   // The version and the day it was published: the moment of the version
   // bump, stamped on index.html by tools/bump_version.py, written as the reader's own date.
-  const PUBLISHED = (document.getElementById('loading') || { dataset: {} }).dataset.published || '';      // (read now: the loading screen is not always there)
+  const PUBLISHED = (document.getElementById('loading') || { dataset: {} }).dataset.published || '';
   const publishedOn = () => {
     const d = new Date(PUBLISHED);
     if (isNaN(d)) return '';
@@ -2066,17 +2051,18 @@ const OWN = (VQ.match(/^\?v=(\d+\.\d+\.\d+)$/) || [])[1] || '';   // this script
     rate.gaps = []; rate.page = []; rate.card = [];
   };
   const frame = (now) => {
+    if (!going) return;
     const t0 = rate.on ? performance.now() : 0, asked = rate.on ? rateBegin() : null, dpr = Math.min(devicePixelRatio || 1, 2);
     const w = Math.round(canvas.clientWidth * dpr), h = Math.round(canvas.clientHeight * dpr);
     if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; }
     frames++; if (gone.stall) goneSet('stall', false);      // (a frame is being drawn: the page is shown again)
     wasm.el_frame(menu.open || dlg.open || away ? 0 : (now - last) / 1000, w, h); const then = last; last = now;      // (a long gap needs no rule here: the simulator takes a tenth of a second at most for a frame. A rule that gave a frame no time when it came half a second after the last, in 0.2.69 to 0.2.71, stopped the run altogether on a machine drawing fewer than two frames a second.)
-    if (loadEl && loadEl.isConnected && !loadEl.classList.contains('done')) { loading(1); loadEl.classList.add('done'); setTimeout(() => loadEl.remove(), 400); }
+    if (loadingUp() && !loadEl.classList.contains('done')) { loading(1); loadEl.classList.add('done'); setTimeout(() => loadEl.classList.remove('on', 'done'), 400); }
     if (sound) { views(); const sp = wasm.el_sound() >> 2; sound.update(f32.subarray(sp, sp + 508),      /* SND_FLOATS: 18 + 24 x 9 + 1 + 24 x 3 + 1 + 32 x 6 + 2 + 5 (the last five: the controller's points and the brake's air, src/sim.h) */ menu.open || !!dlg.open || away); }
     hud(); lightShown(); if (rate.on || asked) rateEnd(asked, now, t0, then);
     requestAnimationFrame(frame);
   };
-  simArrived = () => { document.body.classList.remove('nosim'); requestAnimationFrame((now) => { last = now; frame(now); }); };      // (its first frame takes no time: the wait for the simulator is not the run's)
+  simArrived = () => { going = true; document.body.classList.remove('nosim'); requestAnimationFrame((now) => { last = now; frame(now); }); };      // (its first frame takes no time: the wait for the simulator is not the run's)
   window.electroliner = { wasm, stats, memory, menu, version, heldBytes, quality: () => quality };      // for checks from the console (wasm and memory are filled in when the simulator is started; heldBytes(): the program's memory and the mesh data held, in bytes)
 
   // ---- the title screen ----

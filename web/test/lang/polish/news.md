@@ -1,10 +1,11 @@
-# 1 stycznia 2027
+# 2 stycznia 2027
 Szczęśliwego Nowego Roku!
 
 * grywalne kursy na linii Ravenswood; linie Evanston i Ravenswood nie są jeszcze dopracowane; sprawdzamy granice możliwości silnika gry i usuwamy powielony kod
 * dokładna linia brzegowa i wymodelowany teren między torem a jeziorem (bez nowych budynków)
 * dodano brakujący ląd i wody wokół dotychczasowego obszaru mapy
 * dodano brakujące wody w obrębie dotychczasowego obszaru mapy
+* wyraźnie wyznaczone wody na całej mapie (np. rzeki Chicago i Menomonee oraz różne strumienie)
 
 # 31 grudnia 2026
 

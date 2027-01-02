@@ -1,10 +1,11 @@
-# 1. ledna 2027
+# 2. ledna 2027
 Šťastný nový rok!
 
 * hratelný provoz na lince Ravenswood; linky Evanston a Ravenswood zatím nejsou vyladěné; zkoušíme, kde má herní engine své meze a odstraňujeme duplicitní kód
 * přesná linie břehu a vymodelovaná krajina mezi tratí a jezerem (bez nových budov)
 * doplněna chybějící krajina a voda kolem dosavadního území mapy
 * doplněna chybějící voda uvnitř dosavadního území mapy
+* jasně vymezené vodní plochy a toky na celé mapě (např. řeky Chicago a Menomonee a různé potoky)
 
 # 31. prosince 2026
 

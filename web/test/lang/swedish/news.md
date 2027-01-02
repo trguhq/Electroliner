@@ -1,10 +1,11 @@
-# 1 januari 2027
+# 2 januari 2027
 Gott nytt år!
 
 * spelbar trafik på Ravenswoodlinjen; Evanston- och Ravenswoodlinjerna är ännu inte finslipade; vi prövar spelmotorns gränser och tar bort dubblerad kod
 * exakt strandlinje, och marken mellan spåret och sjön är modellerad (inga nya byggnader)
 * land och vatten som saknades runt det befintliga kartområdet har lagts till
 * vatten som saknades inom det befintliga kartområdet har lagts till
+* tydligt avgränsat vatten på hela kartan (t.ex. floderna Chicago och Menomonee samt olika bäckar)
 
 # 31 december 2026
 

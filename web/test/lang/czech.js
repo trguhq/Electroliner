@@ -99,8 +99,6 @@ window.ElWords = {
   "train.cta_about": "Vlak dopravní špičky z vozů řady 4000: z Wilmette přes Evanston, pak bez zastavení k okruhu Loop a po něm dokola.",
   "train.ravenswood_about": "Vozy řady 4000 z Kimballu k okruhu Loop: šest úrovňových přejezdů a dřevěný most, pak nahoru na ocelovou konstrukci.",
   "train.camera_about": "Bez vlastního vlaku: choďte nebo létejte kdekoli podél trati v kteroukoli hodinu, zatímco vlaky jezdí podle jízdního řádu.",
-  "map.starting": "Spouštění simulátoru na trase {route}…",
-  "map.follow": "stanice, mapy a jízdní řád se objeví za okamžik",
   "map.start": "{station} – start",
   "map.destination": "{station} – cíl",
   "map.train": "vlak",

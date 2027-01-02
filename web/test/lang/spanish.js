@@ -99,8 +99,6 @@ window.ElWords = {
   "train.cta_about": "Tren de las horas de más tráfico, con coches serie 4000: de Wilmette por Evanston, luego expreso hasta el Loop, y le da la vuelta.",
   "train.ravenswood_about": "Coches serie 4000 de Kimball al Loop: seis pasos a nivel y un puente de madera, y luego arriba, sobre la estructura de acero.",
   "train.camera_about": "Sin tren que conducir: a pie o volando, por toda la línea y a cualquier hora, mientras circulan los trenes del horario.",
-  "map.starting": "Iniciando el simulador: {route}…",
-  "map.follow": "las estaciones, los mapas y el horario llegan en un momento",
   "map.start": "{station} — origen",
   "map.destination": "{station} — destino",
   "map.train": "tren",
