@@ -14143,20 +14143,20 @@ one edge of the map to another, written as runs of the table's own points.
   other. The C&NW ran left-handed on double track ("signaled for normal left hand operation": chicagorailfan.com on
   the New Line), so each course takes the trains for which it is the left-hand track; the tool prints, for each, that
   the other track is 3.9 to 4.9 m to its right at three places.
-- As the tracks are now: 14 courses, 216 km: the New Line beside ours from the county line to South Upton (two tracks,
-  19.6 km each way: 28.4 to 39.4 mi), the Skokie branch from south of Oakton Street running on over the New Line beyond
-  Valley (32.4 km: one track for 15.8 km), the lake line at Howard Street and beside the Evanston line (16.9 km), at
-  North Chicago (10.8 km) and from Kenosha to Racine (14.1 km: one track for 10.2), the New Line across ours at 81.9 mi
-  (one track, 10.7 km) and in Milwaukee (3.5 km). Not run: the connection from Tower KO to Lake Bluff (it crosses our
+- As the tracks are now (2 January 2027): 14 courses, 229 km: the New Line beside ours from the county line to South
+  Upton (two tracks, 19.7 km each way: 28.4 to 39.4 mi), the Skokie branch from Touhy Avenue running on over the New Line
+  beyond Valley (33.0 km: one track for 15.7 km), the lake line from Clybourn by Ravenswood Avenue and beside the Evanston
+  line (22.7 km), at North Chicago (10.8 km) and from Kenosha to Racine (14.2 km: one track for 10.2), the New Line across
+  ours at 81.9 mi (one track, 10.7 km) and in Milwaukee (3.5 km). Not run: the connection from Tower KO to Lake Bluff (it crosses our
   line on the level at South Upton), the branch to Harvard at Kenosha, the passenger terminal's approaches in Chicago.
 - The simulator checks the table against the tracks it has (their number, each course's first point and its length)
   and runs no train if they differ: **run `python3 tools/build_cnw_paths.py` after every run of
   `tools/build_branches.py`** (2.4 s; it reads `src/gen/branches.cpp`, the same map extracts and `build/route_*`).
-- Three things in the tracks as laid that the courses run across, for whoever lays them next: at Valley the Skokie
-  branch's one track ends between the New Line's two with no switch drawn (a step of 3.3 to 3.5 m, eased over 90 m);
-  north of Tower KO today's map has the second track only in two lengths (two steps onto the other track and off it,
-  so that 570 m is one track for both ways); and each of the lake line's two tracks has a gap of 21 m in the table
-  beside the Evanston line 1.7 km north of Howard Street, where the main line's reach ends.
+- No course runs over a gap or a step from one track to another any more: the three there were (at Valley, north of Tower
+  KO, and over Main Street in Evanston) were closed on 2 January 2027 ("Twice the Chicago & North Western's trains, and the
+  gaps in its tracks", the last part of this file).
+- The tool needs the other lines' small files (`build/line_evanston`, `build/line_ravenswood`) too. Without them it says
+  nothing and makes 18 courses for 14, the ends of tracks beside those lines taken for the map's edge.
 
 **The trains** (`src/cnw.h`, `src/cnw.cpp`). No employees' timetable or dispatcher's sheet of 1950 was found, so the
 service is ASSUMED, on what is known of the lines: the New Line was the road's through freight route between Proviso
@@ -14178,15 +14178,19 @@ the passenger trains and the freight of the towns along it.
   Skokie branch (three each way) and the lake line (two way freights each way) are as they were: the lake line was the
   passenger line, and its passenger and suburban trains, which were most of what ran there, are not modelled.
   **From 0.3.50: thirty-six each way on the lake line's stretch into the city**, by Ravenswood Avenue, where the city about it is modelled now ("The Chicago & North Western by Ravenswood Avenue", below): 206 runs a day over the fourteen stretches, 228 km.
+  **After 0.3.61: twice as many on every stretch**, 412 runs a day, as the owner asked on 2 January 2027 ("i want to double the rate of C&NW trains"): the table is in the last part of this file. Beside our line that is more than the road is likely to have run.
 - **How long and how fast (ASSUMED).** A time freight: a set of three and 60 to 105 cars at 40 to 45 mph; a drag: a set
   of three and 75 to 110 cars at 30 to 33; a Skokie branch train: a pair and 25 to 55 cars at 28 to 32; a way freight: a
   pair and 10 to 28 cars at 30. The cars are the kinds and paints of `src/freight.cpp` in shares fitted to each train,
   cars of a kind riding together, three house cars in ten the road's own; a different train every day. A way car at
   the rear, its cupola end last.
 - **How they run.** A train comes onto the map at its edge at its time, runs its course and leaves at the other edge;
-  only the vehicles on the map are there. Each stands on the course by its two truck centres. The day is planned once
-  so that no two trains are due on track their courses have in common within four minutes of each other, and a train
-  coming to such track while another is on it stands short of it. Where a course crosses our own line on the level
+  only the vehicles on the map are there. Each stands on the course by its two truck centres. The day is planned once:
+  behind another on the same track a train is nowhere less than four minutes after its rear end, and where there is one
+  track for both ways it is off the whole of it four minutes before one the other way comes to it. (Until 0.3.61 a course
+  was one train's alone; then no more than 48 a day each way could have run through the city.) A train coming to such
+  track while another is on it stands short of it; one behind another keeps 900 m from it; one whose track is not clear
+  when it is due waits beyond the map's edge, out of sight, and comes on late. Where a course crosses our own line on the level
   (the model has one such place, at 81.9 mi; whether it was a bridge is the survey's question) the C&NW's train
   stands 35 m short while a train of ours is on the crossing or could be there before it is clear.
 - **Streets.** Where a street with traffic crosses a course on the level (74 places) vehicles wait for a train that is
@@ -14209,12 +14213,12 @@ the passenger trains and the freight of the towns along it.
   none on the crossing with a train of ours, 2,410 train-seconds slowing for one); `CNWSTREETS="hour,s,seconds;trip,
   metres"` runs trains through the road traffic (six runs of five to seven minutes by day and at the evening peak: no
   vehicle within a train, 10 to 20 standing for each). `CNW_PLACE="trip,metres"` with `SPOTS` or `SPOTW` puts a train
-  where a picture wants it.
+  where a picture wants it. (The figures of 2 January 2027, with twice the trains: the last part of this file.)
 - **Not done, or not right yet.** No steam. No passenger trains on the lake line (the "400"s and the suburban trains,
   which were most of what ran there). Nothing stands in the C&NW's yards. A train's times are not carried from one
   stretch of a line to the next (a train seen at North Chicago is not the one seen at Kenosha later). The trains do
   not slow for curves. A train comes onto the map whole cars at a time at the track's end, which south of Oakton Street
-  is 700 m from our line and elsewhere 1,150 to 1,500 m. The crossings of streets with the C&NW's tracks have no
+  is 1,225 m from our line (700 m until 0.3.61) and elsewhere 1,150 to 1,500 m. The crossings of streets with the C&NW's tracks have no
   crossbucks or planking of their own where the scene does not draw them.
 
 ## Stations and platforms as on the period photographs (29 December 2026; not yet published)
@@ -14516,7 +14520,7 @@ made again against the platforms the scene's builder wrote).
 - *The C&NW's own trains* (`tools/build_cnw_paths.py`) know the Skokie branch by its lying beside our line: within 45 m of it,
   which the swing at Northfield (68 m) broke, so that the branch had no trains. The band is now taken from the file the branch is
   laid from (`data/cnw_skokie_1950.json`, its widest place and 7 m): 14 courses again, the two over the branch 32.5 km each,
-  stepping 5.2 m onto the New Line's other track where the branch ends on it.
+  stepping 5.2 m onto the New Line's other track where the branch ends on it (over a crossover since 2 January 2027).
 
 **Left.**
 - Kostner Avenue's Switching Lead, siding and team track; Kellys Siding; the Skokie Shops' yard, which is today's and not 1938's,
@@ -16311,11 +16315,11 @@ The owner, flying over the new city by the Ravenswood on the test page: "I think
 - **The bridges** (`bank_bridge`, `src/world.cpp`): one for all the tracks abreast. A shallow floor between two plate girders, as deep as the posted headroom leaves it (0.80 to 1.05 m from the rail to its underside; 1.27 to 1.55 on the five long ones), rows of columns at the kerbs under caps, abutments of masonry along the street with
   piers and wings, the walks paved to the wall. Over the river, 69 m, two piers. From the roadway to the floor: Lawrence 4.6 m, Irving Park 4.4, Montrose 4.3, Lincoln and Addison 4.2, Belmont 4.1, Diversey and Fullerton 4.0; the side streets between Balmoral Avenue and the river 3.1 (Melrose) to 3.9; north of Balmoral 4.1 to 4.9 everywhere.
 - **The tracks**, in the world's one list (`src/gen/branches.cpp`; the Ravenswood line no longer has a piece of its own): those that were there keep their place in the list and get their points where the bridges begin and end. New, 1,560 points: the three tracks on from Grace Street, or from Wellington Avenue where the Ravenswood had them, over the
-  river to Clybourn (3,247, 3,029 and 3,792 m), with which the bed that the far city had there as a strip of cinders has its tracks and its bank; two gaps of the third track north of Balmoral; the line to the north-west to the edge of the ground laid (three tracks, 440 m); and the western track by Main Street, Evanston, which stopped in the open: the
+  river to Clybourn (3,247, 3,029 and 3,792 m), with which the bed that the far city had there as a strip of cinders has its tracks and its bank; two gaps of the third track north of Balmoral; the line to the north-west to the edge of the ground laid (three tracks, 440 m); and the western track between Davis and Church Streets, Evanston, which stopped in the open: the
   photograph has it going on past the station (155 m). Two things that the map names a track and that are none are out: the outline of a platform, and a length on the river's bed. Eight crossovers from Division Street to the terminal had one end 2 to 5 m off the track it joins; they lie even from the one to the other (`crossovers`).
 - **The 'L' over it** (`bank_over`, `src/route.cpp`; `over_bridge`, `src/world.cpp`), south of Addison Street, 5.9 m from rail to rail. A bent of the ordinary steel stood in the tracks there, 1.1 m from the middle of one, and its girders left 3.9 m, where an F7 is 4.6 m high. It has one span of 30 m there from the first bent clear of the
   tracks to the next, its floor 0.95 m deep between girders that stand up beside it: 4.95 m clear. Found by rule on whatever line is driven.
-- **The freights** (`src/cnw.cpp`, `tools/build_cnw_paths.py`): the two courses by Ravenswood Avenue run through Clybourn to where the tracks lie farthest from any 'L', 1.5 km, 22.7 km each in all; thirty-six trains each way a day in place of two, one every twenty minutes, by day and night, left-handed: two F7s, 12 to 45 cars and a way car at 30 to 38
+- **The freights** (`src/cnw.cpp`, `tools/build_cnw_paths.py`): the two courses by Ravenswood Avenue run through Clybourn to where the tracks lie farthest from any 'L', 1.5 km, 22.7 km each in all; thirty-six trains each way a day in place of two, one each way every forty minutes, by day and night (seventy-two after 0.3.61: one or the other way every ten minutes), left-handed: two F7s, 12 to 45 cars and a way car at 30 to 38
   mph. No count of 1950 was found. It was above all the suburban trains' line, with far more trains than this; the figure is the full side of what a person by the line would have seen pass, not of its freights, which were fewer [ASSUMED].
 - **What it costs.** In the page some 95 kB of 40 MB: the tracks' points 40 kB and the banks' table 12, less the 13 kB of the Ravenswood's own piece, and the program 55; 41 kB of memory for the ground's nodes about the banks, so that each is worked out once.
   Triangles in the frame from the cab, with the lists of tracks of 0.3.49 and of now in the same program: the main line 5 thousand fewer to 17 thousand more of 1.6 to 4.0 million (the most at 14.7 km, looking north), the Evanston line up to 2 thousand more, the Ravenswood up to 19 thousand more (Southport and Paulina, southbound, 1.83 and 2.55 million). No more draws.
@@ -16324,7 +16328,7 @@ The owner, flying over the new city by the Ravenswood on the test page: "I think
 - **How sure.** MEASURED: the heights of bank, land and streets, the dips and their ramps, the bridges' ends (today's map and lidar), the headroom where it is posted. ESTIMATED: how far the third track lay from the others (4.1 m, on the photograph). ASSUMED: the form of the floors and columns (the usual one of the City's track elevation; no photograph of
   one from below is in hand), the depth of a floor where no headroom is posted, the stone's colour, the form of the 'L's span, the trains' number and kind.
 - **Not done.** Under eight bridges a row of columns is missing, and at Touhy and Lunt Avenues both: the roadway as it is drawn leaves less than 1.3 m between its kerb and the wall. South of Clybourn the line has its old steel. The Bloomingdale line, which crossed this one on the level on the bank, and the tracks on Goose Island are strips of cinders still.
-- **In order:** `python3 tools/cnw_bank.py` and `tools/rail_beds.py` (`tools/build_branches.py` calls both at its end), `tools/branch_on_line.py`, `tools/line_rails.py ravenswood`, `tools/build_cnw_paths.py`. The next scene build leaves the strips of cinders out by the banks (`tracks_laid`, `tools/far_city.py`); until then the program does (`far_rail_laid`).
+- **In order:** `python3 tools/cnw_bank.py` and `tools/rail_beds.py` (`tools/build_branches.py` calls both at its end), `tools/branch_on_line.py`, `tools/line_rails.py ravenswood`, `tools/build_cnw_paths.py`; and, where a side track has come or gone beside our own line, `tools/field_fences.py`, whose table of the railroad's own fence goes by them. The next scene build leaves the strips of cinders out by the banks (`tracks_laid`, `tools/far_city.py`); until then the program does (`far_rail_laid`).
 - **Sources:** the ordinances' dates and limits, street by street (http://www.chicagorailfan.com/elevcnww.html, https://www.chicagorailfan.com/elevate.html); tracks, streets and posted headroom, OpenStreetMap; the county's lidar surface of 2022; the air photograph of 1938-39, Illinois State Geological Survey
   (https://data.isgs.illinois.edu/arcgis/rest/services/Imagery/IL_Cook_1938_39/ImageServer); the old bridges and the three tracks they carried (https://chi.streetsblog.org/2021/09/13/more-deets-about-the-upn-line-bridge-replacement-project-from-the-recent-meeting,
   https://blockclubchicago.org/2021/09/08/metra-unveiling-plans-to-replace-120-year-old-bridges-in-lakeview/); left-hand running (https://en.wikipedia.org/wiki/Dempster_Street_station_(Chicago_and_North_Western_Railway)).
@@ -16803,3 +16807,51 @@ The project owner, at dusk, the sun not all the way down: "parachute tower is ac
   with the dusk, the first with the sun nine degrees up, the floodlights between seven and three degrees, and all burn until it closes; at any other time none does. Lane Technical High School, which is in the park's mesh, keeps the town's (it
   stands last in the mesh, and the two parts are drawn one after the other: `skyline_hours`).
 - **Looked at** on 6 June at 19:30, 20:00, 20:20 (sunset), 20:45, 21:30 and 23:30 from beside the tower, from over the park and from 600 m, and on a January evening; in the page, started at Belmont at 19:40 and run on without a new start to 22:40.
+
+## Twice the Chicago & North Western's trains, and the gaps in its tracks (2 January 2027; after 0.3.61)
+
+The owner: "i want to double the rate of C&NW trains and if there are any obvious gaps in C&NW tracks where we have land, reconcile those if easy? don't want a huge production just to bridge the c&nw gaps on our existing map but if we can that's good."
+
+**The trains** (`src/cnw.cpp`; `CNWPLAN=157` prints this). Both ways together, and the minutes between two of them at the middle of the stretch, on average and (the least to the most):
+
+| stretch | a day before | now | minutes before | now |
+|---|---|---|---|---|
+| by Ravenswood Avenue and through Evanston, Clybourn to Wilmette | 72 | 144 | 20 (1 to 37) | 10 (0 to 20) |
+| the Skokie branch, one track | 6 | 12 | 240 (44 to 333) | 120 (24 to 224) |
+| the New Line beside ours | 36 | 72 | 40 (9 to 73) | 20 (1 to 35) |
+| the same north of Valley, with the branch's (at 34.97 mi) | 42 | 84 | 34 (4 to 64) | 17 (1 to 36) |
+| the lake line at North Chicago | 4 | 8 | 360 (104 to 656) | 180 (52 to 328) |
+| the lake line, Kenosha to Racine | 4 | 8 | 360 (260 to 476) | 180 (43 to 279) |
+| the New Line across ours at 81.9 mi, one track | 42 | 84 | 34 (15 to 66) | 17 (15 to 21) |
+| the New Line in Milwaukee | 42 | 84 | 34 (8 to 59) | 17 (4 to 31) |
+
+- *The one track across ours at 81.9 mi is full.* A train is on its 10.7 km for 10 to 15 minutes, and the rule gives it four more alone: 84 a day, each taken as long as its kind can be, fill 98 hundredths of the day. They fit because the times there stand closer to even steps than elsewhere, because every seventh is one of the slower trains of the
+  Skokie branch (6 of 42 each way, as many as run on the branch; it was one in four), and because the day's plan is begun at another hour where the last train finds the first in its way (`give_times`). No more would fit without a second track.
+- *Room.* Up to 20 trains at once (`CNW_MAX_TRAINS`, 8 before, of which 7 had been used); the streets' traffic is told of them and of eight moves in the yards (`TRAFFIC_MOVES`). The day is planned in 2 ms.
+- *Checked.* `CNWDAY=1`, two days with a train of ours each way every 45 minutes: 829 trains (415 before), none left out; 10 at once at the most (7), 5 as a rule; no two within 3 m of each other, none on our crossing with a train of ours; 16,919 train-seconds slowing or standing for one of ours or of their own (8,408), the longest stand 162 s (109).
+  With a train of ours every 12 minutes each way (`CNWDAY=1,700`) the same, the longest stand 160 s. With one of ours standing on the crossing for 40 minutes every six hours (`CNWDAY=1,2700,2400`) 49 trains waited beyond the map's edge, 34 minutes at the most, and then came on.
+  The streets, an hour from five in the afternoon with the day's own trains (`CNWSTREETS="17,49700,3600"`): about 30.9 mi vehicles went 2,024 times over a course, none was within a train, and none stood longer than 114 s by a crossing; about 81.4 mi 578 times and 95 s; by Wilmette (the Evanston line, `LINE=1`) 1,322 times and 70 s.
+
+**The gaps, and how they were found.** By program: every end of one of the C&NW's tracks in the list that meets no other track, has no bumping post and does not lie at the edge of the land; and every length of its running tracks on the map, abandoned ones too, that no track of the list lies on. Closed, 2.9 km of track in all, 397 points, 4 kB of the page:
+
+- *Main Street, Evanston* (42.0340, -87.6802). The two main tracks broke off for 21 m over the street, and the western one for 123 m from Washington Street on: the bridge falls just between two of the map's extracts. They are carried on from end to end (`carried_on`, `tools/cnw_bank.py`, which had done the same between Davis and Church Streets), on spans
+  over the street, the bank coming to them between walls. The photograph of 1938-39 has three tracks over the street there; the survey still has their bank, 5.5 m over it.
+- *The New Line's second track from Tower KO past South Upton* (37.64 to 38.92 mi, 2.0 km). The map has it as abandoned, and the rule that leaves out our own old roadbed where the map draws it a little off (`is_l`, `tools/build_branches.py`) had taken it for that. Ways of the New Line's name are a steam railroad's now. The Lake County photograph of 1946 has both tracks.
+  Our own railroad's fence stood in its line in three places and is broken there, as beside the tracks that were there before.
+- *Valley* (29.45 to 29.49 mi). The Skokie branch's track ended on the New Line's near track, and its trains for Wisconsin swung over to the far one with no switch. There is a crossover of 57 m now (`data/cnw_joins_1950.json`). That the branch came onto both tracks here is beyond doubt; where its switches lay cannot be made out on the photograph of 1938-39 [ASSUMED].
+- *The Skokie branch's south end* (20.4 mi). It began in the open 703 m from our line. The photograph of 1938-39 has it running on dead straight, and the path that lies on its bed today is within 1 m of that line at Touhy Avenue: 580 m more, over Lincoln Avenue and Touhy Avenue on the level, to the edge of the ground laid here, 1,225 m from our line.
+
+So every course runs on track from end to end, and the 1.9 km north of Tower KO that were one track for both ways are two.
+
+**Left, and why:**
+
+- *The freight line from Mayfair to the lake line in Evanston*: 1,258 m of it lie by themselves between McCormick Boulevard and Touhy Avenue, 69 m from our line at the nearest (18.74 to 19.07 mi). To be joined to the lake line in Evanston it needs a bridge over our line, one over the North Shore Channel and some 3 km of track, of which the map has 0.6 km in three pieces.
+- *South Upton*: the second track of the connection from Tower KO to Lake Bluff, 427 m (37.73 to 38.01 mi), on the map and on the photograph of 1946. It would cross our two tracks on the level, and no train is run there.
+- *Second tracks that the map no longer has*: from Kenosha to Racine, 10.2 km (beside ours from 62.62 to 68.90 mi), and the New Line across ours, 10.7 km (78.29 to 84.64 mi). Both lines had two tracks. The second would have to be laid by eye from photographs that are not in hand, and across ours it would take another crossing of our line at 81.9 mi.
+- *Milwaukee*: the lake line ends at the river's south bank (-19194, -111971). On from there it needs its swing bridge (78 m; the map has it standing open) and 1.3 km of track to the lake front station.
+- *The Skokie branch's second track*, and the third line beside the New Line at Valley.
+- *The lake line over the bare land* between our corridor and the shore: Wilmette to Lake Bluff 20.0 km, Waukegan to Kenosha 23.1, Racine to St. Francis 24.7. The map's extracts in hand have it all: 111 km of track (one track only north of Racine, where there were two) and 16 bridges that carry it. It lies 1.5 to 3.4 km from our line, farther than side tracks are laid now (1.5 km),
+  and the bare land, whose mesh has cells of 25 to 200 m, would have to learn banks and cuttings. The track alone is some 160 kB of the page. From our trains next to nothing of it would be seen; the free camera would see two tracks, and trains that run through from Clybourn to Milwaukee, over land without a street, a station or a house.
+
+**Seen in passing, not touched:** by Emerson Street and Ridge Avenue, Evanston, the C&NW's bridges lie less than 3 m over the roadway as it is drawn, so that vehicles pass through the wheels of a train (the same in 0.3.61); and at Washington Street, and perhaps others within 2 km of Howard Street, its bank stands across the street without a bridge. For the next scene build: three trees of the
+Evanston line's scene stand 4.2 to 4.7 m from the western track, at (-562.5, -1534.0), (-560.3, -1520.7) and (-567.3, -1559.3).

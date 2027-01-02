@@ -40,15 +40,16 @@ def dense(p, st=1.0): return np.vstack([a + (b - a) * u for a, b in zip(p[:-1], 
 def arcs(p): return np.concatenate([[0], np.cumsum(np.hypot(*np.diff(p, axis=0).T))])
 def smooth(t): t = np.clip(t, 0, 1); return t * t * (3 - 2 * t)
 
-_dem = None
-def ground(p):
+NORTH_DEMS = [('build/dem2_0.tif', (-87.780, 42.004, -87.715, 42.076)), ('build/dem2_1.tif', (-87.715, 42.004, -87.650, 42.076))]          # (the same north of Howard Street, as tools/build_branches.py reads it)
+_dem = {}
+def ground(p, dems=DEMS):
     """the lidar surface at places (n, 2), metres above the sea; nan where none is on disk"""
-    global _dem
-    if _dem is None:
-        from PIL import Image
-        _dem = [(np.array(Image.open(os.path.join(ROOT, f)), float), b) for f, b in DEMS]
     p = np.asarray(p, float).reshape(-1, 2); out = np.full(len(p), np.nan); la = meta['lat0'] + np.degrees(-p[:, 1] / meta['RM']); lo = meta['lon0'] + np.degrees(p[:, 0] / (meta['RN'] * COS))
-    for d, b in _dem:
+    for f, b in dems:
+        if f not in _dem:
+            from PIL import Image
+            _dem[f] = np.array(Image.open(os.path.join(ROOT, f)), float)
+        d = _dem[f]
         x = (lo - b[0]) / (b[2] - b[0]) * d.shape[1] - 0.5; z = (b[3] - la) / (b[3] - b[1]) * d.shape[0] - 0.5; ok = (la > b[1]) & (la < b[3]) & (lo > b[0]) & (lo < b[2]) & np.isnan(out)
         i, j = np.clip(x.astype(int), 0, d.shape[1] - 2), np.clip(z.astype(int), 0, d.shape[0] - 2); u, v = np.clip(x - i, 0, 1), np.clip(z - j, 0, 1)
         out = np.where(ok, d[j, i] * (1 - u) * (1 - v) + d[j, i + 1] * u * (1 - v) + d[j + 1, i] * (1 - u) * v + d[j + 1, i + 1] * u * v, out)
@@ -229,22 +230,43 @@ def lay(say=print):
     write_list(text, rows, ev); say('the list: %d points, %d of them new' % (len(rows), len(rows) - n0)); table(out, say); return out
 
 def carried_on(rows, ev, n0, say):
-    """Where one length of a track of the old main line stops in the open and another begins farther on in line with it, no more than 200 m off, the track ran through: the map has lost what lay between, as the western track by
-    Main Street, Evanston, which the photograph of 1938-39 has going on past the station's island platform. It is carried on from the one to the other."""
-    P = np.array([r[:2] for r in rows]); K = cKDTree(np.vstack([dense(line_of(e), 4.0) for e in osm(['build/south/osm_rail.json', 'build/north2/osm_rail.json'] + [os.path.relpath(f, ROOT) for f in sorted(glob.glob(os.path.join(ROOT, 'build/evanston/api/*.json')))], 'railway').values() if e['tags'].get('name') == MAIN['name']])); E = []
-    for a, b in chains(rows):
+    """Where one length of a track of the old main line stops in the open and another begins farther on in line with it, no more than 200 m off, the track ran through: the map, or the extracts of it that are read, have lost what lay between.
+    So the western track between Davis and Church Streets, Evanston, and since 2 January 2027 all three tracks over Main Street there (the bridge's two lie just between two extracts; the western one's from Washington Street on): the photograph of
+    1938-39 has each of them going on. It is carried on from the one to the other. (The map's ways of that name are looked for in every extract that tools/build_branches.py lays tracks from.)
+    Where the land lies OPEN and more under the rails on the way, a street passes beneath: there it is on a span, and the bank comes to it between walls. Those walls and the abutments are this piece's own: where a street comes too near an end for
+    that, the track there is taken back from it (its last points are moved along it), and this begins so much sooner."""
+    F = ['build/south/osm_rail.json', 'build/north2/osm_rail.json'] + ['build/scene/osm_%s.json' % k for k in 'ACN'] + [os.path.relpath(f, ROOT) for f in sorted(glob.glob(os.path.join(ROOT, 'build/evanston/api/*.json')))]
+    OPEN, WALLS, WALLED = 2.5, 15.0, 1024; C = chains(rows); P = np.array([r[:2] for r in rows]); K = cKDTree(np.vstack([dense(line_of(e), 4.0) for e in osm(F, 'railway').values() if e['tags'].get('name') == MAIN['name']])); E = []; pairs = []; done = set()
+    for a, b in C:
         if b - a < 20: continue
         for e, i in ((a, a + 3), (b - 1, b - 4)):
             if rows[e][5] & ALONE and not rows[e][5] & (POST | YARD) and K.query(P[e])[0] < 15.0: d = P[e] - P[i]; E.append((e, d / np.hypot(*d)))
     for n, (e, d) in enumerate(E):
         for f, g in E[n + 1:]:
-            v = P[f] - P[e]; l = float(np.hypot(*v))
-            if not 20 < l < 200 or min(float(v @ d), -float(v @ g)) < 0.985 * l: continue
-            m = max(2, int(round(l / PITCH))); u = np.linspace(0, 1, m + 1)[:, None]; q = P[e] * (2 * u**3 - 3 * u**2 + 1) + d * l * (u**3 - 2 * u**2 + u) + P[f] * (-2 * u**3 + 3 * u**2) - g * l * (u**3 - u**2); y = rows[e][2] + (rows[f][2] - rows[e][2]) * u[:, 0]
-            sec = lambda x, y_: [NOSEC] * (m + 1) if NOSEC in (x, y_) else [int(round(x + (y_ - x) * w)) for w in u[:, 0]]; sm, se = sec(rows[e][4], rows[f][4]), sec(ev[e], ev[f])
-            for i in range(m + 1): rows.append([float(q[i, 0]), float(q[i, 1]), float(y[i]), len(rows) + 1 if i < m else -1, sm[i], FULL | (BENT if i % 2 == 0 else 0)]); ev.append(se[i])
-            for x in (e, f): rows[x][5] &= ~(ALONE | POST)
-            say('carried on: %.0f m from (%.0f, %.0f) to (%.0f, %.0f)' % (l, *P[e], *P[f]))
+            v = P[f] - P[e]; l = float(np.hypot(*v)); aside = max(abs(float(v[0] * q[1] - v[1] * q[0])) for q in (d, g))
+            if 10 < l < 200 and min(float(v @ d), -float(v @ g)) >= 0.985 * l: pairs.append((aside + 0.01 * l, l, e, d, f, g))
+    def way(e, d, f, g):          # from the end e to the end f, every half metre: the places, the rails, how far along
+        p, q = (np.array(rows[k][:2]) for k in (e, f)); l = float(np.hypot(*(q - p))); u = np.linspace(0, 1, int(l * 2) + 1)[:, None]; w = p * (2 * u**3 - 3 * u**2 + 1) + d * l * (u**3 - 2 * u**2 + u) + q * (-2 * u**3 + 3 * u**2) - g * l * (u**3 - u**2)
+        return w, rows[e][2] + (rows[f][2] - rows[e][2]) * u[:, 0], arcs(w)
+    def taken_back(e, by):          # the track that ends at e ends so much sooner: its points within 60 m of the end moved along it
+        a, b = next(c for c in C if c[0] <= e < c[1]); k = np.arange(a, b) if e == a else np.arange(b - 1, a - 1, -1); q = np.array([rows[i][:3] for i in k]); s = arcs(q[:, :2]); m = s < 60.0; t = by + s[m] * (1 - by / 60.0)
+        for i, v in zip(k[m], np.stack([np.interp(t, s, q[:, c]) for c in range(3)], 1)): rows[i][:3] = [float(x) for x in v]
+    for _, l, e, d, f, g in sorted(pairs, key=lambda q: q[0]):          # (each end once, to the one most nearly in line with it: two tracks side by side each go on in their own)
+        if e in done or f in done: continue
+        done |= {e, f}
+        for again in range(6):
+            w, y, s = way(e, d, f, g); low = y - ground(w, DEMS + NORTH_DEMS) > OPEN; i = np.flatnonzero(low); under = (float(s[i[0]]), float(s[i[-1]])) if len(i) and s[i[-1]] - s[i[0]] > 6.0 else None
+            short = (WALLS - under[0], WALLS - (s[-1] - under[1])) if under else (0.0, 0.0)
+            if max(short) < 0.5: break
+            for k, by in ((e, short[0]), (f, short[1])):
+                if by > 0.5: taken_back(k, by)
+        m = max(2, int(round(l / PITCH))); t = spaced(int(round(s[-1] / PITCH)) + 3, float(s[-1]), list(under)) if under else np.interp(np.linspace(0, 1, m + 1), np.linspace(0, 1, len(s)), s); n = len(t); m0 = len(rows)
+        sec = lambda x, y_: [NOSEC] * n if NOSEC in (x, y_) else [int(round(x + (y_ - x) * v / s[-1])) for v in t]; sm, se = sec(rows[e][4], rows[f][4]), sec(ev[e], ev[f])
+        for i, v in enumerate(t):
+            span = under and under[0] - 0.3 <= v < under[1] - 0.3; wall = under and not span and under[0] - WALLS - 0.5 < v < under[1] + WALLS
+            rows.append([float(np.interp(v, s, w[:, 0])), float(np.interp(v, s, w[:, 1])), float(np.interp(v, s, y)), m0 + i + 1 if i < n - 1 else -1, sm[i], FULL | (BENT if i % 2 == 0 else 0) | (STEEL | SPAN if span else WALLED if wall else 0)]); ev.append(se[i])
+        for x in (e, f): rows[x][5] &= ~(ALONE | POST)
+        say('carried on: %.0f m from (%.0f, %.0f) to (%.0f, %.0f)%s' % (s[-1], *rows[e][:2], *rows[f][:2], ', on a span from %.0f to %.0f m' % under if under else ''))
 
 def crossovers(rows, say):
     """The crossovers between the main tracks from Division Street to the terminal: each lies at the height of the two tracks it joins, evenly from the one to the other, and on steel where they are. (The list had an end of eight of them 2 to 4 m

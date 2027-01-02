@@ -39,6 +39,7 @@ static bool skip(const char* name) {
 // up, and edges to itself only round its outside, as long as the whole one's. Then the points the cutting made on the line between two sections:
 // each must be the other section's too. And the rows of the crops: of the pieces along one line none may lie over another.
 #include <map>
+#include <set>
 #include <vector>
 #include <algorithm>
 #include "../src/fields.h"
@@ -1756,8 +1757,8 @@ int main(int argc, char** argv) {
         return 0;
     }
     if (getenv("CNWPLAN")) {      /* the Chicago & North Western's courses and the day's trains (src/cnw.h): CNWPLAN=day of the year */
-        const int day = atoi(getenv("CNWPLAN")) > 0 ? atoi(getenv("CNWPLAN")) : 157; sim_configure(0, 3, 1950, day, 12 * 3600, 1);
-        printf("%d courses\n", cnw_courses());
+        const int day = atoi(getenv("CNWPLAN")) > 0 ? atoi(getenv("CNWPLAN")) : 157; cnw_courses(); const clock_t c0 = clock(); cnw_trips(); const double took = (double)(clock() - c0) / CLOCKS_PER_SEC; sim_configure(0, 3, 1950, day, 12 * 3600, 1);
+        printf("%d courses; the day planned in %.0f ms\n", cnw_courses(), took * 1000);
         for (int c = 0; c < cnw_courses(); c++) {
             double da[4], ds[4]; const int nd = cnw_diamonds(c, da, ds, 4); const V3 a = cnw_course_point(c, 0), b = cnw_course_point(c, cnw_course_length(c));
             printf("  course %2d: line %d, %s, %.2f km, from (%.0f, %.0f) to (%.0f, %.0f)", c, CNW_COURSES[c].line, CNW_COURSES[c].out ? "outward" : "inward ", cnw_course_length(c) / 1000, a.x, a.z, b.x, b.z);
@@ -1766,11 +1767,18 @@ int main(int argc, char** argv) {
         }
         static FreightCar cars[CNW_MAX_CARS]; int perCourse[CNW_MAX_COURSES] = {};
         for (int i = 0; i < cnw_trips(); i++) {
-            int c = 0; double en = 0, top = 0, len = 0; const int n = cnw_trip(i, day, &c, &en, &top, cars, CNW_MAX_CARS, &len); perCourse[c]++;
+            int c = 0; double en = 0, top = 0, len = 0; const int n = cnw_trip(i, day, &c, &en, &top, cars, CNW_MAX_CARS, &len); if (!n) { printf("  trip %3d: no room\n", i); continue; } perCourse[c]++;
             int nl = 0; while (nl < n && freight_is_loco(cars[nl].kind)) nl++;
             printf("  trip %3d: course %2d on the map at %02d:%02d:%02d, %2.0f mph, %d units and %3d cars and a way car, %4.0f m, off the map %4.1f min later\n", i, c, (int)(en / 3600), (int)(en / 60) % 60, (int)en % 60, top / 0.44704, nl, n - nl - 1, len, (cnw_course_length(c) + len) / top / 60);
         }
-        for (int c = 0; c < cnw_courses(); c++) printf("  course %2d: %d trains a day\n", c, perCourse[c]);
+        if (cnw_unplaced()) printf("  ** %d trains found no room in the day's plan **\n", cnw_unplaced());
+        for (int c = 0; c < cnw_courses(); c++) for (int both = 0; both < (CNW_COURSES[c].twin > c ? 2 : 1); both++) {      // how long between two trains at the middle of each course, this way and with the other way's: front to front
+            static double at[1024]; int n = 0; const int o = CNW_COURSES[c].twin; const double mid = cnw_course_length(c) / 2;
+            for (int i = 0; i < cnw_trips() && n < 1024; i++) { int d = -1; double en = 0, top = 1; if (!cnw_trip(i, day, &d, &en, &top, nullptr, 0, nullptr) || (d != c && !(both && d == o))) continue; at[n++] = fmod(en + (d == c ? mid : cnw_course_length(d) - mid) / top, 86400); }
+            qsort(at, (size_t)n, sizeof(double), [](const void* a, const void* b) { const double x = *(const double*)a, y = *(const double*)b; return x < y ? -1 : x > y ? 1 : 0; });
+            double lo = 1e9, hi = 0; for (int i = 0; i < n; i++) { const double g = i ? at[i] - at[i - 1] : at[0] + 86400 - at[n - 1]; lo = fmin(lo, g); hi = fmax(hi, g); }
+            if (both) printf("  courses %d and %d: %d trains a day, one every %.0f min at the middle (%.0f to %.0f)\n", c, o, n, 1440.0 / n, lo / 60, hi / 60); else printf("  course %2d: %d trains a day, one every %.0f min at its middle (%.0f to %.0f)\n", c, perCourse[c], 1440.0 / n, lo / 60, hi / 60);
+        }
         if (const char* at = getenv("CNWPLAN_AT")) {      /* CNWPLAN_AT=s[,s...]: which courses pass within 60 m of our line there, how far along each and how far off */
             while (*at) {
                 const double ss = atof(at); const RouteData& rd = *s.world.route; const Frame f = route_frame(rd, ss); int cs[8]; double ar[8]; const int n = cnw_passes(f.p, 60.0, cs, ar, 8);
@@ -1787,12 +1795,16 @@ int main(int argc, char** argv) {
     }
     if (const char* cs = getenv("CNWSTREETS")) {      /* CNWSTREETS="hour,our s,seconds;trip,metres;trip,metres...": those trains of the C&NW's run for so long with the road traffic about our s
                                                          (as CNW_PLACE puts them): is any road vehicle ever within a train (1.6 m of a vehicle's middle line, along its length)?
-                                                         And how many stood for one. */
+                                                         And how many stood for one. With no trip named the day's own trains run, by the clock. Told besides: how many vehicles went over
+                                                         a street's crossing of the C&NW's tracks in that time, and the longest that one stood within 120 m of such a place. */
         double hour = 17, at = 37500, secs = 300; int used = 0; sscanf(cs, "%lf,%lf,%lf%n", &hour, &at, &secs, &used); cs += used; if (*cs == ';') cs++;
-        sim_other_trains(false); sim_configure(0, 3, 1950, 157, hour * 3600, 1); const SceneData& sc = *s.world.scene;
-        s.train.s = at; s.train.v = 0; world_update(s.world, at, 0); s.cnw.only = true; sim_step(0.001);
+        sim_other_trains(!*cs); sim_configure(0, 3, 1950, 157, hour * 3600, 1); const SceneData& sc = *s.world.scene;
+        s.train.s = at; s.train.v = 0; world_update(s.world, at, 0); s.cnw.only = *cs != 0; sim_step(0.001);
+        static V3 over[512]; int nover = 0, went = 0, nran = 0; static int ran[256]; double stillMost = 0; V3 stillAt{}; std::set<int> streets; std::vector<int> there; const bool day = s.cnw.only == false;      // the crossings of streets with the courses, the streets and the vehicles on them
+        { int path, leg; double along, arc; V3 q; for (int i = 0, total = traffic_move_crossings(*s.traffic, -1, &path, &along, &leg, &arc, &q); i < total && nover < 512; i++) { traffic_move_crossings(*s.traffic, i, &path, &along, &leg, &arc, &q); double ps, pl; route_locate(*s.world.route, q.x, q.z, ps, pl); if (leg >= CNW_LEG0 && ps > at - 4200 && ps < at + 5700) { over[nover++] = q; streets.insert(path); } } }
+        for (int i = 0; i < traffic_count(*s.traffic); i++) { double st[18]; traffic_car_state(*s.traffic, i, s.clock, st); if (streets.count((int)st[0])) there.push_back(i); }
         for (int slot = CNW_MAX_TRAINS - 1; *cs && slot >= 0; slot--) { int trip = 0, u2 = 0; double arc = 0; if (sscanf(cs, "%d,%lf%n", &trip, &arc, &u2) < 2) break; cnw_place(s.cnw, slot, trip, 157, arc); cs += u2; if (*cs == ';') cs++; }
-        long hits = 0, steps = 0; int hitCars = 0, stood = 0; static unsigned char washit[8192], wasstood[8192]; double gatesDown = 0;
+        long hits = 0, steps = 0; int hitCars = 0, stood = 0; const int ncars = traffic_count(*s.traffic); std::vector<unsigned char> washit(ncars), wasstood(ncars), on(ncars); std::vector<float> still(ncars); double gatesDown = 0;
         for (double tt = 0; tt < secs; tt += 0.1, steps++) {
             sim_step(0.1); s.train.s = at; s.train.v = 0;
             if (getenv("CNWSTREETS_WATCH") && (int)(tt * 10 + 0.5) % 100 == 0) {      /* CNWSTREETS_WATCH=vehicle: what it is doing, every ten seconds */
@@ -1800,9 +1812,17 @@ int main(int argc, char** argv) {
                 printf("  %5.0f s: vehicle %d %s on path %.0f at %.1f of %.1f m going %+.0f, our %.2f mi %+.1f m, %.1f m/s; control %.0f m ahead kind %.0f signal %.0f; next vehicle %.1f m; gated crossing %.1f m ahead (its %.0f, arm %.1f); half length %.2f\n", tt, i, traffic_active(*s.traffic, i) ? "out" : "not out", st[0], st[1], st[3], st[2], ps / 1609.344, pl, traffic_car_speed(*s.traffic, i), st[6], st[7], st[9], st[10], st[16], st[14], st[15], st[17]);
             }
             for (int i = 0; i < sc.ncross && i < MAX_CROSSINGS; i++) if (s.crossings[i].active && fabs(sc.cross[i].s - at) < 6000) gatesDown += 0.1;
+            for (const int i : there) {
+                if (!traffic_active(*s.traffic, i)) { still[i] = 0; on[i] = 0; continue; }
+                V3 fw; const V3 p = traffic_car(*s.traffic, sc, i, fw); double near = 1e9; for (int k = 0; k < nover; k++) { const double dx = p.x - over[k].x, dz = p.z - over[k].z; near = fmin(near, dx * dx + dz * dz); }
+                const bool now = near < 25; if (now && !on[i]) went++; on[i] = now;
+                still[i] = near < 120 * 120 && traffic_car_speed(*s.traffic, i) < 0.2 ? still[i] + 0.1f : 0; if (still[i] > stillMost) { stillMost = still[i]; stillAt = p; }
+            }
             for (int k = 0; k < CNW_MAX_TRAINS; k++) {
-                const int n = cnw_cars(s.cnw, k); V3 fr, re; if (!n || !cnw_ends(s.cnw, k, &fr, &re)) continue;
-                for (int i = 0; i < traffic_count(*s.traffic); i++) {
+                if (const int m = s.cnw.trains[k].live ? s.cnw.trains[k].made : 0) { bool known = false; for (int q = 0; q < nran; q++) known = known || ran[q] == m; if (!known && nran < 256) ran[nran++] = m; }
+                const int n = cnw_cars(s.cnw, k); V3 fr, re; if (!n || (day && steps % 5) || !cnw_ends(s.cnw, k, &fr, &re)) continue;
+                if (day) { double ps, pl, qs, ql; route_locate(*s.world.route, fr.x, fr.z, ps, pl); route_locate(*s.world.route, re.x, re.z, qs, ql); if (fmax(ps, qs) < at - 4500 || fmin(ps, qs) > at + 6000) continue; }      // (the day's own trains: those by the streets that are driven on, twice a second)
+                for (int i = 0; i < ncars; i++) {
                     if (!traffic_active(*s.traffic, i)) continue;
                     V3 fw; const V3 p = traffic_car(*s.traffic, sc, i, fw);
                     { const V3 e = re - fr; const double l2 = dot(e, e), u = l2 > 1e-6 ? m_clamp(dot(p - fr, e) / l2, 0.0, 1.0) : 0; if (length(fr + e * u - p) > 60) continue; }
@@ -1812,34 +1832,51 @@ int main(int argc, char** argv) {
                         if (along < freight_length(kind) / 2 + 1.0 && across < 1.6 + 1.0 && fabs(d.y) < 3) hit = true;
                         if (along < freight_length(kind) / 2 + 2 && across < 22) near = true;
                     }
-                    if (hit) { hits++; if (i < 8192 && !washit[i]) { washit[i] = 1; hitCars++; if (hitCars < 8) { double ps, pl; route_locate(*s.world.route, p.x, p.z, ps, pl); printf("  at %.1f s vehicle %d is within train %d, at our %.2f mi, %+.1f m; it is doing %.1f m/s\n", tt, i, k, ps / 1609.344, pl, traffic_car_speed(*s.traffic, i)); } } }
-                    else if (near && traffic_car_speed(*s.traffic, i) < 0.2 && i < 8192 && !wasstood[i]) { wasstood[i] = 1; stood++; }
+                    if (hit) { hits++; if (!washit[i]) { washit[i] = 1; hitCars++; if (hitCars < 8) { double ps, pl; route_locate(*s.world.route, p.x, p.z, ps, pl); printf("  at %.1f s vehicle %d is within train %d, at our %.2f mi, %+.1f m; it is doing %.1f m/s\n", tt, i, k, ps / 1609.344, pl, traffic_car_speed(*s.traffic, i)); } } }
+                    else if (near && traffic_car_speed(*s.traffic, i) < 0.2 && !wasstood[i]) { wasstood[i] = 1; stood++; }
                 }
             }
         }
         printf("%.0f s at %.1f h about our %.2f mi: %d road vehicles were within a train (%ld vehicle-steps); %d stood beside one going by; our own crossings' gates were down for %.0f crossing-seconds\n", secs, hour, at / 1609.344, hitCars, hits, stood, gatesDown);
+        { double ps, pl; route_locate(*s.world.route, stillAt.x, stillAt.z, ps, pl); printf("  %d places there where a street crosses a course; %d times a vehicle went over one; the longest that one stood within 120 m of such a place: %.0f s (our %.2f mi, %+.0f m); %d of the C&NW's trains were out in that time\n", nover, went, stillMost, ps / 1609.344, pl, nran); }
         return 0;
     }
     if (getenv("CNWDAY")) {       /* two days of the C&NW's trains run through by themselves, with a train of ours each way every 45 minutes at 65 mph: how many are
                                      out at once, whether any two come within 3 m of each other anywhere, whether any is on a crossing of our line as a train of ours
-                                     passes, and how long any stands. CNWDAY=1 */
+                                     passes, and how long any stands; whether every train of the day came on, and how many were held at the map's edge first.
+                                     CNWDAY=1; CNWDAY=1,seconds: a train of ours each way that often (610 or more); CNWDAY=1,seconds,stand: and every six hours one
+                                     that stands on the crossing for so many seconds */
         sim_configure(0, 3, 1950, 157, 12 * 3600, 1);
-        static Cnw c; cnw_reset(c); c.on = true; const RouteData& rd = *s.world.route; const double L = route_length(rd), V = 29.0, period = 2700;
+        static Cnw c; cnw_reset(c); c.on = true; const RouteData& rd = *s.world.route; const double L = route_length(rd), V = 29.0; double period = 2700, block = 0; sscanf(getenv("CNWDAY"), "%*lf,%lf,%lf", &period, &block); period = fmax(period, 610); bool blocked = false;
         int most = 0, touch = 0, foul = 0, ran = 0, was[CNW_MAX_TRAINS] = {}; double stood = 0, slowed = 0, longest = 0, standing[CNW_MAX_TRAINS] = {};
+        static int seen[2048]; int vanished = 0, edged = 0, missed = 0; double atEdge = 0, atEdgeMost = 0, lastS[CNW_MAX_TRAINS] = {}, lateMost[CNW_MAX_COURSES] = {}; long outNow[CNW_MAX_TRAINS + 1] = {};
         for (double tt = 0; tt < 2 * 86400; tt += 1.0) {
-            CnwOther ot[16]; int no = 0;
+            CnwOther ot[17]; int no = 0;
             for (int k = 0; k < 8; k++) { const double ph = fmod(tt + k * period, 8 * period) * V; if (ph < L + 300) { ot[no++] = CnwOther{ph, 1, V, 80}; ot[no++] = CnwOther{L - ph, -1, V, 80}; } }
+            if (block > 0 && fmod(tt, 21600) > 21600 - block) {      // (it comes to stand there when no train of the C&NW's is near)
+                double da[4], ds[4], at = -1; bool near = false; for (int k = 0; k < cnw_courses(); k++) if (cnw_diamonds(k, da, ds, 4) > 0) at = ds[0];
+                for (const CnwTrain& t : c.trains) if (t.live && cnw_diamonds(t.course, da, ds, 4) > 0 && t.s > da[0] - 1500 && t.s - t.len < da[0] + 20) near = true;
+                blocked = blocked || !near; if (blocked && at >= 0) ot[no++] = CnwOther{at + 40, 1, 0, 80};
+            } else blocked = false;
             cnw_step(c, fmod(tt, 86400), 157 + (int)(tt / 86400), ot, no);
             int live = 0;
             for (int k = 0; k < CNW_MAX_TRAINS; k++) {
-                const CnwTrain& t = c.trains[k]; if (!t.live) { was[k] = 0; standing[k] = 0; continue; }
-                live++; if (!was[k]) { ran++; was[k] = 1; }
+                const CnwTrain& t = c.trains[k];
+                if (was[k] && (!t.live || t.made != was[k])) { if (lastS[k] < 0) { vanished++; printf("  at %.0f s train %d was taken off the map on its way\n", tt, k); } was[k] = 0; standing[k] = 0; }
+                if (!t.live) continue;
+                live++;
+                if (!was[k]) {
+                    ran++; was[k] = t.made; double en = 0; cnw_trip(t.trip, 157, nullptr, &en, nullptr, nullptr, 0, nullptr); const double late = fmod(tt - en + 2 * 86400, 86400);
+                    if (tt > 0) { if (t.trip < 2048) seen[t.trip]++; if (late > 8) { edged++; atEdge += late; if (late > atEdgeMost) atEdgeMost = late; if (late > lateMost[t.course]) lateMost[t.course] = late; } }
+                }
+                lastS[k] = t.s - t.len + 40 - cnw_course_length(t.course);      // (less than nought: it is not near its end)
                 if (t.held) slowed += 1;
                 if (t.v < 0.2) { stood += 1; standing[k] += 1; if (standing[k] > longest) longest = standing[k]; } else standing[k] = 0;
                 double da[4], ds[4]; const int nd = cnw_diamonds(t.course, da, ds, 4);
                 for (int q = 0; q < nd; q++) if (t.s > da[q] - 5 && t.s - t.len < da[q] + 5) for (int o = 0; o < no; o++) { const double gap = (ds[q] - ot[o].s) * ot[o].dir; if (gap < 3 && gap > -(ot[o].len + 3)) { foul++; if (foul < 6) printf("  at %.0f s train %d (course %d, front %.0f m, %.1f m/s) is on the crossing at our %.2f mi with a train of ours on it\n", tt, k, t.course, t.s, t.v, ds[q] / 1609.344); } }
             }
             if (live > most) most = live;
+            outNow[live]++;
             if ((int)tt % 4 == 0) for (int a = 0; a < CNW_MAX_TRAINS; a++) for (int b = a + 1; b < CNW_MAX_TRAINS; b++) {
                 V3 af, ar, bf, br; if (!cnw_ends(c, a, &af, &ar) || !cnw_ends(c, b, &bf, &br)) continue;
                 if (fmin(fmin(length(af - bf), length(af - br)), fmin(length(ar - bf), length(ar - br))) > 2500 + length(af - ar) + length(bf - br)) continue;
@@ -1848,6 +1885,10 @@ int main(int argc, char** argv) {
                 if (hit) { touch++; if (touch < 6) printf("  at %.0f s trains %d (course %d, front %.0f) and %d (course %d, front %.0f) are within 3 m of each other\n", tt, a, c.trains[a].course, c.trains[a].s, b, c.trains[b].course, c.trains[b].s); }
             }
         }
+        for (int i = 0; i < cnw_trips() && i < 2048; i++) { double en = 0; if (cnw_trip(i, 157, nullptr, &en, nullptr, nullptr, 0, nullptr) && seen[i] < 2 && en > 0) { missed += 2 - seen[i]; printf("  trip %d (due at %02d:%02d) came on %d times in the two days\n", i, (int)(en / 3600), (int)(en / 60) % 60, seen[i]); } }
+        printf("  out at once, in hundredths of the time:"); for (int k = 0; k <= CNW_MAX_TRAINS; k++) if (outNow[k]) printf(" %d: %.1f", k, outNow[k] / 1728.0);
+        printf("\n  %d of the day's trains had no room in the plan; %d did not come on when they were due; %d were held at the map's edge first, %.0f s on average and %.0f s at most; %d were taken off on their way\n", cnw_unplaced(), missed, edged, edged ? atEdge / edged : 0.0, atEdgeMost, vanished);
+        for (int k = 0; k < cnw_courses(); k++) if (lateMost[k] > 0) printf("  course %d: held at the edge %.0f s at most\n", k, lateMost[k]);
         printf("two days: %d trains ran, at most %d out at once; %d times two were within 3 m of each other; %d times one was on a crossing of our line with a train of ours; %.0f train-seconds slowing or standing for a train of ours or of their own, %.0f of them standing, the longest stand %.0f s\n", ran, most, touch, foul, slowed, stood, longest);
         return 0;
     }

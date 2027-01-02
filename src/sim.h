@@ -65,6 +65,7 @@ struct SceneJunction; const SceneJunction& traffic_junction(const Traffic& t, in
 // (After 0.2.82.) The trains on the yards' tracks (src/freight_move.h), told before each step: each the leg it is on and the
 // stretch of that leg it is on or about to be (from, to, metres along the leg). Vehicles wait for them where a street
 // crosses such a track. traffic_move_crossings: (tools) how many such places there are, and place i of them.
+const int TRAFFIC_MOVES = 8 + CNW_MAX_TRAINS;      // as many at once: eight on the yards' tracks, and the Chicago & North Western's on its own
 void traffic_moves(Traffic& t, const int* leg, const double* from, const double* to, int n);
 int traffic_move_crossings(const Traffic& t, int i, int* path, double* along, int* leg, double* arc, V3* at);
 void traffic_step(Traffic& t, const Crossing* cr, const double* trainSpans, int nspans, double clock, double trainS, double dt);   // spans: (s0, s1) pairs of the line a train holds or is about to

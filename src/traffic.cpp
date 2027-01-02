@@ -65,7 +65,7 @@ struct Traffic {
     Mesh bus[6];                                                  // a bus in each company's paint (BL_ below)
     const SceneData* sc; double lastClock; int weekday;
     bool beyond; const SceneData* others[FAR_OTHERS]; V3 eye; SceneTCtl* ctls; float* joined; SceneJunction* corners; int* signals; int nsignals;      // (streets_join) with the streets of the country about the other lines; those lines' scenes; the signals and stop signs along all of them; the points of streets put together of several; the corners of the far city's own streets; the corners with signals that are not the line's own (traffic_junction)
-    int nmv, mvLeg[24]; double mvA[24], mvB[24];                 // the trains on the yards' tracks, and the Chicago & North Western's on its own (traffic_moves)
+    int nmv, mvLeg[TRAFFIC_MOVES]; double mvA[TRAFFIC_MOVES], mvB[TRAFFIC_MOVES];                 // the trains on the yards' tracks, and the Chicago & North Western's on its own (traffic_moves)
 };
 
 static void box(MeshBuilder& mb, V3 lo, V3 hi, Col c) {
@@ -1521,7 +1521,7 @@ static bool wanted(const Traffic& t, Car& c, const Demand& hour) {
     return c.u < w;
 }
 void traffic_moves(Traffic& t, const int* leg, const double* from, const double* to, int n) {
-    t.nmv = n > 24 ? 24 : n < 0 ? 0 : n;
+    t.nmv = n > TRAFFIC_MOVES ? TRAFFIC_MOVES : n < 0 ? 0 : n;
     for (int j = 0; j < t.nmv; j++) { t.mvLeg[j] = leg[j]; t.mvA[j] = from[j]; t.mvB[j] = to[j]; }
 }
 int traffic_move_crossings(const Traffic& t, int i, int* path, double* along, int* leg, double* arc, V3* at) {

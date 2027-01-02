@@ -14914,7 +14914,7 @@ osm_way,lat,lon,year_built,assessor_class,type,levels,area_m2,confidence,status,
 209904347,41.943676,-87.666079,1880,205,house,2,119,4,kept,record+outline-today+record-type
 209904348,41.943575,-87.670963,1914,212,flat,2,131,4,kept,record+air-photo+outline-today+record-type
 209904349,41.943691,-87.667809,1880,203,house,1,95,4,kept,record+air-photo+outline-today+record-type
-209904350,41.943704,-87.666614,1898,211,flat,3,122,0,dropped: too little of it clear of the 'L' and its stations,
+209904350,41.943704,-87.666614,1898,211,flat,3,107,4,kept,record+air-photo+outline-today+record-type
 209904351,41.943731,-87.665432,1893,211,flat,2,106,4,kept,record+outline-today+record-type
 209904354,41.943662,-87.667240,2023,211,flat,3,233,0,dropped: built 2023,
 209904355,41.943625,-87.670928,1909,212,flat,2,90,4,kept,record+outline-today+record-type
