@@ -95,6 +95,7 @@ struct World {
     double high;                    // how high over its rails the view beside a train stands (m): over the roofs the city beyond the bends shows from farther along the line
     int nrail; RailPart* rail; Mesh railFar; V3 railAt; bool railMade;      // the other lines' railways (none: 0)
     bool busy;                      // the last world_update had something to build
+    int effort;                     // ... and how much of a section it did, in triangles of a building that take as long (world.cpp, STEP_EFFORT)
     struct ShoreLand* shore;        // the land out to the lake (shore_land.h)
 };
 void world_roam(World& w, bool on);                         // set World::roam; a change drops every section so it is rebuilt
@@ -134,7 +135,7 @@ extern void (*WORLD_SWITCH_SEEN)(V3 at, int form, bool indicator, int end);
 struct World; void world_switches(World& w, double from, double to);
 // (`from` and `to`: only what lies beside this much of the line; the farm land's check, tools/shot.cpp FIELDCHECK, asks for
 // a stretch, for word of each mesh as it begins, tiles as well as sections, and for the rows of its crops)
-void world_audit(World& w, double from = -1e30, double to = 1e30);
+void world_audit(World& w, double from = -1e30, double to = 1e30); void world_audit_about(World& w, double x, double z, double rx, double rz);      // (about: the wide ground's tiles so near a place, alone)
 void world_strip_audit(World& w, int k, int sec, int last, void (*street)(const SceneRoad& R, const Vec<V3>& at)); bool world_strip_whole(int k, double x, double z);      // the same of the ground along another line's track (src/world.cpp, strand_get)
 extern void (*WORLD_AUDIT_MESH)(int kind, int which); extern void (*WORLD_AUDIT_ROWS)(const MeshBuilder& crops, V3 anchor, bool stands);      // kind: 0 a section, 1 a tile
 // (the tests' count of the trees) While WORLD_TREE is set, every tree that is planted is told to it: where, how high, how far its crown goes to either side, and whether it has the far city's plain form. world_plant plants those of

@@ -444,6 +444,7 @@ def _join_bridges(bw):
 # each piece's shade of grey: the simulator sets them from a piece's number in the list, as after any change to the roads.)
 _MAIN_ROADS = ('primary', 'trunk', 'secondary', 'tertiary')
 if not LINE: far_city.streets_on_the_ground(ways, ROADS, in_wedge, lambda q_: locate(q_)[1], ROAD_REACH)      # (beyond the two bends of the 'L': what is a bridge there today and not over water crosses the expressway of 1960)
+far_city.over_freeways(ways, ROADS, lambda w_: (w_['tags'].get('name') not in NOT_IN_1950 or id(w_) in _found_streets) and w_.get('id') not in WAYS_NOT_IN_1950, line)      # (and everywhere else what is a bridge over such a freeway alone: 2 January 2027)
 _BRIDGE_RULES = os.environ.get('BRIDGES_AS_MAPPED') != '1'      # (for checking, tools/check_road_bridges.py: BRIDGES_AS_MAPPED=1 leaves every bridge as today's map draws it, as before these rules)
 # (the bridges joined as today's map has them, before anything here is changed: what was drawn of a way that is left out)
 _bw0 = [w for w in ways.values() if w['tags'].get('highway') in ROADS and w['tags'].get('bridge') not in (None, 'no') and len(w['xz']) >= 2 and w['tags'].get('name') not in NOT_IN_1950]
@@ -761,6 +762,9 @@ if _dual_was and _p50_streets:                                  # a restored str
             if d_ < 0.05: w['xz'] = np.array(w['xz']); w['xz'][e_] = _dual_was[k_][1]
 for w in ways.values():
     if id(w) in _dual_mid: w['xz'] = _dual_mid[id(w)]; w['tags'] = dict(w['tags'], oneway='no')
+_bwd = [w for w in _bw if id(w) in _dual_mid]                        # a bridge of several ways on such a road goes with it (until 0.3.58 it stayed on its own carriageway's line, 5 to 10 m beside the street)
+for w in _bwd: _bridge_pts.pop(id(w), None); _absorbed.discard(id(w))
+for _a, _b in [_join_bridges(_bwd)]: _bridge_pts.update(_a); _absorbed |= _b
 # A traffic circle of today's (a small ring in the middle of a side street's crossing, laid since the 1980s; a roundabout at the crossing
 # of two main roads, since the 2000s) was a plain crossing in 1950. The ring is left out below; every street that stops at it goes on to
 # its middle, where they all meet. (Until 0.2.98 each such crossing had a hole of 11 to 47 m in it.)
@@ -1095,16 +1099,30 @@ def _not_in_1950(ring_):
     """is this one of the lakes of later years"""
     c_ = ring_.mean(0); return any(np.linalg.norm(np.mean(r_['ring'], axis=0) - c_) < 60 and abs(poly_area_(np.array(r_['ring'], float)) / max(poly_area_(ring_), 1) - 1) < 0.25 for r_ in STREAMS_1950['not_in_1950'])
 # watercourses are drawn like roads: the North Shore Channel
+_river_of = {}          # id(piece): the piece, the whole river's points, which way its side lies at each, and from which point to which the piece runs
+def _river_sides(q_):
+    """at each point of a line the way to its right-hand edge, a metre off its middle: at a bend in the middle between its two lengths', so that the pieces on either side of it meet corner to corner (2 January 2027: each was squared
+    off by itself, and a wedge of land stood into the river at every joint)"""
+    d_ = np.diff(q_, axis=0); d_ = d_ / np.maximum(np.linalg.norm(d_, axis=1), 1e-9)[:, None]; d_ = np.stack([-d_[:, 1], d_[:, 0]], axis=1); a_, b_ = np.vstack([d_[:1], d_]), np.vstack([d_, d_[-1:]]); m_ = a_ + b_
+    m_ = np.where(np.linalg.norm(m_, axis=1)[:, None] > 0.2, m_, b_); m_ /= np.linalg.norm(m_, axis=1)[:, None]; return m_ / np.maximum((m_ * b_).sum(1), 0.667)[:, None]
+def _river_ring(p):
+    """the outline of a river's piece, 28 m wide; where the river goes on in an outline that the map has, it reaches 12 m into that"""
+    _, q_, n_, a_, b_ = _river_of[id(p)] if id(p) in _river_of else (p, p, _river_sides(p), 0, len(p) - 1); A_, B_ = list(q_[a_:b_ + 1]), list(n_[a_:b_ + 1])
+    for end_, k_, step_ in ((0, a_, -1), (-1, b_, 1)):
+        o_ = q_[k_]; j_ = k_ + step_; on_ = 0 <= j_ < len(q_); v_ = (q_[j_] - o_) if on_ else (o_ - q_[k_ - step_]); l_ = np.linalg.norm(v_); u_ = v_ / max(l_, 1e-9); e_ = o_ + u_ * min(12.0, l_ if on_ and l_ > 2 else 12.0)
+        if not _in_water(e_): continue
+        s_ = np.array([-u_[1], u_[0]]) * step_; A_.insert(0, e_) if end_ == 0 else A_.append(e_); B_.insert(0, s_) if end_ == 0 else B_.append(s_)
+    A_, B_ = np.array(A_), np.array(B_); return np.vstack([A_ + B_ * 14.0, (A_ - B_ * 14.0)[::-1]])
 for w in ways.values():
     if w['tags'].get('waterway') not in ('canal', 'river'): continue
     s, d = locate(w['xz'])
     if d.min() > ROAD_REACH and not in_wedge(w['xz']).any(): continue
     if w['xz'][:, 1].max() < -200 and np.mean(has_stream(w['xz'])) > 0.5: continue
-    pts = w['xz']; cur = [pts[0]]; run = 0
-    for a, b in zip(pts[:-1], pts[1:]):
-        run += np.linalg.norm(b - a); cur.append(b)
-        if run > 120 or b is pts[-1]:
-            p = np.array(cur); roads.append((sec_of(locate(p.mean(0))[0][0]), 4, 0, 28.0, p)); cur = [b]; run = 0
+    pts = w['xz']; i0_ = 0; run = 0; nrm_ = _river_sides(pts)
+    for i_ in range(1, len(pts)):
+        run += np.linalg.norm(pts[i_] - pts[i_ - 1])
+        if run > 120 or i_ == len(pts) - 1:
+            p = np.array(pts[i0_:i_ + 1]); roads.append((sec_of(locate(p.mean(0))[0][0]), 4, 0, 28.0, p)); _river_of[id(p)] = (p, pts, nrm_, i0_, i_); i0_ = i_; run = 0
 # Milwaukee: the streets the freeways cut, joined again, and (further down) stand-in houses on
 # the ground cleared for them, from data/reconstructed_mke.json (tools/build_freeway_blocks.py).
 RECON = json.load(open(os.path.join(ROOT, 'data/reconstructed_mke.json'))) if os.path.exists(os.path.join(ROOT, 'data/reconstructed_mke.json')) else {'streets': [], 'buildings': []}
@@ -1180,8 +1198,7 @@ def _wet(pts):
     return out
 for sec_, kind_, flags_, width_, p in roads:                               # waterways with no outline of their own
     if kind_ != 4 or len(p) < 2 or _in_water(p[len(p) // 2]): continue
-    d_ = np.gradient(p, axis=0); d_ /= np.maximum(np.linalg.norm(d_, axis=1), 1e-9)[:, None]; nrm_ = np.stack([-d_[:, 1], d_[:, 0]], axis=1)
-    water_rings.append(np.vstack([p + nrm_ * 14.0, (p - nrm_ * 14.0)[::-1]]))
+    water_rings.append(_river_ring(p))
 wtris = []          # (section, x0, z0, x1, z1, x2, z2, index of its area)
 for r_ in water_rings:
     ai = len(areas); areas.append((2, r_))
@@ -2402,14 +2419,17 @@ np.savez_compressed(os.path.join(LDIR, 'candidates.npz'), id=np.array([c_[0] for
                     first=_n.astype(np.int64), latlon=_pll.astype(np.float64))
 open_country('added since')
 # None of them stands in the water of the districts gone over building by building, whose outlines are the photographs' (tools/districts_1950.py), by more than a seventh of its ground (the owner, 31 December 2026:
-# "building in water of canal on left heading south across viaduct in milwaukee": a stand-in read off a dock basin). The bridge tenders' houses stood on piers of their own, which the scene has not: they go too.
+# "building in water of canal on left heading south across viaduct in milwaukee": a stand-in read off a dock basin). But the bridge tenders' houses, small ones by a bridge, stood over it, and stay: the simulator has their floor a storey over the
+# deck and their walls down in the water (src/world.cpp, tender_floor). Until 0.3.59 they went too; with the outlines of the Chicago River (data/chicago_river_1950.json) fifteen of its would have gone.
 _w51 = [(q_.min(0), q_.max(0), q_) for q_ in [np.array([proj(*v_) for v_ in w_['poly']]) for w_ in L50['water']]]
 def _wet51(q_):
     lo_, hi_ = q_.min(0), q_.max(0); near_ = [r_ for a_, b_, r_ in _w51 if (a_ < hi_).all() and (b_ > lo_).all()]
     if not near_: return False
     g_ = np.stack(np.meshgrid(np.linspace(lo_[0], hi_[0], 14)[1:-1], np.linspace(lo_[1], hi_[1], 14)[1:-1]), -1).reshape(-1, 2); in_ = np.array(inside(q_, g_), bool); g_ = g_[in_] if in_.any() else q_.mean(0)[None]
     return sum(int(np.array(inside(r_, g_), bool).sum()) for r_ in near_) > len(g_) / 7
-_drowned = [b_ for b_ in blds if _w51 and _wet51(np.asarray(b_[7], float))]
+_bridged = cKDTree(np.vstack([_dense(w['xz']) for w in ways.values() if w['tags'].get('bridge') not in (None, 'no') and ('highway' in w['tags'] or 'railway' in w['tags']) and len(w['xz']) >= 2] or [np.zeros((1, 2))]))
+def _tenders(b_): q_ = np.asarray(b_[7], float); return b_[2] <= 2 and poly_area_(q_) < 60.0 and _bridged.query(q_.mean(0))[0] < 22.0
+_drowned = [b_ for b_ in blds if _w51 and _wet51(np.asarray(b_[7], float)) and not _tenders(b_)]
 if _drowned:
     _dr = {id(b_) for b_ in _drowned}; blds = [b_ for b_ in blds if id(b_) not in _dr]; _drs = {}
     for b_ in _drowned: _drs.setdefault(b_[6], []).append(b_[7].mean(0))
@@ -4185,7 +4205,7 @@ _wc = _waters.has(np.array([np.asarray(b_[7], float).mean(0) for b_ in blds])) i
 def _ground_of(q_):
     g_ = np.stack(np.meshgrid(np.linspace(*q_[:, 0][[q_[:, 0].argmin(), q_[:, 0].argmax()]], 11)[1:-1], np.linspace(*q_[:, 1][[q_[:, 1].argmin(), q_[:, 1].argmax()]], 11)[1:-1]), -1).reshape(-1, 2); in_ = np.array(inside(q_, g_), bool); return g_[in_] if in_.any() else q_.mean(0)[None]
 for b_, k_ in zip(blds, _wc):
-    if k_ and _waters.has(_ground_of(np.asarray(b_[7], float))).mean() > 0.5: _wg.append(b_)
+    if k_ and _waters.has(_ground_of(np.asarray(b_[7], float))).mean() > 0.5 and not _tenders(b_): _wg.append(b_)
 if _wg: _wid = {id(b_) for b_ in _wg}; blds = [b_ for b_ in blds if id(b_) not in _wid]
 print('taken out of the water: %d trees, %d parking lots, %d buildings, at %s' % (_nw[0] - len(trees), _nw[1] - len(lots), len(_wg), [tuple(np.asarray(b_[7], float).mean(0).round(0).tolist()) for b_ in _wg][:12]))
 # ---- no building in another: the same one from two sources, or a stand-in inside a larger one (tools/neighbours.py) ----

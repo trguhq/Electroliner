@@ -397,7 +397,6 @@ extern const Placard PLACARDS[] = {
   {"Spring Lake", -12303.1f, -74262.0f, 10.0f, 8, 819},
   {"Quarry Lake", -12350.3f, -80943.1f, 10.0f, 8, 851},
   {"Skokie Lagoons", -7291.1f, -9227.2f, 10.0f, 8, 1271},
-  {"Oakwood Lake", -16613.3f, -92807.2f, 10.0f, 8, 927},
   {"North Avenue Turning Basin", 1355.5f, 12203.0f, 10.0f, 8, 957},
   {"Wilmette Harbor", -823.5f, -6318.9f, 10.0f, 8, 1106},
   {"Lake Willowmere", 1088.3f, 6517.1f, 10.0f, 8, 700},
@@ -429,4 +428,4 @@ extern const Placard PLACARDS[] = {
   {"Tower 18", 3277.7f, 14878.2f, 196.5f, 16, 600},
   {"", 0, 0, 0, 0, 0}
 };
-extern const int NPLACARDS = 425;
+extern const int NPLACARDS = 424;

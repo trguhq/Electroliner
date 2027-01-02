@@ -938,7 +938,7 @@ void bank(MeshBuilder& mb) {
     auto fromN = [&](double x) { return LB - x; };                          // s from the corner's end
     if (!CLOSE) {
         // far off: the base and the tower's two wings, with rows of windows
-        P2 tw[16]; int nt = 0;
+        P2 tw[NA + 7]; int nt = 0;
         tw[nt++] = TBW; tw[nt++] = ft;
         for (int k = 1; k <= NA; k++) tw[nt++] = base[1 + k];
         tw[nt++] = P2{RE, RN}; tw[nt++] = P2{RE, TI.v}; tw[nt++] = TI; tw[nt++] = TBI; tw[nt++] = TBW;

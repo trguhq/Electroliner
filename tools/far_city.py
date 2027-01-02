@@ -32,6 +32,64 @@ def streets_on_the_ground(ways, roads, in_ground, away, reach, say=print):
         w['tags'] = _unlike(w['tags'], ('bridge', 'layer', 'bridge:structure')); out.append(w['tags'].get('name') or str(w['id']))
     say('beyond the bends: %d pieces of street that are bridges today and over no water laid on the ground: %s' % (len(out), ', '.join(sorted(set(out))))); return out
 
+def over_freeways(ways, roads, in_1950, line, least=1.5, say=print):
+    """A street of today's map whose bridge has nothing under it but a freeway (and its ramps) ran there on the ground in June 1950: none of them was open then, and the scene has none of them, so the bridges lay on the ground as slabs
+    with parapets, some of them beside their own street (found on 2 January 2027 in looking for more of what the project owner saw at the Kinnickinnic: a street that hung in the air). Bridges that go straight on from one another
+    are judged as one. One with a railroad, a water or another street of 1950 under it too stays a bridge, and so does one where the survey's ground still has the freeway's cut, a hollow more than `least` metres deep, or where the main line's ground does not reach.
+    ways: the map's, by id, changed in place (tags anew); in_1950(way): is it a street of the scene; line: our track (x, z)."""
+    import shore_land
+    from scipy.spatial import cKDTree
+    dense = lambda p, step=1.0: shore_land.dense(np.asarray(p, float), step); hw = lambda w: w['tags'].get('highway'); up = lambda w: w['tags'].get('bridge') not in (None, 'no'); long = lambda w: len(w['xz']) >= 2
+    street = [w for w in ways.values() if hw(w) in roads and not hw(w).endswith('_link') and long(w) and in_1950(w)]; B = [w for w in street if up(w)]; fast = [w for w in ways.values() if hw(w) in ('motorway', 'motorway_link') and long(w)]
+    if not B or not fast: return []
+    def crossed(w, L, joined=True):      # does it cross any of these lines? (joined: a node that both have counts)
+        p = w['xz']; lo, hi = p.min(0), p.max(0); a, b = p[:-1], p[1:] - p[:-1]
+        for v, (l, h) in L:
+            if (l > hi).any() or (h < lo).any(): continue
+            c, d = v[:-1], v[1:] - v[:-1]; den = b[:, None, 0] * d[None, :, 1] - b[:, None, 1] * d[None, :, 0]; e = c[None] - a[:, None]; ok = np.abs(den) > 1e-9; den = np.where(ok, den, 1)
+            t = (e[..., 0] * d[None, :, 1] - e[..., 1] * d[None, :, 0]) / den; u = (e[..., 0] * b[:, None, 1] - e[..., 1] * b[:, None, 0]) / den
+            for i in np.argwhere(ok & (t >= 0) & (t <= 1) & (u >= 0) & (u <= 1))[:, 0]:
+                k = np.argwhere(ok[i] & (t[i] >= 0) & (t[i] <= 1) & (u[i] >= 0) & (u[i] <= 1))[:, 0]
+                for q in a[i] + b[i] * t[i][k][:, None]:
+                    if joined or min(np.hypot(*(p - q).T).min(), np.hypot(*(v - q).T).min()) > 0.5: return True
+        return False
+    box = lambda L: [(w['xz'], (w['xz'].min(0), w['xz'].max(0))) for w in L]; F, O = box(fast), box([w for w in street if not up(w)])
+    R = cKDTree(np.vstack([dense(w['xz']) for w in ways.values() if w['tags'].get('railway') not in (None, 'no', 'platform', 'platform_edge', 'station', 'stop', 'signal') and long(w)])); T = cKDTree(np.vstack([shore_land.side_rails()[:, [0, 1]], np.asarray(line, float)[:, :2]]))
+    W = [dense(w['xz'], 2.0) for w in ways.values() if w['tags'].get('waterway') in ('river', 'canal', 'stream', 'ditch', 'drain') and long(w)]; W = cKDTree(np.vstack(W)) if W else None
+    A = [(w['xz'], (w['xz'].min(0), w['xz'].max(0))) for w in ways.values() if w['tags'].get('natural') == 'water' and len(w['xz']) >= 4 and np.hypot(*(w['xz'][0] - w['xz'][-1])) < 0.5]
+    def under(w):
+        q = dense(w['xz']); lo, hi = q.min(0), q.max(0)
+        return R.query(q)[0].min() < 1 or T.query(q)[0].min() < 3 or (W is not None and W.query(q)[0].min() < 3) or any((l <= hi).all() and (h >= lo).all() and _holds(v, q).any() for v, (l, h) in A) or crossed(w, O, False)
+    grid, x0, z0, _ = shore_land.grid()
+    def level(q):
+        i, j = (q[:, 0] - x0) / 25, (q[:, 1] - z0) / 25; i0, j0 = np.floor(i).astype(int), np.floor(j).astype(int); fi, fj = i - i0, j - j0
+        at = lambda a, b: np.where((a >= 0) & (a < grid.shape[1]) & (b >= 0) & (b < grid.shape[0]), grid[np.clip(b, 0, grid.shape[0] - 1), np.clip(a, 0, grid.shape[1] - 1)], np.nan)
+        return (at(i0, j0) * (1 - fi) + at(i0 + 1, j0) * fi) * (1 - fj) + (at(i0, j0 + 1) * (1 - fi) + at(i0 + 1, j0 + 1) * fi) * fj
+    own = list(range(len(B)))      # those that meet end to end: one bridge
+    def first(i):
+        while own[i] != i: own[i] = own[own[i]]; i = own[i]
+        return i
+    E = np.array([q for w in B for q in (w['xz'][0], w['xz'][-1])]); U = np.array([(q - p) / max(np.hypot(*(q - p)), 1e-9) for w in B for p, q in ((w['xz'][0], w['xz'][1]), (w['xz'][-1], w['xz'][-2]))])
+    for a, b in cKDTree(E).query_pairs(1.5):
+        if U[a] @ U[b] < -0.85: own[first(a // 2)] = first(b // 2)
+    G = {}; out = []; cut = []
+    for i, w in enumerate(B): G.setdefault(first(i), []).append(w)
+    for g in G.values():
+        if not any(crossed(w, F) for w in g) or any(under(w) for w in g): continue
+        q = np.vstack([dense(w['xz'], 4.0) for w in g]); q = q[np.argsort(q @ (q[len(dense(g[0]['xz'], 4.0)) - 1] - q[0]))]; h = level(q); name = g[0]['tags'].get('name') or str(g[0]['id'])      # (the places along it, in their order)
+        low = float((np.minimum(np.maximum.accumulate(h), np.maximum.accumulate(h[::-1])[::-1]) - h).max()) if np.isfinite(h).all() else None
+        if low is None or low > least: cut.append(name + (' (%.1f m)' % low if low is not None else '')); continue
+        for w in g: w['tags'] = _unlike(w['tags'], ('bridge', 'layer', 'bridge:structure'))
+        out.append(name)
+    say('bridges over nothing but a freeway of today: %d streets laid on the ground (%s); %d left: the cut under them is in the survey still, or the ground is not ours (%s)' % (len(out), ', '.join(sorted(set(out))), len(cut), ', '.join(sorted(cut)))); return out
+
+def _holds(p, q):
+    """which places lie in an outline"""
+    a, b = p, np.roll(p, -1, 0); s = np.zeros(len(q), bool)
+    for (xa, za), (xb, zb) in zip(a, b):
+        if za != zb: s ^= ((za > q[:, 1]) != (zb > q[:, 1])) & (q[:, 0] < xa + (q[:, 1] - za) * (xb - xa) / (zb - za))
+    return s
+
 def _thin(p, tol, closed):
     """a line's points, or an outline's corners, less those that stand no more than tol from the line drawn without them"""
     p = np.asarray(p, float)

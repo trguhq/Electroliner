@@ -1463,6 +1463,21 @@ for ri, (pts, y, steel, wj, snapped, ecode, edist) in enumerate(runs):
             if post:
                 steel[end] = int(steel[end]) | 128; _n128 += 1
                 if not was: _new.append((int(locate(np.asarray(pts[end], float).reshape(1, 2))[0][0] * STEP), float(edist[e_]), int(ecode[e_]), bool(was)))
+# Over the water between docks, Milwaukee's and downtown Chicago's (districts_1950.docks), a track is on a bridge, whatever the map of today says of it: in 1951 swing bridges carried the two tracks at the mouth of Burnham's Canal and the main line at the Menomonee's
+# (2 January 2027; the project owner: "major jaggies under bridge in milwaukee"; until then three of the tracks there stood on a bank through the water).
+import dock_ground
+_docks = [np.array([proj(a_, b_) for a_, b_ in w_]) for g_ in districts_1950.docks(ROOT) for w_ in g_]; _ndock = 0
+for r_ in runs:
+    q_ = np.asarray(r_[0], float); near_ = np.zeros(len(q_), bool)
+    for w_ in _docks:
+        k_ = ((q_ > w_.min(0) - 2) & (q_ < w_.max(0) + 2)).all(1)
+        if k_.any(): near_[np.flatnonzero(k_)[dock_ground.signed(w_, q_[k_]) < 0.3]] = True
+    if not near_.any(): continue
+    near_[:-1] |= near_[1:]; st_ = np.asarray(r_[2]).astype(int); _ndock += int((near_ & ((st_ & 1) == 0)).sum()); r_[2] = np.where(near_, st_ | 1, st_); y_ = np.asarray(r_[1], float).copy()
+    for g_ in np.split(np.flatnonzero(near_), np.flatnonzero(np.diff(np.flatnonzero(near_)) > 1) + 1):      # (and on one even grade from bank to bank: the survey's rails go down to the water there)
+        i_, j_ = max(g_[0] - 4, 0), min(g_[-1] + 4, len(y_) - 1); y_[i_:j_ + 1] = np.maximum(y_[i_:j_ + 1], np.interp(np.arange(i_, j_ + 1), (i_, j_), (y_[i_], y_[j_])))
+    r_[1] = y_
+print('over the water between docks: %d points put on a bridge' % _ndock)
 print('ends that meet nothing: %d; with a post: %d (by the rule before: %d)' % (_n256, _n128, _nwas))
 for s_, d_, c_, w_ in sorted(_new): print('  a post where there was none: s %d (%.1f mi), %.0f m from our line, kind %d%s' % (s_, s_ / 1609.344, d_, c_, '' if w_ else ', another track abreast'))
 for ri, (pts, y, steel, wj, snapped, ecode, edist) in enumerate(runs):

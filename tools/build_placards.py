@@ -237,6 +237,8 @@ for n in sorted(_rivers):
 # least 3 ha (1.5 ha a harbor or lagoon), the nearest edge within 300 m and 80 m more for each hectare (1.5 km at most).
 # And Graceland Cemetery's Lake Willowmere, under a hectare, which the scene lays by hand.
 WATER_ALSO = {'Lake Willowmere'}
+# (A lake dug since 1950 has no board either: Oakwood Lake at Caledonia, 80.5 mi, kept its when its water went (the owner, 2 January 2027: "there's a marker for oakwood lake but i dont see a lake").)
+DUG_SINCE = [np.array(r_['ring'], float) for r_ in json.load(open(os.path.join(ROOT, 'data/streams_1950.json')))['not_in_1950']]
 _cand = []
 for w in ways.values():
     t = w['tags']; n = t['name']
@@ -247,6 +249,7 @@ for w in ways.values():
     big = t.get('water') in ('harbour', 'lake', 'lagoon', 'oxbow') or re.search(r'Harbor|Lagoon|Slough', n) or a > 30000
     dmin = off_line(dense(np.vstack([p, p[:1]]), 25.0)).min()
     if n not in WATER_ALSO and (not big or dmin > min(300 + 80 * a / 1e4, 1500.0) or a < (15000 if soft else 30000)): continue
+    if any(inside(r_, np.array([middle(p)], float))[0] for r_ in DUG_SINCE): print('  (%s is younger than 1950: no board)' % n); continue
     _cand.append((-a, w['id'], n, p))
 for na_, id_, n, p in sorted(_cand, key=lambda c_: c_[:2]):
     x, z = middle(p); nm_ = water_name(n)

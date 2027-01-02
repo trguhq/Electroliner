@@ -16576,7 +16576,7 @@ they are drawn there (`strand_cuts`). Within 180 m of the line in use's track th
 - **Checked:** `build/test railways` lays the ground along every line's track from each of the other two and holds it against that line's own world: 2.6 cm off (root mean square) along the Ravenswood, 3 to 9 along the main line, 11 along the Evanston line, 99 places in 100 within 15 cm on the first two and 97 on the third; of 40,000 to 80,000 places of the streets that are
 drawn there none lies under it, and no track, but for 3 to 140 at the corners of banks beside bridges that the line's own world has too. Looked at from 7 to 300 m up, by day and by night, from Howard Street to Linden, along the Ravenswood and out to Skokie, beside the line's own view.
 - **Costs:** the triangles of a frame are the same to 0.6 %, the draws to one, from every cab and for the free camera; 0.1 to 0.5 MB more held. A tile with such a strip takes 1.7 ms to make, the longest 4.2 (6.2 by the yard at 41.5 km, as before); a step of a net 1 ms, the longest 4.5, but for one of 8 (Howard Street from the Evanston line).
-- **Left.** Where the scenes differ the ground does: a length of Chicago Avenue at (-349, -408) to (-299, -321), under the Evanston line's first bridge past Howard Street, is in that line's scene and not in the main line's, which has a lawn there. Asbury Avenue and the others over the main line's cut have no abutments, piers or parapets from the other lines. A street that
+- **Left.** Where the scenes differ the ground does: a length of Chicago Avenue at (-349, -408) to (-299, -321), under the Evanston line's first bridge past Howard Street, is in that line's scene and not in the main line's, which has a lawn there. (Looked into again on 2 January: the avenue itself is whole in the main line's scene, (-344, -576) to (-276, -202); what the Evanston scene has more is one extra piece 13 m long that a rule of that scene makes. Nothing is missing.) Asbury Avenue and the others over the main line's cut have no abutments, piers or parapets from the other lines. A street that
 crosses a side track beside another line may lie a few centimetres over its rails (Dempster Street, Skokie). Another line's fences along its right of way, and crops in rows, are drawn beside the line in use only.
 - **ASSUMED:** nothing new. For comparing: `OTHERSTRIPS=0` (`tools/shot.cpp`) draws the wide ground there as it was; `STRIPS=1 build/test railways` lists the places that differ.
 
@@ -16593,10 +16593,10 @@ The owner: "Honestly I'm more interested in what we've missed along our tracks t
 - **What lies across one** stands on a bank in the channel: our own track's, 1 in 1.5 from the formation's edge (`own_channel`), and other railroads' (`stream_banks`). A street goes over from rim to rim as over a ravine (`gullies`). Each has its culvert.
 - **What stands by one.** No tree stands in the water or within a metre of it, no house (`_stream_strips`, tools/build_scene.py), and what stands on a bank is carried down with it (`water_drop`, `world_water_near`). `world_ground` does not know of the channels, as of no water.
 - **Ponds** (`ponds`): the lake of 4 acres beside the track south of Lake Bluff, the water in the marsh at Waukegan with three pools, traced from the photograph of 1946, and Kosciuszko Park's lagoon in Milwaukee. The marsh itself is grass where fields stood (`data/fields_seen.json`).
-- **The shores of the waters that have an outline** (the owner, of the Skokie lagoons: "it'd be nice to get rid of those jagged triangles along the shore"). Until now the ground's corners, 25 m apart, were bent down until the ground was under the water, and the shore was where those triangles came up through it. Every mapped water north of Howard Street that stands over the lake (144 outlines, 3,963 sides: the Skokie lagoons, the Root River, the upper Kinnickinnic and the North Shore Channel's upper end, the ponds) is now cut in as a stream is, from its outline out (`StreamPool`, `src/streams.h`): 15 cm under the surface at the outline and 2.2 m beyond it, then the bank at 31 degrees; inside, down to 90 cm. The surface is laid by the outline alone (`pool_water`), so it cannot run over onto lower ground beside it, as Kosciuszko Park's did. An island stays where the elevation data has one. By such a bank alone the ground is laid in pieces of 5 m, by a stream in 2.5 m, and the bed that the water hides is not laid at all: 18 per cent more ground triangles about the lagoons, none elsewhere. The harbours and the rivers at the lake's level (Racine, Milwaukee, Chicago) keep the old way: their banks are shared with dock walls and level yards. No footpath of today's lies on a pond that was wider (`off_lake`).
+- **The shores of the waters that have an outline** (the owner, of the Skokie lagoons: "it'd be nice to get rid of those jagged triangles along the shore"). Until now the ground's corners, 25 m apart, were bent down until the ground was under the water, and the shore was where those triangles came up through it. Every mapped water north of Howard Street that stands over the lake (144 outlines, 3,963 sides: the Skokie lagoons, the Root River, the upper Kinnickinnic and the North Shore Channel's upper end, the ponds) is now cut in as a stream is, from its outline out (`StreamPool`, `src/streams.h`): 15 cm under the surface at the outline and 2.2 m beyond it, then the bank at 31 degrees; inside, down to 90 cm. The surface is laid by the outline alone (`pool_water`), so it cannot run over onto lower ground beside it, as Kosciuszko Park's did. An island stays where the elevation data has one. By such a bank alone the ground is laid in pieces of 5 m, by a stream and along a bank more than 1.5 m high in 2.5 m, and the bed that the water hides is not laid at all. Ground triangles held, before and after: about the lagoons 686,000 and 1,035,000, by the Root River at Racine 235,000 and 451,000, by the creeks as many as before (678,000). The harbours and the rivers at the lake's level (Racine, Milwaukee, Chicago) keep the old way: their banks are shared with dock walls and level yards. No footpath of today's lies on a pond that was wider (`off_lake`).
 - **Our bridge over Oak Creek** (82.57 mi): the strip's ground is cut beside an abutment's row too, up to the wall itself, and under the span; the creek runs square through the middle of the opening (`THEN`), where on the photograph of 1951 it runs 21 degrees from that through a longer one.
-- **Lakes that were not there** (`not_in_1950`): looked for the other way round, seventeen outlines of today's map show fields, woods, marsh or a dry gravel pit on the photographs of 1938 to 1956: by Deerpath (37.8 mi), at Waukegan (44.3), south of Kenosha (56.6), two at Racine (74.3, 74.5), at Caledonia (79.5, 80.5), Oak Creek (81.9), the Botanic Garden's eight and the one north of Dundee Road. They are gone, and a tenth at Kenosha (58.35 mi) is the pond of 1956, a fifth as large. Their beds, and a basin 12 m deep dug at Deerfield against floods, are filled from rim to rim (`tools/ground_1950.py`, run after the route and before the scene).
-- **The order** when the route or the scene is made anew: `ground_1950.py`, `one_ground.py`, `shore_land.py`; `build_streams.py trace` (if the ground has changed) and `build_streams.py`; the scenes; `trace_fields.py` for a stretch whose waters have changed.
+- **Lakes that were not there** (`not_in_1950`): looked for the other way round, seventeen outlines of today's map show fields, woods, marsh or a dry gravel pit on the photographs of 1938 to 1956: by Deerpath (37.8 mi), at Waukegan (44.3), south of Kenosha (56.6), two at Racine (74.3, 74.5), at Caledonia (79.5, 80.5), Oak Creek (81.9), the Botanic Garden's eight and the one north of Dundee Road. They are gone, and a tenth at Kenosha (58.35 mi) is the pond of 1956, a fifth as large. Their beds, and a basin 12 m deep dug at Deerfield against floods, are filled from rim to rim (`tools/lakes_filled.py`, run after the route and before the scene).
+- **The order** when the route or the scene is made anew: `lakes_filled.py`, `dock_ground.py`, `one_ground.py`, `shore_land.py`; `build_streams.py trace` (if the ground has changed) and `build_streams.py`; the scenes; `trace_fields.py` for a stretch whose waters have changed.
 - **Doubts.** The levels are today's. Most of the small creeks are dry part of the year by the survey, and are drawn with water always. Twenty-four small brooks and ditches that cross our track by today's map are still left out: the owner had asked for culverts at the dramatic ravines alone.
 
 ## Chase Yard, Milwaukee: the railroad by the river, its yard and its engine terminal (1 January 2027)
@@ -16656,4 +16656,97 @@ on, clear of the new tracks, by the rule there was.
 - The rule for graded yards (`yard_grade`, flag 8388608) stands down everywhere today: its tracks lie spread over the whole line, and it gives up where they cover more than 6 km2.
 - The running lines at x -19,500 to -19,860 south of Chase Yard are the Milwaukee Road's, not the C&NW's.
 - At our bridges over other railroads (89.83 and 90.47 mi) the outside girders are left out over the tracks that pass below, as if those crossed on our level.
-- The Kinnickinnic north of Chase Avenue is drawn with gaps.
+- The Kinnickinnic north of Chase Avenue was drawn with gaps (one river since 0.3.59: below).
+
+## Dock walls in Milwaukee; streets that hung in the air; rivers piece to piece (2 January 2027; for 0.3.59)
+The project owner, with a picture from the air over the Burnham Canal: "major jaggies under bridge in milwaukee"; and of the picture that showed it mended: "that street in "now" kinnickinick river... is just hagning there".
+
+### The docks (`DOCKS`, `dock_walls`, `src/world.cpp`; `stream_dock`, `src/streams.h`)
+- **Where.** The Menomonee from its mouth to the west edge of the yards, the South Menomonee and Burnham Canals with their slips, and the Milwaukee River from the harbor to Juneau Avenue: ten outlines traced on the county's photograph of
+  1951 (`data/valley_1951.json`, `water`). In the survey the land falls to the water from one point of its net to the next, 25 m on, and that slope stood in teeth along every canal.
+- **The ground** ends at the outline, and what the survey has between the last point on the land and the water is filled level to it (`tools/dock_ground.py`: about 530 points of the wide ground, 222 heights beside our track). One water lies
+  over all of them, 2.2 m deep for whatever stands in it. Three sides stay open, where the river goes on without walls: to the Kinnickinnic, into the harbor, north of Juneau Avenue.
+- **The wall**: a timber face from under the water to the land behind, a coping along the top, decking over the crooked strip between the two. ESTIMATED: its look, and its height, which is the land's (2 to 3 m over the water).
+- **Bridges.** The two tracks over the Burnham Canal west of National Avenue and one of the two at the river's mouth run on plain girders: until now they lay on the water. In 1951 both places had swing trusses; NOT MODELED. The viaduct's
+  columns and the other tracks' bents go down to the bed.
+- **The Kinnickinnic** is one river from our bridge (90.7 mi) to South 1st Street, where the lake's own shore of 1950 takes over. It was drawn twice before, by the map's outline and by the shore's, and where the two differed it had gaps.
+- A test (`test_docks`): in 3,302 places between walls the water lies whole, with no ground over it; in 2,705 beside them the land stands clear of it; no track crosses it but on a bridge.
+
+### Streets
+- **A yard of 1950 clears the streets laid over it since**, unless its list (`streets_kept`, `data/yards_1950.json`) names them. South Chase Avenue went with Chase Yard, and its bridge over the Kinnickinnic led to nothing; West St. Paul Avenue
+  along the Milwaukee Road's freight houses was missing because the map spells it Saint Paul; West 18th Street, Chicago, between its bridge and the Rock Island. All three are on the photographs of 1951 and 1938, and on the list.
+- **A bridge over nothing but a freeway** (`over_freeways`, `tools/far_city.py`): none of the freeways was open in June 1950, and none is drawn, but 52 streets still had their bridges over them, slabs with parapets lying on the ground: Lincoln,
+  Maple, Mitchell, Lapham and Greenfield beside our track in Milwaukee, 35th Street and State Street in Chicago. They are streets on the ground now. 33 keep their bridge: where the survey still has the freeway's cut, a hollow more than
+  1.5 m deep, or where the ground there is not the main line's.
+- **A bridge mapped in several pieces** on a divided road kept to its own carriageway's line, 5 to 10 m beside the street, which is drawn once on the middle line. It goes with the street.
+- Checked by looking for every street bridge with an end where no street goes on: 26 before, 17 now, each 540 m from our track or more, most of them where the scene ends.
+
+### Rivers that the map has as a line
+- They are drawn 28 m wide in pieces of 120 m, and each piece was squared off by itself: at every bend a wedge of land stood into the river. The pieces share their corners now (`_river_sides`, `tools/build_scene.py`) and reach 12 m into an
+  outline that goes on from them.
+- Out on the bare land, past our own ground, a water with an outline is not drawn. It was cut into the land there all the same, and left dry hollows along the Root River west of 80 mi; only the creeks are cut there now.
+- The waters at the lake's level (the Root River in Racine, the North Shore Channel) are cut by their outlines as the lagoons are, and no longer by the survey's net.
+- **The North Shore Channel on the Evanston line's own run** still had its banks in brown teeth, where the main line's view of the same place was clean: that line's map has the Channel in one piece that runs on past Howard Street, and the rule
+  left out every water that did. Such a one is cut in two there now (`in_two`, `POOLS_TO`, `water_setup`).
+- **Speckles on the Channel's bank** from the main line: the wide ground lies hidden under the strip along another line's track, but the squares along the strip's edge did not know how much of them was hidden and lay as high as the strip
+  (`strand_by`). Where a bank is cut it lies 45 to 90 cm under the strip now, as the two nets have its foot in pieces of different sizes. Found by the check of the other lines' railways, which had not been run since the rivers' new banks.
+- South of Howard Street the waters had their banks by the survey's net still; the next section has them.
+- **NOT DONE**: the Pike River's mouth at Kenosha has today's outline; the map of 1958 has it some 30 m narrower on the east side.
+
+## Dock walls along the Chicago River downtown (2 January 2027; for 0.3.59)
+Told that the Chicago River's banks downtown stood in teeth like Milwaukee's had, and asked whether the version should go to the test page before or after they were mended, the project owner said: "Chicago docks first".
+
+- **Where.** From the harbor to Wolf Point with Ogden Slip, up the North Branch on both sides of Goose Island to a hundred metres past North Avenue, and down the South Branch to 18th Street: five outlines (`data/chicago_river_1950.json`), 72
+  hectares of water. Today's banks (OpenStreetMap, relations 3485552 and 13730103, ODbL) laid over the county's photograph of 1938-39 and the Geological Survey's sheet Chicago Loop of 1953 lie on them nearly all the way, and are kept there.
+  Out is what was built since: the river walk, the slips of Marina City and River City, the bridges' piers. In is the west end of Ogden Slip, filled since. Four streets of the 1980s over it are out, and Columbus Drive's bridge of 1982.
+- **The rule is Milwaukee's** (`DOCKS`, `dock_walls`): the ground ends at the outline, and the land runs level up to the wall. The survey has the river's height in the water and the street's beside it. 1,400 points of the wide ground and 144
+  heights beside our track were brought to the land's (`tools/dock_ground.py`); east of Michigan Avenue the land is the lakefront's net (`tools/lakefront.py`), which leaves the places between the docks to that.
+- **High banks** (`DOCK_HIGH`, `DOCK_LEDGE`): where the land stands more than 3.6 m over the water, as the streets do downtown, the timber goes up to a ledge 2.2 m over it, and a wall of masonry with a dressed coping stands above that. ESTIMATED.
+  NOT MODELED: Wacker Drive's lower level and its colonnade; the railroads' tracks between Ogden Slip and the river.
+- **Where the walls end** (`DOCK_ON`, `DockEnd`, `at_end`): at 18th Street and past North Avenue the river goes on without them. The two waters have one surface there: laid apart, each ended at its own net's nearest line, with holes between. No
+  ground is laid across the opening. The wall turns in over the land as far as the other bank takes to come up to it; the land behind stands level up to that turn, and the ground is cut exactly along it.
+- **The other waters south of Howard Street** (the North Branch on, the North Shore Channel's end, the lagoons of Lincoln and Jackson Parks) are cut by their outlines too: one rule for the whole line. All that stand at one level are one
+  surface: where a river came in two pieces there was a nick in each bank and a line across the water.
+- **The bridge tenders' houses** stay (`_tenders`, `tools/build_scene.py`): the wider water would have taken sixteen of them from the ends of the bridges, by the rules that no building stands in the water. In the simulator they have their floor
+  over the deck and their walls down in the river (`tender_floor`, `src/world.cpp`).
+- **The order of the tools** when the route has been built anew: `tools/lakes_filled.py`, `tools/dock_ground.py`, `tools/lakefront.py`; then the side tracks, `tools/build_branches.py`, `tools/branch_on_line.py`, `tools/line_rails.py ravenswood`
+  and `tools/build_cnw_paths.py`, in this order; then the scenes. Without the second, the side tracks under the Ravenswood's came to lie up to 2.3 m too low.
+- Tested (`test_docks`, by itself with `build/test water`): about the crossing at Wells Street the river lies whole in 2,812 places with no ground over it, and in 1,450 beside it the land stands within a centimetre of where things are set on it;
+  in both openings there is neither a hole nor ground.
+- **LEFT**: the ground east of the Tribune Tower stands at today's plaza, some 6 m higher than in 1950, and the wall there with it. The South Pond in Lincoln Park, 1.5 km from the track, has its west bank in steps where the bare land draws it.
+
+## Long frames while the next stretch is built (2 January 2027; for 0.3.59)
+The project owner: "flying high in chase cam on ravenswood run south, there is some stuttering as we get into the city. is it from being up high or is it down low too?", and then: "it actually seemed like it was the animation of the train not updating
+smoothly more than the graphics stuttering or anything".
+
+- **High and low are alike** (camera 209 m over the rails and 16 m: the same number of long frames, at the same places). The train holds still against the camera to a quarter of a pixel even where frames come unevenly, and other trains and
+  the traffic move evenly. What was seen were single frames that took too long because the next block was being built in them, two to four times as often in the Loop as farther out.
+- **One leap of the camera was real**: where a Ravenswood or Evanston train turns from Van Buren Street into Wabash Avenue, a flying camera jumped 150 m and 29 degrees in one frame. Its bearings are the track 60 m before and behind the train,
+  and the track ahead of a train still to turn ran straight on (`loop_point`, `src/sim.cpp`: round with it now; the largest change of a step is 9 cm).
+- **How long the frames took**, each frame's own work here with nothing drawn, the Ravenswood run from Chicago Avenue round the Loop, 14,400 frames:
+
+| | 0.3.58 | now |
+|---|---|---|
+| the longest | 24.7 ms | 8.5 ms |
+| frames over 8 ms | 53 | 1 |
+| frames over 4 ms | not counted | 15 |
+
+  On the main line at 85 mph from Dempster Street to North Chicago Junction: the longest 16.4 ms and 9.1, over 8 ms 26 and 3. (The machine's own speed varies by a quarter from run to run.)
+  In the browser, both versions at once on one machine, 130 s from Quincy Street through that turn: over 8 ms 27 frames and 3, the longest 16.4 ms and 10.9, no frame late to the screen with either but one. So on a computer as quick as this one the
+  page hardly stuttered before; whether this was all that the owner saw on theirs is NOT KNOWN.
+- **What was made cheaper, with the same result:**
+  - `route_locate` (`src/route.cpp`), the nearest place of a line, a fifth of all the time: in strides along the line, and from a few runs of points kept for each 48 m of ground. Half the time near the track, a third far from it, and no longer
+    a whole search for every question inside the Loop.
+  - The ground beside the track was tried against every cut of the three sections about it for every one of its points; now against those that reach it (`CutGrid`, `src/world.cpp`): 9 ms to under 1.
+  - The fields' edges lay in bands right across the map, 500 edges each, and every small piece of ground by a stream was tried with a whole band twice: a grid (`src/fields.cpp`).
+  - A square of ground laid in small pieces asked for each depth up to 12 times (`dug_lay`).
+- **What goes on in the next frame:** a share of a section's buildings that has made 9,000 triangles; the packing, 60,000 corners a frame for all the section's meshes together; a landmark's near and close forms (model, snow, packing and handing
+  over, a frame each: `form_share`, which only Riverview Park had), which also wait for a frame in which the line's own building is light; a square of the bare land, a few of its 16 blocks at a time (`build_part`, `src/shore_land.cpp`).
+- **A frame that is late with its sections takes further steps only while they are light** (`STEP_EFFORT`, `EFFORT_MOST`): it took up to four of any kind, and where a train turns about in the Loop and a mile of line behind it is wanted at
+  once, those made the longest frames there were.
+- **Nothing that is drawn has changed by this**: all that is held at the end of 20 runs (the three lines, the free camera, four qualities, summer and winter) is the same to the last corner, its place, light and colour, and every triangle, by the
+  code before and after. One thing was not, by a fault of 0.3.58 that this brought to light: at the edge of some tiles of ground the light of a corner was read from a row outside its table (`deep`, `build_tile`), so it was lit by whatever
+  lay there. Mended.
+- The compiler's check for reads and writes outside a table (`-fsanitize=address,bounds`, a run over each stretch of every line, two of them in the flying camera, one at night in winter) found one more: the far form of the Uptown bank wrote one
+  place past the end of a list (`src/uptown.cpp`). Mended; nothing else.
+- A test (`test_locate`): at 12,000 places the nearest place of a line is the one a search of the whole line finds.

@@ -101,18 +101,32 @@ def waters():
         v = [float(q.rstrip('f')) for q in r.split(',')]
         if v[2] == 2 and v[1] > 2: q = p[int(v[0]) * 2:int(v[0] + v[1]) * 2].reshape(-1, 2); out += [q] if q[:, 0].max() > X0 and q[:, 0].min() < X1 and q[:, 1].max() > Z0 and q[:, 1].min() < Z1 else []
     return out
+def between_docks(P):
+    """which of these places lie in the Chicago River between its dock walls (districts_1950.docks), and by which of its sides: 0 none of them, 1 by a wall, 2 by the side where it goes on into the harbor (MOUTH)"""
+    import districts_1950, dock_ground
+    out = np.zeros(len(P), int)
+    for w in (proj(w) for g in districts_1950.docks(ROOT) for w in g):
+        if (w.max(0) < [X0, Z0]).any() or (w.min(0) > [X1, Z1]).any(): continue
+        k = np.flatnonzero(dock_ground.signed(w, P) < 0); e = np.roll(w, -1, 0) - w; m = (w + np.roll(w, -1, 0)) / 2; sea = np.hypot(*(m - MOUTH).T).argmin(); sea = sea if np.hypot(*(m[sea] - MOUTH)) < 4 else -1
+        if len(k): u = np.clip(((P[k][:, None] - w) * e).sum(2) / (e * e).sum(1), 0, 1); out[k] = np.where(np.hypot(*np.moveaxis(w + e * u[..., None] - P[k][:, None], 2, 0)).argmin(1) == sea, 2, 1)
+    return out
+MOUTH = np.array([5060.75, 14551.25])      # (the middle of that side: DOCK_ENDS, src/world.cpp)
 def ground(d):
     """the net: its levels, and what lies on the ground. The shore is one line from north to south with the land to its right: a node by it lies as high over the lake, or as deep under it, as it is far from the line (`run` metres
-    to a metre), so that the water's edge as it is drawn is that line, and not a stair of the net's squares; behind a wall up to `top_m` and level as far as `to_m`, under its walk and the Drive; then on to the ground's own level."""
+    to a metre), so that the water's edge as it is drawn is that line, and not a stair of the net's squares; behind a wall up to `top_m` and level as far as `to_m`, under its walk and the Drive; then on to the ground's own level.
+    The river between its docks is the wide grid's, which has the land's level carried over it (tools/dock_ground.py), but for the places by its mouth; and south of that the harbor's shore goes on as it is traced in data/shore_1950.json, the
+    land behind it the wide grid's."""
     s = d['shore']; nx, nz = int((X1 - X0) / STEP) + 1, int((Z1 - Z0) / STEP) + 1; X, Z = np.meshgrid(X0 + np.arange(nx) * STEP, Z0 + np.arange(nz) * STEP); P = np.stack([X.ravel(), Z.ravel()], 1); at = stored(); x, z = P.T
     edge = [(e, proj(e['pts'])) for e in s['edge']]; land = inside(np.vstack([q for _, q in edge] + [proj(s['inland'])]), P); far = np.array([off(q, P) for _, q in edge]); near = far.argmin(0); away = far.min(0); mapped = np.any([inside(q, P) for q in waters()], 0); H = np.zeros(len(P))
+    dock = between_docks(P); south = np.array(json.load(open(os.path.join(ROOT, 'data/shore_1950.json')))['shore_south'][:6], float); by = off(south, P); east = x > np.interp(z, south[:, 1], south[:, 0]); rows = Z[:, 0]; river = between_docks(np.stack([np.full(nz, OWN), rows], 1)) > 0; last = np.maximum.accumulate(np.where(river, 0, rows))      # (last: to each row the last one before it whose place at OWN is no river's)
     for k in range(len(P)):
         e = edge[near[k]][0]; r = away[k]
+        if dock[k]: H[k] = BED if dock[k] == 2 else 0; continue
         if not land[k]: H[k] = max(BED if e['kind'] == 'beach' or r > 60 else BED - 1.9, SURFACE - 0.05 - r / e['run']); continue
         if mapped[k]: H[k] = BED if x[k] > OWN and z[k] > 13100 else 0; continue
         if x[k] <= OWN and r > 90: continue
-        own = at(min(x[k], OWN), z[k]); own = own + (180.4 - own) * min(max(x[k] - OWN, 0) / 175.0, 1.0); up = min(r / e['run'], e['top_m']) + max(0.0, r - e['to_m']) * (0.12 if e['kind'] == 'beach' else 0.06); H[k] = max(SURFACE + 0.05, min(own, SURFACE - 0.05 + up) if own > 176.6 else SURFACE - 0.05 + up)
-    H[(z > 14612.5) & (x < 5125)] = 0
+        own = at(min(x[k], OWN), z[k] if x[k] <= OWN else last[k // nx]); own = own + (180.4 - own) * min(max(x[k] - OWN, 0) / 175.0, 1.0); up = min(r / e['run'], e['top_m']) + max(0.0, r - e['to_m']) * (0.12 if e['kind'] == 'beach' else 0.06); H[k] = max(SURFACE + 0.05, min(own, SURFACE - 0.05 + up) if own > 176.6 else SURFACE - 0.05 + up)
+    k = (z > 14612.5) & (x < 5125) & (dock != 2); H[k] = np.where(east, np.maximum(BED, SURFACE - 0.05 - by / 4), np.where(by < 14, SURFACE + 0.05 + by / 4, 0))[k]
     for q in s['lake']: H[inside(proj(q['poly']), P)] = BED
     G = H.reshape(nz, nx); G[:, -1] = np.where(G[:, -1] > 0, BED, 0); C = np.zeros(len(P), int)
     for q in d['cover']:

@@ -45,9 +45,17 @@ static bool riverview(int b) { const SkyModel* m = skyline_model(b); return m &&
 bool skyline_sheer(int b) { return riverview(b); }
 bool skyline_finest(int b) { const SkyModel* m = skyline_model(b); return m && (m->kind >= MODEL_KIT || riverview(b)); }
 double skyline_nearer(int b) { for (int i = 0; i < NSKYLINE_NEARER; i++) if (SKYLINE_NEARER[i].building == b) return SKYLINE_NEARER[i].near; return 0; }
-int skyline_pieces(int b) { const SkyModel* m = skyline_model(b); return m && m->kind == MODEL_RIVERVIEW ? RIVERVIEW_PIECES : 1; }
-void skyline_piece(MeshBuilder& mb, int b, int k, bool finest, V3 anchor, double) {
-    const int first = mb.io.n / 3; const V3 at = skyline_position(b); riverview_model(mb, skyline_model(b)->kind, V3{at.x, anchor.y, at.z} - anchor, finest ? 2 : 1, k); snow_marks(mb, first);
+static bool in_parts(int b) { const SkyModel* m = skyline_model(b); return m && m->kind == MODEL_RIVERVIEW; }      // (so much of it that the model itself is made in parts)
+static void form_into(MeshBuilder& mb, MeshBuilder* rooms, V3 anchor, bool close, int building, double sink, V3 toTrack);
+int skyline_pieces(int b) { return in_parts(b) ? RIVERVIEW_PIECES : 2; }
+void skyline_piece(MeshBuilder& mb, int b, int k, bool finest, V3 anchor, double sink, V3 toTrack) {
+    const V3 at = skyline_position(b), c = V3{at.x, anchor.y, at.z} - anchor;
+    if (in_parts(b)) { const int first = mb.io.n / 3; riverview_model(mb, skyline_model(b)->kind, c, finest ? 2 : 1, k); snow_marks(mb, first); return; }
+    if (k) { snow_marks(mb); return; }                        // (where snow lies on it in winter: snow.h)
+    SmokeNotes notes(b);                                      // (its chimneys tell what comes out of them as they are built: smoke.h)
+    if (!finest) { form_into(mb, nullptr, anchor, true, b, sink, toTrack); return; }
+    if (riverview(b)) { riverview_model(mb, skyline_model(b)->kind, c, 2, 0); return; }
+    for (int i = 0; i < NSKYLINE; i++) if (SKYLINE[i].building == b) { const SkyModel& md = *skyline_model(b); kit_model(mb, md.kind - MODEL_KIT, V3{SKYLINE[i].x, anchor.y, SKYLINE[i].z} - anchor, md.ex, md.ez, KIT_CLOSE, m_max(3.0, sink + 0.5)); break; }
 }
 int skyline_moving(int b) { const SkyModel* m = skyline_model(b); return m ? riverview_moving(m->kind) : 0; }
 void skyline_moving_build(int b, Mesh* out) { riverview_moving_build(skyline_model(b)->kind, out); }
@@ -117,17 +125,17 @@ double skyline_room(double x, double z, double most, int* building) {
     }
     return room < asked ? room : most;
 }
-Mesh skyline_build_close(V3 anchor, int b, double sink) {
-    MeshBuilder mb; SmokeNotes notes(b);
-    if (skyline_kit(b)) { for (int i = 0; i < NSKYLINE; i++) if (SKYLINE[i].building == b) {
-        const SkyModel& md = *skyline_model(b); kit_model(mb, md.kind - MODEL_KIT, V3{SKYLINE[i].x, anchor.y, SKYLINE[i].z} - anchor, md.ex, md.ez, KIT_CLOSE, m_max(3.0, sink + 0.5)); break;
-    } }
-    else if (skyline_finest(b)) { for (int k = 0; k < skyline_pieces(b); k++) skyline_piece(mb, b, k, true, anchor, sink); return mb.finish(); }      // (a model of its own that has one)
-    snow_marks(mb); return mb.finish();
-}
+Mesh skyline_build_close(V3 anchor, int b, double sink) { MeshBuilder mb; if (skyline_finest(b)) for (int k = 0; k < skyline_pieces(b); k++) skyline_piece(mb, b, k, true, anchor, sink); return mb.finish(); }
 Mesh skyline_build(V3 anchor, bool close, int building, double sink, V3 toTrack, Mesh* interior) {
-    MeshBuilder mb, mi; SmokeNotes notes(building);           // (its chimneys tell what comes out of them as they are built: smoke.h)
-    if (close && skyline_pieces(building) > 1) { for (int k = 0; k < skyline_pieces(building); k++) skyline_piece(mb, building, k, false, anchor, sink); return mb.finish(); }
+    MeshBuilder mb, rooms; if (close && !interior && building >= 0) { for (int k = 0; k < skyline_pieces(building); k++) skyline_piece(mb, building, k, false, anchor, sink, toTrack); return mb.finish(); }
+    { SmokeNotes notes(building); form_into(mb, interior ? &rooms : nullptr, anchor, close, building, sink, toTrack); }
+    if (interior) *interior = rooms.finish();
+    if (!close) plan_take(building, anchor, mb);              // (what ground it covers: skyline_room)
+    snow_marks(mb);
+    return mb.finish();
+}
+// The model of one landmark, or (building -1) of them all, tier by tier. rooms: what of a depot or a church is seen through its windows, if that is asked for.
+static void form_into(MeshBuilder& mb, MeshBuilder* rooms, V3 anchor, bool close, int building, double sink, V3 toTrack) {
     for (int i = 0; i < NSKYLINE; i++) {
         const SkyTier& t = SKYLINE[i];
         if (building >= 0 && t.building != building) continue;
@@ -184,7 +192,7 @@ Mesh skyline_build(V3 anchor, bool close, int building, double sink, V3 toTrack,
         }
         if (t.shape == TIER_CHURCH && skyline_church_model(t.building)) {
             church_model(mb, t, *skyline_church_model(t.building), V3{t.x, anchor.y, t.z} - anchor, close, t.y0 < 0.5 && (close || sink > 0.5) ? m_max(close ? 3.0 : 0.0, sink + 0.5) : 0,
-                         close && interior ? &mi : nullptr);
+                         close ? rooms : nullptr);
             continue;
         }
         if (t.shape == TIER_CAMPUS && skyline_campus(t.building)) {
@@ -192,7 +200,7 @@ Mesh skyline_build(V3 anchor, bool close, int building, double sink, V3 toTrack,
             continue;
         }
         if (t.shape == TIER_DEPOT && skyline_depot(t.building)) {
-            depot_model(mb, t, *skyline_depot(t.building), V3{t.x, anchor.y, t.z} - anchor, close, toTrack, t.y0 < 0.5 && (close || sink > 0.5) ? m_max(close ? 4.0 : 0.0, sink + 0.5) : 0, close && interior ? &mi : nullptr);
+            depot_model(mb, t, *skyline_depot(t.building), V3{t.x, anchor.y, t.z} - anchor, close, toTrack, t.y0 < 0.5 && (close || sink > 0.5) ? m_max(close ? 4.0 : 0.0, sink + 0.5) : 0, close ? rooms : nullptr);
             continue;
         }
         // (a floodlit top or a beacon comes on when it is properly dark, not with the first lamps of dusk:
@@ -301,8 +309,4 @@ Mesh skyline_build(V3 anchor, bool close, int building, double sink, V3 toTrack,
             }
         }
     }
-    if (interior) *interior = mi.finish();
-    if (!close) plan_take(building, anchor, mb);          // (what ground it covers: skyline_room)
-    snow_marks(mb);                                       // (where snow lies on it in winter: snow.h)
-    return mb.finish();
 }
