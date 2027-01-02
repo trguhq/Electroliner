@@ -799,7 +799,28 @@ static void test_traffic_beyond(int line) {
     sim_free_camera_off(); CHECK(!traffic_beyond(*s.traffic) && traffic_count(*s.traffic) == before, "with the free camera put away there are %d places for vehicles, %d before it", traffic_count(*s.traffic), before);
     WORLD_NO_BUILD = built; sim_line(LINE_MAIN);
 }
-// The land out to the lake, the lake's edge of 1950 and the two miles of land in the west (src/shore_land.h): places known to have been land then, or water; no house of any line in the lake; the land level with the line's own ground
+// Every train that can be driven, on every line that has it, from every view: each is drawn, with the other trains about, by day and after dark, and in every view the train itself is there (the two trains of 4000s brought the program
+// down in 0.3.57 as soon as they were looked at from outside, from a slip in how their trolley poles were asked for: no check had looked at them from there)
+static void test_views() {
+    struct Case { const char* name; int line, coach, cta, from, to; }; static const Case CASES[] = {{"the Evanston Express", LINE_EVANSTON, 0, 4, 0, 1}, {"the Ravenswood's 4000s", LINE_RAVENSWOOD, 0, 6, 0, 1}, {"the Electroliner", LINE_MAIN, 0, 0, 0, 20}, {"the 700s", LINE_MAIN, 3, 0, 20, 8}, {"a freight", LINE_MAIN, -1, 0, 20, 26}};
+    int drawn = 0, on = -1; const int level = quality_level(); sim_quality(0);      // (the least of the world about them: it is the trains that are looked at)
+    for (const Case& c : CASES) {
+        if (c.line != on) { sim_line(c.line); sim_init(); on = c.line; }
+        Sim& s = sim_get(); sim_other_trains(true); sim_player_train(0); sim_consist_cta(c.cta); sim_consist(c.coach > 0 ? c.coach : 0); sim_consist_freight(c.coach < 0 ? 0 : -1);
+        for (int way = 0; way < 2; way++) {      // (from the line's one end by day, and from its other after dark)
+            const int last = line_route().nstops - 1, a = c.line == LINE_MAIN ? way ? c.to : c.from : way ? 0 : last, b = c.line == LINE_MAIN ? way ? c.from : c.to : way ? last : 0;
+            sim_configure(a, b, 1950, 157, (way ? 21.5 : 11.0) * 3600, 1); sim_reset_camera(); const int first = s.camera; int seen = 0;
+            for (int v = 0; v <= CAM_COUNT; v++) {
+                sim_frame(1.0 / 30, 96, 54); drawn++; seen |= 1 << s.camera; CHECK(soft_triangles_drawn() > 1000, "%s, view %d: %ld triangles", c.name, s.camera, soft_triangles_drawn());
+                sim_key(KEY_CAMERA, 1); sim_key(KEY_CAMERA, 0);
+            }
+            CHECK(seen == (1 << CAM_COUNT) - 1 && s.train.v == s.train.v, "%s: of its %d views the camera key gave %x, beginning with %d", c.name, CAM_COUNT, seen, first);
+            sim_key(KEY_FLY, 1); sim_key(KEY_FLY, 0); sim_frame(1.0 / 30, 96, 54);
+        }
+    }
+    sim_consist_cta(0); sim_consist(0); sim_consist_freight(-1); sim_quality(level); sim_line(LINE_MAIN); sim_init(); printf("every train from every view: %d pictures\n", drawn);
+}
+// The land out to the lake, the lake's edge of 1950, the two miles of land in the west and Chicago's to a mile past Kimball Avenue, with its rivers (src/shore_land.h): places known to have been land then, or water; no house of any line in the lake; the land level with the line's own ground
 // where the two meet, and the lake at its foot; its western end a little under the plain that begins there; what it takes to draw and to make, at six places and two qualities; and all of it let go again
 static void test_shore() {
     const struct { const char* name; double x, z; int is; } PLACES[] = {
@@ -1917,8 +1938,9 @@ int main(int argc, char** argv) {
         return fails ? 1 : 0;
     }
     const int half = argc > 2 && argv[1][0] == 'h' ? atoi(argv[2]) : 0;      // `test half 1` and `test half 2`: the full run in two, to be run side by side
+    if (argc > 1 && argv[1][0] == 'v') { test_views(); printf("%d checks, %d failed (the views)\n", checks, fails); return fails ? 1 : 0; }      // `test views`: every train from every view
     if (argc > 1 && !half) {
-        test_route(); test_fences(); test_standing(); test_by_pieces(); test_culverts(); test_under_the_viaduct(); test_only_what_is_seen(); test_flying(); for (int line = LINE_COUNT - 1; line >= LINE_MAIN; line--) test_traffic_beyond(line); test_shore(); test_one_ground(); test_one_country(); test_restrictions_shown(); test_dynamics(); test_articulation(); test_crossing_signals(); test_signals_behind_train(); test_roosevelt_turn(); test_change_ends(); test_controls(); test_handles_in_hand(); test_field_shunts(); test_far_landmarks(); test_snow(); test_smoke(); test_kit(); test_moving_parts(); test_camera_from_afar(); test_clear_of_tracks(); test_last_signal(); test_gauge_hud(); test_reservoir(); test_sound(); test_lit_seen(); test_branches(); test_short_run(); test_cta_loop(); test_light(); test_out_of_the_way();
+        test_route(); test_fences(); test_standing(); test_by_pieces(); test_views(); test_culverts(); test_under_the_viaduct(); test_only_what_is_seen(); test_flying(); for (int line = LINE_COUNT - 1; line >= LINE_MAIN; line--) test_traffic_beyond(line); test_shore(); test_one_ground(); test_one_country(); test_restrictions_shown(); test_dynamics(); test_articulation(); test_crossing_signals(); test_signals_behind_train(); test_roosevelt_turn(); test_change_ends(); test_controls(); test_handles_in_hand(); test_field_shunts(); test_far_landmarks(); test_snow(); test_smoke(); test_kit(); test_moving_parts(); test_camera_from_afar(); test_clear_of_tracks(); test_last_signal(); test_gauge_hud(); test_reservoir(); test_sound(); test_lit_seen(); test_branches(); test_short_run(); test_cta_loop(); test_light(); test_out_of_the_way();
         printf("%d checks, %d failed (quick)\n", checks, fails);
         return fails ? 1 : 0;
     }

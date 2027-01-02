@@ -4339,7 +4339,7 @@ void sim_draw(int w, int h) {
         ctaP[c] = cta_player_car(rd, c, &ctaT[c]);
         if (inside) continue;
         draw(v, g->cta.inside[ctaT[c]], ctaP[c], false, DRAW_INDOOR | DRAW_SHADE); draw(v, g->cta.car[ctaT[c]], ctaP[c], false);
-        draw_cta_poles(v, ctaP[c], ctaT[c], t.s - t.dir * (c * (CTA_CAR_L + CTA_CAR_GAP) + CTA_CAR_L / 2), t.dir, true);
+        draw_cta_poles(v, ctaP[c], ctaT[c], LINE, t.s - t.dir * (c * (CTA_CAR_L + CTA_CAR_GAP) + CTA_CAR_L / 2), t.dir);
         if (n < 128) items[n++] = {&g->cta.car[ctaT[c]], ctaP[c], length(ctaP[c].o - eye)};
     }
     // the player's freight train: each vehicle in the form its distance asks for, the locomotives with the trailing pole on the wire
