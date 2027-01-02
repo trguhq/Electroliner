@@ -94,7 +94,7 @@ int stream_near(double x, double z, double r, double top, int* list, int room) {
     for (int j = j0; j <= j1; j++) for (int i = i0; i <= i1; i++) {
         const int* l; const int m = stream_cell((i + 0.5) * CELL, (j + 0.5) * CELL, &l);
         for (int k = 0; k < m && n < room; k++) {
-            const int line = SEG[l[k]].line; double w, h; const double d = stream_foot(SEG[l[k]], x, z, w, h) - r; if ((d >= STREAM_REACH || stream_allows(m_max(d, 0), w, h) >= top) && !(line < 0 && HOLDS(-1 - line, x, z))) continue;
+            if (SEG[l[k]].line < 0) continue; double w, h; const double d = stream_foot(SEG[l[k]], x, z, w, h) - r; if (d >= STREAM_REACH || stream_allows(m_max(d, 0), w, h) >= top) continue;
             bool had = false; for (int e = 0; e < n && !had; e++) had = list[e] == l[k]; if (!had) list[n++] = l[k];
         }
     }

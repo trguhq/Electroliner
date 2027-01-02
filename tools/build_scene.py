@@ -1099,16 +1099,30 @@ def _not_in_1950(ring_):
     """is this one of the lakes of later years"""
     c_ = ring_.mean(0); return any(np.linalg.norm(np.mean(r_['ring'], axis=0) - c_) < 60 and abs(poly_area_(np.array(r_['ring'], float)) / max(poly_area_(ring_), 1) - 1) < 0.25 for r_ in STREAMS_1950['not_in_1950'])
 # watercourses are drawn like roads: the North Shore Channel
+_river_of = {}          # id(piece): the piece, the whole river's points, which way its side lies at each, and from which point to which the piece runs
+def _river_sides(q_):
+    """at each point of a line the way to its right-hand edge, a metre off its middle: at a bend in the middle between its two lengths', so that the pieces on either side of it meet corner to corner (2 January 2027: each was squared
+    off by itself, and a wedge of land stood into the river at every joint)"""
+    d_ = np.diff(q_, axis=0); d_ = d_ / np.maximum(np.linalg.norm(d_, axis=1), 1e-9)[:, None]; d_ = np.stack([-d_[:, 1], d_[:, 0]], axis=1); a_, b_ = np.vstack([d_[:1], d_]), np.vstack([d_, d_[-1:]]); m_ = a_ + b_
+    m_ = np.where(np.linalg.norm(m_, axis=1)[:, None] > 0.2, m_, b_); m_ /= np.linalg.norm(m_, axis=1)[:, None]; return m_ / np.maximum((m_ * b_).sum(1), 0.667)[:, None]
+def _river_ring(p):
+    """the outline of a river's piece, 28 m wide; where the river goes on in an outline that the map has, it reaches 12 m into that"""
+    _, q_, n_, a_, b_ = _river_of[id(p)] if id(p) in _river_of else (p, p, _river_sides(p), 0, len(p) - 1); A_, B_ = list(q_[a_:b_ + 1]), list(n_[a_:b_ + 1])
+    for end_, k_, step_ in ((0, a_, -1), (-1, b_, 1)):
+        o_ = q_[k_]; j_ = k_ + step_; on_ = 0 <= j_ < len(q_); v_ = (q_[j_] - o_) if on_ else (o_ - q_[k_ - step_]); l_ = np.linalg.norm(v_); u_ = v_ / max(l_, 1e-9); e_ = o_ + u_ * min(12.0, l_ if on_ and l_ > 2 else 12.0)
+        if not _in_water(e_): continue
+        s_ = np.array([-u_[1], u_[0]]) * step_; A_.insert(0, e_) if end_ == 0 else A_.append(e_); B_.insert(0, s_) if end_ == 0 else B_.append(s_)
+    A_, B_ = np.array(A_), np.array(B_); return np.vstack([A_ + B_ * 14.0, (A_ - B_ * 14.0)[::-1]])
 for w in ways.values():
     if w['tags'].get('waterway') not in ('canal', 'river'): continue
     s, d = locate(w['xz'])
     if d.min() > ROAD_REACH and not in_wedge(w['xz']).any(): continue
     if w['xz'][:, 1].max() < -200 and np.mean(has_stream(w['xz'])) > 0.5: continue
-    pts = w['xz']; cur = [pts[0]]; run = 0
-    for a, b in zip(pts[:-1], pts[1:]):
-        run += np.linalg.norm(b - a); cur.append(b)
-        if run > 120 or b is pts[-1]:
-            p = np.array(cur); roads.append((sec_of(locate(p.mean(0))[0][0]), 4, 0, 28.0, p)); cur = [b]; run = 0
+    pts = w['xz']; i0_ = 0; run = 0; nrm_ = _river_sides(pts)
+    for i_ in range(1, len(pts)):
+        run += np.linalg.norm(pts[i_] - pts[i_ - 1])
+        if run > 120 or i_ == len(pts) - 1:
+            p = np.array(pts[i0_:i_ + 1]); roads.append((sec_of(locate(p.mean(0))[0][0]), 4, 0, 28.0, p)); _river_of[id(p)] = (p, pts, nrm_, i0_, i_); i0_ = i_; run = 0
 # Milwaukee: the streets the freeways cut, joined again, and (further down) stand-in houses on
 # the ground cleared for them, from data/reconstructed_mke.json (tools/build_freeway_blocks.py).
 RECON = json.load(open(os.path.join(ROOT, 'data/reconstructed_mke.json'))) if os.path.exists(os.path.join(ROOT, 'data/reconstructed_mke.json')) else {'streets': [], 'buildings': []}
@@ -1184,8 +1198,7 @@ def _wet(pts):
     return out
 for sec_, kind_, flags_, width_, p in roads:                               # waterways with no outline of their own
     if kind_ != 4 or len(p) < 2 or _in_water(p[len(p) // 2]): continue
-    d_ = np.gradient(p, axis=0); d_ /= np.maximum(np.linalg.norm(d_, axis=1), 1e-9)[:, None]; nrm_ = np.stack([-d_[:, 1], d_[:, 0]], axis=1)
-    water_rings.append(np.vstack([p + nrm_ * 14.0, (p - nrm_ * 14.0)[::-1]]))
+    water_rings.append(_river_ring(p))
 wtris = []          # (section, x0, z0, x1, z1, x2, z2, index of its area)
 for r_ in water_rings:
     ai = len(areas); areas.append((2, r_))
