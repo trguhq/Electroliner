@@ -16709,7 +16709,7 @@ Told that the Chicago River's banks downtown stood in teeth like Milwaukee's had
   surface: where a river came in two pieces there was a nick in each bank and a line across the water.
 - **The bridge tenders' houses** stay (`_tenders`, `tools/build_scene.py`): the wider water would have taken sixteen of them from the ends of the bridges, by the rules that no building stands in the water. In the simulator they have their floor
   over the deck and their walls down in the river (`tender_floor`, `src/world.cpp`). They go by the bridges that are drawn: two at Division Street, whose bridge is beyond our streets, stood alone in the river in 0.3.59.
-- **A water of the map's that runs on into one between docks** is cut off at that one's opening (`cut_at_docks`, `tools/districts_1950.py`). In 0.3.59 the map's North Branch still reached 100 m into the walled one past the North Avenue bridge: the
+- **A water that runs on into one between docks** is cut off at that one's opening (`cut_at_docks`, `tools/districts_1950.py`). In 0.3.59 the outline of the North Branch above (`data/north_branch_1950.json`) still reached 100 m into the walled one past the North Avenue bridge: the
   wall took its height from the open river's bank, and a gap showed under the ground behind it. Found after it had gone to the test page.
 - **The order of the tools** when the route has been built anew: `tools/lakes_filled.py`, `tools/dock_ground.py`, `tools/lakefront.py`; then the side tracks, `tools/build_branches.py`, `tools/branch_on_line.py`, `tools/line_rails.py ravenswood`
   and `tools/build_cnw_paths.py`, in this order; then the scenes. Without the second, the side tracks under the Ravenswood's came to lie up to 2.3 m too low.
