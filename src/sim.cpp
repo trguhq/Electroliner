@@ -237,7 +237,8 @@ static void light_update() {
     L[9] += (float)((0.95 - L[9]) * glow); L[10] += (float)((0.60 - L[10]) * glow * 0.6f);
     L[12] = (float)FOG_K;
     double hour = g->clock / 3600;
-    L[13] = (float)((1 - smooth(-0.05, 0.16, sun.y)) * lamps_at(hour - 24 * m_floor(hour / 24)));      // (lamps begin to come on with the sun nine degrees up, a little before they did)
+    const double dusk = 1 - smooth(-0.05, 0.16, sun.y); L[13] = (float)(dusk * lamps_at(hour - 24 * m_floor(hour / 24)));      // (lamps begin to come on with the sun nine degrees up, a little before they did)
+    g->hours = riverview_open(g->dayOfYear, g->clock) ? (float)dusk : 0;
     g->lightDir = direct > 0 ? normalize(V3{sun.x, m_max(sun.y, 0.04), sun.z}) : moonUp > 0.02 ? normalize(V3{moonDir.x, m_max(moonDir.y, 0.08), moonDir.z}) : V3{0, 1, 0};
     if (!g->sky.id || m_floor(D * 86400 + 1e-3) != m_floor(g->skyD * 86400 + 1e-3)) {
         if (g->sky.id) mesh_free(g->sky);
@@ -4014,8 +4015,14 @@ bool sim_landmark_far(int b, V3 eye, double eyeH, bool lamps, double* down) {
 // A landmark's moving parts (skyline.h), as its own code has them at this day and clock: the landmark stands at `at`. What of them is under a pixel (`pixel` metres at one metre off) is left out.
 static void draw_moving(const View& v, int b, V3 at, double pixel, int flags) {
     const Sim::SkyMoving* q = moving_of(b); if (!q) return;
-    SkyPart part[SKY_PARTS]; const int n = skyline_moving_at(b, g->dayOfYear, g->clock, v.eye - at, part);
+    SkyPart part[SKY_PARTS]; const int n = skyline_moving_at(b, g->dayOfYear, g->clock, v.eye - at, part); if (skyline_hours(b, 0)) flags |= DRAW_HOURS;
     for (int i = 0; i < n; i++) { const V3 o = at + part[i].o; if (part[i].size > pixel * length(o - v.eye)) draw(v, q->m[part[i].mesh], Placement{o, part[i].x, part[i].y, part[i].z}, false, flags); }
+}
+// A landmark's form (0 its far one, 1 its near, 2 its finest). Of a place with hours of its own (Riverview Park, its parachute tower) the lamps come on and go out by those: what of its mesh they light comes first in it (skyline.h, skyline_hours)
+static const Mesh& landmark_form(int b, int form) { return form == 2 ? g->skyClose[b] : form ? g->skyNear[b] : g->skyFar[b]; }
+static void draw_landmark(const View& v, int b, int form, const Placement& p, bool blend, int flags) {
+    const Mesh& m = landmark_form(b, form); const int n = blend ? m.nBlend : m.nOpaque, own = skyline_hours(b, form), k = blend ? (own ? n : 0) : own < n ? own : n;
+    draw_run(v, m, p, blend, flags | DRAW_HOURS, 0, k); draw_run(v, m, p, blend, flags, k, n - k);
 }
 static V3 free_look(V3 fwd) { return (g->lookYaw == 0 && g->lookPitch == 0) || (g->camera == CAM_FLY && g->flyRound > 0 && !g->freeCam) ? fwd : turned(fwd, g->lookYaw, g->lookPitch); }      // the user's own turn of the view (the camera that goes round the driver: sim_look)
 void sim_draw(int w, int h) {
@@ -4049,7 +4056,7 @@ void sim_draw(int w, int h) {
     env[0] = (float)(fl * h / w); env[5] = (float)fl; env[10] = (float)((farZ + nearZ) / (nearZ - farZ));
     env[11] = -1; env[14] = (float)(2 * farZ * nearZ / (nearZ - farZ));
     for (int i = 0; i < 14; i++) env[16 + i] = g->light[i];
-    env[ENV_SNOW] = g->world.season.snow ? 1.0f : 0.0f;
+    env[ENV_SNOW] = g->world.season.snow ? 1.0f : 0.0f; env[ENV_HOURS] = g->hours;
     if (g->alone) { for (int i = 0; i < 3; i++) env[25 + i] = g->aloneKey[i]; env[28] = 0; }      // tools: the train alone on a flat colour (the frame is cleared to the haze's colour), and no haze over it
     bool lampsOn = g->light[13] > 0.002f;
     Beams beams = {};                                                            // the dynamic lights (Settings): lit by the rule of the headlight's patch, which is then not drawn
@@ -4083,12 +4090,12 @@ void sim_draw(int w, int h) {
     const double eyeH = sim_eye_height(eye), pixel = 2 * v.tanH / h;
     for (int b = 0; b < g->nsky; b++) {
         double down; if (!sim_landmark_far(b, eye, eyeH, lampsOn, &down)) continue;
-        draw(v, g->skyFar[b], Placement{g->skyPos[b] - V3{0, down, 0}, {1, 0, 0}, {0, 1, 0}, {0, 0, 1}}, false, DRAW_HAZE);
+        draw_landmark(v, b, 0, Placement{g->skyPos[b] - V3{0, down, 0}, {1, 0, 0}, {0, 1, 0}, {0, 0, 1}}, false, DRAW_HAZE);
         if (!skyline_nearer(b)) draw_moving(v, b, g->skyPos[b] - V3{0, down, 0}, pixel, DRAW_HAZE);
     }
     for (int b = 0; b < g->nsky; b++) {      // (a landmark's see-through part, where it has one: the half-clear sheets that stand for open timber or lattice far off)
         double down;
-        if (g->skyFar[b].nBlend && skyline_sheer(b) && sim_landmark_far(b, eye, eyeH, lampsOn, &down)) draw(v, g->skyFar[b], Placement{g->skyPos[b] - V3{0, down, 0}, {1, 0, 0}, {0, 1, 0}, {0, 0, 1}}, true, DRAW_HAZE);
+        if (g->skyFar[b].nBlend && skyline_sheer(b) && sim_landmark_far(b, eye, eyeH, lampsOn, &down)) draw_landmark(v, b, 0, Placement{g->skyPos[b] - V3{0, down, 0}, {1, 0, 0}, {0, 1, 0}, {0, 0, 1}}, true, DRAW_HAZE);
     }
     gfx_layer(env);
     SIM_DRAW_PART = 1;
@@ -4097,14 +4104,14 @@ void sim_draw(int w, int h) {
         const double d = length(V3{g->skyPos[b].x - eye.x, 0, g->skyPos[b].z - eye.z});
         if (d >= TOWER_LAYER) continue;
         const Placement sp = {g->skyPos[b], {1, 0, 0}, {0, 1, 0}, {0, 0, 1}};
-        auto whole = [&](const Mesh& m) { draw(v, m, sp, false); if (m.nBlend && nveil < 8 && skyline_sheer(b)) { veil[nveil] = &m; veilOf[nveil++] = b; } };
+        auto whole = [&](int form) { const Mesh& m = landmark_form(b, form); draw_landmark(v, b, form, sp, false, 0); if (m.nBlend && nveil < 8 && skyline_sheer(b)) { veil[nveil] = &m; veilOf[nveil++] = b; } };
         const bool far = d >= landmark_near(b) || !g->skyHave[b]; if (!far || !skyline_nearer(b)) draw_moving(v, b, g->skyPos[b], pixel, 0);      // (what moves of it: its far form has it standing where its near form begins nearer than the others')
-        if (far) { whole(g->skyFar[b]); continue; }
+        if (far) { whole(0); continue; }
         if (g->skySee[b].id && d < SEE_NEAR) {
             draw(v, g->skyIn[b], sp, false, DRAW_INDOOR | DRAW_DIM);        // a depot's rooms, seen through its windows (their glass in the blended pass): by day a
             draw(v, g->skySee[b], sp, false);                               // little dimmer than out of doors, after dark in their own lamplight
-        } else if (g->skyClose[b].id && kit_away(b, eye) < Q.kitClose) whole(g->skyClose[b]);      // (a building of the kit, or another with a finest form, right beside it)
-        else whole(g->skyNear[b]);                                          // farther off, solid walls and dark panes that light at dusk
+        } else if (g->skyClose[b].id && kit_away(b, eye) < Q.kitClose) whole(2);      // (a building of the kit, or another with a finest form, right beside it)
+        else whole(1);                                          // farther off, solid walls and dark panes that light at dusk
     }
 
     SIM_DRAW_PART = 2;
@@ -4285,13 +4292,13 @@ void sim_draw(int w, int h) {
         bool onTrailer; if (const Mesh* name = traffic_lettering(*g->traffic, i, length(pos - eye), &onTrailer)) draw(v, *name, onTrailer && semi ? tp : vp, false);      // its words, on its sides or its trailer's
     }
     SIM_DRAW_PART = 6;
-    struct Item { const Mesh* m; Placement p; double d; };
+    struct Item { const Mesh* m; Placement p; double d; int flags = 0; };
     Item items[128]; int n = 0;
     for (int b = 0; b < g->nsky && n < 100; b++) {                    // the depots' window glass
         double d = length(g->skyPos[b] - eye);
         if (g->skySee[b].nBlend && d < SEE_NEAR && g->skyHave[b] && length(V3{g->skyPos[b].x - eye.x, 0, g->skyPos[b].z - eye.z}) < TOWER_NEAR) items[n++] = {&g->skySee[b], Placement{g->skyPos[b], {1, 0, 0}, {0, 1, 0}, {0, 0, 1}}, d};
     }
-    for (int k = 0; k < nveil && n < 100; k++) items[n++] = {veil[k], Placement{g->skyPos[veilOf[k]], {1, 0, 0}, {0, 1, 0}, {0, 0, 1}}, length(g->skyPos[veilOf[k]] - eye)};      // (and the landmarks' see-through parts)
+    for (int k = 0; k < nveil && n < 100; k++) items[n++] = {veil[k], Placement{g->skyPos[veilOf[k]], {1, 0, 0}, {0, 1, 0}, {0, 0, 1}}, length(g->skyPos[veilOf[k]] - eye), skyline_hours(veilOf[k], 0) ? DRAW_HOURS : 0};      // (and the landmarks' see-through parts)
     for (int i = 0; i < g->nev && n < 110; i++) {                      // the Evanston line's station buildings' glass (EV_NEAR)
         double d = length(g->ev[i].at - eye);
         if (g->ev[i].nearM.nBlend && d < EV_NEAR) items[n++] = {&g->ev[i].nearM, Placement{g->ev[i].at, {1, 0, 0}, {0, 1, 0}, {0, 0, 1}}, d};
@@ -4479,7 +4486,7 @@ void sim_draw(int w, int h) {
     }
     // (the sections' own come first: their ground's decals; then the glass, and the smoke among it by how near it comes: 60 m less, so that a building's own panes are never over its smoke)
     smoke_make(v);
-    for (int i = 0; i < n; i++) { if (items[i].d < 1e4) smoke_draw(v, items[i].d + 60); draw(v, *items[i].m, items[i].p, true); }
+    for (int i = 0; i < n; i++) { if (items[i].d < 1e4) smoke_draw(v, items[i].d + 60); draw(v, *items[i].m, items[i].p, true, items[i].flags); }
     smoke_draw(v, -1e9);
     { BeaconPart bp[BEACON_PARTS]; const int nb = lindbergh_beacon(g->skyPos, g->nsky, g->clock, g->light[13], g->night, eye, bp);      // the Lindbergh Beacon (src/michigan_towers.cpp)
       for (int k = 0; k < nb; k++) draw(v, *bp[k].m, Placement{bp[k].o, bp[k].x, bp[k].y, bp[k].z}, bp[k].blend, bp[k].flags); }

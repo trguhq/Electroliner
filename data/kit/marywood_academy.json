@@ -234,7 +234,8 @@
   {"k": "box", "rect": [-1.2, -10.0, 0.4, -9.0], "y0": 26.6, "y1": 28.3, "col": "dark"},
   {"k": "box", "rect": [-1.2, 2.1, 0.4, 3.1], "y0": 26.6, "y1": 28.3, "col": "dark"},
   {"k": "box", "rect": [-1.2, 10.1, 0.4, 11.1], "y0": 26.6, "y1": 28.3, "col": "dark"},
-  {"k": "box", "rect": [-1.2, 17.5, 0.4, 18.5], "y0": 26.6, "y1": 28.3, "col": "dark"}
+  {"k": "box", "rect": [-1.2, 17.5, 0.4, 18.5], "y0": 26.6, "y1": 28.3, "col": "dark"},
+  {"k": "box", "rect": [-15.9, 44.8, -14.85, 45.5], "y0": 0, "y1": 20.1, "col": "brick", "smoke": "house"}
  ],
  "description": "A Catholic girls' school of 1900-01 by Henry J. Schlacks, set on the Ridge in open grounds: a front 90 m long of red brick on a storey of pale stone, four storeys under a high slate roof with dormers, a gabled middle over the arched door, a round bay with a balustrade near either end, and behind, at the corner of the chapel wing, a round brick tower with a white observatory dome.",
  "sources": [
@@ -249,7 +250,8 @@
   "main house 17.8 x 57 m, ridge 27.4 m; north part 16 x 14.8, ridge 26.7; chapel wing 28.9 x 16.4, ridge 26.3; pediment 12.2 m wide, ridge 23.4; round bays 7.2 m across, 19.4-20.6 m; dome 31.8 m (lidar)",
   "counted: four storeys, the lowest of stone; pediment's openings one, two, one; three windows across the north end's part and three on its side; two dormers either side of the pediment, five vents on the ridge; the wing's paired windows"
  ],
- "estimated": ["windows between the pediment and the bays: groups of two and three below, single ones above; trees hide some"],
+ "estimated": ["windows between the pediment and the bays: groups of two and three below, single ones above; trees hide some",
+  "the one chimney: a flue up the south wall of the chapel wing and a metre over its eaves (photograph 4363840549), 19 m from the wing's west end by that view's perspective, here at the nearest place between two windows; the five dark boxes on the ridge are ventilators and do not smoke"],
  "assumed": ["the back of the main house, by rule", "the dome already there in 1950: a round thing shows at the wing's corner on the 1938 photograph, but not its shape"],
  "since_1950": "nothing on the house",
  "later": [742062613],

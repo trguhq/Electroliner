@@ -24,6 +24,7 @@ V3 C0;                          // the park's middle on its ground (the record's
 V3 C, E, S;                     // the frame in use: its origin on the ground, its own east and south
 int LV = 1;                     // the form being built: 0 far, 1 near, 2 the finest
 const double FY = -0.75;        // how far down the ground's edges go: just under the ground laid about the park, 0.7 m below it (data/far_ground_ravenswood.json), and the great plain beyond, as low
+int OWN[3];                     // how many of the indices of the park's three forms are the park's own, which go by its hours; the school's come after them, and keep the town's
 bool FAR_() { return LV == 0; }
 bool FINE() { return LV == 2; }
 #define CALLED __attribute__((noinline))      // (the little builders below stand in some thousand places; written out at each they made this file's code a quarter larger)
@@ -319,7 +320,10 @@ void bridge(MeshBuilder& mb) {
 const double TOWER_X = -381, TOWER_Z = 804, TOWER_H = 64.0, ARM_DEG = 0;
 double rib_in(double y) { static const double yy[5] = {0, 12, 26, 40, 64}, rr[5] = {6.42, 6.12, 5.72, 5.41, 5.24}; for (int i = 0; i < 4; i++) if (y <= yy[i + 1]) return rr[i] + (rr[i + 1] - rr[i]) * (y - yy[i]) / (yy[i + 1] - yy[i]); return rr[4]; }
 double rib_out(double y) { static const double yy[8] = {0, 6, 12, 20, 28, 36, 44, 64}, rr[8] = {9.33, 8.49, 7.88, 7.17, 6.60, 6.14, 5.83, 5.63}; for (int i = 0; i < 7; i++) if (y <= yy[i + 1]) return rr[i] + (rr[i + 1] - rr[i]) * (y - yy[i]) / (yy[i + 1] - yy[i]); return rr[7]; }
-const Col T_STEEL = on(K(0.21, 0.23, 0.22), 70), T_STEEL2 = on(K(0.17, 0.19, 0.18), 70);      // (lit from its foot after dark: a night photograph shows the steel bright against the sky)
+// Dark steel by day. After dark floodlights at its foot light it nearly white against the sky, brighter than anything else in the park but the parachutes (a night photograph from over the
+// lagoon): more than its own colour in lamplight, so it has the normal of what glows then in its own colour, three times as bright (gfx.h: stained glass). (Until 0.3.61 it was the colour it
+// is by day, in lamplight; the owner, 2 January 2027, at dusk: "parachute tower is active but not lit up".)
+const Col T_STEEL = K(0.235, 0.226, 0.200), T_STEEL2 = K(0.190, 0.183, 0.162); const double FLOODLIT = 3;
 // its six stations, in its own frame: 0 to 2 on the east arm, 3 to 5 on the other; where a parachute hangs, the way out from the tower there and the way square to that; and the way each of a parachute's five guide wires lies from there
 const double HEAD_R = 5.63, ARM_R = 16.3, HANG_R = 15.9, ARM_Y = TOWER_H - 2.9, STEP_A = 0.637;
 struct Station { V3 at, o, t; };
@@ -336,22 +340,22 @@ void tower(MeshBuilder& mb) {
         for (int k = 0; k < 6; k++) for (int j = 0; j < 3; j++) {
             const double y0 = Y[j], y1 = Y[j + 1], r0 = (rib_in(y0) + rib_out(y0)) / 2, r1 = (rib_in(y1) + rib_out(y1)) / 2;
             veil(mb, at(2 * k, r0, y0), at(2 * k + 2, r0, y0), at(2 * k + 2, r1, y1), at(2 * k, r1, y1), K(0.15, 0.17, 0.16), 0.36, out(2 * k + 1), 3);
-            strip(mb, at(2 * k, rib_out(y0), y0), at(2 * k, rib_out(y1), y1), 0.75, out(2 * k), T_STEEL, 2);
+            strip(mb, at(2 * k, rib_out(y0), y0), at(2 * k, rib_out(y1), y1), 0.75, out(2 * k), T_STEEL, FLOODLIT);
         }
     } else {
         for (int k = 0; k < N; k++) {
             const V3 o = out(k), t = cross(o, UP); const double cw = FINE() ? 0.24 : 0.5;
             for (int j = 0; j < rows; j++) {
                 const double y0 = j * step, y1 = y0 + step, yf = j ? y0 : FY; const V3 a0 = at(k, rib_in(y0), y0), a1 = at(k, rib_in(y1), y1), b0 = at(k, rib_out(y0), y0), b1 = at(k, rib_out(y1), y1), af = at(k, rib_in(yf), yf), bf = at(k, rib_out(yf), yf);      // (yf: its feet go down to the plain about the park, on which it stands while the park's own ground is not drawn)
-                strip(mb, af, a1, cw, o, T_STEEL2, 2); strip(mb, bf, b1, cw, o, T_STEEL, 2);
-                if (FINE()) { strip(mb, af, a1, cw * 0.8, t, T_STEEL2, 2); strip(mb, bf, b1, cw * 0.8, t, T_STEEL, 2); }
-                if (FINE() || j < 9) strip(mb, j % 2 ? a0 : b0, j % 2 ? b1 : a1, FINE() ? 0.09 : 0.16, t, T_STEEL2, 2);      // the rib's lacing
-                if (FINE()) strip(mb, j % 2 ? b0 : a0, j % 2 ? a1 : b1, 0.09, t, T_STEEL2, 2);
+                strip(mb, af, a1, cw, o, T_STEEL2, FLOODLIT); strip(mb, bf, b1, cw, o, T_STEEL, FLOODLIT);
+                if (FINE()) { strip(mb, af, a1, cw * 0.8, t, T_STEEL2, FLOODLIT); strip(mb, bf, b1, cw * 0.8, t, T_STEEL, FLOODLIT); }
+                if (FINE() || j < 9) strip(mb, j % 2 ? a0 : b0, j % 2 ? b1 : a1, FINE() ? 0.09 : 0.16, t, T_STEEL2, FLOODLIT);      // the rib's lacing
+                if (FINE()) strip(mb, j % 2 ? b0 : a0, j % 2 ? a1 : b1, 0.09, t, T_STEEL2, FLOODLIT);
                 // the ring at the panel's head, and the ties between two ribs
                 const V3 c1 = at(k + 1, rib_in(y1), y1), d1 = at(k + 1, rib_out(y1), y1), d0 = at(k + 1, rib_out(y0), y0); const V3 om = out(k + 0.5);
-                strip(mb, a1, c1, FINE() ? 0.18 : 0.26, om, T_STEEL2, 2); if (y1 <= 40) strip(mb, b1, d1, FINE() ? 0.18 : 0.26, om, T_STEEL, 2);
-                if (y1 <= 40 && (FINE() || j % 2 == k % 2)) strip(mb, b0, d1, FINE() ? 0.06 : 0.12, om, T_STEEL2, 2);
-                if (y1 <= 40 && FINE()) strip(mb, d0, b1, 0.06, om, T_STEEL2, 2);
+                strip(mb, a1, c1, FINE() ? 0.18 : 0.26, om, T_STEEL2, FLOODLIT); if (y1 <= 40) strip(mb, b1, d1, FINE() ? 0.18 : 0.26, om, T_STEEL, FLOODLIT);
+                if (y1 <= 40 && (FINE() || j % 2 == k % 2)) strip(mb, b0, d1, FINE() ? 0.06 : 0.12, om, T_STEEL2, FLOODLIT);
+                if (y1 <= 40 && FINE()) strip(mb, d0, b1, 0.06, om, T_STEEL2, FLOODLIT);
                 if (!FINE() && j % 2 == 0) veil(mb, af, at(k + 1, rib_in(yf), yf), at(k + 1, rib_in(y1 + step), y1 + step), at(k, rib_in(y1 + step), y1 + step), K(0.14, 0.16, 0.15), 0.24, om, 3);
             }
             if (FINE()) {                                                 // its two footings, a block of concrete under either leg
@@ -362,13 +366,13 @@ void tower(MeshBuilder& mb) {
     }
     // the head: the machinery's two heavy rings, the deck with its rail, the spokes of its open roof up to the flagpole
     const int hs = FAR_() ? 6 : 12;
-    drum(mb, 0, 0, HEAD_R + 0.1, HEAD_R + 0.1, Hh - 5.2, Hh - 4.4, hs, T_STEEL2, PI / 12, 2); drum(mb, 0, 0, HEAD_R + 0.2, HEAD_R + 0.2, Hh - 0.5, Hh + 0.3, hs, T_STEEL2, PI / 12, 2);
-    if (!FAR_()) { disc(mb, 0, 0, 1.2, HEAD_R + 0.1, Hh, hs, T_STEEL2, PI / 12, false, 2); disc(mb, 0, 0, 1.2, HEAD_R + 0.1, Hh - 0.06, hs, T_STEEL2, PI / 12, true, 2);
-        for (int k = 0; k < N; k++) { strip(mb, at(k, HEAD_R + 0.1, Hh + 0.3), at(k, 0.3, Hh + 2.4), 0.14, UP, T_STEEL, 2); if (FINE()) { strip(mb, at(k, HEAD_R + 0.15, Hh + 1.2), at(k + 1, HEAD_R + 0.15, Hh + 1.2), 0.08, out(k + 0.5), T_STEEL, 2); stick(mb, at(k, HEAD_R + 0.15, Hh), at(k, HEAD_R + 0.15, Hh + 1.2), 0.08, T_STEEL, 2); } } }
+    drum(mb, 0, 0, HEAD_R + 0.1, HEAD_R + 0.1, Hh - 5.2, Hh - 4.4, hs, T_STEEL2, PI / 12, FLOODLIT); drum(mb, 0, 0, HEAD_R + 0.2, HEAD_R + 0.2, Hh - 0.5, Hh + 0.3, hs, T_STEEL2, PI / 12, FLOODLIT);
+    if (!FAR_()) { disc(mb, 0, 0, 1.2, HEAD_R + 0.1, Hh, hs, T_STEEL2, PI / 12, false, FLOODLIT); disc(mb, 0, 0, 1.2, HEAD_R + 0.1, Hh - 0.06, hs, T_STEEL2, PI / 12, true, FLOODLIT);
+        for (int k = 0; k < N; k++) { strip(mb, at(k, HEAD_R + 0.1, Hh + 0.3), at(k, 0.3, Hh + 2.4), 0.14, UP, T_STEEL, FLOODLIT); if (FINE()) { strip(mb, at(k, HEAD_R + 0.15, Hh + 1.2), at(k + 1, HEAD_R + 0.15, Hh + 1.2), 0.08, out(k + 0.5), T_STEEL, FLOODLIT); stick(mb, at(k, HEAD_R + 0.15, Hh), at(k, HEAD_R + 0.15, Hh + 1.2), 0.08, T_STEEL, FLOODLIT); } } }
     stick(mb, P(0, 0, Hh), P(0, 0, Hh + 9.5), FAR_() ? 0.4 : 0.16, K(0.80, 0.80, 0.76)); if (!FAR_()) { tri(mb, P(0, 0, Hh + 9.3), P(0, 0, Hh + 7.9), P(2.6, 0.5, Hh + 8.3), RED, S); tri(mb, P(0, 0.02, Hh + 9.3), P(0, 0.02, Hh + 7.9), P(2.6, 0.52, Hh + 8.3), RED, S * -1.0); }
     if (FINE()) {                                                         // the lift up its middle
-        for (int e = 0; e < 4; e++) stick(mb, P(e % 2 ? 1.1 : -1.1, e / 2 ? 1.1 : -1.1, 0), P(e % 2 ? 1.1 : -1.1, e / 2 ? 1.1 : -1.1, Hh), 0.12, T_STEEL2, 2);
-        for (int j = 1; j < 32; j++) for (int e = 0; e < 4; e++) strip(mb, P(e % 2 ? 1.1 : -1.1, e < 2 ? -1.1 : 1.1, j * 2.0), P(e == 0 || e == 3 ? 1.1 : -1.1, e == 0 || e == 2 ? -1.1 : 1.1, j * 2.0), 0.08, UP, T_STEEL2, 2);
+        for (int e = 0; e < 4; e++) stick(mb, P(e % 2 ? 1.1 : -1.1, e / 2 ? 1.1 : -1.1, 0), P(e % 2 ? 1.1 : -1.1, e / 2 ? 1.1 : -1.1, Hh), 0.12, T_STEEL2, FLOODLIT);
+        for (int j = 1; j < 32; j++) for (int e = 0; e < 4; e++) strip(mb, P(e % 2 ? 1.1 : -1.1, e < 2 ? -1.1 : 1.1, j * 2.0), P(e == 0 || e == 3 ? 1.1 : -1.1, e == 0 || e == 2 ? -1.1 : 1.1, j * 2.0), 0.08, UP, T_STEEL2, FLOODLIT);
         box(mb, -0.9, 0.9, -0.9, 0.9, 27.0, 29.4, K(0.30, 0.31, 0.30), IRON, true);
     }
     // the two arms
@@ -377,26 +381,26 @@ void tower(MeshBuilder& mb) {
         auto arc = [&](double phi, double r, double y) { return P(sd * r * m_cos(phi), sd * r * m_sin(phi), y); };
         for (int k = 0; k < na; k++) {                                    // the curved gallery: a floor, two rails
             const double p0 = -A + 2 * A * k / na, p1 = -A + 2 * A * (k + 1) / na, pm = (p0 + p1) / 2; const V3 o = H(sd * m_cos(pm), sd * m_sin(pm));
-            face(mb, arc(p0, R - 0.5, yb), arc(p1, R - 0.5, yb), arc(p1, R + 0.5, yb), arc(p0, R + 0.5, yb), T_STEEL2, UP, 2);
-            strip(mb, arc(p0, R + 0.5, yb + 0.2), arc(p1, R + 0.5, yb + 0.2), w1 * 1.3, o, T_STEEL2, 2); strip(mb, arc(p0, R + 0.5, yt), arc(p1, R + 0.5, yt), w1 * 0.8, o, T_STEEL, 2);
-            if (!FAR_()) { strip(mb, arc(p0, R + 0.5, yb), arc(p0, R + 0.5, yt), w2, o, T_STEEL, 2); strip(mb, arc(p0, R + 0.5, yb), arc(p1, R + 0.5, yt), w2, o, T_STEEL, 2); }
+            face(mb, arc(p0, R - 0.5, yb), arc(p1, R - 0.5, yb), arc(p1, R + 0.5, yb), arc(p0, R + 0.5, yb), T_STEEL2, UP, FLOODLIT);
+            strip(mb, arc(p0, R + 0.5, yb + 0.2), arc(p1, R + 0.5, yb + 0.2), w1 * 1.3, o, T_STEEL2, FLOODLIT); strip(mb, arc(p0, R + 0.5, yt), arc(p1, R + 0.5, yt), w1 * 0.8, o, T_STEEL, FLOODLIT);
+            if (!FAR_()) { strip(mb, arc(p0, R + 0.5, yb), arc(p0, R + 0.5, yt), w2, o, T_STEEL, FLOODLIT); strip(mb, arc(p0, R + 0.5, yb), arc(p1, R + 0.5, yt), w2, o, T_STEEL, FLOODLIT); }
             if (!FINE()) veil(mb, arc(p0, R + 0.4, yb), arc(p1, R + 0.4, yb), arc(p1, R + 0.4, yt), arc(p0, R + 0.4, yt), K(0.14, 0.16, 0.15), 0.40, o, 3);
         }
         for (int j = 0; j < 5; j++) {                                     // the trusses out from the tower: five, fanned
             const double f = (j - 2) / 2.0, p1 = f * A, r0 = HEAD_R - 0.05, u0 = r0 * m_cos(p1), v0 = r0 * m_sin(p1);
             auto T = [&](double s, bool top) { const V3 a = P(sd * u0, sd * v0, top ? yt0 : yb0), b = arc(p1, R, top ? yt : yb); return mix(a, b, s); };
             if (FAR_() && j % 2) continue;
-            strip(mb, T(0, true), T(1, true), w1, UP, T_STEEL, 2); strip(mb, T(0, false), T(1, false), w1, UP, T_STEEL2, 2);
-            const V3 across = cross(normalize(T(1, true) - T(0, true)), UP); if (!FAR_()) { strip(mb, T(0, true), T(1, true), w1, across, T_STEEL, 2); strip(mb, T(0, false), T(1, false), w1, across, T_STEEL2, 2); }
-            const int np = FAR_() ? 0 : 4; for (int q = 0; q < np; q++) { const double s0 = (double)q / np, s1 = (double)(q + 1) / np; strip(mb, T(s0, q % 2 == 0), T(s1, q % 2 != 0), w2, across, T_STEEL, 2); strip(mb, T(s1, true), T(s1, false), w2, across, T_STEEL, 2);
-                if (j < 4 && q > 0) { const double p2 = (j - 1) / 2.0 * A; const V3 a = P(sd * r0 * m_cos(p2), sd * r0 * m_sin(p2), yb0), b = arc(p2, R, yb); strip(mb, T(s0, false), mix(a, b, s0), w2, UP, T_STEEL2, 2); if (FINE()) strip(mb, T(s0, false), mix(a, b, s1), w2, UP, T_STEEL2, 2); } }
+            strip(mb, T(0, true), T(1, true), w1, UP, T_STEEL, FLOODLIT); strip(mb, T(0, false), T(1, false), w1, UP, T_STEEL2, FLOODLIT);
+            const V3 across = cross(normalize(T(1, true) - T(0, true)), UP); if (!FAR_()) { strip(mb, T(0, true), T(1, true), w1, across, T_STEEL, FLOODLIT); strip(mb, T(0, false), T(1, false), w1, across, T_STEEL2, FLOODLIT); }
+            const int np = FAR_() ? 0 : 4; for (int q = 0; q < np; q++) { const double s0 = (double)q / np, s1 = (double)(q + 1) / np; strip(mb, T(s0, q % 2 == 0), T(s1, q % 2 != 0), w2, across, T_STEEL, FLOODLIT); strip(mb, T(s1, true), T(s1, false), w2, across, T_STEEL, FLOODLIT);
+                if (j < 4 && q > 0) { const double p2 = (j - 1) / 2.0 * A; const V3 a = P(sd * r0 * m_cos(p2), sd * r0 * m_sin(p2), yb0), b = arc(p2, R, yb); strip(mb, T(s0, false), mix(a, b, s0), w2, UP, T_STEEL2, FLOODLIT); if (FINE()) strip(mb, T(s0, false), mix(a, b, s1), w2, UP, T_STEEL2, FLOODLIT); } }
             if (!FINE()) veil(mb, T(0, false), T(1, false), T(1, true), T(0, true), K(0.14, 0.16, 0.15), FAR_() ? 0.45 : 0.22, across, 3);
         }
         for (int j = 0; j < 3; j++) {                                     // the three stations: an outrigger; a star of five arms under its end, a guide wire from each down to the ground
             const Station s = station((sd > 0 ? 0 : 3) + j); const double p = (j - 1) * STEP_A; const V3 tip = arc(p, R + 4.6, yb + 0.35), m = s.at + UP * (yb - 0.05);
-            for (int e = -1; e <= 1; e++) strip(mb, arc(p, R + 0.5, e ? yb : yt) + s.t * (e * 0.9), tip, w1, e ? UP : s.t, T_STEEL, 2);
-            if (FAR_()) strip(mb, m - s.t * 2.7, m + s.t * 2.7, w1, s.o, T_STEEL2, 2);
-            else for (int e = 0; e < 5; e++) { const V3 d = arm5(s, e), q = cross(d, UP); strip(mb, m, m + d * 3.65, w1, UP, T_STEEL2, 2); strip(mb, m, m + d * 3.65, w1 * 0.8, q, T_STEEL2, 2); if (FINE()) { const V3 g = s.at + d * 3.9 + UP * 0.1, h = m + d * 3.55; veil(mb, g, g + q * 0.05, h + q * 0.05, h, IRON, 0.42, d); veil(mb, g, g + d * 0.05, h + d * 0.05, h, IRON, 0.42, q); } }
+            for (int e = -1; e <= 1; e++) strip(mb, arc(p, R + 0.5, e ? yb : yt) + s.t * (e * 0.9), tip, w1, e ? UP : s.t, T_STEEL, FLOODLIT);
+            if (FAR_()) strip(mb, m - s.t * 2.7, m + s.t * 2.7, w1, s.o, T_STEEL2, FLOODLIT);
+            else for (int e = 0; e < 5; e++) { const V3 d = arm5(s, e), q = cross(d, UP); strip(mb, m, m + d * 3.65, w1, UP, T_STEEL2, FLOODLIT); strip(mb, m, m + d * 3.65, w1 * 0.8, q, T_STEEL2, FLOODLIT); if (FINE()) { const V3 g = s.at + d * 3.9 + UP * 0.1, h = m + d * 3.55; veil(mb, g, g + q * 0.05, h + q * 0.05, h, IRON, 0.42, d); veil(mb, g, g + d * 0.05, h + d * 0.05, h, IRON, 0.42, q); } }
         }
     }
 }
@@ -412,6 +416,12 @@ void tower_yard(MeshBuilder& mb) {
         const V3 o = H(m_cos(am), m_sin(am)), a = P(fr * m_cos(a0), fr * m_sin(a0), 0), b = P(fr * m_cos(a1), fr * m_sin(a1), 0);
         face(mb, a, b, b + UP * 1.5, a + UP * 1.5, WHITE, o); face(mb, a - o * 0.05, b - o * 0.05, b - o * 0.05 + UP * 1.5, a - o * 0.05 + UP * 1.5, scale(WHITE, 0.8), o * -1.0); face(mb, a + UP * 1.5, b + UP * 1.5, b - o * 0.05 + UP * 1.5, a - o * 0.05 + UP * 1.5, WHITE, UP);
         if (FINE()) { const V3 m = (a + b) * 0.5 + o * 0.03 + UP * 0.78, t = normalize(b - a); face(mb, m - t * 0.7, m - UP * 0.42, m + t * 0.7, m + UP * 0.42, K(0.20, 0.22, 0.26), o); bar(mb, a, a + UP * 1.65, 0.14, RED); }
+    }
+    for (int k = 0; k < 8; k++) {                                         // the floodlights, on posts within the fence, each turned up to the tower [the light is the night photograph's; their number and places ASSUMED]
+        const double a = 2 * PI * (k + 0.5) / 8; const V3 o = H(m_cos(a), m_sin(a)), t = cross(UP, o), d = normalize(o * -1.0 + UP * 1.5), s = cross(d, t), q = P(18.6 * m_cos(a), 18.6 * m_sin(a), 2.3);
+        bar(mb, q - UP * 2.5, q - UP * 0.25, 0.10, IRON); const int n = FINE() ? 10 : 6;
+        for (int i = 0; i < n; i++) { const double b0 = 2 * PI * i / n, b1 = 2 * PI * (i + 1) / n; const V3 r0 = t * m_cos(b0) + s * m_sin(b0), r1 = t * m_cos(b1) + s * m_sin(b1);
+            face(mb, q - d * 0.28 + r0 * 0.14, q - d * 0.28 + r1 * 0.14, q + d * 0.10 + r1 * 0.30, q + d * 0.10 + r0 * 0.30, K(0.24, 0.26, 0.25), r0 + r1); tri(mb, q + d * 0.08, q + d * 0.08 + r0 * 0.28, q + d * 0.08 + r1 * 0.28, BULB, d, 1); }
     }
     box(mb, -4.6, 4.6, -21.6, -19.2, 0, 2.9, on(WHITE, GLOW_), RED); box(mb, -5.4, 5.4, -22.8, -18.8, 2.9, 3.25, RED, ORANGE, true);
     box(mb, -5.9, 5.9, -22.42, -22.28, 3.25, 4.95, K(0.12, 0.14, 0.30), WHITE);
@@ -1231,7 +1241,7 @@ void school_rooms(MeshBuilder& mb) {
 }
 void school_smoke() { frame(SCHOOL_X, SCHOOL_Z); smoke_from(P(0.5, 83, 46), 1.4, SMOKE_POWER); }
 void school(MeshBuilder& mb) {
-    frame(SCHOOL_X, SCHOOL_Z); const Col b = K(0.50, 0.28, 0.20), rf = K(0.50, 0.49, 0.46), lime = K(0.74, 0.70, 0.60); take(-514, -342, 150, 340);
+    frame(SCHOOL_X, SCHOOL_Z); const Col b = K(0.50, 0.28, 0.20), rf = K(0.50, 0.49, 0.46), lime = K(0.74, 0.70, 0.60);
     for (int k = 0; k < SCHOOL_N; k++) { const Range r = school_range(k); const double u0 = r.u0, u1 = r.u1, v0 = r.v0, v1 = r.v1, h = r.h; box(mb, u0, u1, v0, v1, -0.3, h, b, rf); box(mb, u0 - 0.12, u1 + 0.12, v0 - 0.12, v1 + 0.12, h - 1.5, h - 1.1, lime, lime, true);
         for (int f = 0; f < 4; f++) { const double w = school_front(r, f); if (w < 6) continue;
             const int fl = 4; for (int q = 0; q < fl; q++) { const double y0 = 1.6 + q * 4.1; plate(mb, -w / 2 + 1.2, w / 2 - 1.2, 0.06, y0, y0 + 2.4, on(K(0.17, 0.18, 0.19), 255)); } if (FINE()) { const int n = (int)(w / 4.2); for (int q = 1; q < n; q++) { const double u = -w / 2 + w * q / n; plate(mb, u - 0.75, u + 0.75, 0.10, 1.2, 17.0 < h - 1.6 ? 17.0 : h - 1.6, b); } } }
@@ -1309,6 +1319,7 @@ void far_off(MeshBuilder& mb) {
     for (int k = 0; k < 2; k++) { wheel_frame(k); wheel_stand(mb, WHEEL_HUB, WHEEL_COL, FY); wheel_rim(mb, WHEEL_R, WHEEL_HUB, 12, WHEEL_COL); for (int q = 0; q < 12; q++) wheel_car(mb, WHEEL_R * m_cos(PI / 6 * q), WHEEL_HUB + WHEEL_R * m_sin(PI / 6 * q), WHEEL_CARS[k * 2 + (q % 2 ? 0 : 1)], WHEEL_COL); }
     frame(-507, 870); box(mb, 30.2, 31.8, 20.1, 20.8, FY, 17.0, on(K(0.26, 0.23, 0.36), GLOW_), K(0.70, 0.66, 0.50));
     // the school's ranges and its clock tower, their brick and their windows in one tone, its lit rooms and dials; its power house's stack and its smoke
+    OWN[0] = mb.io.n;
     { frame(SCHOOL_X, SCHOOL_Z); const Col b = K(0.44, 0.245, 0.17), rf = K(0.50, 0.49, 0.46), lime = K(0.74, 0.70, 0.60); for (int k = 0; k < SCHOOL_N; k++) { const Range r = school_range(k); box(mb, r.u0, r.u1, r.v0, r.v1, FY, r.h, b, rf); }
       school_rooms(mb); school_smoke(); box(mb, 59.5, 66.5, 8, 15, FY, 29.5, K(0.50, 0.28, 0.20), rf); for (int f = 0; f < 4; f++) { school_front({59.5, 66.5, 8, 15, 0}, f); plate(mb, -1.2, 1.2, 0.5, 25.4, 27.8, on(K(0.90, 0.88, 0.78), GLOW_), 2); } frame(SCHOOL_X, SCHOOL_Z); box(mb, 60.5, 65.5, 9, 14, 29.5, 32.6, lime, lime); drum(mb, 63, 11.5, 4.0, 0, 32.6, 36, 4, K(0.35, 0.45, 0.41), PI / 4); drum(mb, 0.5, 83, 2.15, 1.5, FY, 46, 6, K(0.60, 0.42, 0.32)); }
 }
@@ -1320,6 +1331,7 @@ void far_off(MeshBuilder& mb) {
 // park is open, from the middle of May to the middle of September, from 9 in the morning to midnight [ASSUMED: the days and the hours]; a round that would not be over by midnight is not begun, and every round ends as it began, so
 // that for the rest of the time each stands as it did before the first.
 const int SEASON[2] = {135, 258}; const double HOURS[2] = {9 * 3600.0, 24 * 3600.0};      // (15 May, 15 September)
+bool open_then(int day, double clock) { return day >= SEASON[0] && day <= SEASON[1] && clock >= HOURS[0] && clock < HOURS[1]; }
 double into_round(int day, double clock, double first, double round) {      // how far a ride is into a round, which takes `round` seconds, the first of them begun `first` after the opening; -1: it stands still
     const double t = clock - HOURS[0] - first; if (day < SEASON[0] || day > SEASON[1] || t < 0) return -1;
     const double k = m_floor(t / round); return HOURS[0] + first + (k + 1) * round > HOURS[1] ? -1 : t - k * round;
@@ -1332,7 +1344,8 @@ double run_up(double t, double T, double ramp) { t = m_clamp(t, 0, T); const dou
 // corners running down their guide wires; and on the ground it stays open, a round white cap over the seat [all six stand so on the air view of about 1962]. The five-armed spider that holds the crown stays aloft when it lets go and
 // comes down after it [slides show it hanging there alone]. Coney Island's, by the same maker, took just under a minute up its 250 feet and 11 to 15 seconds down: so 1.2 and 5 metres a second here. The pause at the top, how long the
 // riders take to change and how the six fall out of step are ASSUMED.
-const Col CLOTH = on(K(0.91, 0.88, 0.78), GLOW_), CORD = K(0.20, 0.18, 0.16);
+const double CLOTH_LIT = 0.81;                            // (how much of a lamp's warm light it takes, gfx.h: with all of it the cream came out a lemon yellow)
+const Col CLOTH = on(K(0.91, 0.88, 0.78), 90), CORD = K(0.20, 0.18, 0.16);
 const double TENT_TOP = 8.9, DOME_TOP = 6.8, RIM = 4.5, SEAT_Y = 2.45;                // the crown and the corners over the seat's hanger, that over the ground when the seat is down
 const double LOW_TOP = 5.4, LOW_RIM = 3.7, HIGH_TOP = ARM_Y - 1.3;                    // the crown and the corners over the ground at rest; the crown at the top
 void canopy(MeshBuilder& mb, bool dome) {
@@ -1340,7 +1353,7 @@ void canopy(MeshBuilder& mb, bool dome) {
     static const double DR[5] = {0.25, 1.40, 2.45, 3.05, 3.25}, DC[5] = {0, 0, 0.08, 0.20, 0.25}, DY[5] = {6.8, 6.62, 6.10, 5.40, 4.98}, DD[5] = {0, 0, 0, 0.12, 0.48};
     const int n = FINE() ? 20 : 10;
     auto V = [&](int k, int i, double in) { const double a = 2 * PI * k / n, q = 0.5 + 0.5 * m_cos(5 * a), w = i == 4 ? q * q : q, r = dome ? DR[i] + DC[i] * w : TR[i] + TC[i] * w; return P((r - in) * m_cos(a), (r - in) * m_sin(a), (dome ? DY[i] - DD[i] * w : TY[i] - TD[i] * w) - in); };
-    auto cloth = [&](V3 a, V3 b, V3 c, V3 d, Col col, V3 w) { V3 q = cross(c - a, d - b); q = normalize(q) * (dot(q, w) < 0 ? -2.0 : 2.0); const u32 i = mb.vert(a, q, col); mb.vert(b, q, col); mb.vert(c, q, col); mb.vert(d, q, col); mb.tri(i, i + 1, i + 2); mb.tri(i, i + 2, i + 3); };      // (a piece of it, always folded the one way, so that its two sides lie one over the other)
+    auto cloth = [&](V3 a, V3 b, V3 c, V3 d, Col col, V3 w) { V3 q = cross(c - a, d - b); q = normalize(q) * (dot(q, w) < 0 ? -1.0 : 1.0) * lit_length(CLOTH_LIT); const u32 i = mb.vert(a, q, col); mb.vert(b, q, col); mb.vert(c, q, col); mb.vert(d, q, col); mb.tri(i, i + 1, i + 2); mb.tri(i, i + 2, i + 3); };      // (a piece of it, always folded the one way, so that its two sides lie one over the other)
     for (int k = 0; k < n; k++) { const double m = 2 * PI * (k + 0.5) / n; const V3 o = H(m_cos(m), m_sin(m)); const Col c = scale(CLOTH, (k * 5 / n) % 2 ? 0.95 : 1.0);
         tri(mb, V(k, 0, 0), V(k + 1, 0, 0), P(0, 0, (dome ? DY[0] : TY[0]) + 0.03), c, UP);
         for (int i = 0; i < 4; i++) for (int l = 0; l < (FINE() ? 2 : 1); l++) { const V3 w = o + UP * (dome && i < 2 ? 3.0 : 0.6); const double in = l * 0.05; const Col cl = l ? scale(c, 0.74) : c; V3 a = V(k, i, in), b = V(k + 1, i, in), d = V(k + 1, i + 1, in), e = V(k, i + 1, in);      // (its outside, and in the fine one its inside, which the daylight comes through to)
@@ -1407,10 +1420,12 @@ void riverview_model(MeshBuilder& mb, int kind, V3 c, int detail, int k) {
     else if (k == 2) coasters(mb, 2, 4);
     else if (k == 3) { coasters(mb, 4, 5); chutes(mb); strat(mb); }
     else if (k == 4) { carousel(mb); flying_turns(mb); pavilion(mb); rides(mb); }
-    else if (k == 5) { stations(mb); houses(mb); lagoon(mb); school(mb); }
+    else if (k == 5) { stations(mb); houses(mb); lagoon(mb); take(-514, -342, 150, 340); }      // (that is the school's ground)
     else if (k == 6) walks(mb);
-    else { planting(mb, k - 7); if (k == RIVERVIEW_PIECES - 1) { TAKEN.release(); TREES.release(); } }
+    else { planting(mb, k - 7); if (k == RIVERVIEW_PIECES - 1) { OWN[LV] = mb.io.n; school(mb); TAKEN.release(); TREES.release(); } }      // (the school last: see OWN)
 }
+bool riverview_open(int day, double clock) { return open_then(day, clock); }
+int riverview_hours(int kind, int detail) { return kind == MODEL_PAIR_O_CHUTES ? 0x7fffffff : kind == MODEL_RIVERVIEW ? OWN[detail] : 0; }
 int riverview_moving(int kind) { return kind == MODEL_PAIR_O_CHUTES ? (int)TOWER_MESHES : kind == MODEL_RIVERVIEW ? (int)PARK_MESHES : 0; }
 void riverview_moving_build(int kind, Mesh* out) {
     const bool t = kind == MODEL_PAIR_O_CHUTES; C0 = C = V3{0, 0, 0}; E = V3{1, 0, 0}; S = V3{0, 0, 1};

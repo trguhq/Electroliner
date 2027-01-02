@@ -703,7 +703,7 @@ static void test_docks() {
         WORLD_AUDIT_TRI = spot_tri; world_audit_about(s.world, (a.x + b.x) / 2, (a.z + b.z) / 2, 120, 120); WORLD_AUDIT_TRI = nullptr;
         for (int i = 0; i < nspots; i++) { double away, level, half; const auto& q = SPOTS[i]; if (!stream_at(q.x, q.z, 0, away, level, half) || away > -1) continue; open++; if (q.water < LAKE_SURFACE) { hole++; at[0] = q.x; at[1] = q.z; } if (q.land > q.water) { dry++; at[0] = q.x; at[1] = q.z; } }
     }
-    CHECK(ends == 4 && open > 5000 && !hole && !dry, "where the docks' walls end: %d ends, %d places in the water, %d without any, %d with ground over it (the last at %.0f, %.0f)", ends, open, hole, dry, at[0], at[1]);
+    CHECK(ends == 6 && open > 5000 && !hole && !dry, "where the docks' walls end: %d ends, %d places in the water, %d without any, %d with ground over it (the last at %.0f, %.0f)", ends, open, hole, dry, at[0], at[1]);
     printf("where the docks' walls end: %d places in the water of %d openings; %d points of track over the water between docks\n", open, ends / 2, over);
 }
 // Road vehicles that cross under the 6th Street viaduct in Milwaukee (93.0 to 93.6 mi) stay on the ground. Until 0.3.3 a street there took the viaduct's deck for its own level, and its
@@ -1553,11 +1553,12 @@ static void test_smoke() {
     printf("  smoke: %d chimneys (%d works', %d power and boiler houses', %d smokehouses', %d roundhouse jacks, %d other boilers', %d stoves' and fireplaces')\n", ns, kinds[SMOKE_WORKS], kinds[SMOKE_POWER], kinds[SMOKE_FLUE], kinds[SMOKE_JACK], kinds[SMOKE_BOILER], kinds[SMOKE_HOUSE]);
     CHECK(kinds[SMOKE_WORKS] >= 10 && kinds[SMOKE_POWER] >= 5 && kinds[SMOKE_BOILER] >= 20 && kinds[SMOKE_HOUSE] >= 20 && ns <= SMOKE_RUNS * 3 / 4, "the works and the power houses smoke, and the other buildings' chimneys; there is room for more (%d of %d)", ns, SMOKE_RUNS);
     int school = -1;
-    {   // whose: St. Edward's has a boiler house's chimney; the Allerton's hidden in its lantern is none to the eye, and Marywood's tower is an observatory
-        int edward = -1; bool wrong = false; auto is = [](const char* q, const char* name) { while (*q && *q == *name) { q++; name++; } return *q == *name; };
-        for (int i = 0; i < ns; i++) { int of; if (!smoke_stack(i, &of, nullptr, nullptr, nullptr) || !skyline_model(of) || skyline_model(of)->kind < MODEL_KIT) continue;
-            const char* name = KIT_NAMES[skyline_model(of)->kind - MODEL_KIT]; if (is(name, "st_edward_racine")) edward = i; wrong = wrong || is(name, "allerton_hotel") || is(name, "marywood_academy"); }
+    {   // whose: St. Edward's has a boiler house's chimney; the Allerton's hidden in its lantern is none to the eye, and Marywood's tower is an observatory: its one chimney is a flue on the wall, and there, where people live and eat, a fire burns in summer too
+        int edward = -1, kitchens = 0; bool wrong = false; auto is = [](const char* q, const char* name) { while (*q && *q == *name) { q++; name++; } return *q == *name; };
+        for (int i = 0; i < ns; i++) { int of, kind; V3 m; if (!smoke_stack(i, &of, &m, nullptr, &kind) || !skyline_model(of) || skyline_model(of)->kind < MODEL_KIT) continue;
+            const char* name = KIT_NAMES[skyline_model(of)->kind - MODEL_KIT]; if (is(name, "st_edward_racine")) edward = i; const bool wood = is(name, "marywood_academy"); wrong = wrong || is(name, "allerton_hotel") || (wood && m.y > 24); if (kind == SMOKE_BOILER && (wood || is(name, "taylor_orphan_asylum"))) kitchens++; }
         CHECK(edward >= 0 && !wrong, "St. Edward's chimney smokes, and no lantern or tower does"); school = edward;
+        CHECK(kitchens == 3, "one chimney at Marywood Academy and two at the large children's home in Racine smoke all the year, for the kitchen and the hot water (%d)", kitchens);
     }
     {   // the navy's camps at Great Lakes, drawn section by section with the line: their boiler houses' stacks smoke too, from the tops of the stacks as they are drawn
         int nb = 0, ns2 = 0; double off = 0; for (int i = 0; i < NCAMPS; i++) nb += CAMPS[i].kind == CAMP_BOILER;

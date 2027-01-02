@@ -1090,6 +1090,25 @@ STREAMS_1950 = json.load(open(os.path.join(ROOT, 'data/streams_1950.json')))
 from scipy.spatial import cKDTree as _StreamTree
 _stream_tree = _StreamTree(np.vstack([np.array(o_['pts'], float)[:, :2] for o_ in STREAMS_1950['streams']]))
 def has_stream(pts_, r_=40.0): return _stream_tree.query(np.atleast_2d(np.asarray(pts_, float)))[0] < r_
+_stream_last = np.concatenate([np.minimum(s_, s_[-1] - s_) < 60 for s_ in (np.r_[0, np.cumsum(np.linalg.norm(np.diff(np.array(o_['pts'], float)[:, :2], axis=0), axis=1))] for o_ in STREAMS_1950['streams'])])      # (which of their points lie by an end of theirs)
+def _off_streams(q_):
+    """what of a river of the map is drawn as a strip of water here: the whole of it where no stream has a course of its own (above); else its runs of 100 m and more that go on beyond a stream's end, each from that end. Where a
+    stream runs beside it, that is the river as it was in 1950, and the map's a later cut (the Skokie River south of Lake Cook Road, which had both until now). (Until 2 January 2027 it was all or nothing, by which was the more: 1.3 km of
+    the Kinnickinnic, between the docks and the stream that goes on from there, would have been without water.)"""
+    s_ = np.r_[0, np.cumsum(np.linalg.norm(np.diff(q_, axis=0), axis=1))]; t_ = np.linspace(0, s_[-1], max(2, int(s_[-1] / 10) + 1)); f_ = np.stack([np.interp(t_, s_, q_[:, 0]), np.interp(t_, s_, q_[:, 1])], axis=1)
+    d_, k_ = _stream_tree.query(f_); on_ = (d_ < 40) | ((d_ < 500) & ~_stream_last[k_])
+    if f_[:, 1].max() >= -200 or not (d_ < 40).any(): return [q_]
+    out_ = []; i_ = 0
+    while i_ < len(f_):
+        if on_[i_]: i_ += 1; continue
+        j_ = i_
+        while j_ + 1 < len(f_) and not on_[j_ + 1]: j_ += 1
+        a_, b_, n_ = i_, j_, j_ + 1
+        while a_ > 0 and i_ - a_ < 8 and d_[a_ - 1] < 40 and (d_[a_ - 1] < d_[a_] or d_[a_] > 12): a_ -= 1      # (back to the stream's end)
+        while b_ + 1 < len(f_) and b_ - j_ < 8 and d_[b_ + 1] < 40 and (d_[b_ + 1] < d_[b_] or d_[b_] > 12): b_ += 1
+        if t_[j_] - t_[i_] >= 100: m_ = (s_ > t_[a_]) & (s_ < t_[b_]); out_.append(np.vstack([f_[a_:a_ + 1], q_[m_], f_[b_:b_ + 1]]))
+        i_ = n_
+    return out_
 def _stream_strips():
     """each stream's water with a step beside it, as outlines of 20 pieces or so"""
     for o_ in STREAMS_1950['streams']:
@@ -1117,12 +1136,12 @@ for w in ways.values():
     if w['tags'].get('waterway') not in ('canal', 'river'): continue
     s, d = locate(w['xz'])
     if d.min() > ROAD_REACH and not in_wedge(w['xz']).any(): continue
-    if w['xz'][:, 1].max() < -200 and np.mean(has_stream(w['xz'])) > 0.5: continue
-    pts = w['xz']; i0_ = 0; run = 0; nrm_ = _river_sides(pts)
-    for i_ in range(1, len(pts)):
-        run += np.linalg.norm(pts[i_] - pts[i_ - 1])
-        if run > 120 or i_ == len(pts) - 1:
-            p = np.array(pts[i0_:i_ + 1]); roads.append((sec_of(locate(p.mean(0))[0][0]), 4, 0, 28.0, p)); _river_of[id(p)] = (p, pts, nrm_, i0_, i_); i0_ = i_; run = 0
+    for pts in _off_streams(w['xz']):
+        i0_ = 0; run = 0; nrm_ = _river_sides(pts)
+        for i_ in range(1, len(pts)):
+            run += np.linalg.norm(pts[i_] - pts[i_ - 1])
+            if run > 120 or i_ == len(pts) - 1:
+                p = np.array(pts[i0_:i_ + 1]); roads.append((sec_of(locate(p.mean(0))[0][0]), 4, 0, 28.0, p)); _river_of[id(p)] = (p, pts, nrm_, i0_, i_); i0_ = i_; run = 0
 # Milwaukee: the streets the freeways cut, joined again, and (further down) stand-in houses on
 # the ground cleared for them, from data/reconstructed_mke.json (tools/build_freeway_blocks.py).
 RECON = json.load(open(os.path.join(ROOT, 'data/reconstructed_mke.json'))) if os.path.exists(os.path.join(ROOT, 'data/reconstructed_mke.json')) else {'streets': [], 'buildings': []}
@@ -1197,9 +1216,31 @@ def _wet(pts):
         sel = (pts[:, 0] >= lo_[0]) & (pts[:, 0] <= hi_[0]) & (pts[:, 1] >= lo_[1]) & (pts[:, 1] <= hi_[1]) & ~out
         if sel.any(): out[sel] = inside(r_, pts[sel])
     return out
+_LAND_W = [np.array(w_['ring'], float) for w_ in json.load(open(os.path.join(ROOT, 'data/shore_1950.json')))['waters']]
+def _lands_own(p):
+    # does the bare land beyond our ground have that river with an outline of its own (data/shore_1950.json, waters)? A strip laid over it too stood at another level, and the two showed in slivers (2 January 2027: the North Branch by Pulaski Road)
+    p = np.asarray(p, float); k_ = np.r_[0, np.cumsum(np.hypot(*np.diff(p, axis=0).T))]; at_ = np.linspace(0, k_[-1], int(k_[-1] / 5) + 2); q_ = np.column_stack([np.interp(at_, k_, p[:, e_]) for e_ in (0, 1)])
+    for r_ in _LAND_W:
+        if (q_.max(0) < r_.min(0) - 20).any() or (q_.min(0) > r_.max(0) + 20).any(): continue
+        e_ = np.roll(r_, -1, 0) - r_; u_ = np.clip(((q_[:, None] - r_) * e_).sum(2) / np.maximum((e_ * e_).sum(1), 1e-9), 0, 1); d_ = np.hypot(*(r_ + e_ * u_[..., None] - q_[:, None]).transpose(2, 0, 1)).min(1)
+        if (inside(r_, q_) | (d_ < 20)).mean() > 0.8: return True
+    return False
+_wpieces = []
 for sec_, kind_, flags_, width_, p in roads:                               # waterways with no outline of their own
-    if kind_ != 4 or len(p) < 2 or _in_water(p[len(p) // 2]): continue
-    water_rings.append(_river_ring(p))
+    if kind_ != 4 or len(p) < 2 or _in_water(p[len(p) // 2]) or _lands_own(p): continue
+    _wpieces.append(np.asarray(p, float))
+def _scraps(pieces, least=60.0):
+    # what is left of a river that has a course of its own now (data/streams_1950.json), a nameless piece of it under a road: so short, and joined to no other water (2 January 2027: two blue patches by a road at 83.85 mi)
+    group = list(range(len(pieces))); long_ = [np.hypot(*np.diff(p_, axis=0).T).sum() for p_ in pieces]; ends_ = [p_[[0, -1]] for p_ in pieces]
+    for a_ in range(len(pieces)):
+        for b_ in range(a_):
+            if np.hypot(*(ends_[a_][:, None] - ends_[b_][None]).reshape(-1, 2).T).min() < 16: g_, h_ = group[a_], group[b_]; group = [h_ if v_ == g_ else v_ for v_ in group]
+    met = lambda e_: any(((e_ > r_.min(0) - 16).all(1) & (e_ < r_.max(0) + 16).all(1)).any() and np.hypot(*(_around(r_)[:, None] - e_[None]).reshape(-1, 2).T).min() < 16 for r_ in water_rings[:_n_outlines])
+    return [k_ for k_ in range(len(pieces)) if sum(long_[j_] for j_ in range(len(pieces)) if group[j_] == group[k_]) < least and not any(met(ends_[j_]) for j_ in range(len(pieces)) if group[j_] == group[k_])]
+def _around(r_): q_ = np.vstack([r_, r_[:1]]); k_ = np.r_[0, np.cumsum(np.hypot(*np.diff(q_, axis=0).T))]; at_ = np.linspace(0, k_[-1], int(k_[-1] / 8) + 2); return np.column_stack([np.interp(at_, k_, q_[:, e_]) for e_ in (0, 1)])
+_gone = _scraps(_wpieces)
+if _gone: print('scraps of rivers left out: %d, at %s' % (len(_gone), [tuple(_wpieces[k_].mean(0).round()) for k_ in _gone]))
+water_rings += [_river_ring(p_) for k_, p_ in enumerate(_wpieces) if k_ not in _gone]
 wtris = []          # (section, x0, z0, x1, z1, x2, z2, index of its area)
 for r_ in water_rings:
     ai = len(areas); areas.append((2, r_))

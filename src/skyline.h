@@ -61,6 +61,8 @@ const int SKY_MESHES = 20, SKY_PARTS = 64, SKY_MOVERS = 4;      // at most: a la
 int skyline_moving(int building);                               // how many moving meshes it has (0: none, as nearly all)
 void skyline_moving_build(int building, Mesh* out);             // makes them
 int skyline_moving_at(int building, int day, double clock, V3 eye, SkyPart* out);      // what there is to draw of them then, to an eye at `eye` from the landmark's own place
+// A landmark that keeps hours of its own, and its lamps with it (gfx.h, DRAW_HOURS): how many of a form's indices do, which come first in it (form: 0 the far one, 1 the near, 2 the finest). 0: none of it, as nearly all
+int skyline_hours(int building, int form);
 V3 skyline_centre();
 bool skyline_ballpark(int building);   // Wrigley Field: a model of its own, on its own ground (sim.cpp sets its level)
 void wrigley_model(MeshBuilder& mb, V3 anchor, bool close);     // src/wrigley.cpp; anchor at the park's centre, on its ground
@@ -285,6 +287,8 @@ void riverview_model(MeshBuilder& mb, int kind, V3 c, int detail, int k);
 int riverview_moving(int kind);                                 // (the parts that move, as skyline_moving and the two after it; 0 for any other kind)
 void riverview_moving_build(int kind, Mesh* out);
 int riverview_moving_at(int kind, int day, double clock, V3 eye, SkyPart* out);
+bool riverview_open(int day, double clock);                     // is the park open at this day of the year and clock: its rides run and, after dark, its lamps are lit
+int riverview_hours(int kind, int detail);                      // (skyline_hours, for its two landmarks)
 // The ground model's height at a point of the world (metres east and south, as a tier's x and z), for a landmark whose parts
 // stand far apart on ground that is not level (a school's playing field 200 m from its building): set by the simulator before
 // the landmarks are made (sim.cpp, landmark_place); null where there is no ground to ask, and a model then stands level

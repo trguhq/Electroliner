@@ -132,6 +132,11 @@ double stream_cut(double x, double z, double y, double* most, const int* only, i
     to = m_min(to, y); if (to < y && BFIRST.n) for (int i = BFIRST[c]; i < BFIRST[c + 1]; i++) to = m_max(to, m_min(y, stream_bank(BANK[BLIST[i]], x, z)));
     return to;
 }
+int stream_pools_at(double x, double z, int* pool, double* off) {
+    lay(); const int c = cell_of(key_of((int)m_floor(x / CELL), (int)m_floor(z / CELL))); if (c < 0) return 0; PoolNear near[6]; int np = 0, n = 0;
+    for (int i = FIRST[c]; i < FIRST[c + 1]; i++) { const StreamSeg& g = SEG[LIST[i]]; if (g.line >= 0 || POOL[-1 - g.line].wall) continue; double w, h; const double d = stream_foot(g, x, z, w, h); pool_note(near, np, g.line, g.anx == DOCK_SHARED ? 1e6 : d, w); }
+    pools_near(near, np, x, z, [&](int p, double d, double, bool in) { pool[n] = p; off[n++] = in ? -d : d; }); return n;
+}
 double stream_dock(double x, double z, bool* open) {
     if (open) *open = false; lay(); const int c = cell_of(key_of((int)m_floor(x / CELL), (int)m_floor(z / CELL))); if (c < 0) return 1e9; PoolNear near[6]; int np = 0; double off = 1e9;
     for (int i = FIRST[c]; i < FIRST[c + 1]; i++) { const int k = LIST[i]; const StreamSeg& g = SEG[k]; if (g.line >= 0 || !POOL[-1 - g.line].wall) continue; double w, h; const double d = g.anx == DOCK_SHARED ? 1e6 : stream_foot(g, x, z, w, h); pool_note(near, np, g.line, d, k); }      // (w: which side it is)

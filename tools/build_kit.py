@@ -100,6 +100,9 @@ def mitre(m, i, out, has):
 # pipe and a turret with something standing on it are no chimneys. A chimney drawn as a plain `box` smokes only if its file says so.
 SMOKE = {'works': 1, 'power': 2, 'jack': 4, 'boiler': 5, 'house': 6}
 SMOKE_WORKS = {'berger_bedding', 'chicago_hardware_foundry', 'coopers_mill', 'cutler_hammer', 'hibbard_spencer_bartlett', 'nordberg_manufacturing', 'plankinton_packing', 'lindemann_hoverson', 'pfister_vogel_virginia_street', 'commonwealth_avenue_east_works', 'steel_works_oklahoma_avenue', 'fansteel', 'ziegler_candy', 'schulz_box_factory', 'snap_on_tools'}
+# Houses where people live and eat all the year round, schools with boarders, hospitals, homes, hotels, flats: the kitchen range is lit and the hot water is heated in summer too (the owner, 2 January 2027: "marywood academy probably needs one
+# chimney smoking in the summer considering hot water and cooking needs? if not two?"). So their widest chimney is a boiler's whatever its size; of a house with five chimneys or more, the next one in use as well.
+SMOKE_LIVED_IN = {'marywood_academy', 'taylor_orphan_asylum', 'house_of_providence', 'st_augustines_home', 'lake_forest_hospital', 'st_francis_hospital_evanston', 'mccormick_seminary', 'mccormick_commons', 'royal_hotel', 'hotel_roosevelt', 'ymca_hotel', 'mecca_flats', 'vautravers_building'}
 def smoke(s, r):
     g = lambda n, dv=0.0: float(r.get(n, dv) or 0)
     if r.get('smoke'): return SMOKE.get(r['smoke'], 0)
@@ -111,10 +114,11 @@ def smoke(s, r):
     return SMOKE['works'] if s.slug in SMOKE_WORKS else SMOKE['power'] if ground and y1 - y0 >= 25 else SMOKE['boiler'] if d1 > 1.35 else SMOKE['house']
 def smokes(s):
     """each thing's kind of smoke, by its number. Of a house of many chimneys only some are in use: the widest, and of the rest, from the wider to the narrower, every third"""
-    kind = [smoke(s, q['raw']) for q in s.things]
+    kind = [smoke(s, q['raw']) for q in s.things]; every = list(kind)
     def wide(i): r = s.things[i]['raw']; return math.sqrt(abs(float(r['rect'][2]) - float(r['rect'][0])) * abs(float(r['rect'][3]) - float(r['rect'][1]))) if r['k'] == 'box' else float(r.get('d1', r.get('d0', 2.0)))
     for n, i in enumerate(sorted((i for i in range(len(kind)) if kind[i] >= SMOKE['boiler']), key=lambda i: (-wide(i), i))):
         if n % 3: kind[i] = 0
+        elif s.slug in SMOKE_LIVED_IN and n < (4 if sum(k >= SMOKE['boiler'] for k in every) >= 5 else 1): kind[i] = SMOKE['boiler']
     return kind
 THINGS = ['tank', 'stack', 'sign', 'clock', 'marquee', 'canopy', 'arch', 'panel', 'columns', 'pediment', 'rail', 'escape', 'spire', 'dome', 'lantern', 'urn', 'finial', 'statue', 'cross', 'flagpole', 'box', 'bridge', 'platform_canopy']
 

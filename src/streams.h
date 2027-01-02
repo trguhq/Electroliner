@@ -21,6 +21,7 @@ enum { DOCK_WALL, DOCK_OPEN, DOCK_SHARED, DOCK_ON };
 struct DockEnd { float x, z, nx, nz, rx, rz, ox, oz; bool on; }; int stream_dock_ends(const DockEnd** out);      // (on: into such a water; else into the lake, or a river the shore's table has)
 inline bool stream_behind(const DockEnd& e, double x, double z) { const double dx = x - e.x, dz = z - e.z; return e.on && dx * dx + dz * dz < 900 && dx * e.nx + dz * e.nz < 0; }
 const double DOCK_DEEP = 2.2, DOCK_LAP = 0.1;                // how far its bed lies under the surface for what stands in it; how far out from the outline the ground's mesh ends, under the wall's coping (src/world.cpp, dock_walls)
+int stream_pools_at(double x, double z, int* pool, double* off);      // those without walls that have a side near a place, at most six: their numbers, and how far it lies from the edge of each, less than 0 in it
 double stream_dock(double x, double z, bool* open = nullptr);      // how far a place is from the nearest side of those waters: less than 0 in the water between them; 1e9 where none is near (within 24 m); open: that side is none with a wall
 bool stream_quay(double x, double z);                       // on the land by one of those walls: it is the wide grid's own there, whatever the shore's table says; but not past the line where they end and the table's shore goes on
 void stream_pools_are(const StreamPool* p, int n, bool (*holds)(int pool, double x, double z), bool (*isle)(int pool, double x, double z)); int stream_pools_got(const StreamPool** p);

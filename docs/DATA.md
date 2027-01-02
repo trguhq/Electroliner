@@ -15761,6 +15761,11 @@ buildings have it, or the boiler houses of large places (until 1 January 2027: s
   - Which: gone through one by one, the 156 `stack` entries of the kit by their shape, their notes and their sources, the chimneys drawn as plain boxes (Mecca Flats, the Hotel Roosevelt, Wilmette's Village Hall, the First Presbyterian
     Church, the Finchley Building, the Jefferson pumping station; Milprint's as a works'), and those of the models built by hand (the Howard and Norshore Theatres, Belmont-Sheffield, McJunkin, Wirt Dexter, Isabella, the Pittsfield's
     boiler stack, open at the top of its lantern, Mundelein College, Loyola's mansion, Niles Township High School, the shops at Harrison Street and Wilson Avenue, five stations of the line).
+  - Where people live and eat (2 January 2027; for 0.3.62). The owner: "marywood academy probably needs one chimney smoking in the summer considering hot water and cooking needs? if not two?" So at a school with boarders, a hospital, a home,
+    a hotel or a house of flats the widest chimney is a boiler's whatever its size, and where there are five or more the next one in use too (`SMOKE_LIVED_IN`, `tools/build_kit.py`: thirteen of the kit; of the models built by hand the
+    Howard and the Norshore Theatre's buildings, with flats upstairs). New by it in summer: the children's home in Racine (two), the Mecca Flats (two), St. Augustine's Home (a second), McCormick Seminary, the Vautravers Building. Marywood
+    Academy had no chimney at all in the model: its round tower is an observatory and the five dark boxes on its ridge are ventilators. A photograph of the chapel wing's back shows the real one, a flue up the south wall and a metre over the eaves;
+    it is there now, and smokes all the year.
   - Left without: the Allerton's (hidden in its lantern, which to the eye is no chimney), the Sheraton's (a minaret under a closed cap), the second stack of Montgomery Ward's (out of use, ASSUMED), ventilators, tanks, silos, masts, turrets
     and pipes under 0.65 m; the navy's barracks (heated from their boiler houses, which smoke); and the chimneys that are drawn with the line and not with a landmark: switch towers, the Evanston line's stations, and the
     ordinary houses.
@@ -16718,6 +16723,28 @@ Told that the Chicago River's banks downtown stood in teeth like Milwaukee's had
   and the test had looked no farther than 650 m from the track (`shore_square`, `src/shore_land.cpp`).
 - **LEFT**: the ground east of the Tribune Tower stands at today's plaza, some 6 m higher than in 1950, and the wall there with it. The South Pond in Lincoln Park, 1.5 km from the track, has its west bank in steps where the bare land draws it.
 
+## The Menomonee goes on west; streams through the middle of their bridges (2 January 2027; for 0.3.62)
+The project owner: "the menomonee river just stops in a wall? it should go west on the map right? why a wall?"; and "at berryville the river runs under our tracks but the bridge next to it has land where the river should be".
+
+- **The Menomonee.** Its outline of 1951 had been traced as far as the window of the photograph that the valley's buildings were taken from, just short of the 16th Street viaduct, and the end was walled up like a dock. It is traced on now, on Milwaukee County's
+  photograph of 1951, past 27th Street and the Falk plant to just past the 35th Street viaduct, 2.5 km farther, where the land we have ends, two miles west of the track. The dock walls run to just past the 16th Street viaduct, where our own ground ends
+  (`data/valley_1951.json`; `DOCK_ENDS`, `src/world.cpp`). From there on it is one of the bare land's own rivers (`data/shore_1950.json`, `waters`). NOT MODELED: the walls that went on to about 24th Street, the coal docks along them, and the bridges at 27th Street.
+  ASSUMED: its water stands with the lake all the way.
+- **The Kinnickinnic** ended in the same way at the edge of our own ground. It goes on as a creek to the edge of the land (National Hydrography Dataset; 6 to 9 m wide on the photograph of 1951), and Wilson Park Creek, which had ended at the last street we have there, runs into it by Jackson Park.
+- **The bare land's rivers** (`src/shore_land.cpp`) are cut by their outline now as our own lagoons are. Until now the net's corners, 25 m apart, were brought down under the water, and the land stood into it in teeth; that way is gone from the program. Near the free camera the bank is cut in pieces of 5 m and the
+  water laid by the outline alone, each level by itself (`world_stream_cell`); farther off the water is laid on the land, 0.6 m over it, 1.6 m in the coarsest grade, and cut to the outline (`water_drape`), with its edge turned down in the water's colour where a finer grade begins (`water_hem`). It holds for Chicago's west side too: the
+  Sanitary Canal, the North Branch, the parks' lagoons, the South Pond in Lincoln Park. North of Howard Street the land draws of the waters with an outline its own alone (`waters_by`). Its table is made anew with the bed of such a river closed up from bank to bank (`tools/shore_land.py`); it had not been since the docks were
+  made, and 951 of its corners there agree with our own ground again.
+- **The North Branch by Pulaski Road** was there twice, by its outline and as the scene's pieces 28 m wide, at two levels; the pieces are left out where the land has the river (`_lands_own`, `tools/build_scene.py`).
+- **Under a street bridge** a stream runs through the middle, square to the road, if the survey's line would take it within 3 m of an abutment (`through_bridges`, `tools/build_streams.py`): at Berryville (66.16 mi), where it came at 43 degrees and ran into the abutment and the road's bank, and under three roads over the
+  North Branch (26.44, 26.84 and 27.28 mi). In truth those bridges stand askew and the rivers run straight.
+- **The order** when a river changes: `dock_ground.py`, `shore_land.py`, `build_streams.py trace NAME` and `build_streams.py`, the scenes.
+- Looked for besides: every place where a river of the scene ends short of the lake, another water or the land's edge. Left over were three scraps 9 to 29 m long, nameless pieces under a road or a track of rivers that have a course of their own since 0.3.58 (at 22.74, 46.11 and 83.85 mi); such a scrap is left out now (`_scraps`, `tools/build_scene.py`).
+- **What is left of a river where a stream has its own course** (`_off_streams`, `tools/build_scene.py`). Of the map's rivers, which are strips of water 28 m wide where the map has no outline, one went out whole where more than half of it lay on
+  a stream of `data/streams_1950.json`, and stayed whole otherwise. With the Kinnickinnic's new course that would have left 1.3 km between the docks and the stream without water; and south of Lake Cook Road the Skokie River lay twice beside
+  itself, the narrow ditch of 1950 and today's wide cut, 200 m apart. Now what lies beyond a stream's end stays, from that end on, and what lies on a stream or beside one goes. Gone over river by river: four runs stay (the North Branch below
+  Northfield 4.2 km, the Skokie River 3.4, the Middle Fork 0.9, the Kinnickinnic 1.3).
+
 ## A route picked in the chooser is loaded when the run is begun (2 January 2027; for 0.3.60)
 The project owner: "selecting a new route shouldn't reload the route until you hit "start the run"".
 
@@ -16763,3 +16790,16 @@ smoothly more than the graphics stuttering or anything".
 - The compiler's check for reads and writes outside a table (`-fsanitize=address,bounds`, a run over each stretch of every line, two of them in the flying camera, one at night in winter) found one more: the far form of the Uptown bank wrote one
   place past the end of a list (`src/uptown.cpp`). Mended; nothing else.
 - A test (`test_locate`): at 12,000 places the nearest place of a line is the one a search of the whole line finds.
+
+## Riverview's lamps keep the park's hours; the parachute tower in its floodlights (2 January 2027; for 0.3.62)
+The project owner, at dusk, the sun not all the way down: "parachute tower is active but not lit up in riverview amusement park ... its light is definitely not on".
+
+- **What was wrong.** The steel was to be floodlit, as the night photograph has it, but it was given its own dark colour in lamplight, 0.36 of white at the most and 0.2 and less in the blue: dimmer than the same steel by day, and at dusk no
+  different to the eye from no light at all. Run on from before sunset in the page, the light came on as it should, and could not be seen. Also the lamps of the park went by the town's rule, by which windows go dark one after another as the
+  night goes on (`lamps_at`, `src/sim.cpp`): its painted fronts and the parachutes were dark from four minutes past ten, the tower from half past eleven, with the rides running until midnight; and on winter evenings, when it is closed, all of it was lit.
+- **The tower** is nearly white in its floodlights now, as on the photograph (from over the lagoon, tower and parachutes the brightest things in it): `FLOODLIT`, `src/riverview.cpp`, a surface that after dark glows in its own colour three times
+  over. The parachutes are in the same light. Eight floodlights on posts stand about its foot within the fence [their number and places ASSUMED].
+- **The hours.** A place with hours of its own has its lamps go by them (`DRAW_HOURS`, `ENV_HOURS`, `src/gfx.h`; both renderers): in the season and from nine in the morning to midnight, the hours the rides run [ASSUMED, as before], they come on
+  with the dusk, the first with the sun nine degrees up, the floodlights between seven and three degrees, and all burn until it closes; at any other time none does. Lane Technical High School, which is in the park's mesh, keeps the town's (it
+  stands last in the mesh, and the two parts are drawn one after the other: `skyline_hours`).
+- **Looked at** on 6 June at 19:30, 20:00, 20:20 (sunset), 20:45, 21:30 and 23:30 from beside the tower, from over the park and from 600 m, and on a January evening; in the page, started at Belmont at 19:40 and run on without a new start to 22:40.
