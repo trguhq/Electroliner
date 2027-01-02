@@ -11181,8 +11181,9 @@ static void build_tile(World& w, int ti, int tj) {
         }
     }
     // A stream's channel (streams.h) the same way, piece by piece of it, and the banks of the tracks that lie across it.
+    static float CH[DUG_W * DUG_W]; bool creek = false;
     if (const double far = DUG_M * st + STREAM_REACH; stream_in(tx0 - far, tz0 - far, tx0 + size + far, tz0 + size + far)) {
-        static float CH[DUG_W * DUG_W]; for (int q = 0; q < DUG_W * DUG_W; q++) CH[q] = 1e9f; if (!dug) { dug = true; for (int q = 0; q < DUG_W * DUG_W; q++) DUG_D[q] = 0; }
+        creek = true; for (int q = 0; q < DUG_W * DUG_W; q++) CH[q] = 1e9f; if (!dug) { dug = true; for (int q = 0; q < DUG_W * DUG_W; q++) DUG_D[q] = 0; }
         auto reach = [&](double ax, double az, double bx, double bz, double r, auto&& f) {
             if (m_max(ax, bx) < tx0 - far || m_min(ax, bx) > tx0 + size + far || m_max(az, bz) < tz0 - far || m_min(az, bz) > tz0 + size + far) return;
             auto at = [&](double v, double o) { return m_clamp((v - o) / st + DUG_M, 0, DUG_W - 1); }; const int p0 = -(int)m_floor(-at(m_min(ax, bx) - r, tx0)), p1 = (int)m_floor(at(m_max(ax, bx) + r, tx0)), q0 = -(int)m_floor(-at(m_min(az, bz) - r, tz0)), q1 = (int)m_floor(at(m_max(az, bz) + r, tz0));
@@ -11202,11 +11203,11 @@ static void build_tile(World& w, int ti, int tj) {
     auto wet_square = [&](int la, int lb, int ld, int le) { return (watery && (LV[la] < 1e29f || LV[lb] < 1e29f || LV[ld] < 1e29f || LV[le] < 1e29f)) || lakeNode[la] || lakeNode[lb] || lakeNode[ld] || lakeNode[le]; };
     auto dug_square = [&](int i, int j, int la, int lb, int ld, int le) {                 // laid so: true; left to its two triangles: false
         const bool wet = wet_square(la, lb, ld, le);
-        if (!dug || (wet && !floor)) return false;                       // (by the water nothing is cut, but a level yard's bank may come down to it: the water lies over the square as it was)
+        if (!dug || (wet && !floor && !creek)) return false;             // (by the water nothing is cut, but a level yard's bank may come down to it, and a stream runs into it: the water lies over the square as it was)
         // (the strip's own ground, 12 cm over this one, reaches out to STRIP_HALF and has the same cutting: under it this one lies a little lower, so that the two do not flicker. About a yard's tracks, whose banks the two nets
         // cut up differently, it lies lower still, changed there or not: it came through the strip's in brown and gray shards)
         const int P0 = i * DUG_N + DUG_M, Q0 = j * DUG_N + DUG_M; const double x0 = LP[la].x, z0 = LP[la].z, *const off = OFF + j * N + i; const bool strip = off[0] < STRIP_HALF || off[1] < STRIP_HALF || off[N] < STRIP_HALF || off[N + 1] < STRIP_HALF;
-        auto deep = [&](int p, int q) { const int c = (Q0 + q) * DUG_W + P0 + p; const double v = DUG_D[c]; return wet && !BED[c].wet ? m_max(v, 0.0) : v; };
+        auto deep = [&](int p, int q) { const int c = (Q0 + q) * DUG_W + P0 + p; double v = DUG_D[c]; if (wet && !(floor && BED[c].wet)) { v = floor ? m_max(v, 0.0) : 0; if (creek && CH[c] < 1e8f) v = m_min(v, CH[c] - land(P0 + p, Q0 + q)); } return v; };
         auto under = [&](int p, int q) { const double u = (double)p / DUG_N, v = (double)q / DUG_N; return m_clamp((STRIP_HALF - (off[0] * (1 - u) * (1 - v) + off[1] * u * (1 - v) + off[N] * (1 - u) * v + off[N + 1] * u * v)) / 2.5, 0, 1); }; const float* const nigh = NIGH + j * N + i;
         auto low = [&](int p, int q) { if (!strip) return 0.0; const double u = (double)p / DUG_N, v = (double)q / DUG_N, by = nigh[0] * (1 - u) * (1 - v) + nigh[1] * u * (1 - v) + nigh[N] * (1 - u) * v + nigh[N + 1] * u * v; return under(p, q) * m_max(by > 0 || m_abs(deep(p, q)) > 0.02 ? 0.15 : 0.0, wet ? 0.0 : 1.6 * by); };
         const Vertex corner[4] = {mb.v[j * N + i], mb.v[j * N + i + 1], mb.v[(j + 1) * N + i], mb.v[(j + 1) * N + i + 1]};
