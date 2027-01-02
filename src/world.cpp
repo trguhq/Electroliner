@@ -2243,6 +2243,12 @@ struct StripDug {
                 }
                 D[side].push((float)(y - a.y)); RIM[side].push((float)rim);
             }
+            // (at an abutment's row the ground stays as it is where that row has a step in it, the wall: it stands on that ground)
+            if (stream[side] && !bed[side]) for (int r = 0; r < R; r++) if (net.rowAb[r] >= 0) {
+                const int o = r > 0 && net.rowAb[r - 1] == net.rowAb[r] ? r - 1 : r + 1; if (o < 0 || o >= R) continue;
+                auto step = [&](int i) { return m_abs(P[r * NC + i].y - P[o * NC + i].y) >= 0.01; }; const int q = r * NV < H ? r * NV : H - 1;
+                for (int p = 0; p <= WIDE; p++) { int pp = p, qq = q; double u, v; const int c = place(side, pp, qq, u, v), i = c % NC; if (step(i) || step(i + 1)) D[side][q * (WIDE + 1) + p] = 0; }
+            }
         }
     }
     // is the cell from row r and column i on one of those, and which: its side and the number of its first piece across
@@ -2338,7 +2344,7 @@ static void net_lay(MeshBuilder& mb, const RouteData& rd, V3 anchor, const Strip
             const u32 a = VX[ka], b = VX[ka + 1], d = VX[ka + NC], e = VX[ka + NC + 1];
             int side, first, nu; const float* const wet = LV + (j + 1) * NC + i;      // (not about an abutment's wall, nor where a water lies over it)
             auto even = [&](int r) {                          // (nor beside an abutment's row, but for a level yard's ground out where that row has no step in it)
-                if (rowAb[r] < 0) return true; if (!dug.bed[side]) { if (!dug.stream[side]) return false; for (int p = first; p <= first + nu; p++) if (m_abs(dug.deep(side, p, r * StripDug::NV)) > 0.05) return false; }      // (a stream's channel that does not come up to the wall)
+                if (rowAb[r] < 0 || dug.stream[side]) return true; if (!dug.bed[side]) return false;      // (a stream's channel ends at the wall: StripDug::make)
                 const int o = rowAb[r - 1] == rowAb[r] ? r - 1 : r + 1;
                 return m_abs(P[r * NC + i].y - P[o * NC + i].y) < 0.01 && m_abs(P[r * NC + i + 1].y - P[o * NC + i + 1].y) < 0.01;
             };
@@ -2349,6 +2355,13 @@ static void net_lay(MeshBuilder& mb, const RouteData& rd, V3 anchor, const Strip
                                 auto plain = [&](const u32* i, const V3*, const double*) { mb.tri(i[0], i[1], i[2]); }; auto field = [&](const u32* i, const V3* q, const double* w) { crop(i, q, out(w[0]), out(w[1]), out(w[2]), 0); };
                                 if (!farm) { plain(ix, Q, u); return; } if (!cut) { field(ix, Q, u); return; }
                                 const double r[3] = {dug.rim(side, first + c[0][0], q0 + c[0][1]), dug.rim(side, first + c[1][0], q0 + c[1][1]), dug.rim(side, first + c[2][0], q0 + c[2][1])}; rim_split(mb, anchor, ix, Q, u, r, plain, field); }, dug.bed[side], [](int, int) { return 0.0; })) continue;
+            }
+            // (under a bridge of ours a stream's channel runs on between the two sides: there is no bank between them)
+            if (const int fl = NC / 2 - 1; i >= StripDug::CELLS && i < NC - 1 - StripDug::CELLS && (dug.stream[0] || dug.stream[1]) && (U[(j + 1) * NC + fl] || U[(j + 2) * NC + fl])) {
+                auto wall = [&](int r) { if (rowAb[r] < 0) return false; const int o = rowAb[r - 1] == rowAb[r] ? r - 1 : r + 1; return m_abs(P[r * NC + i].y - P[o * NC + i].y) >= 0.01 || m_abs(P[r * NC + i + 1].y - P[o * NC + i + 1].y) >= 0.01; }; const bool w0 = wall(j + 1), w1 = wall(j + 2); const int N = 6;
+                auto at = [&](int p, int q) { const double u = (double)p / N, v = (double)q / StripDug::NV; return u >= v ? pa + (pb - pa) * u + (pe - pb) * v : pa + (pd - pa) * v + (pe - pd) * u; };
+                auto deep = [&](int p, int q) { if ((w0 && q <= 0) || (w1 && q >= StripDug::NV)) return 0.0; const V3 o = at(p, q); return stream_cut(o.x, o.z, o.y) - o.y; }; const Vertex corner[4] = {mb.v[(int)a], mb.v[(int)b], mb.v[(int)d], mb.v[(int)e]};
+                if (dug_lay(mb, anchor, corner, N, StripDug::NV, at, deep, [&](const u32* ix, const V3*, bool, const double*, const int (*)[2]) { mb.tri(ix[0], ix[1], ix[2]); }, false, [](int, int) { return 0.0; })) continue;
             }
             if (farm) { lay(ka, ka + 1, ka + NC + 1, la0[i], la0[i + 1], la1[i + 1], broke); lay(ka, ka + NC + 1, ka + NC, la0[i], la1[i + 1], la1[i], breaks); }
             else { mb.tri(a, b, e); mb.tri(a, e, d); }
