@@ -365,8 +365,7 @@ extern const Placard PLACARDS[] = {
   {"Chicago River", 3190.8f, 14677.7f, 10.0f, 8, 900},
   {"Kinnickinnic River", -20170.4f, -108354.3f, 10.0f, 8, 900},
   {"Menomonee River", -20338.3f, -112569.8f, 10.0f, 8, 900},
-  {"Middle Fork, North Branch", -8031.7f, -8346.6f, 10.0f, 8, 900},
-  {"Middle Fork, North Branch", -9402.3f, -11248.7f, 10.0f, 8, 900},
+  {"Middle Fork, North Branch", -8044.7f, -8285.2f, 10.0f, 8, 900},
   {"Milwaukee River", -19662.7f, -112450.4f, 10.0f, 8, 1077},
   {"North Branch Canal", 1532.0f, 12168.7f, 10.0f, 8, 900},
   {"North Branch Chicago River", -2022.9f, 6011.8f, 10.0f, 8, 900},
@@ -374,16 +373,13 @@ extern const Placard PLACARDS[] = {
   {"North Branch Chicago River", -8145.4f, -7547.5f, 10.0f, 8, 900},
   {"North Shore Channel", -1074.7f, -5279.6f, 10.0f, 8, 900},
   {"North Shore Channel", -3038.1f, -262.4f, 10.0f, 8, 900},
-  {"Oak Creek", -18170.6f, -95716.5f, 10.0f, 8, 900},
   {"Root River", -14162.8f, -84202.1f, 10.0f, 8, 900},
   {"Root River", -12105.1f, -79636.3f, 10.0f, 8, 900},
   {"Root River", -12913.3f, -81972.2f, 10.0f, 8, 900},
   {"Skokie River", -7672.8f, -7429.6f, 10.0f, 8, 900},
-  {"Skokie River", -12180.0f, -18237.5f, 10.0f, 8, 900},
   {"Skokie River", -8281.3f, -10202.0f, 10.0f, 8, 900},
   {"South Branch Chicago River", 2946.0f, 15002.6f, 10.0f, 8, 900},
   {"South Menomonee Canal", -20645.0f, -112040.5f, 10.0f, 8, 900},
-  {"Waukegan River", -14211.0f, -38476.0f, 10.0f, 8, 900},
   {"Monroe Harbor", 4987.4f, 15606.3f, 10.0f, 8, 1650},
   {"Belmont Harbor", 3041.8f, 8655.1f, 10.0f, 8, 1982},
   {"Skokie Lagoons", -8376.3f, -11684.1f, 10.0f, 8, 1292},
@@ -424,4 +420,4 @@ extern const Placard PLACARDS[] = {
   {"Tower 18", 3277.7f, 14878.2f, 196.5f, 16, 600},
   {"", 0, 0, 0, 0, 0}
 };
-extern const int NPLACARDS = 420;
+extern const int NPLACARDS = 416;
