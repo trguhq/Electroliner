@@ -16705,6 +16705,8 @@ smoothly more than the graphics stuttering or anything".
 | frames over 4 ms | not counted | 15 |
 
   On the main line at 85 mph from Dempster Street to North Chicago Junction: the longest 16.4 ms and 9.1, over 8 ms 26 and 3. (The machine's own speed varies by a quarter from run to run.)
+  In the browser, both versions at once on one machine, 130 s from Quincy Street through that turn: over 8 ms 27 frames and 3, the longest 16.4 ms and 10.9, no frame late to the screen with either but one. So on a computer as quick as this one the
+  page hardly stuttered before; whether this was all that the owner saw on theirs is NOT KNOWN.
 - **What was made cheaper, with the same result:**
   - `route_locate` (`src/route.cpp`), the nearest place of a line, a fifth of all the time: in strides along the line, and from a few runs of points kept for each 48 m of ground. Half the time near the track, a third far from it, and no longer
     a whole search for every question inside the Loop.
