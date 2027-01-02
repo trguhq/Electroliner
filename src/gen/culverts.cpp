@@ -33,6 +33,13 @@ extern const float RAVINE[] = {
     -20572.3f, -104799.3f, -20595.8f, -104817.6f, -20623.1f, -104828.2f, -20647.5f, -104845.2f, -20705.4f, -104859.3f,
 };
 extern const CulvertAt CULVERTS[] = {
+    {-15721.6f, -28711.3f, 1, {0, 0}, {0, 0}},      // 39.328 mi: Skokie River
+    {-14388.4f, -29550.0f, 1, {0, 0}, {0, 0}},      // 40.539 mi: Pettibone Creek
+    {-14264.5f, -44520.8f, 1, {0, 0}, {0, 0}},      // 49.899 mi: South Branch Bull Creek
+    {-14256.0f, -45658.5f, 1, {0, 0}, {0, 0}},      // 50.606 mi: North Branch Bull Creek
+    {-14223.3f, -50023.0f, 1, {0, 0}, {0, 0}},      // 53.318 mi: Kellogg Creek
+    {-14171.0f, -56762.6f, 1, {0, 0}, {0, 0}},      // 57.506 mi: Barnes Creek
+    {-12724.6f, -70583.8f, 1, {0, 0}, {0, 0}},      // 66.210 mi: Pike River
     {-14294.2f, -38441.4f, 1, {0, 13}, {13, 26}},      // 46.121 mi: Waukegan River
     {-14192.5f, -53896.5f, 1, {39, 60}, {21, 16}},      // 55.725 mi
     {-13202.8f, -68916.2f, 1, {76, 102}, {26, 8}},      // 65.132 mi
@@ -42,4 +49,4 @@ extern const CulvertAt CULVERTS[] = {
     {-12401.1f, -79656.7f, 1, {190, 200}, {10, 15}},      // 71.982 mi
     {-20333.6f, -104655.7f, 1, {215, 224}, {9, 13}},      // 88.381 mi: Wilson Park Creek
 };
-extern const int NCULVERTS = 8;
+extern const int NCULVERTS = 15;
