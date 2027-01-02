@@ -155,6 +155,7 @@ double world_ground(const RouteData& rd, double x, double z);            // the 
 double world_stand(const RouteData& rd, double x, double z);             // the ground as it is drawn there, cut down to the streets, the side tracks and the water: what everything else stands on (north of Howard Street, while the section is held)
 double world_far_level(const RouteData& rd, double x, double z);      // the same out in the country beyond the line's reach (far_city.h)
 bool world_other_strip(double x, double z);                              // does a place lie in the strip along another line's track, which is that line's own ground, cut down to the streets and the tracks (src/world.cpp, strand_at)
+bool world_mapped_water(const RouteData& rd, double x, double z);        // (for the tests) does the place lie in the outline of a mapped water
 bool world_wet(const RouteData& rd, double x, double z);                 // does the water, as it is drawn, lie over the ground there (the same land and the same while)
 struct World; void world_stand_ready(const World& w, double a, double b);      // make that ground ready from a to b along the line, before its sections are built (the stations' mesh); world_stand_done: let it go again
 void world_stand_done(const World& w);

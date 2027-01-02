@@ -1496,6 +1496,7 @@ static int water_at(double x, double z, bool* island = nullptr) {
 }
 bool world_water_island(double x, double z) { bool isl; water_at(x, z, &isl); return isl; }
 static bool in_water(double x, double z) { return water_at(x, z) >= 0; }
+bool world_mapped_water(const RouteData&, double x, double z) { return in_water(x, z); }
 static bool grid_stored(const RouteData& rd, int i, int j) { return j >= 0 && j < rd.gnz && i >= rd.grow0[j] && i < rd.grow0[j] + rd.grown[j]; }
 static bool ground_held(const RouteData& rd, int i, int j) { int h; return grid_stored(rd, i, j) || ground_elsewhere(rd, rd.gx0 + i * rd.gstep, rd.gz0 + j * rd.gstep, h); }      // (by this line's grid or another's: the waters about another line have their levels from its ground, as when it is the one driven)
 // a body's surface at a place in it: its one level, but below a fall the data's own
@@ -1798,13 +1799,13 @@ static void audit_tris(const MeshBuilder& mb, int i0, int i1, V3 anchor, int kin
 // (1e30: none). A building by the water's edge carries its walls down to it: the ground as drawn falls to the water
 // within the last cell of its mesh, where world_ground has the data's.
 double world_water_near(const RouteData& rd, double x, double z, double r) {
-    if (!AREAS) return 1e30;
+    double best = 1e30; if (double off, level, half; stream_at(x, z, r, off, level, half)) best = level;      // (a stream's: streams.h)
+    if (!AREAS) return best;
     if (WFOR != AREAS || WGEN != LINE_GEN) water_setup();
     bool any = false;
     for (int c = 0; c < 4 && !any; c++) any = water_slot((int)m_floor((x + (c & 1 ? r : -r)) / WATER_CELL), (int)m_floor((z + (c & 2 ? r : -r)) / WATER_CELL), false) >= 0;
-    if (!any) return 1e30;
+    if (!any) return best;
     static const double RING[8][2] = {{1, 0}, {0.7071, 0.7071}, {0, 1}, {-0.7071, 0.7071}, {-1, 0}, {-0.7071, -0.7071}, {0, -1}, {0.7071, -0.7071}};
-    double best = 1e30;
     for (int k = 0; k < 17; k++) {
         const double q = k == 0 ? 0 : k <= 8 ? r * 0.5 : r, px = x + (k ? RING[(k - 1) % 8][0] * q : 0), pz = z + (k ? RING[(k - 1) % 8][1] * q : 0);
         const int b = water_at(px, pz);
