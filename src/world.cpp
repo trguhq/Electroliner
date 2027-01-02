@@ -1552,10 +1552,11 @@ static bool water_sides_in(double x0, double z0, double x1, double z1) {
     }
     return false;
 }
-// Where the harbor's waters stand between dock walls, as bounds (x0, z0, x1, z1) that hold the whole of an outline: Milwaukee's Menomonee River, its two canals and their slips, and the Milwaukee River to Juneau Avenue, on the county's photograph of 1951 (data/valley_1951.json). They are at the lake's
+// Where the harbor's waters stand between dock walls, as bounds (x0, z0, x1, z1) that hold the whole of an outline: Milwaukee's Menomonee River, its two canals and their slips, and the Milwaukee River to Juneau Avenue, on the county's photograph of 1951 (data/valley_1951.json); and the Chicago River
+// downtown, from the lake to 18th Street and to North Avenue, on the photograph of 1938 and the map of 1953 (data/chicago_river_1950.json; the project owner, the same day: "Chicago docks first"). They are at the lake's
 // level, whatever the data has in them: its corners there are the land's own height, carried over from bank to bank (tools/dock_ground.py), so that the land runs level up to the wall (2 January 2027; the project owner: "major jaggies under bridge in
 // milwaukee"). The ground's mesh is cut at the outline (build_tile, net_lay), and the wall stands there (dock_walls).
-static const float DOCKS[][4] = {{-21500, -114100, -18800, -111500}}, DOCK_ENDS[][2] = {{-18976, -111637}, {-18873, -111658}, {-19866, -113978}};      // (DOCK_ENDS: the middles of the sides where the Milwaukee River goes on without them: to the Kinnickinnic, into the harbor, north of Juneau Avenue)
+static const float DOCKS[][4] = {{-21500, -114100, -18800, -111500}, {1200, 12100, 5200, 18100}}, DOCK_ENDS[][2] = {{-18976, -111637}, {-18873, -111658}, {-19866, -113978}, {5060.75f, 14551.25f}, {1383, 12112}, {3148, 18062}};      // (DOCK_ENDS: the middles of the sides where the Milwaukee River goes on without them: to the Kinnickinnic, into the harbor, north of Juneau Avenue; and the Chicago River: into the harbor, under North Avenue, past 18th Street)
 static bool docked(const SceneArea& A) { for (const auto& d : DOCKS) if (A.x0 > d[0] && A.z0 > d[1] && A.x1 < d[2] && A.z1 < d[3]) return true; return false; }
 static const double POOLS_TO = -200;      // (z: the waters that lie north of here, which is Howard Street, have the ground cut by their outlines: WPOOL)
 static const double RIVER_HEAD[2] = {-19705, -109800};      // the Kinnickinnic, Milwaukee, by South 1st Street: south-west of a line through there, from the south-east to the north-west, it is a river, and beyond the lake's shore of 1950 has it (shore_land.h)
@@ -1682,7 +1683,7 @@ static void water_setup() {
     memset((void*)WDROP, 0, sizeof WDROP);
     WPOOL.n = WPY.n = 0; Vec<StreamPool> pools; Vec<int> from;
     for (int b = 0; b < WB.n; b++) {
-        WBody& B = WB[b]; B.pool = -1; if (B.out || B.told || B.z1 > POOLS_TO || WORLD_POOLS_OFF) continue;
+        WBody& B = WB[b]; B.pool = -1; if (B.out || B.told || (B.z1 > POOLS_TO && !B.wall) || WORLD_POOLS_OFF) continue;
         B.pool = WPOOL.n; WPOOL.push(b); from.push(WPY.n); const int f = WPY.n; for (int k = 0; k < B.n; k++) WPY.push(B.falls ? (float)water_level(rd, b, B.q[k * 2], B.q[k * 2 + 1]) : B.surface);
         for (int pass = 0; pass < 4 && B.falls && B.n > 4; pass++) { float was = WPY[f + B.n - 1]; const float first = WPY[f]; for (int k = 0; k < B.n; k++) { const float y = WPY[f + k], next = k + 1 < B.n ? WPY[f + k + 1] : first; WPY[f + k] = (was + 2 * y + next) / 4; was = y; } }      // (where it falls: evenly along it)
     }

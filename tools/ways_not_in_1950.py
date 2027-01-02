@@ -13,6 +13,8 @@ railway does not bridge them, and they make no crossing).
    Commonwealth Avenue gone from the yard (the yard's outline takes it) they were a road from nowhere to nowhere.
  - Waters of later years on Chicago's south lakefront (relations of the map: tools/build_scene.py has them with a minus and two noughts): the lagoon dug in
    Northerly Island in 2015, where Meigs Field lay, and the harbor of 2012 at 31st Street.
+ - The Chicago River downtown by today's banks, whose place the outlines of 1950 take (data/chicago_river_1950.json): the main stem with the water by its mouth, Wolf Point, Ogden Slip, the South Branch to 18th Street, the North Branch
+   Canal and its turning basin; and DuSable Harbor of 2000, which was the open harbor.
  - Milwaukee, Chase Yard (90.45 to 90.65 mi): West Rosedale Avenue from South 6th Street to Chase Avenue, laid since in the
    place of the Chicago & North Western's two tracks along the Kinnickinnic, and South 5th Court, laid since across its yard
    (data/chase_yard_1950.json). The county's photograph of 1951 has the tracks and neither street; west of South 6th Street
@@ -23,7 +25,8 @@ WAYS_NOT_IN_1950 = {21822942, 21857266, 187355540, 582944125, 582944138, 6960772
                     1267964956, 1267964957, 1267964958, 1267964959, 1267964960, 1267964961,
                     21879948, 21854596, 21832178,
                     18991525, 683587809, 18996960,
-                    -2105424200, -1777901500}
+                    -2105424200, -1777901500,
+                    -1373010300, 1040239874, 401242573, -1346212500, -1346212501, 382710108, 1040139816, -227142500}
 # ... of which these lie in the place of a railroad that passed under our line in 1950: our bridge there was over its tracks, and stands (tools/build_route.py)
 RAILROAD_IN_1950 = {18991525}
 # ... and the streets laid out since over farm land whose fields have been traced from the period photograph (tools/trace_fields.py)

@@ -1463,10 +1463,10 @@ for ri, (pts, y, steel, wj, snapped, ecode, edist) in enumerate(runs):
             if post:
                 steel[end] = int(steel[end]) | 128; _n128 += 1
                 if not was: _new.append((int(locate(np.asarray(pts[end], float).reshape(1, 2))[0][0] * STEP), float(edist[e_]), int(ecode[e_]), bool(was)))
-# Over the water between Milwaukee's docks (data/valley_1951.json) a track is on a bridge, whatever the map of today says of it: in 1951 swing bridges carried the two tracks at the mouth of Burnham's Canal and the main line at the Menomonee's
+# Over the water between docks, Milwaukee's and downtown Chicago's (districts_1950.docks), a track is on a bridge, whatever the map of today says of it: in 1951 swing bridges carried the two tracks at the mouth of Burnham's Canal and the main line at the Menomonee's
 # (2 January 2027; the project owner: "major jaggies under bridge in milwaukee"; until then three of the tracks there stood on a bank through the water).
 import dock_ground
-_docks = [np.array([proj(a_, b_) for a_, b_ in w_['poly']]) for w_ in json.load(open(os.path.join(ROOT, 'data/valley_1951.json')))['water']]; _ndock = 0
+_docks = [np.array([proj(a_, b_) for a_, b_ in w_]) for g_ in districts_1950.docks(ROOT) for w_ in g_]; _ndock = 0
 for r_ in runs:
     q_ = np.asarray(r_[0], float); near_ = np.zeros(len(q_), bool)
     for w_ in _docks:
