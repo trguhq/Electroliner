@@ -1,8 +1,10 @@
 # 1º gennaio 2027
 Buon anno!
 
-* servizio giocabile sulla linea Ravenswood; le linee Evanston e Ravenswood sono ancora da rifinire; stiamo sperimentando i limiti del motore di gioco
+* servizio giocabile sulla linea Ravenswood; le linee Evanston e Ravenswood sono ancora da rifinire; stiamo sperimentando i limiti del motore di gioco ed eliminando il codice duplicato
 * linea di costa accurata; modellato il terreno tra il binario e il lago (nessun nuovo edificio)
+* aggiunti la terra e le acque mancanti intorno all’area attuale della mappa
+* aggiunte le acque mancanti all’interno dell’area attuale della mappa
 
 # 31 dicembre 2026
 
