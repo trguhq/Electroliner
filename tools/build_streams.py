@@ -32,7 +32,7 @@ STREAMS = [
     ('Pettibone Creek', ['Pettibone Creek'], [(0, 1.6), (1500, 2.2), (3500, 3.5), (4700, 5)]),
     ('Skokie River', ['Skokie River'], [(0, 2.4), (3000, 3.2), (6000, 4), (12000, 5.5), (20000, 7)]),
     ('', [('lake', (-15578, -27884), (-15688, -27682))], [(0, 2), (200, 2)]),                        # out of the lake by the track at 38.7 mi
-    ('North Branch of the Chicago River', ['North Branch Chicago River'], [(0, 4), (8000, 5), (16000, 6), (30000, 8)]),
+    ('North Branch Chicago River', ['North Branch Chicago River'], [(0, 4), (8000, 5), (16000, 6), (30000, 8)]),
     ('Waukegan River', [('wauk', (-14771, -39141), (-12096, -37961))], [(0, 2), (1500, 3), (3500, 4), (7000, 6)]),
     ('Waukegan River', [('wauk', (-14050, -36533), (-13394, -37455))], [(0, 1.8), (1300, 2.5)]),     # its south branch
     ('Oak Creek', ['Oak Creek'], [(0, 3), (6000, 5), (15000, 7)]),
@@ -42,6 +42,8 @@ STREAMS = [
 
 # where one ran otherwise about 1950 than it does now: from the first of these places to the last it takes this way
 THEN = {'Skokie River': [[(-9961, -14741), (-9620, -14350), (-9622, -13560), (-9500, -13460), (-9380, -13350), (-9265, -13250), (-9205, -13180), (-9200, -13090)]]}      # its ditch where the Botanic Garden's lakes are since about 1970 (photograph of 1938, map of 1953)
+# and where one lies in a pipe from the middle of one bank to the middle of another, under all that is between them
+PIPED = {'Pettibone Creek': [((-14388, -29554), (-14299, -29616))]}      # from under our track to under Sheridan Road, beneath four tracks of the Chicago & North Western's (photograph of 1946: nothing open between them)
 
 
 def frame():
@@ -192,13 +194,14 @@ def trace():
         for k, (r, _) in enumerate(W):
             near = (p >= r.min(0) - 1).all(1) & (p <= r.max(0) + 1).all(1) & (held < 0)
             if near.any(): i = np.nonzero(near)[0]; held[i[inside(r, p[i])]] = k
+        for old in PIPED.get(name, []): i, j = (int(np.hypot(*(p - np.array(q, float)).T).argmin()) for q in old); held[i + 1:j] = -2
         a = 0
         while a < len(p):                                       # the parts that no such outline holds, each some way into the water it comes from or runs into, and at that one's level there
-            if held[a] >= 0: a += 1; continue
+            if held[a] != -1: a += 1; continue
             b = a
-            while b < len(p) and held[b] < 0: b += 1
-            if (b - a) * 5 > (600 if a and b < len(p) else 60):      # (a shorter one between two outlines is the two maps' difference)
-                u, v = max(0, a - 2), min(len(p), b + 2); q = np.column_stack([p[u:v], y[u:v], w[u:v]]); d = np.arange(v - u) * 5.0
+            while b < len(p) and held[b] == -1: b += 1
+            if (b - a) * 5 > (600 if a and b < len(p) and min(held[a - 1], held[b]) >= 0 else 60):      # (a shorter one between two outlines is the two maps' difference)
+                u, v = max(0, a - 2 * (held[a - 1] >= 0 if a else 0)), min(len(p), b + 2 * (held[b] >= 0 if b < len(p) else 0)); q = np.column_stack([p[u:v], y[u:v], w[u:v]]); d = np.arange(v - u) * 5.0
                 for end, k in ((0, held[a - 1] if a else -1), (1, held[b] if b < len(p) else -1)):
                     if k >= 0 and W[k][1] is not None: e = d if not end else d[::-1]; q[:, 2] += (W[k][1] - q[-1 if end else 0, 2]) * np.clip(1 - e / 150, 0, 1)
                 q[:, 2] = np.minimum.accumulate(q[:, 2]); t = thin(q); out.append({'name': name, 'pts': [[round(float(r[0]), 1), round(float(r[1]), 1), round(float(r[2]), 2), round(float(r[3]), 1)] for r in t]})

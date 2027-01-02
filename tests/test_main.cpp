@@ -571,6 +571,32 @@ static void test_culverts() {
     CHECK(NCULVERTS > 0 && !less && !off && !high && !near && !shallow && !sag && !bare && !crops, "%d culverts: %d without a mouth on each side, %d mouths off the ground, %d walls higher than the way, %d by the rails, %d at a shallow ditch; streets over a ravine: %d sink into it, %d without a culvert; %d places with a crop in one (the last at %.2f mi)", NCULVERTS, less, off, high, near, shallow, sag, bare, crops, where / 1609.344);
     printf("culverts: %d, with %d mouths; streets over a deep ravine: %d\n", NCULVERTS, mouths, streets);
 }
+// The streams that lie in channels of their own (src/streams.h, data/streams_1950.json; 2 January 2027): none runs uphill; the ground as it is drawn lies under the water everywhere but at the banks laid across it, our track's,
+// another railroad's or a street's; each ends in another water, in the lake or where the land ends, and not in the open; no building stands in one. And none of the lakes that were dug since 1950 is drawn.
+static void test_streams() {
+    sim_init(); const World& w = sim_get().world; const RouteData& rd = *w.route; const SceneData& sc = *w.scene; const StreamSeg* g; const int n = stream_segs(&g), *l; int up = 0, dry = 0, loose = 0, built = 0, places = 0, open = 0; double at[2] = {0, 0}, miles = 0;
+    auto near_way = [&](double x, double z) {                    // is a bank laid across about there
+        for (int i = 0; i < NBRANCH_RAILS; i++) if (!(BRANCH_RAILS[i].kind & 1) && hypot(BRANCH_RAILS[i].x - x, BRANCH_RAILS[i].z - z) < 24) return true;
+        for (int r = 0; r < sc.roadSec[sc.nsec]; r++) { const SceneRoad& R = sc.roads[r]; if (R.kind > 3) continue; const float* q = sc.rpts + R.first * 2; for (int k = 0; k + 1 < R.n; k++, q += 2) { const double dx = q[2] - q[0], dz = q[3] - q[1], u = fmin(1, fmax(0, ((x - q[0]) * dx + (z - q[1]) * dz) / fmax(dx * dx + dz * dz, 1e-9))); if (hypot(q[0] + dx * u - x, q[1] + dz * u - z) < R.width / 2 + 16) return true; } }
+        return false;
+    };
+    for (int i = 0; i < n; i++) {
+        const StreamSeg& e = g[i]; miles += hypot(e.bx - e.ax, e.bz - e.az) / 1609.344; if (e.by > e.ay + 0.011) { up++; at[0] = e.ax; at[1] = e.az; }
+        double s, lat; const double x = (e.ax + e.bx) / 2, z = (e.az + e.bz) / 2; route_locate(rd, x, z, s, lat); if (fabs(lat) < 22) continue; if (fabs(lat) < 120) world_stand_ready(w, s - 20, s + 20);
+        for (int k = -1; k <= 1; k++) {
+            const double L = hypot(e.bx - e.ax, e.bz - e.az), h = (e.ah + e.bh) / 2 * 0.8 * k, px = x - (e.bz - e.az) / L * h, pz = z + (e.bx - e.ax) / L * h, y = (e.ay + e.by) / 2; double lv = 0, off, half; if (!stream_at(px, pz, 0, off, lv, half)) continue;
+            places++; if (world_stand(rd, px, pz) > fmin(lv, y) - 0.03 && !near_way(px, pz)) { dry++; at[0] = px; at[1] = pz; }
+        }
+    }
+    for (int i = 0; i < n; i++) if (i + 1 == n || g[i + 1].line != g[i].line) {
+        const double x = g[i].bx, z = g[i].bz; bool in = false; for (int dz = -2; dz <= 2 && !in; dz++) for (int dx = -2; dx <= 2 && !in; dx++) { double y; const double px = x + dx * 15, pz = z + dz * 15; in = world_mapped_water(rd, px, pz) || shore_land_at(px, pz, y) != SHORE_LAND; const int m = stream_cell(px, pz, &l); double w0, h0; for (int k = 0; k < m && !in; k++) in = g[l[k]].line != g[i].line && stream_foot(g[l[k]], px, pz, w0, h0) < h0 + 2; }
+        if (double s0, l0; !in) { route_locate(rd, x, z, s0, l0); in = fabs(l0) < 6; }      // (into a pipe under our own track: PIPED, tools/build_streams.py)
+        if (!in && g[i].by > LAKE_SURFACE + 1.0) { double s, lat; route_locate(rd, x, z, s, lat); if (fabs(lat) < 3000) { loose++; at[0] = x; at[1] = z; } else open++; }
+    }
+    for (int b = 0; b < sc.bldSec[sc.nsec]; b++) { const SceneBuilding& B = sc.blds[b]; const float* q = sc.bpts + B.first * 2; double x = 0, z = 0; for (int k = 0; k < B.n; k++) { x += q[k * 2] / B.n; z += q[k * 2 + 1] / B.n; } if (stream_wet(x, z)) { built++; at[0] = x; at[1] = z; } }
+    CHECK(n > 5000 && !up && !dry && !loose && !built, "streams: %d pieces; %d run uphill, %d places of %d under the ground, %d ends in the open, %d buildings in one (the last at %.0f, %.0f)", n, up, dry, places, loose, built, at[0], at[1]);
+    printf("streams: %.0f miles, %d places looked at\n", miles, places);
+}
 // Road vehicles that cross under the 6th Street viaduct in Milwaukee (93.0 to 93.6 mi) stay on the ground. Until 0.3.3 a street there took the viaduct's deck for its own level, and its
 // traffic climbed 9 m into the air and drove across our bridge.
 static void test_under_the_viaduct() {
@@ -2011,7 +2037,7 @@ int main(int argc, char** argv) {
     }
     const int half = argc > 2 && argv[1][0] == 'h' ? atoi(argv[2]) : 0;      // `test half 1` and `test half 2`: the full run in two, to be run side by side
     if (argc > 1 && !half) {
-        test_route(); test_fences(); test_standing(); test_by_pieces(); test_views(); test_culverts(); test_under_the_viaduct(); test_only_what_is_seen(); test_flying(); for (int line = LINE_COUNT - 1; line >= LINE_MAIN; line--) test_traffic_beyond(line); test_shore(); test_one_ground(); test_one_country(); test_restrictions_shown(); test_dynamics(); test_articulation(); test_crossing_signals(); test_signals_behind_train(); test_roosevelt_turn(); test_change_ends(); test_controls(); test_handles_in_hand(); test_field_shunts(); test_far_landmarks(); test_snow(); test_smoke(); test_kit(); test_moving_parts(); test_camera_from_afar(); test_clear_of_tracks(); test_last_signal(); test_gauge_hud(); test_reservoir(); test_sound(); test_lit_seen(); test_branches(); test_short_run(); test_cta_loop(); test_light(); test_out_of_the_way();
+        test_route(); test_fences(); test_standing(); test_by_pieces(); test_views(); test_culverts(); test_streams(); test_under_the_viaduct(); test_only_what_is_seen(); test_flying(); for (int line = LINE_COUNT - 1; line >= LINE_MAIN; line--) test_traffic_beyond(line); test_shore(); test_one_ground(); test_one_country(); test_restrictions_shown(); test_dynamics(); test_articulation(); test_crossing_signals(); test_signals_behind_train(); test_roosevelt_turn(); test_change_ends(); test_controls(); test_handles_in_hand(); test_field_shunts(); test_far_landmarks(); test_snow(); test_smoke(); test_kit(); test_moving_parts(); test_camera_from_afar(); test_clear_of_tracks(); test_last_signal(); test_gauge_hud(); test_reservoir(); test_sound(); test_lit_seen(); test_branches(); test_short_run(); test_cta_loop(); test_light(); test_out_of_the_way();
         printf("%d checks, %d failed (quick)\n", checks, fails);
         return fails ? 1 : 0;
     }
