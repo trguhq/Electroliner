@@ -16690,8 +16690,30 @@ The project owner, with a picture from the air over the Burnham Canal: "major ja
   left out every water that did. Such a one is cut in two there now (`in_two`, `POOLS_TO`, `water_setup`).
 - **Speckles on the Channel's bank** from the main line: the wide ground lies hidden under the strip along another line's track, but the squares along the strip's edge did not know how much of them was hidden and lay as high as the strip
   (`strand_by`). Where a bank is cut it lies 45 to 90 cm under the strip now, as the two nets have its foot in pieces of different sizes. Found by the check of the other lines' railways, which had not been run since the rivers' new banks.
-- **LEFT**: south of Howard Street the waters have their banks by the survey's net as before. Downtown the Chicago River's stand in teeth for that, where in 1950 it ran between dock walls; told to the project owner on 2 January.
+- South of Howard Street the waters had their banks by the survey's net still; the next section has them.
 - **NOT DONE**: the Pike River's mouth at Kenosha has today's outline; the map of 1958 has it some 30 m narrower on the east side.
+
+## Dock walls along the Chicago River downtown (2 January 2027; for 0.3.59)
+Told that the Chicago River's banks downtown stood in teeth like Milwaukee's had, and asked whether the version should go to the test page before or after they were mended, the project owner said: "Chicago docks first".
+
+- **Where.** From the harbor to Wolf Point with Ogden Slip, up the North Branch on both sides of Goose Island to a hundred metres past North Avenue, and down the South Branch to 18th Street: five outlines (`data/chicago_river_1950.json`), 72
+  hectares of water. Today's banks (OpenStreetMap, relations 3485552 and 13730103, ODbL) laid over the county's photograph of 1938-39 and the Geological Survey's sheet Chicago Loop of 1953 lie on them nearly all the way, and are kept there.
+  Out is what was built since: the river walk, the slips of Marina City and River City, the bridges' piers. In is the west end of Ogden Slip, filled since. Four streets of the 1980s over it are out, and Columbus Drive's bridge of 1982.
+- **The rule is Milwaukee's** (`DOCKS`, `dock_walls`): the ground ends at the outline, and the land runs level up to the wall. The survey has the river's height in the water and the street's beside it. 1,400 points of the wide ground and 144
+  heights beside our track were brought to the land's (`tools/dock_ground.py`); east of Michigan Avenue the land is the lakefront's net (`tools/lakefront.py`), which leaves the places between the docks to that.
+- **High banks** (`DOCK_HIGH`, `DOCK_LEDGE`): where the land stands more than 3.6 m over the water, as the streets do downtown, the timber goes up to a ledge 2.2 m over it, and a wall of masonry with a dressed coping stands above that. ESTIMATED.
+  NOT MODELED: Wacker Drive's lower level and its colonnade; the railroads' tracks between Ogden Slip and the river.
+- **Where the walls end** (`DOCK_ON`, `DockEnd`, `at_end`): at 18th Street and past North Avenue the river goes on without them. The two waters have one surface there: laid apart, each ended at its own net's nearest line, with holes between. No
+  ground is laid across the opening. The wall turns in over the land as far as the other bank takes to come up to it; the land behind stands level up to that turn, and the ground is cut exactly along it.
+- **The other waters south of Howard Street** (the North Branch on, the North Shore Channel's end, the lagoons of Lincoln and Jackson Parks) are cut by their outlines too: one rule for the whole line. All that stand at one level are one
+  surface: where a river came in two pieces there was a nick in each bank and a line across the water.
+- **The bridge tenders' houses** stay (`_tenders`, `tools/build_scene.py`): the wider water would have taken sixteen of them from the ends of the bridges, by the rules that no building stands in the water. In the simulator they have their floor
+  over the deck and their walls down in the river (`tender_floor`, `src/world.cpp`).
+- **The order of the tools** when the route has been built anew: `tools/lakes_filled.py`, `tools/dock_ground.py`, `tools/lakefront.py`; then the side tracks, `tools/build_branches.py`, `tools/branch_on_line.py`, `tools/line_rails.py ravenswood`
+  and `tools/build_cnw_paths.py`, in this order; then the scenes. Without the second, the side tracks under the Ravenswood's came to lie up to 2.3 m too low.
+- Tested (`test_docks`, by itself with `build/test water`): about the crossing at Wells Street the river lies whole in 2,812 places with no ground over it, and in 1,450 beside it the land stands within a centimetre of where things are set on it;
+  in both openings there is neither a hole nor ground.
+- **LEFT**: the ground east of the Tribune Tower stands at today's plaza, some 6 m higher than in 1950, and the wall there with it. The South Pond in Lincoln Park, 1.5 km from the track, has its west bank in steps where the bare land draws it.
 
 ## Long frames while the next stretch is built (2 January 2027; for 0.3.59)
 The project owner: "flying high in chase cam on ravenswood run south, there is some stuttering as we get into the city. is it from being up high or is it down low too?", and then: "it actually seemed like it was the animation of the train not updating

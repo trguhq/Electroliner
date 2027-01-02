@@ -59,13 +59,12 @@ static void index() {
         StreamSeg& g = SEG[POOL[p].first + k]; const int* o = POOL[p].open;
         const double dx = g.bx - g.ax, dz = g.bz - g.az, l = m_max(m_sqrt(dx * dx + dz * dz), 1e-6), x = (g.ax + g.bx) / 2, z = (g.az + g.bz) / 2, nx = dz / l * 0.7, nz = -dx / l * 0.7;
         if (k == o[0] || k == o[1] || k == o[2]) {
-            g.anx = DOCK_OPEN; for (int q = 0; q < POOL.n && g.anx == DOCK_OPEN; q++) if (!POOL[q].wall) for (int way = -1; way < 2; way += 2) if (HOLDS(q, x + nx * way, z + nz * way)) {
-                g.anx = DOCK_ON; const float n0 = (float)(nx * way / 0.7), n1 = (float)(nz * way / 0.7), r0 = (float)(dx / l), r1 = (float)(dz / l);
-                for (int end = 0; end < 2; end++) {      // (the wall beside it there, and which way from the water: the way on, turned to the land)
-                    const StreamPool& P = POOL[p]; int j = k; double ex = 0, ez = 0; do { j = (j + (end ? 1 : P.n - 1)) % P.n; const StreamSeg& w = SEG[P.first + j]; ex = w.bx - w.ax; ez = w.bz - w.az; } while (ex * ex + ez * ez < 0.01 && j != k);
-                    const double f = m_max(m_sqrt(ex * ex + ez * ez), 1e-6), side = (dz * n0 - dx * n1) < 0 ? -1 : 1, rx = end ? r0 : -r0, rz = end ? r1 : -r1; ENDS.push(DockEnd{end ? g.bx : g.ax, end ? g.bz : g.az, n0, n1, (float)rx, (float)rz, (float)(ez / f * side), (float)(-ex / f * side)});
-                }
-                break;
+            const StreamPool& P = POOL[p]; double area = 0; for (int i = 0; i < P.n; i++) { const StreamSeg& w = SEG[P.first + i]; area += (double)w.ax * w.bz - (double)w.bx * w.az; }
+            const double turn = area > 0 ? 1 : -1, ox = dz / l * turn, oz = -dx / l * turn; bool on = false; for (int q = 0; q < POOL.n && !on; q++) on = !POOL[q].wall && HOLDS(q, x + ox * 0.7, z + oz * 0.7);
+            g.anx = on ? DOCK_ON : DOCK_OPEN;
+            for (int end = 0; end < 2; end++) {      // (the wall beside it there, and which way is over the land from it)
+                int j = k; double ex = 0, ez = 0; do { j = (j + (end ? 1 : P.n - 1)) % P.n; const StreamSeg& w = SEG[P.first + j]; ex = w.bx - w.ax; ez = w.bz - w.az; } while (ex * ex + ez * ez < 0.01 && j != k);
+                const double f = m_max(m_sqrt(ex * ex + ez * ez), 1e-6), way = end ? 1 : -1; ENDS.push(DockEnd{end ? g.bx : g.ax, end ? g.bz : g.az, (float)ox, (float)oz, (float)(dx / l * way), (float)(dz / l * way), (float)(ez / f * turn), (float)(-ex / f * turn), on});
             }
             continue;
         }
@@ -137,6 +136,11 @@ double stream_dock(double x, double z, bool* open) {
     if (open) *open = false; lay(); const int c = cell_of(key_of((int)m_floor(x / CELL), (int)m_floor(z / CELL))); if (c < 0) return 1e9; PoolNear near[6]; int np = 0; double off = 1e9;
     for (int i = FIRST[c]; i < FIRST[c + 1]; i++) { const int k = LIST[i]; const StreamSeg& g = SEG[k]; if (g.line >= 0 || !POOL[-1 - g.line].wall) continue; double w, h; const double d = g.anx == DOCK_SHARED ? 1e6 : stream_foot(g, x, z, w, h); pool_note(near, np, g.line, d, k); }      // (w: which side it is)
     pools_near(near, np, x, z, [&](int, double d, double k, bool in) { d = in ? -d : d; if (d >= off) return; off = d; if (open) { const float is = SEG[(int)k].anx; *open = is == DOCK_OPEN || (is == DOCK_ON && !in); } }); return off;
+}
+bool stream_quay(double x, double z) {
+    bool open; const double d = stream_dock(x, z, &open); if (d < 0 || d >= STREAM_REACH || open) return false;
+    for (int i = 0; i < ENDS.n; i++) { const DockEnd& e = ENDS[i]; const double dx = x - e.x, dz = z - e.z; if (!e.on && dx * dx + dz * dz < 1600 && dx * e.nx + dz * e.nz > -4) return false; }
+    return true;
 }
 bool stream_at(double x, double z, double reach, double& off, double& level, double& half) {
     const int* l; const int n = stream_cell(x, z, &l); off = 1e9; PoolNear near[6]; int np = 0;

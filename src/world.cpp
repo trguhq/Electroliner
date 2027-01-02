@@ -2615,7 +2615,7 @@ static void dock_walls(MeshBuilder& mb, const RouteData& rd, double x0, double z
         auto next = [&](int k, int way) { V3 o; int j = k + way; for (int left = B.n; left && !out(j, o); left--) j += way; return j; };
         // (the bank may go on along the next of these waters: that one's side from the same corner, and its way out. Or the walls end there, and the water goes on without them: then the wall turns in over the land)
         auto beyond = [&](V3 v, V3& p, V3& way) {
-            for (int e = 0; e < ne; e++) if (length(V3{ends[e].x, 0, ends[e].z} - v) < 0.6) { p = V3{-ends[e].nx, 0, -ends[e].nz}; way = V3{ends[e].rx, 0, ends[e].rz} * 6; return true; }
+            for (int e = 0; e < ne; e++) if (ends[e].on && length(V3{ends[e].x, 0, ends[e].z} - v) < 0.6) { p = V3{-ends[e].nx, 0, -ends[e].nz}; way = V3{ends[e].rx, 0, ends[e].rz} * 6; return true; }
             for (int q = 0; q < np; q++) {
                 const StreamPool& O = P[q]; if (q == n || !O.wall || v.x < O.x0 - 1 || v.x > O.x1 + 1 || v.z < O.z0 - 1 || v.z > O.z1 + 1) continue;
                 double a2 = 0; for (int i = 0; i < O.n; i++) { const int j = (i + 1) % O.n; a2 += (double)O.q[i * 2] * O.q[j * 2 + 1] - (double)O.q[j * 2] * O.q[i * 2 + 1]; }
@@ -2663,7 +2663,7 @@ static void dock_walls(MeshBuilder& mb, const RouteData& rd, double x0, double z
                 }
             }
             for (int end = 0; end < 2; end++) {      // (where the walls end: turned in over the land, as far as the other water's bank takes to come up to it, and no more than RETURN m)
-                const V3 c = end ? b : a; int e = 0; while (e < ne && length(V3{ends[e].x, 0, ends[e].z} - c) >= 0.6) e++; if (e == ne) continue;
+                const V3 c = end ? b : a; int e = 0; while (e < ne && (!ends[e].on || length(V3{ends[e].x, 0, ends[e].z} - c) >= 0.6)) e++; if (e == ne) continue;
                 const V3 w = {-ends[e].nx, 0, -ends[e].nz}; double h = top(c, end ? ob : oa); const double far = m_clamp(STREAM_SHELF + (h - level) / STREAM_BANK + 0.6, 3, RETURN); const int n = (int)(far / 3.5) + 1; V3 from = c;
                 for (int i = 0; i < n; i++) {
                     const V3 to = c + V3{ends[e].rx, 0, ends[e].rz} * (far * (i + 1) / n), wf = i ? w : end ? ob : oa; const double ht = top(to, w);
@@ -11804,7 +11804,7 @@ static void build_tile(World& w, int ti, int tj) {
         // (and those waters, each: how far every place is from its outline, and by the rows of the net which lie in it)
         // (the surface of all those that stand at one level is laid as one: a river comes in pieces, and where two met there was a nick in either bank and a line across the water)
         static float PD[DUG_W * DUG_W], PY[DUG_W * DUG_W], ONE[3][DUG_W * DUG_W]; float oneAt[3]; int ones = 0; const StreamPool* P; const int np = stream_pools_got(&P); Vec<double> cross;
-        const DockEnd* ends; const DockEnd* end[8]; int nend = stream_dock_ends(&ends), at = 0; for (int k = 0; k < nend && at < 8; k++) if (ends[k].x > tx0 - far && ends[k].x < tx0 + size + far && ends[k].z > tz0 - far && ends[k].z < tz0 + size + far) end[at++] = &ends[k]; nend = at;
+        const DockEnd* ends; const DockEnd* end[8]; int nend = stream_dock_ends(&ends), at = 0; for (int k = 0; k < nend && at < 8; k++) if (ends[k].on && ends[k].x > tx0 - far && ends[k].x < tx0 + size + far && ends[k].z > tz0 - far && ends[k].z < tz0 + size + far) end[at++] = &ends[k]; nend = at;
         auto behind = [&](double x, double z) { for (int k = 0; k < nend; k++) if (stream_behind(*end[k], x, z)) return true; return false; };
         for (int n = 0; n < np; n++) {
             if (P[n].x1 < tx0 - far || P[n].x0 > tx0 + size + far || P[n].z1 < tz0 - far || P[n].z0 > tz0 + size + far) continue;
@@ -11855,7 +11855,7 @@ static void build_tile(World& w, int ti, int tj) {
     auto at_end = [&](const u32* ix, const V3* Q, const double* u, const int (*c)[2], auto&& height, int P0, int Q0) {
         const DockEnd* ends; const int ne = dock ? stream_dock_ends(&ends) : 0; const V3 A = {t.anchor.x, rd.gbase, t.anchor.z}; const double y = LAKE_SURFACE + 0.08;
         for (int k = 0; k < ne; k++) {
-            const DockEnd& e = ends[k]; double s[3], far2 = 0; for (int v = 0; v < 3; v++) { const double dx = Q[v].x - e.x, dz = Q[v].z - e.z; s[v] = dx * e.nx + dz * e.nz; far2 = m_max(far2, dx * dx + dz * dz); } if (far2 > 400 || (s[0] < 0) + (s[1] < 0) + (s[2] < 0) == 0 || (s[0] < 0) + (s[1] < 0) + (s[2] < 0) == 3) continue;
+            const DockEnd& e = ends[k]; if (!e.on) continue; double s[3], far2 = 0; for (int v = 0; v < 3; v++) { const double dx = Q[v].x - e.x, dz = Q[v].z - e.z; s[v] = dx * e.nx + dz * e.nz; far2 = m_max(far2, dx * dx + dz * dz); } if (far2 > 400 || (s[0] < 0) + (s[1] < 0) + (s[2] < 0) == 0 || (s[0] < 0) + (s[1] < 0) + (s[2] < 0) == 3) continue;
             u32 in[2][3]; V3 P[2][3]; for (int v = 0; v < 3; v++) for (int on = 0; on < 2; on++) {
                 P[on][v] = Q[v]; const int p = c[v][0], q = c[v][1]; if (on != (s[v] >= 0)) { const double h = height(p, q), dx = Q[v].x - e.x, dz = Q[v].z - e.z; P[on][v].y = !on ? h : DOCK[(Q0 + q) * DUG_W + P0 + p] < 0 ? y - STREAM_DEEP : m_min(h, stream_allows(m_sqrt(dx * dx + dz * dz), y, 0)); }
                 const Vertex w = mb.v[(int)ix[v]]; in[on][v] = mb.vert(P[on][v] - A, V3{w.n[0], w.n[1], w.n[2]}, Col{w.c[0], w.c[1], w.c[2], 255});
@@ -11894,10 +11894,11 @@ static void build_tile(World& w, int ti, int tj) {
         auto under = [&](int p, int q) { const double u = (double)p / DUG_N, v = (double)q / DUG_N; return m_clamp((STRIP_HALF - (off[0] * (1 - u) * (1 - v) + off[1] * u * (1 - v) + off[N] * (1 - u) * v + off[N + 1] * u * v)) / 2.5, 0, 1); }; const float* const nigh = NIGH + j * N + i;
         auto low = [&](int p, int q) { if (!strip) return 0.0; const double u = (double)p / DUG_N, v = (double)q / DUG_N, by = nigh[0] * (1 - u) * (1 - v) + nigh[1] * u * (1 - v) + nigh[N] * (1 - u) * v + nigh[N + 1] * u * v; return under(p, q) * m_max(by > 0 || m_abs(deep(p, q)) > 0.02 ? 0.15 : 0.0, wet ? 0.0 : 1.6 * by); };
         const Vertex corner[4] = {mb.v[j * N + i], mb.v[j * N + i + 1], mb.v[(j + 1) * N + i], mb.v[(j + 1) * N + i + 1]}; const bool quay = docked_in(i, j);
-        // (a corner in the water by a dock: the land's height there, that the ground may run level up to the wall)
+        // (a corner in the water by a dock: the land's height there, that the ground may run level up to the wall. By the side where the water goes out into the lake only if there is land at another corner)
+        bool bank = false; for (int e = 0; e < 4 && quay; e++) bank = bank || (DOCK[((j + (e >> 1)) * DUG_N + DUG_M) * DUG_W + (i + (e & 1)) * DUG_N + DUG_M] >= 0 && LP[(j + (e >> 1) + 2) * M + i + (e & 1) + 2].y > LAKE_SURFACE + 0.5);
         double hq[4]; for (int e = 0; e < 4 && quay; e++) {
             const int a = i + (e & 1), b = j + (e >> 1); const V3& o = LP[(b + 2) * M + a + 2]; bool open; hq[e] = o.y; if (DOCK[(b * DUG_N + DUG_M) * DUG_W + a * DUG_N + DUG_M] >= 0) continue; stream_dock(o.x, o.z, &open);
-            if (!open) hq[e] = wide_dip(o.x, o.z, yard_cap(o.x, o.z, grid_at(rd, i0 + a, j0 + b) * 0.1 + rd.gbase));
+            if (!open || bank) hq[e] = wide_dip(o.x, o.z, yard_cap(o.x, o.z, grid_at(rd, i0 + a, j0 + b) * 0.1 + rd.gbase));
         }
         auto height = [&](int p, int q) { if (!quay || p < 0 || q < 0 || p > DUG_N || q > DUG_N) return land(P0 + p, Q0 + q); const double u = (double)p / DUG_N, v = (double)q / DUG_N; return u >= v ? hq[0] + (hq[1] - hq[0]) * u + (hq[3] - hq[1]) * v : hq[0] + (hq[2] - hq[0]) * v + (hq[3] - hq[2]) * u; };
         // (a piece of the bed that the water hides: deep in it, or across the side where one between docks goes on without them)
@@ -12702,6 +12703,13 @@ void world_switches(World& w, double from, double to) {
     for (int idx = 0; idx < w.nsections; idx++) {
         if ((idx + 1) * SECTION_LEN <= from || idx * SECTION_LEN >= to) continue;
         LEAN = false; MeshBuilder mb; tracks_near_build(w, idx); build_switch_stands(mb, w, idx, route_frame(*w.route, idx * SECTION_LEN).p);
+    }
+}
+void world_audit_about(World& w, double x, double z, double rx, double rz) {
+    const double size = TILE_CELLS * w.route->gstep;
+    for (int tj = 0; tj < w.ntz; tj++) for (int ti = 0; ti < w.ntx; ti++) {
+        Tile& t = w.tiles[tj * w.ntx + ti]; const double x0 = tile_x(w, ti), z0 = tile_z(w, tj); if (t.loaded || x < x0 - rx || x > x0 + size + rx || z < z0 - rz || z > z0 + size + rz) continue;
+        t.near = false; build_tile(w, ti, tj); mesh_free(t.mesh); t.loaded = false; w.tilesLoaded--;
     }
 }
 void world_audit(World& w, double from, double to) {

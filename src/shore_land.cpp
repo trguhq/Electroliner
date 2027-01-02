@@ -97,7 +97,7 @@ bool shore_square(double x, double z, ShoreCut& c) {
     const int i = (int)m_floor((x - MAIN.gx0) / CELL + 0.5), j = (int)m_floor((z - MAIN.gz0) / CELL + 0.5); static const int A[4] = {0, 0, 1, 1}, B[4] = {0, 1, 1, 0}; int n = 0; double y;
     for (int e = 0; e < 4; e++) { const int k = told(i + A[e], j + B[e], y); if (!k) return false; c.dry[e] = k == DRY; n += c.dry[e]; }
     if (n == 0 || n == 4) return false;
-    for (int e = 0; e < 4; e++) if (stream_quay(MAIN.gx0 + (i + A[e]) * CELL, MAIN.gz0 + (j + B[e]) * CELL)) return false;      // (by a dock the edge is its wall: src/world.cpp, DOCKS)
+    for (int e = 0; e < 4; e++) { const double wx = MAIN.gx0 + (i + A[e]) * CELL, wz = MAIN.gz0 + (j + B[e]) * CELL; if (stream_quay(wx, wz) || (c.dry[e] && stream_dock(wx, wz) < 0)) return false; }      // (by a dock the edge is its wall, and between them is none: src/world.cpp, DOCKS. Until 0.3.59 pieces of land stood in the Milwaukee River, where the table's edge lies off the walls)
     for (int e = 0; e < 4; e++) { const int f = (e + 1) & 3; c.cut[e] = -1; c.open[e] = false; if (c.dry[e] == c.dry[f]) continue; const bool first = A[e] < A[f] || B[e] < B[f]; const double t = cut_of(i + (first ? A[e] : A[f]), j + (first ? B[e] : B[f]), A[e] == A[f], &c.open[e]); c.cut[e] = t < 0 ? 0.5 : first ? t : 1 - t; }
     return true;
 }

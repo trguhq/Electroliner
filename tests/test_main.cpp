@@ -652,22 +652,49 @@ static void test_streams() {
     CHECK(n > 5000 && !up && !dry && !loose && !built, "streams: %d pieces; %d run uphill, %d places of %d under the ground, %d ends in the open, %d buildings in one (the last at %.0f, %.0f)", n, up, dry, places, loose, built, at[0], at[1]);
     printf("streams: %.0f miles, %d places looked at\n", miles, places);
 }
-// The docks of Milwaukee's rivers and canals (DOCKS, src/world.cpp; 2 January 2027; the project owner: "major jaggies under bridge in milwaukee"): between their walls the water lies without a hole and no ground stands over it; the land beside
-// them stands clear of it, as high as what is set on it takes it to be; and no track goes over that water but on a bridge. The strip beside our own track and the wide ground alike, about the viaduct.
+// The docks of Milwaukee's rivers and canals and of the Chicago River downtown (DOCKS, src/world.cpp; 2 January 2027; the project owner: "major jaggies under bridge in milwaukee"; "Chicago docks first"): between their walls the water lies without
+// a hole and no ground stands over it; the land beside them stands clear of it, as high as what is set on it takes it to be; and no track goes over that water but on a bridge. The strip beside our own track and the wide ground alike, about the
+// viaduct in Milwaukee and the crossing at Wells Street in Chicago; and where the walls end and the river goes on without them, no hole, and no ground in the opening.
 static void test_docks() {
-    sim_init(); Sim& s = sim_get(); const RouteData& rd = *s.world.route; int over = 0, bare = 0, hole = 0, dry = 0, low = 0, off = 0, wet = 0, land = 0; double at[2] = {0, 0}, most = 0;
+    WORLD_NO_BUILD = true; sim_init(); WORLD_NO_BUILD = false; Sim& s = sim_get(); const RouteData& rd = *s.world.route; int over = 0, bare = 0; double at[2] = {0, 0};
     for (int i = 0; i < NBRANCH_RAILS; i++) { const SceneRail& r = BRANCH_RAILS[i]; if (stream_dock(r.x, r.z) >= -0.5) continue; over++; if (!(r.kind & 1)) { bare++; at[0] = r.x; at[1] = r.z; } }
-    const double s0 = 149300, s1 = 150300; nspots = 0; for (double q = s0 + 2; q < s1 && nspots < 24000; q += 7.1) for (double l = -650; l <= 450; l += 7.1) { const Frame f = route_frame(rd, q); const V3 p = f.p + f.r * l; SPOTS[nspots++] = {p.x, p.z, -1e9, -1e9}; }
-    qsort(SPOTS, nspots, sizeof SPOTS[0], spot_order); for (int h = 0, k = 0; h <= 4096; h++) { while (k < nspots && spot_bin(SPOTS[k].x, SPOTS[k].z) < h) k++; spot_at[h] = k; }
-    WORLD_AUDIT_TRI = spot_tri; world_audit(s.world, s0 - 700, s1 + 700); WORLD_AUDIT_TRI = nullptr; world_stand_ready(s.world, s0, s1);
-    for (int k = 0; k < nspots; k++) {
-        const auto& q = SPOTS[k]; const double d = stream_dock(q.x, q.z);
-        if (d < -1.5) { wet++; if (q.water < LAKE_SURFACE) { hole++; at[0] = q.x; at[1] = q.z; } if (q.land > q.water) { dry++; at[0] = q.x; at[1] = q.z; } }
-        else if (d > 1 && d < 20) { land++; if (q.land < LAKE_SURFACE + 0.7 || q.water > q.land) { low++; at[0] = q.x; at[1] = q.z; } const double e = fabs(world_stand(rd, q.x, q.z) - q.land); most = fmax(most, e); if (e > 0.2) { off++; at[0] = q.x; at[1] = q.z; } }
-    }
     CHECK(over > 30 && !bare, "tracks over the water between docks: %d points, %d without a bridge (the last at %.0f, %.0f)", over, bare, at[0], at[1]);
-    CHECK(wet > 1500 && land > 1500 && !hole && !dry && !low && off * 100 < land, "the docks: %d places in the water, %d without any, %d with ground over it; %d beside it, %d as low as the water, %d where things stand otherwise (%.2f m at most; the last at %.0f, %.0f)", wet, hole, dry, land, low, off, most, at[0], at[1]);
-    printf("the docks of Milwaukee: %d places in the water, %d on the land beside it, %d points of track over it\n", wet, land, over);
+    double wells, lat; route_locate(rd, 3290, 14672, wells, lat); const struct { const char* name; double s0, s1, l0, l1; } PLACES[] = {{"Milwaukee", 149300, 150300, -650, 450}, {"Chicago", wells - 400, wells + 400, -650, 650}};
+    for (const auto& P : PLACES) {
+        int hole = 0, dry = 0, low = 0, off = 0, wet = 0, land = 0; double most = 0;
+        nspots = 0; for (double q = P.s0 + 2; q < P.s1 && nspots < 24000; q += 7.1) for (double l = P.l0; l <= P.l1; l += 7.1) { const Frame f = route_frame(rd, q); const V3 p = f.p + f.r * l; SPOTS[nspots++] = {p.x, p.z, -1e9, -1e9}; }
+        qsort(SPOTS, nspots, sizeof SPOTS[0], spot_order); for (int h = 0, k = 0; h <= 4096; h++) { while (k < nspots && spot_bin(SPOTS[k].x, SPOTS[k].z) < h) k++; spot_at[h] = k; }
+        WORLD_AUDIT_TRI = spot_tri; world_audit(s.world, P.s0 - 700, P.s1 + 700); WORLD_AUDIT_TRI = nullptr; world_stand_ready(s.world, P.s0, P.s1);
+        for (int k = 0; k < nspots; k++) {
+            const auto& q = SPOTS[k]; const double d = stream_dock(q.x, q.z);
+            if (d < -1.5) { wet++; if (q.water < LAKE_SURFACE) { hole++; at[0] = q.x; at[1] = q.z; } if (q.land > q.water) { dry++; at[0] = q.x; at[1] = q.z; } }
+            else if (d > 1 && d < 20) { land++; if (q.land < LAKE_SURFACE + 0.7 || q.water > q.land) { low++; at[0] = q.x; at[1] = q.z; } const double e = fabs(world_stand(rd, q.x, q.z) - q.land); most = fmax(most, e); if (e > 0.2) { off++; at[0] = q.x; at[1] = q.z; } }
+        }
+        CHECK(wet > 1500 && land > 1000 && !hole && !dry && !low && off * 100 < land, "the docks of %s: %d places in the water, %d without any, %d with ground over it; %d beside it, %d as low as the water, %d where things stand otherwise (%.2f m at most; the last at %.0f, %.0f)", P.name, wet, hole, dry, land, low, off, most, at[0], at[1]);
+        printf("the docks of %s: %d places in the water, %d on the land beside it\n", P.name, wet, land);
+    }
+    // (and every one of those waters to its last corner, the wide ground's tiles alone, 100 m and more from our track: in the Milwaukee River pieces of land stood by the shore of 1950, off the walls, out of reach of the above)
+    const StreamPool* W; const int nw = stream_pools_got(&W); int far = 0, gaps = 0, lumps = 0;
+    for (int n = 0; n < nw; n++) if (W[n].wall) {
+        nspots = 0; for (double x = W[n].x0; x < W[n].x1; x += 8.3) for (double z = W[n].z0; z < W[n].z1 && nspots < 24000; z += 8.3) { double q, l; if (stream_dock(x, z) > -1.5) continue; route_locate(rd, x, z, q, l); if (fabs(l) > 100) SPOTS[nspots++] = {x, z, -1e9, -1e9}; }
+        qsort(SPOTS, nspots, sizeof SPOTS[0], spot_order); for (int h = 0, i = 0; h <= 4096; h++) { while (i < nspots && spot_bin(SPOTS[i].x, SPOTS[i].z) < h) i++; spot_at[h] = i; }
+        WORLD_AUDIT_TRI = spot_tri; world_audit_about(s.world, (W[n].x0 + W[n].x1) / 2, (W[n].z0 + W[n].z1) / 2, (W[n].x1 - W[n].x0) / 2, (W[n].z1 - W[n].z0) / 2); WORLD_AUDIT_TRI = nullptr;
+        for (int i = 0; i < nspots; i++) { const auto& q = SPOTS[i]; far++; if (q.water < LAKE_SURFACE) { gaps++; at[0] = q.x; at[1] = q.z; } if (q.land > q.water) { lumps++; at[0] = q.x; at[1] = q.z; } }
+    }
+    CHECK(far > 12000 && !gaps && !lumps, "the docks out to their ends: %d places in the water, %d without any, %d with ground over it (the last at %.0f, %.0f)", far, gaps, lumps, at[0], at[1]);
+    printf("the docks out to their ends: %d places in the water\n", far);
+    // (the openings: every half metre across each, 12 m to either side; the wide ground's tiles alone, far from any track)
+    const DockEnd* e; const int n = stream_dock_ends(&e); int ends = 0, open = 0, hole = 0, dry = 0;
+    for (int k = 0; k + 1 < n; k += 2) {
+        if (!e[k].on) continue; ends += 2;
+        const V3 a = {e[k].x, 0, e[k].z}, b = {e[k + 1].x, 0, e[k + 1].z}, t = normalize(b - a), on = {e[k].nx, 0, e[k].nz}; nspots = 0;
+        for (double u = 1.3; u < length(b - a) - 1.3 && nspots < 24000; u += 0.5) for (double v = -12; v <= 12; v += 0.5) { const V3 p = a + t * u + on * v; SPOTS[nspots++] = {p.x, p.z, -1e9, -1e9}; }
+        qsort(SPOTS, nspots, sizeof SPOTS[0], spot_order); for (int h = 0, i = 0; h <= 4096; h++) { while (i < nspots && spot_bin(SPOTS[i].x, SPOTS[i].z) < h) i++; spot_at[h] = i; }
+        WORLD_AUDIT_TRI = spot_tri; world_audit_about(s.world, (a.x + b.x) / 2, (a.z + b.z) / 2, 120, 120); WORLD_AUDIT_TRI = nullptr;
+        for (int i = 0; i < nspots; i++) { double away, level, half; const auto& q = SPOTS[i]; if (!stream_at(q.x, q.z, 0, away, level, half) || away > -1) continue; open++; if (q.water < LAKE_SURFACE) { hole++; at[0] = q.x; at[1] = q.z; } if (q.land > q.water) { dry++; at[0] = q.x; at[1] = q.z; } }
+    }
+    CHECK(ends == 4 && open > 5000 && !hole && !dry, "where the docks' walls end: %d ends, %d places in the water, %d without any, %d with ground over it (the last at %.0f, %.0f)", ends, open, hole, dry, at[0], at[1]);
+    printf("where the docks' walls end: %d places in the water of %d openings; %d points of track over the water between docks\n", open, ends / 2, over);
 }
 // Road vehicles that cross under the 6th Street viaduct in Milwaukee (93.0 to 93.6 mi) stay on the ground. Until 0.3.3 a street there took the viaduct's deck for its own level, and its
 // traffic climbed 9 m into the air and drove across our bridge.
@@ -2098,7 +2125,7 @@ int main(int argc, char** argv) {
     if (argc > 1 && argv[1][0] == 'b') { for (int line = LINE_COUNT - 1; line >= LINE_MAIN; line--) test_traffic_beyond(line); sim_init(); test_camera_from_afar(); printf("%d checks, %d failed (beyond the line)\n", checks, fails); return fails ? 1 : 0; }      // `test beyond`: the free camera over the other lines' country
     if (argc > 1 && argv[1][0] == 'r') { test_other_lines(); printf("%d checks, %d failed (the other lines' railways)\n", checks, fails); return fails ? 1 : 0; }      // `test railways`: each line sees every other's railway, as that line has it
     if (argc > 1 && argv[1][0] == 'v') { test_views(); printf("%d checks, %d failed (the views)\n", checks, fails); return fails ? 1 : 0; }      // `test views`: every train from every view
-    if (argc > 1 && argv[1][0] == 'w') { test_shore(); printf("%d checks, %d failed (the shore)\n", checks, fails); return fails ? 1 : 0; }      // `test water`: the land out to the lake, and its edge
+    if (argc > 1 && argv[1][0] == 'w') { test_docks(); test_streams(); test_shore(); printf("%d checks, %d failed (the waters)\n", checks, fails); return fails ? 1 : 0; }      // `test water`: the docks, the streams, and the land out to the lake with its edge
     if (argc > 1 && argv[1][0] == 'l') { sim_init(); test_clear_of_tracks(); printf("%d checks, %d failed (landmarks and tracks)\n", checks, fails); return fails ? 1 : 0; }      // `test l`
     if (argc > 1 && argv[1][0] == 'e') { for (int line = LINE_COUNT - 1; line >= LINE_MAIN; line--) { sim_line(line); sim_init(); check_track_ends(line); check_houses_off_track(line); check_lots(line); check_planted(line); if (line == LINE_MAIN) { check_rail_beds(); check_over_rails(); } } printf("%d checks, %d failed (the ends of the tracks)\n", checks, fails); return fails ? 1 : 0; }      // `test ends`
     if (argc > 1 && argv[1][0] == 'k') { sim_init(); test_snow(); test_smoke(); test_kit(); test_clear_of_tracks(); test_moving_parts(); test_camera_from_afar(); printf("%d checks, %d failed (kit)\n", checks, fails); return fails ? 1 : 0; }      // `test kit`: the buildings of the kit only

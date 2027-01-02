@@ -18,11 +18,11 @@ struct StreamPool { const float* q; const float* y; int n; float x0, z0, x1, z1;
 enum { DOCK_WALL, DOCK_OPEN, DOCK_SHARED, DOCK_ON };
 // Where the walls end and the water goes on without them (DOCK_ON), at either bank: the corner, the way on along the water (n), the way in over the land along that side's line (r), and the way over the land across the wall (o). The land behind the
 // wall stands level up to that line, where the wall turns in, and the other water's bank is cut from there on: cut from the corner out, it fell away behind the wall's last 8 m, and the water showed through the ground there.
-struct DockEnd { float x, z, nx, nz, rx, rz, ox, oz; }; int stream_dock_ends(const DockEnd** out);
-inline bool stream_behind(const DockEnd& e, double x, double z) { const double dx = x - e.x, dz = z - e.z; return dx * dx + dz * dz < 900 && dx * e.nx + dz * e.nz < 0; }
+struct DockEnd { float x, z, nx, nz, rx, rz, ox, oz; bool on; }; int stream_dock_ends(const DockEnd** out);      // (on: into such a water; else into the lake, or a river the shore's table has)
+inline bool stream_behind(const DockEnd& e, double x, double z) { const double dx = x - e.x, dz = z - e.z; return e.on && dx * dx + dz * dz < 900 && dx * e.nx + dz * e.nz < 0; }
 const double DOCK_DEEP = 2.2, DOCK_LAP = 0.1;                // how far its bed lies under the surface for what stands in it; how far out from the outline the ground's mesh ends, under the wall's coping (src/world.cpp, dock_walls)
 double stream_dock(double x, double z, bool* open = nullptr);      // how far a place is from the nearest side of those waters: less than 0 in the water between them; 1e9 where none is near (within 24 m); open: that side is none with a wall
-inline bool stream_quay(double x, double z) { bool open; const double d = stream_dock(x, z, &open); return d >= 0 && d < STREAM_REACH && !open; }      // on the land by one of those walls: it is the wide grid's own there, whatever the shore's table says
+bool stream_quay(double x, double z);                       // on the land by one of those walls: it is the wide grid's own there, whatever the shore's table says; but not past the line where they end and the table's shore goes on
 void stream_pools_are(const StreamPool* p, int n, bool (*holds)(int pool, double x, double z), bool (*isle)(int pool, double x, double z)); int stream_pools_got(const StreamPool** p);
 const double STREAM_DEEP = 0.75;                             // how much deeper than at its bank the ground lies in one, from 5 m out
 inline double stream_bed(double d, double y) { return y - STREAM_UNDER - m_min(STREAM_DEEP, d * 0.15); }      // the ground in one, so far from its outline
