@@ -41,7 +41,8 @@ STREAMS = [
 ]
 
 # where one ran otherwise about 1950 than it does now: from the first of these places to the last it takes this way
-THEN = {'Skokie River': [[(-9961, -14741), (-9620, -14350), (-9622, -13560), (-9500, -13460), (-9380, -13350), (-9265, -13250), (-9205, -13180), (-9200, -13090)]]}      # its ditch where the Botanic Garden's lakes are since about 1970 (photograph of 1938, map of 1953)
+THEN = {'Skokie River': [[(-9961, -14741), (-9620, -14350), (-9622, -13560), (-9500, -13460), (-9380, -13350), (-9265, -13250), (-9205, -13180), (-9200, -13090)]],      # its ditch where the Botanic Garden's lakes are since about 1970 (photograph of 1938, map of 1953)
+        'Oak Creek': [[(-18299, -95611), (-18279, -95638), (-18262, -95652.1), (-18241.3, -95659.7), (-18221, -95667.1), (-18209, -95680), (-18196, -95702)]]}      # square through the middle of our bridge (on the photograph of 1951 it runs 21 degrees from that, through a longer opening than ours)
 # and where one lies in a pipe from the middle of one bank to the middle of another, under all that is between them
 PIPED = {'Pettibone Creek': [((-14388, -29554), (-14299, -29616))]}      # from under our track to under Sheridan Road, beneath four tracks of the Chicago & North Western's (photograph of 1946: nothing open between them)
 # the last of a course, by the maps of 1953 to 1960, where the survey's line stops short of the lake or runs on along its edge: from the first of these places on it goes this way (and is so wide), into the lake
@@ -195,7 +196,7 @@ def trace():
         p = np.vstack([down(q.replace(' ', '_')) if isinstance(q, str) else np.array(q, float) if isinstance(q, list) else down('all_' + q[0], q[1], q[2]) for q in parts])
         for old in THEN.get(name, []): old = np.array(old, float); i, j = (int(np.hypot(*(p - q).T).argmin()) for q in (old[0], old[-1])); p = np.vstack([p[:i], old, p[j + 1:]])
         mouth, at = None, lambda x, z: int(np.hypot(p[:, 0] - x, p[:, 1] - z).argmin())
-        if name in LAST: p = p[:at(*LAST[name]) + 1]
+        if name in LAST: p = np.vstack([p[:at(*LAST[name])], np.array(LAST[name], float)])
         if (m := np.array(MOUTHS.get(name, np.zeros((0, 3))), float)).size and np.hypot(*(p[at(*m[0, :2])] - m[0, :2])) < 60: p = np.vstack([p[:at(*m[0, :2])], m[:, :2]]); mouth = m
         p, s = even(p); ends = p[[0, -1]].copy(); p = gaussian_filter1d(p, 1.8, axis=0, mode='nearest'); p[[0, -1]] = ends; ok = np.nonzero(G.on_land(p))[0]
         if not len(ok): print('%s: none of it on the land' % name); continue

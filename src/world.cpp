@@ -2170,10 +2170,11 @@ template <class At, class Deep, class Tri, class Low> static bool dug_lay(MeshBu
 template <class In, class Out> static void rim_split(MeshBuilder& mb, V3 anchor, const u32* ix, const V3* Q, const double* across, const double* r, In in, Out out);
 bool world_stream_cell(MeshBuilder& mb, V3 anchor, const Vertex corner[4], double x0, double z0, double size, const V3* land, const int* side, int n, int skirt, double deep) {
     const int N = 10; if (!stream_in(x0, z0, x0 + size, z0 + size)) return false;
+    static int NEAR[96]; double top = -1e9; for (int k = 0; k < n; k++) top = m_max(top, land[k].y); const int near = stream_near(x0 + size / 2, z0 + size / 2, size * 0.71 + 4, top + 1, NEAR, 96); if (!near) return false;
     const StreamLand L = {land, n};
     int edge = 0; for (int k = 0; k < n; k++) edge += side[k] > 3;      // (where the lake cuts the cell)
     static V3 P[N + 1 + 2 * DUG_M][N + 1 + 2 * DUG_M]; static double D[N + 1 + 2 * DUG_M][N + 1 + 2 * DUG_M];
-    for (int q = -DUG_M; q <= N + DUG_M; q++) for (int p = -DUG_M; p <= N + DUG_M; p++) { V3& o = P[q + DUG_M][p + DUG_M]; o = V3{x0 + size * p / N, 0, z0 + size * q / N}; o.y = L.height(o.x, o.z); D[q + DUG_M][p + DUG_M] = stream_cut(o.x, o.z, o.y) - o.y; }
+    for (int q = -DUG_M; q <= N + DUG_M; q++) for (int p = -DUG_M; p <= N + DUG_M; p++) { V3& o = P[q + DUG_M][p + DUG_M]; o = V3{x0 + size * p / N, 0, z0 + size * q / N}; o.y = L.height(o.x, o.z); D[q + DUG_M][p + DUG_M] = stream_cut(o.x, o.z, o.y, nullptr, NEAR, near) - o.y; }
     const u32 v0 = (u32)mb.v.n; auto all = [&](const u32* ix, const V3*, const double*) { mb.tri(ix[0], ix[1], ix[2]); }; auto none = [](const u32*, const V3*, const double*) {};
     const bool laid = dug_lay(mb, anchor, corner, N, N, [&](int p, int q) { return P[q + DUG_M][p + DUG_M]; }, [&](int p, int q) { return D[q + DUG_M][p + DUG_M]; },
         [&](const u32* ix, const V3* Q, bool, const double* u, const int (*)[2]) {
@@ -2241,6 +2242,12 @@ struct StripDug {
                     else if (to < y) { const double la = (LA[r][i] * (1 - u) + LA[r][i + 1] * u) * (1 - v) + (LA[r + 1][i] * (1 - u) + LA[r + 1][i + 1] * u) * v, lf = LA[r][f] * (1 - v) + LA[r + 1][f] * v, yf = P[r * NC + f].y * (1 - v) + P[(r + 1) * NC + f].y * v; y = m_max(to, m_min(y, yf - m_max(0.0, side ? la - lf : lf - la) / STREAM_BANK_RUN)); }
                 }
                 D[side].push((float)(y - a.y)); RIM[side].push((float)rim);
+            }
+            // (at an abutment's row the ground stays as it is where that row has a step in it, the wall: it stands on that ground)
+            if (stream[side] && !bed[side]) for (int r = 0; r < R; r++) if (net.rowAb[r] >= 0) {
+                const int o = r > 0 && net.rowAb[r - 1] == net.rowAb[r] ? r - 1 : r + 1; if (o < 0 || o >= R) continue;
+                auto step = [&](int i) { return m_abs(P[r * NC + i].y - P[o * NC + i].y) >= 0.01; }; const int q = r * NV < H ? r * NV : H - 1;
+                for (int p = 0; p <= WIDE; p++) { int pp = p, qq = q; double u, v; const int c = place(side, pp, qq, u, v), i = c % NC; if (step(i) || step(i + 1)) D[side][q * (WIDE + 1) + p] = 0; }
             }
         }
     }
@@ -2337,7 +2344,7 @@ static void net_lay(MeshBuilder& mb, const RouteData& rd, V3 anchor, const Strip
             const u32 a = VX[ka], b = VX[ka + 1], d = VX[ka + NC], e = VX[ka + NC + 1];
             int side, first, nu; const float* const wet = LV + (j + 1) * NC + i;      // (not about an abutment's wall, nor where a water lies over it)
             auto even = [&](int r) {                          // (nor beside an abutment's row, but for a level yard's ground out where that row has no step in it)
-                if (rowAb[r] < 0) return true; if (!dug.bed[side]) { if (!dug.stream[side]) return false; for (int p = first; p <= first + nu; p++) if (m_abs(dug.deep(side, p, r * StripDug::NV)) > 0.05) return false; }      // (a stream's channel that does not come up to the wall)
+                if (rowAb[r] < 0 || dug.stream[side]) return true; if (!dug.bed[side]) return false;      // (a stream's channel ends at the wall: StripDug::make)
                 const int o = rowAb[r - 1] == rowAb[r] ? r - 1 : r + 1;
                 return m_abs(P[r * NC + i].y - P[o * NC + i].y) < 0.01 && m_abs(P[r * NC + i + 1].y - P[o * NC + i + 1].y) < 0.01;
             };
@@ -2348,6 +2355,13 @@ static void net_lay(MeshBuilder& mb, const RouteData& rd, V3 anchor, const Strip
                                 auto plain = [&](const u32* i, const V3*, const double*) { mb.tri(i[0], i[1], i[2]); }; auto field = [&](const u32* i, const V3* q, const double* w) { crop(i, q, out(w[0]), out(w[1]), out(w[2]), 0); };
                                 if (!farm) { plain(ix, Q, u); return; } if (!cut) { field(ix, Q, u); return; }
                                 const double r[3] = {dug.rim(side, first + c[0][0], q0 + c[0][1]), dug.rim(side, first + c[1][0], q0 + c[1][1]), dug.rim(side, first + c[2][0], q0 + c[2][1])}; rim_split(mb, anchor, ix, Q, u, r, plain, field); }, dug.bed[side], [](int, int) { return 0.0; })) continue;
+            }
+            // (under a bridge of ours a stream's channel runs on between the two sides: there is no bank between them)
+            if (const int fl = NC / 2 - 1; i >= StripDug::CELLS && i < NC - 1 - StripDug::CELLS && (dug.stream[0] || dug.stream[1]) && (U[(j + 1) * NC + fl] || U[(j + 2) * NC + fl])) {
+                auto wall = [&](int r) { if (rowAb[r] < 0) return false; const int o = rowAb[r - 1] == rowAb[r] ? r - 1 : r + 1; return m_abs(P[r * NC + i].y - P[o * NC + i].y) >= 0.01 || m_abs(P[r * NC + i + 1].y - P[o * NC + i + 1].y) >= 0.01; }; const bool w0 = wall(j + 1), w1 = wall(j + 2); const int N = 6;
+                auto at = [&](int p, int q) { const double u = (double)p / N, v = (double)q / StripDug::NV; return u >= v ? pa + (pb - pa) * u + (pe - pb) * v : pa + (pd - pa) * v + (pe - pd) * u; };
+                auto deep = [&](int p, int q) { if ((w0 && q <= 0) || (w1 && q >= StripDug::NV)) return 0.0; const V3 o = at(p, q); return stream_cut(o.x, o.z, o.y) - o.y; }; const Vertex corner[4] = {mb.v[(int)a], mb.v[(int)b], mb.v[(int)d], mb.v[(int)e]};
+                if (dug_lay(mb, anchor, corner, N, StripDug::NV, at, deep, [&](const u32* ix, const V3*, bool, const double*, const int (*)[2]) { mb.tri(ix[0], ix[1], ix[2]); }, false, [](int, int) { return 0.0; })) continue;
             }
             if (farm) { lay(ka, ka + 1, ka + NC + 1, la0[i], la0[i + 1], la1[i + 1], broke); lay(ka, ka + NC + 1, ka + NC, la0[i], la1[i + 1], la1[i], breaks); }
             else { mb.tri(a, b, e); mb.tri(a, e, d); }
