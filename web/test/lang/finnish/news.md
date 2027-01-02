@@ -1,8 +1,10 @@
 # 1. tammikuuta 2027
 Hyvää uutta vuotta!
 
-* pelattava Ravenswoodin linjan liikenne; Evanstonin ja Ravenswoodin linjat ovat vielä viimeistelemättä; kokeillaan pelimoottorin rajoja
+* pelattava Ravenswoodin linjan liikenne; Evanstonin ja Ravenswoodin linjat ovat vielä viimeistelemättä; kokeillaan pelimoottorin rajoja ja poistetaan päällekkäistä koodia
 * tarkka rantaviiva, ja radan ja järven välinen maa on mallinnettu (ei uusia rakennuksia)
+* nykyisen kartta-alueen ympäriltä puuttuneet maa- ja vesialueet lisätty
+* nykyiseltä kartta-alueelta puuttuneet vedet lisätty
 
 # 31. joulukuuta 2026
 

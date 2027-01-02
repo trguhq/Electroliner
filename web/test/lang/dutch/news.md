@@ -1,8 +1,10 @@
 # 1 januari 2027
 Gelukkig nieuwjaar!
 
-* speelbare dienst op de Ravenswood-lijn; de lijnen Evanston en Ravenswood zijn nog niet afgewerkt; we verkennen de grenzen van de game-engine
+* speelbare dienst op de Ravenswood-lijn; de lijnen Evanston en Ravenswood zijn nog niet afgewerkt; we verkennen de grenzen van de game-engine en halen dubbele code weg
 * nauwkeurige oeverlijn, en het land tussen het spoor en het meer is gemodelleerd (geen nieuwe gebouwen)
+* ontbrekend land en water rond het bestaande kaartgebied toegevoegd
+* ontbrekend water binnen het bestaande kaartgebied toegevoegd
 
 # 31 december 2026
 
