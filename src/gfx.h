@@ -8,11 +8,13 @@ struct Vertex { float p[3]; float n[3]; u8 c[4]; };   // 28 bytes, as a mesh is 
 // and its length, which says what the surface is (0, 1, 2 or 3: see below), in the fourth (over 4, times 127)
 struct GpuVertex { float p[3]; signed char n[4]; u8 c[4]; };
 
-enum { DRAW_BLEND = 1, DRAW_SKY = 2, DRAW_GLOW = 4, DRAW_FAR = 8, DRAW_HAZE = 16, DRAW_INDOOR = 32, DRAW_DIM = 64, DRAW_SHADE = 128, DRAW_TOP = 256, DRAW_MELT = 512 };   // shade: a car's interior seen from outside: by day it lies in the car's shadow, darker than the daylight outside   // dim: seen from inside the car, where the eye is adjusted to the daylight outside;   // indoor: lit by its own lamps once they are on;   // haze: seen through thin haze only (distant landmarks);   // far: a glow seen at any distance (a lamp's own halo, not light on the ground)
+enum { DRAW_BLEND = 1, DRAW_SKY = 2, DRAW_GLOW = 4, DRAW_FAR = 8, DRAW_HAZE = 16, DRAW_INDOOR = 32, DRAW_DIM = 64, DRAW_SHADE = 128, DRAW_TOP = 256, DRAW_MELT = 512, DRAW_HOURS = 1024 };   // shade: a car's interior seen from outside: by day it lies in the car's shadow, darker than the daylight outside   // dim: seen from inside the car, where the eye is adjusted to the daylight outside;   // indoor: lit by its own lamps once they are on;   // haze: seen through thin haze only (distant landmarks);   // far: a glow seen at any distance (a lamp's own halo, not light on the ground)
 // melt: solid near by, thinning away with distance to nothing at MELT_END, so that a fine pattern (the rows of a field's crop) neither
 // flickers far off nor comes and goes at once; it takes its place in depth as an opaque mesh does, and is drawn after those
 const double MELT_FULL = 110.0, MELT_END = 260.0;      // (web/electroliner.js, FS, has the same two)
 // top: drawn over everything, with no depth test (the name boards; drawn last)
+// hours: its lamps are not the town's, which go out one by one as the night goes on, but those of a place that keeps hours of its own (an amusement park): how far they have come on is
+// at ENV_HOURS, not at ENV_LIT
 // haze: what stands in the far layer, behind everything near (sim.cpp): none of the frame's beams reaches it
 // The haze itself goes by the distance alone, one law for everything drawn (the owner, 31 December 2026: "many buildings in distance get no distance
 // fog"): to HAZE_KNEE it thickens as it always did, with the square of the distance; beyond, evenly, HAZE_EVEN of the density a metre. So the ground and
@@ -22,7 +24,7 @@ const double MELT_FULL = 110.0, MELT_END = 260.0;      // (web/electroliner.js, 
 const double HAZE_KNEE = 2200.0, HAZE_EVEN = 0.462;
 //   // sky: unlit, no fog, no depth; glow: unlit, no fog; glow and blend: fades out beyond 380 m
 
-// gfx_begin env: proj[16] sunCol[3] skyAmb[3] gndAmb[3] fogCol[3] fogDensity lit snow spare beams[60]  (92 floats)
+// gfx_begin env: proj[16] sunCol[3] skyAmb[3] gndAmb[3] fogCol[3] fogDensity lit snow hours beams[60]  (92 floats; hours: what `lit` is for a draw with DRAW_HOURS)
 // snow: 1 while snow lies (the season's: world.h, season_of), else 0. A face marked as one that snow lies on (SNOW_MARK, below) is then white.
 // lit: how far lamps have come on, 0 by day. In an opaque triangle a vertex's alpha is
 // not transparency but a lamp's threshold: the vertex glows warm once lit exceeds it
@@ -81,7 +83,7 @@ const double HAZE_KNEE = 2200.0, HAZE_EVEN = 0.462;
 // What they light: a surface's own colour, where the surface is none of a lamp, a lit window, a lamplit or floodlit face,
 // stained glass, the sky, a glow, or a car's inside (DRAW_SKY, GLOW, HAZE, INDOOR, DIM, SHADE, TOP are never lit by them).
 // They cast no shadows (but for the floor).
-const int BEAM_MAX = 4, ENV_LIT = 29, ENV_SNOW = 30, ENV_BEAM = 32, ENV_BEAM_POS = ENV_BEAM + 8, ENV_BEAM_DIR = ENV_BEAM_POS + 3 * BEAM_MAX, ENV_BEAM_COL = ENV_BEAM_DIR + 3 * BEAM_MAX, ENV_BEAM_FLOOR = ENV_BEAM_COL + 3 * BEAM_MAX, ENV_FLOATS = ENV_BEAM_FLOOR + 4 * BEAM_MAX;      // (92 floats)
+const int BEAM_MAX = 4, ENV_LIT = 29, ENV_SNOW = 30, ENV_HOURS = 31, ENV_BEAM = 32, ENV_BEAM_POS = ENV_BEAM + 8, ENV_BEAM_DIR = ENV_BEAM_POS + 3 * BEAM_MAX, ENV_BEAM_COL = ENV_BEAM_DIR + 3 * BEAM_MAX, ENV_BEAM_FLOOR = ENV_BEAM_COL + 3 * BEAM_MAX, ENV_FLOATS = ENV_BEAM_FLOOR + 4 * BEAM_MAX;      // (92 floats)
 const int DRAW_NO_BEAM = DRAW_SKY | DRAW_GLOW | DRAW_HAZE | DRAW_INDOOR | DRAW_DIM | DRAW_SHADE | DRAW_TOP;       // (the page's backend has the same list: web/electroliner.js, gfx_draw)
 // gfx_draw xf:   modelview[16] sunDirModel[3] upDirModel[3]                   (22 floats)
 // The modelview is built in double precision relative to the camera, so the

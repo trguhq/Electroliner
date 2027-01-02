@@ -201,7 +201,7 @@ const OWN = (VQ.match(/^\?v=(\d+\.\d+\.\d+)$/) || [])[1] || '';   // this script
   let memory, f32, u8;
   const views = () => { if (!f32 || f32.buffer !== memory.buffer) { f32 = new Float32Array(memory.buffer); u8 = new Uint8Array(memory.buffer); } };
   const meshes = new Map(); let nextMesh = 1;
-  const stats = { meshes: 0, draws: 0, tris: 0, meshBytes: 0 }; let lit = 0;      // meshBytes: the vertex and index data handed to the graphics card and not yet let go
+  const stats = { meshes: 0, draws: 0, tris: 0, meshBytes: 0 }; let lit = 0, hours = 0;      // meshBytes: the vertex and index data handed to the graphics card and not yet let go
 
   // What the graphics card was last told for a draw. A frame has some hundreds of draws and most are alike, so only what differs from the draw before is told again (until 0.3.4 all of it was, some
   // fifteen calls a draw): the flags with all that hangs on them, and the sun's and the sky's way, which are the mesh's own where it is turned (a vehicle, a train)
@@ -224,9 +224,9 @@ const OWN = (VQ.match(/^\?v=(\d+\.\d+\.\d+)$/) || [])[1] || '';   // this script
   };
   // all that hangs on a draw's flags (src/gfx.h, DRAW_BLEND and the rest)
   const drawAs = (flags) => {
-    const blend = flags & 1, sky = flags & 2;
+    const blend = flags & 1, sky = flags & 2, lamps = flags & 1024 ? hours : lit;      // 1024: a place that keeps hours of its own, and its lamps with it
     if (beamN) gl.uniform1i(U.uBeamN, flags & 502 ? 0 : beamN);      // not the sky, a glow, what is seen through haze, a car's inside or the name boards (src/gfx.h, DRAW_NO_BEAM: 2 + 4 + 16 + 32 + 64 + 128 + 256)
-    gl.uniform1f(U.uUnlit, flags & 6 ? 1 : 0); gl.uniform1f(U.uLit, flags & 7 ? 0 : lit); gl.uniform1f(U.uNight, flags & 6 ? 0 : lit); gl.uniform1f(U.uFade, flags & 512 ? 2 : (flags & 13) === 5 ? 1 : 0); gl.uniform1f(U.uIndoor, (flags & 32) && lit > 0.002 ? 1 : 0); gl.uniform1f(U.uDim, flags & 64 ? 0.82 : flags & 128 ? 0.42 + 0.58 * Math.min(1, lit * 4) : 1);
+    gl.uniform1f(U.uUnlit, flags & 6 ? 1 : 0); gl.uniform1f(U.uLit, flags & 7 ? 0 : lamps); gl.uniform1f(U.uNight, flags & 6 ? 0 : lamps); gl.uniform1f(U.uFade, flags & 512 ? 2 : (flags & 13) === 5 ? 1 : 0); gl.uniform1f(U.uIndoor, (flags & 32) && lit > 0.002 ? 1 : 0); gl.uniform1f(U.uDim, flags & 64 ? 0.82 : flags & 128 ? 0.42 + 0.58 * Math.min(1, lit * 4) : 1);
     if (sky || (flags & 256)) gl.disable(gl.DEPTH_TEST); else gl.enable(gl.DEPTH_TEST);      // 256: drawn over everything (the name boards)
     gl.depthMask(!blend && !sky);
     // lamplight lies clear of the ground and needs no bias, which let it show through a hill crest
@@ -267,7 +267,7 @@ const OWN = (VQ.match(/^\?v=(\d+\.\d+\.\d+)$/) || [])[1] || '';   // this script
       gl.uniformMatrix4fv(U.uProj, false, e.subarray(0, 16));
       gl.uniform3fv(U.uSunCol, e.subarray(16, 19)); gl.uniform3fv(U.uSkyAmb, e.subarray(19, 22));
       gl.uniform3fv(U.uGndAmb, e.subarray(22, 25)); gl.uniform3fv(U.uFogCol, e.subarray(25, 28));
-      gl.uniform1f(U.uFogK, e[28]); lit = e[29]; gl.uniform1f(U.uSnow, e[30]); gl.uniform1f(U.uFocal, e[5] * h / 2);      // (pixels to a radian in the middle of the picture)
+      gl.uniform1f(U.uFogK, e[28]); lit = e[29]; hours = e[31]; gl.uniform1f(U.uSnow, e[30]); gl.uniform1f(U.uFocal, e[5] * h / 2);      // (pixels to a radian in the middle of the picture)
       gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA); gl.polygonOffset(-2, -8);
       stats.draws = stats.tris = 0; tellAll();
     },

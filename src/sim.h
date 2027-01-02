@@ -154,6 +154,7 @@ struct Sim {
     V3 sun, lightDir;               // where the sun is; where the light falls from (sun or moon)
     double skyD;                    // the moment the sky was drawn for (sky_days)
     float light[14];                // sunCol skyAmb gndAmb fogCol fogDensity lit, as gfx_begin takes them
+    float hours;                    // how far the lamps of a place with hours of its own have come on (gfx.h, ENV_HOURS): with the dusk as `lit`, but whole until it closes, and out while it is closed
     double night;                   // 0 by day .. 1 in full darkness
     Traffic* traffic;
     Crossing crossings[MAX_CROSSINGS];

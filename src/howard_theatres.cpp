@@ -685,7 +685,7 @@ void h_block(MeshBuilder& mb) {
     // chimneys and roof hatches on the wings' roofs
     for (int i = 0; i < 4; i++) {
         const double u = i < 2 ? HW + 8 + i * 12 : HT3 + 6 + (i - 2) * 14;
-        box(mb, u - 0.5, u + 0.5, HR - 3.0, HR - 2.2, H_ROOF, H_ROOF + 1.6, K(0.45, 0.30, 0.25), K(0.2, 0.2, 0.2)); if (i == 2) smoke_from(P(u, HR - 2.6, H_ROOF + 1.6), 0.38, SMOKE_HOUSE);
+        box(mb, u - 0.5, u + 0.5, HR - 3.0, HR - 2.2, H_ROOF, H_ROOF + 1.6, K(0.45, 0.30, 0.25), K(0.2, 0.2, 0.2)); if (i == 2) smoke_from(P(u, HR - 2.6, H_ROOF + 1.6), 0.38, SMOKE_BOILER);      // (the flats': their hot water in summer too)
         box(mb, u + 2.0, u + 3.0, HF + 6.0, HF + 7.0, H_ROOF, H_ROOF + 0.6, K(0.40, 0.40, 0.38), K(0.30, 0.30, 0.30));
     }
 }
@@ -1088,7 +1088,7 @@ void n_wings(MeshBuilder& mb) {
     if (!CLOSE) return;
     for (int i = 0; i < 6; i++) {
         const double u = i < 3 ? NW + 6 + i * 12 : NP1 + 6 + (i - 3) * 12;
-        box(mb, u - 0.5, u + 0.5, NR - 2.6, NR - 1.8, N_ROOF, N_ROOF + 1.7, K(0.50, 0.38, 0.30), K(0.2, 0.2, 0.2)); if (i % 3 == 1) smoke_from(P(u, NR - 2.2, N_ROOF + 1.7), 0.38, SMOKE_HOUSE);
+        box(mb, u - 0.5, u + 0.5, NR - 2.6, NR - 1.8, N_ROOF, N_ROOF + 1.7, K(0.50, 0.38, 0.30), K(0.2, 0.2, 0.2)); if (i % 3 == 1) smoke_from(P(u, NR - 2.2, N_ROOF + 1.7), 0.38, i == 1 ? SMOKE_BOILER : SMOKE_HOUSE);      // (one heats the flats' water, in summer too)
         box(mb, u + 2.0, u + 3.0, NF + 7.0, NF + 8.0, N_ROOF, N_ROOF + 0.6, K(0.40, 0.40, 0.38), K(0.30, 0.30, 0.30));
     }
 }

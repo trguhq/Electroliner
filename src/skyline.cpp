@@ -57,6 +57,11 @@ void skyline_piece(MeshBuilder& mb, int b, int k, bool finest, V3 anchor, double
     if (riverview(b)) { riverview_model(mb, skyline_model(b)->kind, c, 2, 0); return; }
     for (int i = 0; i < NSKYLINE; i++) if (SKYLINE[i].building == b) { const SkyModel& md = *skyline_model(b); kit_model(mb, md.kind - MODEL_KIT, V3{SKYLINE[i].x, anchor.y, SKYLINE[i].z} - anchor, md.ex, md.ez, KIT_CLOSE, m_max(3.0, sink + 0.5)); break; }
 }
+int skyline_hours(int b, int form) {
+    static int of[2] = {-2, -2};                              // the two that do: the park and its parachute tower
+    if (of[0] == -2) { of[0] = of[1] = -1; for (int i = 0; i < NSKYLINE_MODEL; i++) for (int k = 0; k < 2; k++) if (SKYLINE_MODEL[i].kind == (k ? MODEL_PAIR_O_CHUTES : MODEL_RIVERVIEW)) of[k] = SKYLINE_MODEL[i].building; }
+    return b == of[0] ? riverview_hours(MODEL_RIVERVIEW, form) : b == of[1] ? riverview_hours(MODEL_PAIR_O_CHUTES, form) : 0;
+}
 int skyline_moving(int b) { const SkyModel* m = skyline_model(b); return m ? riverview_moving(m->kind) : 0; }
 void skyline_moving_build(int b, Mesh* out) { riverview_moving_build(skyline_model(b)->kind, out); }
 int skyline_moving_at(int b, int day, double clock, V3 eye, SkyPart* out) { return riverview_moving_at(skyline_model(b)->kind, day, clock, eye, out); }

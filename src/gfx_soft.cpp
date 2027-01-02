@@ -195,6 +195,7 @@ void gfx_draw(int mesh, const float* xf, int first, int count, int flags) {
     const SMesh& m = meshes[mesh - 1];
     calls++; sent += count / 3; vsent += m.nv;
     SV* tv = (SV*)malloc(sizeof(SV) * (size_t)m.nv);
+    const float lampsNow = env[flags & DRAW_HOURS ? ENV_HOURS : ENV_LIT];      // (how far the lamps of what is drawn have come on)
     beamDraw = (flags & DRAW_NO_BEAM) ? 0 : (int)env[ENV_BEAM] < BEAM_MAX ? (int)env[ENV_BEAM] : BEAM_MAX;
     for (int i = 0; i < m.nv; i++) {
         Vertex v = m.v[i]; SV& o = tv[i];
@@ -228,7 +229,7 @@ void gfx_draw(int mesh, const float* xf, int first, int count, int flags) {
         if (const double sm = snow_of(sqrtf(nl2))) { ninv = 1 / sqrtf(nl2); const double k = sm * env[ENV_SNOW]; vc.r = (u8)(vc.r + (SNOW_WHITE.r - vc.r) * k); vc.g = (u8)(vc.g + (SNOW_WHITE.g - vc.g) * k); vc.b = (u8)(vc.b + (SNOW_WHITE.b - vc.b) * k); }      // (snow lies on it: gfx.h, SNOW_MARK)
         // a face lit on the side one sees: turned to the eye (the shader's)
         if (strip && (xf[0] * v.n[0] + xf[4] * v.n[1] + xf[8] * v.n[2]) * o.x + (xf[1] * v.n[0] + xf[5] * v.n[1] + xf[9] * v.n[2]) * o.y + (xf[2] * v.n[0] + xf[6] * v.n[1] + xf[10] * v.n[2]) * o.z > 0) for (float& c : v.n) c = -c;
-        bool lamp = !(flags & (DRAW_SKY | DRAW_GLOW | DRAW_BLEND)) && (vc.a / 255.f + 0.002f < env[ENV_LIT] || vc.a == LAMP_ALWAYS);
+        bool lamp = !(flags & (DRAW_SKY | DRAW_GLOW | DRAW_BLEND)) && (vc.a / 255.f + 0.002f < lampsNow || vc.a == LAMP_ALWAYS);
         // a floodlit face (the floodlit tops' threshold, 150/255, on a face not dark): its own colour in warm floodlight (the shader's)
         const bool flood = lamp && vc.a == 150 && (vc.r >= 64 || vc.g >= 64 || vc.b >= 64);
         const float share = lamp && surf ? (float)lit_share(sqrtf(nl2)) : 1.0f;      // (how much of its lamp's light a lamplit surface has: gfx.h, LIT_PARTS)
@@ -237,7 +238,7 @@ void gfx_draw(int mesh, const float* xf, int first, int count, int flags) {
             float ndl = (v.n[0] * xf[16] + v.n[1] * xf[17] + v.n[2] * xf[18]) * ninv; if (ndl < 0) ndl = 0;
             float hemi = 0.5f + 0.5f * (v.n[0] * xf[19] + v.n[1] * xf[20] + v.n[2] * xf[21]) * ninv;
             for (int c = 0; c < 3; c++) D[c] = env[22 + c] + (env[19 + c] - env[22 + c]) * hemi + env[16 + c] * ndl;
-            if ((flags & DRAW_INDOOR) && env[ENV_LIT] > 0.002f) { const float in[3] = {0.60f, 0.52f, 0.40f}; for (int c = 0; c < 3; c++) if (D[c] < in[c]) D[c] = in[c]; }
+            if ((flags & DRAW_INDOOR) && lampsNow > 0.002f) { const float in[3] = {0.60f, 0.52f, 0.40f}; for (int c = 0; c < 3; c++) if (D[c] < in[c]) D[c] = in[c]; }
         }
         if (flood) { L[0] = 1; L[1] = 0.90f; L[2] = 0.74f; }
         else if (lamp) { L[0] = 1; L[1] = surf ? 0.86f : 0.82f; L[2] = surf ? 0.62f : 0.55f; }
@@ -253,13 +254,13 @@ void gfx_draw(int mesh, const float* xf, int first, int count, int flags) {
         else if (lamp && surf) { cr = cr * 1.25f + 0.10f; cg = cg * 1.25f + 0.10f; cb = cb * 1.25f + 0.10f; }
         else if (lamp) { float pane = (cr < 0.25f && cg < 0.25f && cb < 0.25f) ? (0.46f + 2.3f * cr) * (mark >= WIN_PANE && v.c[0] >= WIN_HALL ? (float)HALL_GLOW : 1.0f) : 1.0f; cr = (cr * 0.75f + 0.69f) * pane; cg = (cg * 0.75f + 0.69f) * pane; cb = (cb * 0.75f + 0.69f) * pane; o.d *= 0.45f; }      // (a window pane: dimmer, by its own shade)   // lamps carry further through the haze
         if ((flags & DRAW_DIM) && !lamp) { L[0] *= 0.82f; L[1] *= 0.82f; L[2] *= 0.82f; }
-        if ((flags & DRAW_SHADE) && !lamp) { float k = 0.42f + 0.58f * (env[ENV_LIT] * 4 > 1 ? 1 : env[ENV_LIT] * 4); L[0] *= k; L[1] *= k; L[2] *= k; }
+        if ((flags & DRAW_SHADE) && !lamp) { float k = 0.42f + 0.58f * (lampsNow * 4 > 1 ? 1 : lampsNow * 4); L[0] *= k; L[1] *= k; L[2] *= k; }
         o.r = cr * L[0]; o.g = cg * L[1]; o.b = cb * L[2]; o.a = vc.a / 255.f;
         if (share < 1) {      // the rest of its look is what it is with the lamp out
             o.r = o.r * share + vc.r / 255.f * D[0] * (1 - share); o.g = o.g * share + vc.g / 255.f * D[1] * (1 - share); o.b = o.b * share + vc.b / 255.f * D[2] * (1 - share);
         }
         if (glass && !(flags & (DRAW_SKY | DRAW_GLOW))) {      // stained glass: after dark lit from within, glowing in its own colours
-            float on = (env[ENV_LIT] - 0.10f) * 2.5f; on = on < 0 ? 0 : on > 1 ? 1 : on;
+            float on = (lampsNow - 0.10f) * 2.5f; on = on < 0 ? 0 : on > 1 ? 1 : on;
             o.r = o.r * (1 - on) + (cr * 2.9f + 0.03f) * on; o.g = o.g * (1 - on) + (cg * 2.9f + 0.025f) * on; o.b = o.b * (1 - on) + (cb * 2.9f + 0.012f) * on;
             o.a *= 1 - 0.34f * on; o.d *= 1 - 0.55f * on;
         }
