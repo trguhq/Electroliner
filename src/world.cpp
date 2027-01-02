@@ -2874,7 +2874,7 @@ static double strand_road(double x, double z, int& k, double& s, double& lat) {
 }
 // how much a street is held up by the highest of the ground across its width, lat from a track at s (road_points_make)
 static double street_hold(const RouteData& rd, double s, double lat) { return s < 0 || s > strip_end(rd) ? 1 : m_clamp((m_abs(lat) - (route_bridge_weight(rd, s, 8) > 0 ? 75 : 40)) / 20, 0, 1); }
-static double strand_hold(double x, double z) { int k; double s, lat; const double u = strand_road(x, z, k, s, lat); if (u <= 0) return 1; const There there(k); return 1 + (street_hold(*STRAND[k].rd, s, lat) - 1) * u; }
+static double strand_hold(double x, double z, bool wide = true) { int k; double s, lat; const double u = strand_road(x, z, k, s, lat); if (u <= 0) return 1; const There there(k); return 1 + ((wide ? street_hold(*STRAND[k].rd, s, lat) : 0) - 1) * u; }      // (wide: a street that is laid by all its width, ROAD_WIDE)
 // ... and up to the deck of a street's bridge over the track, the i-th of the scene's
 static double over_slant_hold(const World& w, int i, double x, double z);
 static double over_hold(const World& w, int i, double x, double z, double g) {
@@ -11195,27 +11195,29 @@ static double far_level(const RouteData& rd, double x, double z) { int k; double
 double world_far_level(const RouteData& rd, double x, double z) { return far_level(rd, x, z); }
 bool world_other_strip(double x, double z) { int k; double s, lat, w; return strand_at(x, z, k, s, lat, w); }
 static double far_land(const RouteData& rd, double x, double z) { Undug land; return strand_land(rd, x, z, [&]() { return grid_height(rd, x, z); }); }
-// The points of a street's middle every 5 m, at its level: on the highest of the ground across its whole width (no ground is cut away under it there, as there is beside a line's track: strand_hold), evened out along it; a bridge over water
-// straight from one end to the other
+// The points of a street's middle every 5 m, at its level: on the highest of the ground across its whole width (no ground is cut away under it there), evened out along it; a bridge over water straight from one end to the other.
+// Beside another line's track it is laid as that line's own streets are (road_points): by the ground under its middle, evened out over the same length and near the track not held up by it, then down under the bridges and up to the decks
 static void far_street_points(const RouteData& rd, const SceneRoad& R, const float* q, Vec<V3>& P) {
-    static Vec<double> G; P.n = 0; G.n = 0; const double hw = R.width / 2, out = hw + street_edge(R).out;
+    static Vec<double> G, H; P.n = G.n = H.n = 0; const double hw = R.width / 2, out = hw + street_edge(R).out; bool strip = false;      // (H: how much of it is held up by that ground)
     for (int i = 0; i + 1 < R.n; i++) {
         const V3 a = {q[i * 2], 0, q[i * 2 + 1]}, b = {q[i * 2 + 2], 0, q[i * 2 + 3]}; const int n = (int)(length(b - a) / 5) + 1;
         for (int k = i ? 1 : 0; k <= n; k++) P.push(a + (b - a) * ((double)k / n));
     }
+    auto across = [&](int i) { return normalize(cross(P[i + 1 < P.n ? i + 1 : i] - P[i ? i - 1 : i], V3{0, 1, 0})); };
     for (int i = 0; i < P.n; i++) {
-        V3 d = P[i + 1 < P.n ? i + 1 : i] - P[i ? i - 1 : i]; const V3 r = normalize(cross(d, V3{0, 1, 0})); double y = -1e9; const bool beside = strand_bits(P[i].x, P[i].z) & 127; const double hold = beside ? strand_hold(P[i].x, P[i].z) : 1;
-        for (int k = -2; k <= 2; k++) { if (k && hold <= 0) continue; const double o = k == 0 ? 0 : (k < 0 ? -1 : 1) * (m_abs((double)k) < 1.5 ? hw : out); y = m_max(y, far_land(rd, P[i].x + r.x * o, P[i].z + r.z * o) - (k == -2 || k == 2 ? 0.08 : 0.04)); }
-        if (beside) {
-            if (hold > 0 && hold < 1) { const double g = far_land(rd, P[i].x, P[i].z) - 0.04; y = g + (y - g) * hold; }
-            y = strand_overs(P[i].x, P[i].z, strand_dip(P[i].x, P[i].z, y));
-            for (int k = -1; k <= 1; k++) { const V3 e = P[i] + r * (k * hw); const double o = strand_off(e.x, e.z); if (o > TILE_IN && o < STRIP_HALF) y = m_max(y, grid_height(rd, e.x, e.z) - wide_dip_over(rd, e.x, e.z) - 0.04); }      // (out there the wide ground's squares lie over the strip, and only in the dips are they cut down)
-        }
-        G.push(y);
+        const V3 r = across(i); const bool beside = strand_bits(P[i].x, P[i].z) & 127; const double wide = beside ? strand_hold(P[i].x, P[i].z, R.width > ROAD_WIDE) : 1; double y = far_land(rd, P[i].x, P[i].z) - 0.04, top = y; strip = strip || beside;
+        for (int k = -2; k <= 2 && wide > 0; k++) if (k) { const double o = (k < 0 ? -1 : 1) * (k == -1 || k == 1 ? hw : out); top = m_max(top, far_land(rd, P[i].x + r.x * o, P[i].z + r.z * o) - (k == -2 || k == 2 ? 0.08 : 0.04)); }
+        G.push(wide < 1 ? y + (top - y) * wide : top); H.push(beside ? strand_hold(P[i].x, P[i].z) : 1);
     }
-    if (R.flags & ROAD_BRIDGE) { for (int i = 0; i < P.n; i++) P[i].y = G[0] + (G[P.n - 1] - G[0]) * i / (P.n - 1); return; }
+    auto laid = [&](int i, double y) {                           // (out where the wide ground's squares lie over such a strip, and only in the dips are cut down to a street, no lower than they)
+        const double x = P[i].x, z = P[i].z; if (!(strand_bits(x, z) & 127)) return y; y = strand_overs(x, z, strand_dip(x, z, y)); const V3 r = across(i);
+        for (int k = -1; k <= 1; k++) { const double ex = x + r.x * (k * hw), ez = z + r.z * (k * hw), o = strand_off(ex, ez); if (o > TILE_IN && o < STRIP_HALF) y = m_max(y, grid_height(rd, ex, ez) - wide_dip_over(rd, ex, ez) - 0.04); }
+        return y;
+    };
+    if (R.flags & ROAD_BRIDGE) { const double a = laid(0, G[0]), b = laid(P.n - 1, G[P.n - 1]); for (int i = 0; i < P.n; i++) P[i].y = a + (b - a) * i / (P.n - 1); return; }
     for (int i = 0; i < P.n; i++) P[i].y = G[i];
-    for (int pass = 0; pass < 6; pass++) { double was = P[0].y; for (int i = 1; i + 1 < P.n; i++) { const double y = P[i].y; P[i].y = m_max(G[i], (was + 2 * y + P[i + 1].y) / 4); was = y; } }
+    for (int pass = 0; pass < (strip ? 12 : 6); pass++) { double was = P[0].y; for (int i = 1; i + 1 < P.n; i++) { const double y = P[i].y, e = (was + 2 * y + P[i + 1].y) / 4; P[i].y = e < G[i] ? e + (G[i] - e) * H[i] : e; was = y; } }
+    for (int i = 0; i < P.n && strip; i++) P[i].y = laid(i, P[i].y);
 }
 // A street there: its roadway and, wider and under it, its walks, as two flat strips that lie all but on the ground (gfx.h, marks); on a bridge over water the deck's two sides as well. A railroad: the cinders its tracks
 // lie on, over the streets it crosses, and no track.
