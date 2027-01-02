@@ -1,6 +1,8 @@
-// The land between the lines' own ground and Lake Michigan, from 58th Street in Chicago to three miles past Milwaukee's terminal (but for the lakefront from the river's mouth to North Avenue: src/far_city.h), and the lake's edge where it ran in June 1950 (1 January 2027; the owner: "i want to finish the land
+// The land between the lines' own ground and Lake Michigan, from 58th Street in Chicago to three miles past Milwaukee's terminal, and the lake's edge where it ran in June 1950 (1 January 2027; the owner: "i want to finish the land
 // expansion but only to the shore, to accurate 1950 locations ... take it all the way down to chicago and stitch it in with the one beach resort and other completed land down there"); and on the line's other side, from Howard Street
-// on, two miles of it ("can you approx 2 mile of just land to the west as well?"), which goes over into the great plain there. It is the land alone, in plain colours: no street, house or tree stands on it. Its table is made by tools/shore_land.py (src/gen/shore_land.cpp) from the shore (data/shore_1950.json) and the survey's heights: a net of 25 m, numbered from the first corner of the main line's wide grid.
+// on, two miles of it ("can you approx 2 mile of just land to the west as well?"), and in Chicago all of it as far as a mile past Kimball Avenue (2 January 2027: "fill everything until a mile west of kimball"), which goes over into
+// the great plain there. It is the land alone, in plain colours, with Chicago's rivers, canals and lagoons ("are you rendering the major bodies of water as you go?"; "do it for the new land, we'll look at doing it to the old-new land after"):
+// no street, house or tree stands on it. Its table is made by tools/shore_land.py (src/gen/shore_land.cpp) from the shore (data/shore_1950.json) and the survey's heights: a net of 25 m, numbered from the first corner of the main line's wide grid.
 // It is drawn in three grades, each a square mesh of 32 by 32 cells:
 //   the fine one, cells of 25 m, by the free camera alone;
 //   the middle one, cells of 50 m, in sixteen blocks of 400 m each: within a few kilometres of the eye. A block is left out where the fine one lies, or a tile of the line's own wide ground (whose corners and colours it takes up at its edge);
@@ -11,12 +13,15 @@
 extern const int SHORE_I0, SHORE_J0, SHORE_NI, SHORE_NJ, SHORE_NHEIGHTS, SHORE_NCUTS;
 struct ShorePier { int first, n; float width, top; };      // a breakwater or a pier: its middle line (SHORE_PIER_PTS), how wide, how high over the lake
 extern const float SHORE_PIER_PTS[]; extern const ShorePier SHORE_PIERS[]; extern const int SHORE_NPIERS;
-extern const double SHORE_ENDS[6];                          // where it ends, past Milwaukee (west, x; north, z) and west of the line (how far from the track; how far south, z), and over how many metres it eases into the plain from there; and its last row in the south (z), which it eases to
+extern const double SHORE_ENDS[7];                          // where it ends, past Milwaukee (west, x; north, z) and west of the line (how far from the track; how far south, z), and over how many metres it eases into the plain from there; its last row in the south (z), which it eases to; and how far west it goes in Chicago (x)
+double shore_past(double x, double z, double away, bool west, bool north);      // how far a place lies past the land that is whole (0: on it): away: from the main line's track; west: on that side of it; north: past its end in Milwaukee
+struct ShoreWater { int first, n; float level; }; extern const float SHORE_WATER_PTS[]; extern const ShoreWater SHORE_WATERS[]; extern const int SHORE_NWATERS;      // the waters of the land that no line's scene has: their outlines, how high they stand (0: as the lake)
 extern const int SHORE_NPLAIN; extern const float SHORE_PLAIN[][2]; extern const double SHORE_PLAIN_Z, SHORE_PLAIN_STEP;      // the plain west of it: shore_plain
 extern const unsigned SHORE_ROWS_AT[]; extern const unsigned short SHORE_RUNS[]; extern const signed char SHORE_HEIGHTS[]; extern const unsigned char SHORE_CUTS[], SHORE_OPEN[];
 enum { SHORE_NOT_KNOWN, SHORE_LAND, SHORE_LAKE };
 // The shore in the lines' own wide ground (src/world.cpp, wide_node and build_tile): what one of its corners is by the table, at most 13 m from the place (land at y); and a square of 25 m, by its north-western corner, that the
 // shore runs through: its corners in the order north-west, south-west, south-east, north-east (dry: land), and where the water's edge cuts the side from each to the next, from 0 to 1 (less than 0: nowhere).
+// (Nothing is said of the lakefront from North Avenue to the river's mouth, x from FAR_EAST[0] on: its tiles are laid by the shore that is in its own net: tools/lakefront.py.)
 int shore_corner(double x, double z, double& y);
 struct ShoreCut { bool dry[4], open[4]; double cut[4]; };      // (open: on the open lake, where a beach lies, and not a harbour's or a river's bank)
 bool shore_square(double x, double z, ShoreCut& c);
@@ -39,3 +44,8 @@ Col world_land_colour(const RouteData& rd, double x, double z, double steep, dou
 // (a beach on the open lake: the land's colour going over into sand towards the water, where no bluff stands; away: how far from the water, over: how high over it; and the sand at the water itself)
 Col world_sandy(Col land, double away, double over);
 Col world_wet_sand(Col land, double over);
+// (the mapped waters, cut into a lattice of the land as into the lines' own ground: the corners brought down under them; their surface over a triangle of it, as triangles added to out; and those put into a mesh)
+bool water_caps(const RouteData& rd, int R, int C, V3* P, const bool* fixed0, const unsigned char* noCell, float* lvl, double shelf = 0);      // (shelf: how high over the water a bank may stand that goes down to it within one cell, so that the water's edge is the outline's; 0: as by our own lines)
+const double LAND_SHELF = 12;      // (and in the coarser grades any)
+void water_fill(Vec<V3>& out, V3 a, V3 b, V3 c, float la, float lb, float lc, double piece = 5);      // (piece: cut to the outline in pieces so wide, metres)
+void water_emit(MeshBuilder& mb, const Vec<V3>& tris, V3 anchor);

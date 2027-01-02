@@ -16443,9 +16443,33 @@ Made by the same tool, in the same table, from the same heights, and drawn in th
 - **Houses and streets** of the scene that stand past the grid's first column (912 houses in Milwaukee) stand on it now, not on the row's last height carried on.
 - **What it takes**: 0.13 MB of download; at six places up to 95 pieces held, 125 runs and 119,000 triangles drawn (149 runs in 0.3.56 for the lake's side alone: a block with nothing in it no longer ends a run).
 - ASSUMED: that nothing of it lay much otherwise in 1950 than in the survey of today, but for what is named above; water out there is drawn where a line's scene has it mapped (the North Shore Channel, below), the Root River and the Des Plaines end where our own ground does.
+- **On the page**, 0.3.56 against 0.3.57 (with the other lines' world below) on one machine, the processor's time a frame: a train from Howard Street 3.7 and 3.9 ms, as a phone 4.0 and 4.5 to 3.8 and 2.2; the free camera over Evanston 3.7 and 4.7 (2 of 1,501 frames
+  over 16 ms), 55 MB more held; the same at Low 3.6 and 4.0, 20 MB; over Milwaukee 6.2 and 6.5, 24 MB.
 
 Found with it, older: from the Ravenswood's line two strips of grass green lay beyond Kimball in the plain's olive, the outermost tiles of its ground, past the net that says what the ground is made of: the plain's colour goes on there
 now where that net's rim has it (`far_cover`).
+
+### Chicago's west side, to a mile past Kimball Avenue, with its rivers (0.3.58)
+The owner: "here's what i want you to do. fill the land a mile farther west the kimball north to south. north it should run into the bottom of a corner of our existing landfill, right?"; "i mean fill everything until a mile west of kimball"; "are you rendering
+the major bodies of water as you go?"; "do it for the new land, we'll look at doing it to the old-new land after". Until then the great plain lay flat there from the edge of our ground on. Made by the same tool, in the same table, drawn in the same way:
+- **Where**: whole from Howard Street to 58th Street and west to x -4,910, a mile past Kimball Avenue (about 4200 West; `KIMBALL`, `SHORE_ENDS[6]`), 176 km2; 1,700 m more ease off into the plain, which lies at 179.4 m there as before. In the north it runs into the
+  southern edge of the land two miles wide, three kilometres east of that one's corner; the notch between the two is filled level with the plain on a slant, as the plain's sheet goes by rows. North of Howard Street nothing of the table has changed.
+- **Taken out of the survey's heights** there, besides the narrow banks: every cutting up to 160 m wide, the Kennedy, Eisenhower and Dan Ryan Expressways' of 1955 to 1964 first of all; the hill of 2009 in the old Stearns quarry; four heaps by the canal. The old
+  beach ridges of the lake stay (Ridge Avenue, Clark Street, Rosehill).
+- **One ground**: what the Ravenswood's ground, the far city's nets along that line and beyond the two bends, and the lakefront's between North Avenue and the river's mouth hold is theirs (kind 3), as the other lines' ground is. So the table has no gap any more:
+  from afar the lakefront's shore is the traced one too (`data/lakefront_1950.json`, joined into one line with the other two by the tool), where the plain and a rough edge showed while that area was not held. Its own tiles are laid as they were
+  (`by_itself`: nothing is said to them of the shore).
+- **The plain's sheet** lies below the lake's level under all of the land now (`plain_level`): at 179.4 m it would have come through in the rivers' valleys far off.
+- **Waters**: the scenes' own outlines (the Chicago River and its branches, the North Shore Channel, Bubbly Creek) run on over the land as they are mapped; what no scene has is in `data/shore_1950.json` (`waters`) off the survey's National Hydrography Dataset
+  (public domain): the Sanitary and Ship Canal from Western Avenue on with the Collateral Channel, the North Branch above Pulaski Road, and the lagoons of Humboldt, Garfield, Douglas, McKinley and Sherman Parks, all of them older than 1910. Their levels are the
+  survey's, but for the North Branch's, which meets the scene's (179.1 m, over the dam at River Park). They are cut into all three grades by the routines that cut a river into our own ground (`water_caps`, `water_fill`), with every bank going down to
+  the water within one cell, so that the water's edge is the outline's (`LAND_SHELF`; the same now in our own tiles past the columns that a line's file holds). North of Howard Street the land has no such waters yet (`WATERS_FROM`).
+- **The North Shore Channel** between Howard and Foster Avenues is mapped in pieces that lie on no line's ground: each took its level from the height at the rows' ends, a mile off, up to 12 m too high, which showed nowhere while nothing was drawn there. Such a
+  piece takes the level of the water it joins now (`water_setup`).
+- **Colour**: the open land's is one (`plain_land`), for the land, for the plain ground about the Ravenswood's houses and for the tiles on the bare land; about those houses the city's ground goes over into it in 300 m, where there was a straight edge.
+- **The free camera** may fly over all of it: within 6 km of the line as before, or as far as the land is whole.
+- **What it takes**: 0.03 MB of download; at nine places and two qualities up to 111 pieces held, 150 runs and 185,000 triangles drawn; a piece is made in 4 ms on the average, as before, the water in it with them.
+- Not drawn: streets, houses, railroads and parks out there (the owner: bare land); islands under 700 m2 in the lagoons. ASSUMED: that the rest lay in 1950 as the survey of today has it.
 
 ### South of the river: the harbor, Northerly Island, Burnham Park (0.3.57)
 The owner, over a picture of the Adler Planetarium in the open lake: "what's that out in the lake?" South of the river's mouth the real land stopped 1,500 m from the track, and the great plain's sheet lay in the lake in three flat slabs where Northerly
