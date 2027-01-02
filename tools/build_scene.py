@@ -4203,6 +4203,7 @@ for l_ in _lots_by:
     else: _lkeep.append(l_)
 lots = sorted(_lkeep); print('parking lots left out that lay on another: %d, at %s' % (len(_lgone), [(round(l_[1]), round(l_[2])) for l_ in _lgone][:12]))
 _wc = _waters.has(np.array([np.asarray(b_[7], float).mean(0) for b_ in blds])) if blds else []; _wg = []
+_bridged = cKDTree(np.vstack([_dense(r_[4]) for r_ in roads if r_[2] & 1 and r_[1] <= 3 and len(r_[4]) >= 2] or [np.zeros((1, 2))]))      # (the bridge tenders' houses stay by the bridges that are drawn, not by every one of the map's: two stood alone in the river at Division Street)
 def _ground_of(q_):
     g_ = np.stack(np.meshgrid(np.linspace(*q_[:, 0][[q_[:, 0].argmin(), q_[:, 0].argmax()]], 11)[1:-1], np.linspace(*q_[:, 1][[q_[:, 1].argmin(), q_[:, 1].argmax()]], 11)[1:-1]), -1).reshape(-1, 2); in_ = np.array(inside(q_, g_), bool); return g_[in_] if in_.any() else q_.mean(0)[None]
 for b_, k_ in zip(blds, _wc):
