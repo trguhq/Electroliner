@@ -38,7 +38,8 @@ static void set_up_afresh() {
 static void test_locate() {
     int off = 0, places = 0; double longest = 0, at[2] = {0, 0};
     for (int id = 0; id < LINE_COUNT; id++) {
-        const RouteData& rd = line_route_of(id); u32 seed = 7 + (u32)id; auto rnd = [&]() { seed = seed * 1664525u + 1013904223u; return (seed >> 8) / (double)(1 << 24); };
+        // (a line's own points are there once it is in use)
+        line_use(id); const RouteData& rd = line_route(); u32 seed = 7 + (u32)id; auto rnd = [&]() { seed = seed * 1664525u + 1013904223u; return (seed >> 8) / (double)(1 << 24); };
         for (int i = 0; i + 1 < rd.n; i++) longest = fmax(longest, hypot(rd.pts[i * 3 + 3] - rd.pts[i * 3], rd.pts[i * 3 + 5] - rd.pts[i * 3 + 2]) / rd.step);
         for (int i = 0; i < 4000; i++) {
             const int k = (int)(rnd() * (rd.n - 1)); const double far = i % 3 ? 120 : i % 2 ? 1500 : 9000, x = rd.pts[k * 3] + (rnd() * 2 - 1) * far, z = rd.pts[k * 3 + 2] + (rnd() * 2 - 1) * far; int best = 0; double bd = 1e30;
@@ -49,6 +50,7 @@ static void test_locate() {
     }
     CHECK(!off, "%d places of %d have another nearest place of the line than a search of all of it finds, one at (%.0f, %.0f)", off, places, at[0], at[1]);
     CHECK(longest < STRIDE_LONG, "two points of a line lie %.4f of its step apart: route_locate steps over ground by %.2f", longest, STRIDE_LONG);
+    line_use(LINE_MAIN);
     printf("the nearest place of a line: as a whole search finds it at %d places\n", places);
 }
 static void test_route() {

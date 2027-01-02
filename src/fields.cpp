@@ -40,21 +40,20 @@ void bands() {
     el_free(at);
 }
 // the edges whose boxes meet a box, each once
-const int ORDER_MOST = 4096; int ORDER[ORDER_MOST + 1];
 int edges_in(double x0, double z0, double x1, double z1, int* out, int most) {
     bands(); if (!NSQZ || x1 < LOX || x0 > HIX || z1 < LOZ || z0 > HIZ) return 0;
-    const int a0 = sqx(m_max(x0, LOX)), a1 = sqx(m_min(x1, HIX)), b0 = sqz(m_max(z0, LOZ)), b1 = sqz(m_min(z1, HIZ)), band = band_of(m_max(z0, LOZ)); int n = 0;
-    static Vec<int> key; key.n = 0; auto later = [&](int i, int k) { return key[i] > k; };
+    const int a0 = sqx(m_max(x0, LOX)), a1 = sqx(m_min(x1, HIX)), b0 = sqz(m_max(z0, LOZ)), b1 = sqz(m_min(z1, HIZ)), band = band_of(m_max(z0, LOZ));
+    static Vec<long long> got; got.n = 0;      // (each by its band, and then by its number)
     for (int b = b0; b <= b1; b++) for (int a = a0; a <= a1; a++)
         for (int q = SQ_AT[b * NSQX + a]; q < SQ_AT[b * NSQX + a + 1]; q++) {
             const Edge e = edge(SQ_LIST[q]); const double ex0 = m_min(e.x0, e.x1), ez0 = m_min(e.z0, e.z1);
             if (m_max(e.x0, e.x1) < x0 || ex0 > x1 || m_max(e.z0, e.z1) < z0 || ez0 > z1) continue;
             const int fa = sqx(ex0), fb = sqz(ez0); if ((fa > a0 ? fa : a0) != a || (fb > b0 ? fb : b0) != b) continue;      // (seen in the square before)
-            const int f = first_band(e), k = f > band ? f : band; int at = n; key.push(0); while (at > 0 && (later(at - 1, k) || (key[at - 1] == k && ORDER[at - 1] > SQ_LIST[q]))) { key[at] = key[at - 1]; ORDER[at] = ORDER[at - 1]; at--; }
-            key[at] = k; if (n + 1 >= ORDER_MOST) return most; ORDER[at] = SQ_LIST[q]; n++;
+            const int f = first_band(e); got.push((long long)(f > band ? f : band) << 32 | SQ_LIST[q]);
         }
-    for (int i = 0; i < n && i < most; i++) out[i] = ORDER[i];
-    return n < most ? n : most;
+    for (int gap = got.n > 48 ? got.n / 2 : 1; gap > 0; gap = gap > 1 ? gap / 2 : 0) for (int i = gap; i < got.n; i++) { const long long v = got[i]; int k = i; for (; k >= gap && got[k - gap] > v; k -= gap) got[k] = got[k - gap]; got[k] = v; }
+    for (int i = 0; i < got.n && i < most; i++) out[i] = (int)(got[i] & 0x7fffffff);
+    return got.n < most ? got.n : most;
 }
 // on which side of a -> b a point lies: above 0 on its right as seen on the map (x east, z south)
 double side(double ax, double az, double bx, double bz, double px, double pz) { return (bx - ax) * (pz - az) - (bz - az) * (px - ax); }
