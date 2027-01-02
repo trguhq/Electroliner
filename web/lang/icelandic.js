@@ -102,8 +102,6 @@ window.ElWords = {
   "train.cta_about": "Lest á annatíma með vögnum úr 4000-seríunni: frá Wilmette um Evanston, síðan hraðferð í The Loop og heilan hring þar.",
   "train.ravenswood_about": "Vagnar úr 4000-seríunni frá Kimball í The Loop: sex vegamót þar sem gata liggur yfir teinana og trébrú, síðan upp á stálvirkið.",
   "train.camera_about": "Engin eigin lest: gakktu eða fljúgðu hvert sem er meðfram brautinni, hvenær sem er sólarhringsins, á meðan lestir tímaáætlunarinnar ganga.",
-  "map.starting": "Ræsi herminn á {route}…",
-  "map.follow": "stöðvar, kort og tímaáætlun koma eftir andartak",
   "map.start": "{station} – upphaf",
   "map.destination": "{station} – áfangastaður",
   "map.train": "lest",

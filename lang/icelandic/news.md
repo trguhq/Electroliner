@@ -1,10 +1,11 @@
-# 1. janúar 2027
+# 2. janúar 2027
 Gleðilegt nýtt ár!
 
 * spilanlegar lestarferðir á Ravenswood-línunni; Evanston- og Ravenswood-línurnar eru enn ófágaðar; verið er að prófa þolmörk leikjavélarinnar og fjarlægja tvítekinn kóða
 * nákvæm strandlína, og landið milli brautarinnar og vatnsins hefur verið mótað (engar nýjar byggingar)
 * landi og vatni sem vantaði umhverfis núverandi kortasvæði bætt við
 * vatni sem vantaði innan núverandi kortasvæðis bætt við
+* vatn skýrt afmarkað á öllu kortinu (t.d. árnar Chicago og Menomonee og ýmsir lækir)
 
 # 31. desember 2026
 

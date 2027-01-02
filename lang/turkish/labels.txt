@@ -203,9 +203,6 @@ train.camera_about = Kendi treniniz yok: tarifeli trenler çalışırken, günü
 
 # === The maps ===
 
-# Written on the chooser's map while the other route is being made ready. {route} is Shore Line Route or Skokie Valley Route.
-map.starting = Simülatör şu güzergâhta başlatılıyor: {route}…
-map.follow = istasyonlar, haritalar ve tarife birazdan geliyor
 # After the names of the two ends of the run.
 map.start = {station} — kalkış
 map.destination = {station} — varış

@@ -625,6 +625,16 @@ static void test_culverts() {
     CHECK(NCULVERTS > 0 && !less && !lifted && !high && !near && !shallow && !sag && !bare && !crops && !proud && !filled && dug > mouths && !covered && !narrow && water > 500, "%d culverts: %d without a mouth on a side, %d mouths off the ground, %d walls higher than the way, %d standing out of their bank, %d places with earth in a notch or none behind it, %d by the rails, %d at a shallow ditch; %d places of %d with earth over a stream's water, %d openings narrower than it; streets over a ravine: %d sink into it, %d without a culvert; %d places with a crop in one (the last at %.2f mi)", NCULVERTS, less, lifted, high, proud, filled, near, shallow, covered, water, narrow, sag, bare, crops, where / 1609.344);
     printf("culverts: %d, with %d mouths; the water looked at in %d places; streets over a deep ravine: %d\n", NCULVERTS, mouths, water, streets);
 }
+// A bridge tender's house: a small one of the map's by a street's bridge. It stands over the water, with its floor above the deck and its walls down in the river (tender_floor, src/world.cpp): the only building that may.
+static bool tenders_house(const SceneData& sc, const SceneBuilding& B) {
+    const float* q = sc.bpts + B.first * 2; double x = 0, z = 0, area = 0; for (int k = 0; k < B.n; k++) { const int j = (k + 1) % B.n; x += q[k * 2] / B.n; z += q[k * 2 + 1] / B.n; area += (double)q[k * 2] * q[j * 2 + 1] - (double)q[j * 2] * q[k * 2 + 1]; }
+    if (B.levels > 2 || fabs(area) / 2 > 60) return false;
+    for (int i = 0; i < sc.roadSec[sc.nsec]; i++) {
+        const SceneRoad& r = sc.roads[i]; if (!(r.flags & ROAD_BRIDGE)) continue; const float* p = sc.rpts + r.first * 2;
+        for (int k = 0; k + 1 < r.n; k++) { const double dx = p[k * 2 + 2] - p[k * 2], dz = p[k * 2 + 3] - p[k * 2 + 1], u = fmax(0, fmin(1, ((x - p[k * 2]) * dx + (z - p[k * 2 + 1]) * dz) / fmax(dx * dx + dz * dz, 1e-9))); if (hypot(p[k * 2] + dx * u - x, p[k * 2 + 1] + dz * u - z) < 24) return true; }
+    }
+    return false;
+}
 // The streams that lie in channels of their own (src/streams.h, data/streams_1950.json; 2 January 2027): none runs uphill; the ground as it is drawn lies under the water everywhere but at the banks laid across it, our track's,
 // another railroad's or a street's; each ends in another water, in the lake or where the land ends, and not in the open; no building stands in one. And none of the lakes that were dug since 1950 is drawn.
 static void test_streams() {
@@ -648,7 +658,7 @@ static void test_streams() {
         in = in || near_way(x, z);                               // (or under a street: the last one we have there)
         if (!in && g[i].by > LAKE_SURFACE + 1.0) { double s, lat; route_locate(rd, x, z, s, lat); if (fabs(lat) < 3000) { loose++; at[0] = x; at[1] = z; } else open++; }
     }
-    for (int b = 0; b < sc.bldSec[sc.nsec]; b++) { const SceneBuilding& B = sc.blds[b]; const float* q = sc.bpts + B.first * 2; double x = 0, z = 0; for (int k = 0; k < B.n; k++) { x += q[k * 2] / B.n; z += q[k * 2 + 1] / B.n; } if (stream_wet(x, z)) { built++; at[0] = x; at[1] = z; } }
+    for (int b = 0; b < sc.bldSec[sc.nsec]; b++) { const SceneBuilding& B = sc.blds[b]; const float* q = sc.bpts + B.first * 2; double x = 0, z = 0; for (int k = 0; k < B.n; k++) { x += q[k * 2] / B.n; z += q[k * 2 + 1] / B.n; } if (stream_wet(x, z) && !tenders_house(sc, B)) { built++; at[0] = x; at[1] = z; } }
     CHECK(n > 5000 && !up && !dry && !loose && !built, "streams: %d pieces; %d run uphill, %d places of %d under the ground, %d ends in the open, %d buildings in one (the last at %.0f, %.0f)", n, up, dry, places, loose, built, at[0], at[1]);
     printf("streams: %.0f miles, %d places looked at\n", miles, places);
 }
@@ -958,7 +968,7 @@ static void test_shore() {
         {"the plain in Cicero", -7200, 17000, SHORE_NOT_KNOWN}, {"the plain in Skokie, past the corner", -9600, 3500, SHORE_NOT_KNOWN}, {"the lake off Oak Street", 4700, 12800, SHORE_LAKE}, {"Lake Shore Drive at Oak Street", 4150, 13050, SHORE_LAND}};
     for (int line = LINE_COUNT - 1; line >= LINE_MAIN; line--) {
         sim_line(line); sim_init(); const SceneData& sc = *sim_get().world.scene; int wet = 0; double y = 0, at[2] = {0, 0};
-        for (int i = 0; i < sc.bldSec[sc.nsec]; i++) { const SceneBuilding& b = sc.blds[i]; const float* q = sc.bpts + b.first * 2; bool all = b.n > 0; for (int k = 0; k < b.n && all; k++) all = shore_corner(q[k * 2], q[k * 2 + 1], y) == SHORE_LAKE; if (all) { wet++; at[0] = q[0]; at[1] = q[1]; } }
+        for (int i = 0; i < sc.bldSec[sc.nsec]; i++) { const SceneBuilding& b = sc.blds[i]; const float* q = sc.bpts + b.first * 2; bool all = b.n > 0; for (int k = 0; k < b.n && all; k++) all = shore_corner(q[k * 2], q[k * 2 + 1], y) == SHORE_LAKE; if (all && !tenders_house(sc, b)) { wet++; at[0] = q[0]; at[1] = q[1]; } }
         CHECK(!wet, "line %d: %d houses stand in the lake, the last at (%.0f, %.0f)", line, wet, at[0], at[1]);
     }
     Sim& s = sim_get(); World& w = s.world; const RouteData& rd = *w.route; double y = 0;

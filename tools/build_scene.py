@@ -1171,7 +1171,7 @@ def _ears(p):
         if not done_: left_[idx.pop(0)] = False                        # a degenerate corner: drop it and go on
     if len(idx) == 3: tris.append(tuple(idx))
     return tris
-water_rings = []; _far_w = {-(700000 + i_) for i_, w_ in enumerate(L50['water']) if w_['file'] == 'ravenswood_city_1950.json'}      # (through the far ground, which every line draws, however far from its own track)
+water_rings = []; _dockq = [np.array([proj(*v_) for v_ in q_]) for g_ in districts_1950.docks(ROOT) for q_ in g_]; _far_w = {-(700000 + i_) for i_, w_ in enumerate(L50['water']) if w_['file'] == 'ravenswood_city_1950.json'}      # (through the far ground, which every line draws, however far from its own track)
 for w in ways.values():
     t = w['tags']
     if t.get('natural') != 'water' or w['id'] in WAYS_NOT_IN_1950 or len(w['xz']) < 4 or np.linalg.norm(w['xz'][0] - w['xz'][-1]) > 0.5: continue
@@ -1180,6 +1180,7 @@ for w in ways.values():
     if not big or ar_ < 1500 or any(k_ in nm for k_ in ('Fountain', 'Storage', 'Golf', 'Pool')): continue
     if locate(p)[1].min() > 1500 and not in_wedge(p).any() and w['id'] not in _far_w: continue
     p = _dp(np.vstack([p, p[:1]]), 1.0)[:-1]
+    if w['id'] > -700000 or w['id'] < -800000: p = districts_1950.cut_at_docks(p, _dockq)
     if len(p) >= 3 and not _not_in_1950(w['xz'][:-1]): water_rings.append(p)
 water_rings += [np.array(o_['ring'], float) for o_ in STREAMS_1950['ponds'] if GROUND_XZ is None]
 LAKE_1950 = [np.array([proj(a_, b_) for a_, b_ in g_['poly']]) for g_ in GP_GROUNDS if g_['kind'] == 'shore' and ('Lake Michigan' in g_['name'] or 'Harbor' in g_['name'])]
@@ -4202,6 +4203,7 @@ for l_ in _lots_by:
     else: _lkeep.append(l_)
 lots = sorted(_lkeep); print('parking lots left out that lay on another: %d, at %s' % (len(_lgone), [(round(l_[1]), round(l_[2])) for l_ in _lgone][:12]))
 _wc = _waters.has(np.array([np.asarray(b_[7], float).mean(0) for b_ in blds])) if blds else []; _wg = []
+_bridged = cKDTree(np.vstack([_dense(r_[4]) for r_ in roads if r_[2] & 1 and r_[1] <= 3 and len(r_[4]) >= 2] or [np.zeros((1, 2))]))      # (the bridge tenders' houses stay by the bridges that are drawn, not by every one of the map's: two stood alone in the river at Division Street)
 def _ground_of(q_):
     g_ = np.stack(np.meshgrid(np.linspace(*q_[:, 0][[q_[:, 0].argmin(), q_[:, 0].argmax()]], 11)[1:-1], np.linspace(*q_[:, 1][[q_[:, 1].argmin(), q_[:, 1].argmax()]], 11)[1:-1]), -1).reshape(-1, 2); in_ = np.array(inside(q_, g_), bool); return g_[in_] if in_.any() else q_.mean(0)[None]
 for b_, k_ in zip(blds, _wc):

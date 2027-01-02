@@ -203,9 +203,6 @@ train.camera_about = Uten eget tog: gå eller fly hvor du vil langs linjen, når
 
 # === The maps ===
 
-# Written on the chooser's map while the other route is being made ready. {route} is Shore Line Route or Skokie Valley Route.
-map.starting = Starter simulatoren på {route} …
-map.follow = stasjoner, kart og rutetabell følger om et øyeblikk
 # After the names of the two ends of the run.
 map.start = {station} – start
 map.destination = {station} – mål

@@ -203,9 +203,6 @@ train.camera_about = 自分の列車はなし。時刻表の列車が走る沿�
 
 # === The maps ===
 
-# Written on the chooser's map while the other route is being made ready. {route} is Shore Line Route or Skokie Valley Route.
-map.starting = {route} のシミュレーターを起動中…
-map.follow = 駅・地図・時刻表はまもなく表示されます
 # After the names of the two ends of the run.
 map.start = {station}（出発）
 map.destination = {station}（到着）

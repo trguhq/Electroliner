@@ -203,9 +203,6 @@ train.camera_about = Χωρίς δικό σας τρένο: περπατήστε
 
 # === The maps ===
 
-# Written on the chooser's map while the other route is being made ready. {route} is Shore Line Route or Skokie Valley Route.
-map.starting = Ο προσομοιωτής ξεκινά στη γραμμή {route}…
-map.follow = οι σταθμοί, οι χάρτες και τα δρομολόγια έρχονται σε λίγο
 # After the names of the two ends of the run.
 map.start = {station} — αφετηρία
 map.destination = {station} — προορισμός

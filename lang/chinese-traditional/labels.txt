@@ -203,9 +203,6 @@ train.camera_about = 不駕駛列車：任何時刻都能沿線隨處行走或�
 
 # === The maps ===
 
-# Written on the chooser's map while the other route is being made ready. {route} is Shore Line Route or Skokie Valley Route.
-map.starting = 正在啟動 {route} 的模擬器…
-map.follow = 車站、地圖與時刻表稍後顯示
 # After the names of the two ends of the run.
 map.start = {station}（出發）
 map.destination = {station}（抵達）

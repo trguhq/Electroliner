@@ -207,9 +207,6 @@ train.camera_about = Engin eigin lest: gakktu eða fljúgðu hvert sem er meðfr
 
 # === The maps ===
 
-# Written on the chooser's map while the other route is being made ready. {route} is Shore Line Route or Skokie Valley Route.
-map.starting = Ræsi herminn á {route}…
-map.follow = stöðvar, kort og tímaáætlun koma eftir andartak
 # After the names of the two ends of the run.
 map.start = {station} – upphaf
 map.destination = {station} – áfangastaður

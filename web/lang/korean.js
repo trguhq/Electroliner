@@ -99,8 +99,6 @@ window.ElWords = {
   "train.cta_about": "4000형 전동차로 운행하는 출퇴근 시간대 열차. Wilmette에서 Evanston을 지나, 급행으로 Loop까지 가서 한 바퀴.",
   "train.ravenswood_about": "Kimball에서 Loop까지 가는 4000형 전동차. 건널목 여섯 곳과 나무 다리를 지난 뒤 강철 고가 위로 올라간다.",
   "train.camera_about": "내 열차 없이, 시각표의 열차들이 다니는 노선 어디든 어느 시각이든 걷거나 날아다니며 구경.",
-  "map.starting": "{route} 시뮬레이터 시작하는 중…",
-  "map.follow": "역, 지도, 시각표가 곧 나타납니다",
   "map.start": "{station} (출발)",
   "map.destination": "{station} (도착)",
   "map.train": "열차",

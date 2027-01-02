@@ -203,9 +203,6 @@ train.camera_about = Saját vonat nélkül: sétálj vagy repülj a vonal menté
 
 # === The maps ===
 
-# Written on the chooser's map while the other route is being made ready. {route} is Shore Line Route or Skokie Valley Route.
-map.starting = A szimulátor indítása: {route}…
-map.follow = mindjárt jönnek az állomások, a térképek és a menetrend
 # After the names of the two ends of the run.
 map.start = {station} – indulás
 map.destination = {station} – érkezés

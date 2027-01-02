@@ -16708,12 +16708,25 @@ Told that the Chicago River's banks downtown stood in teeth like Milwaukee's had
 - **The other waters south of Howard Street** (the North Branch on, the North Shore Channel's end, the lagoons of Lincoln and Jackson Parks) are cut by their outlines too: one rule for the whole line. All that stand at one level are one
   surface: where a river came in two pieces there was a nick in each bank and a line across the water.
 - **The bridge tenders' houses** stay (`_tenders`, `tools/build_scene.py`): the wider water would have taken sixteen of them from the ends of the bridges, by the rules that no building stands in the water. In the simulator they have their floor
-  over the deck and their walls down in the river (`tender_floor`, `src/world.cpp`).
+  over the deck and their walls down in the river (`tender_floor`, `src/world.cpp`). They go by the bridges that are drawn: two at Division Street, whose bridge is beyond our streets, stood alone in the river in 0.3.59.
+- **A water of the map's that runs on into one between docks** is cut off at that one's opening (`cut_at_docks`, `tools/districts_1950.py`). In 0.3.59 the map's North Branch still reached 100 m into the walled one past the North Avenue bridge: the
+  wall took its height from the open river's bank, and a gap showed under the ground behind it. Found after it had gone to the test page.
 - **The order of the tools** when the route has been built anew: `tools/lakes_filled.py`, `tools/dock_ground.py`, `tools/lakefront.py`; then the side tracks, `tools/build_branches.py`, `tools/branch_on_line.py`, `tools/line_rails.py ravenswood`
   and `tools/build_cnw_paths.py`, in this order; then the scenes. Without the second, the side tracks under the Ravenswood's came to lie up to 2.3 m too low.
 - Tested (`test_docks`, by itself with `build/test water`): about the crossing at Wells Street the river lies whole in 2,812 places with no ground over it, and in 1,450 beside it the land stands within a centimetre of where things are set on it;
-  in both openings there is neither a hole nor ground.
+  in both openings there is neither a hole nor ground. The test goes over every one of these waters to its last corner now (17,718 places): in Milwaukee pieces of land had stood in the river off Broadway and farther down, drawn by the shore of 1950,
+  and the test had looked no farther than 650 m from the track (`shore_square`, `src/shore_land.cpp`).
 - **LEFT**: the ground east of the Tribune Tower stands at today's plaza, some 6 m higher than in 1950, and the wall there with it. The South Pond in Lincoln Park, 1.5 km from the track, has its west bank in steps where the bare land draws it.
+
+## A route picked in the chooser is loaded when the run is begun (2 January 2027; for 0.3.60)
+The project owner: "selecting a new route shouldn't reload the route until you hit "start the run"".
+
+- Once a run had been begun, picking a train or a route of another line in the chooser started the simulator afresh on that line at once: seconds of waiting, and the run in progress was gone. The chooser needs none of it: its maps, stations and
+  timetables are the page's own files. So a pick changes the chooser alone now (`useLine`, `web/electroliner.js`), and the simulator is started on the route chosen when Start is pressed (`bringSim`), behind the loading screen with its bar, as for the
+  first run.
+- The run in progress stands still behind the chooser as before, and the back button goes back to it. The chooser is set back to that run's train and route then (`leaveMenu`): the readouts over the run take the stations' names from the chooser's list,
+  and until now they were wrong after another train had been looked at.
+- Tried on desktop and as a phone: two trains and two routes picked over a run and left again, then runs begun on the Ravenswood and back on the main line.
 
 ## Long frames while the next stretch is built (2 January 2027; for 0.3.59)
 The project owner: "flying high in chase cam on ravenswood run south, there is some stuttering as we get into the city. is it from being up high or is it down low too?", and then: "it actually seemed like it was the animation of the train not updating

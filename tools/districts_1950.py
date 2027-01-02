@@ -35,6 +35,29 @@ def docks(root):
         d = json.load(open(os.path.join(root, 'data', f), encoding='utf-8'))
         if d.get('docks'): out.append([w['poly'] for w in d['water']])
     return out
+def cut_at_docks(p, waters):
+    """an outline of the map's, points of the world, where its water runs on into one of those between dock walls (waters: their outlines): cut off along the side by which that one goes on into it. Without that, the two lay over each other past the
+    North Avenue bridge, and the open one's bank showed in strips on the other's wall (2 January 2027)"""
+    import numpy as np
+    def far(P, q):
+        a, e = P, np.roll(P, -1, 0) - P; u = np.clip(((q - a) * e).sum(1) / np.maximum((e * e).sum(1), 1e-9), 0, 1); return np.hypot(*(a + e * u[:, None] - q).T).min()
+    def holds(P, q):
+        a, b = P, np.roll(P, -1, 0); k = (a[:, 1] > q[1]) != (b[:, 1] > q[1]); return bool((k & (q[0] < a[:, 0] + (q[1] - a[:, 1]) * (b[:, 0] - a[:, 0]) / np.where(k, b[:, 1] - a[:, 1], 1))).sum() % 2)
+    for Q in waters:
+        if (Q.max(0) < p.min(0)).any() or (Q.min(0) > p.max(0)).any(): continue
+        for a, b in zip(Q, np.roll(Q, -1, 0)):
+            m = (a + b) / 2
+            if not holds(p, m) or far(p, m) < 5: continue
+            n = np.array([b[1] - a[1], a[0] - b[0]]) / max(np.hypot(*(b - a)), 1e-9); n = -n if holds(Q, m + n) else n; s = (p - a) @ n; out = []      # (n: out of the water between the docks)
+            for i in range(len(p)):
+                j = (i + 1) % len(p)
+                if s[i] >= -0.05: out.append(p[i])
+                if (s[i] < -0.05) != (s[j] < -0.05): out.append(p[i] + (p[j] - p[i]) * (s[i] / (s[i] - s[j])))
+            gone = p[s < -0.05]
+            if len(out) > 2 and len(gone) and all(holds(Q, q) or far(Q, q) < 2 for q in gone): p = np.array(out); p = p[np.hypot(*(p - np.roll(p, 1, 0)).T) > 0.2]; break
+    return p
+
+
 def tracks_in_1950(root):
     """what the districts change of the map's railway tracks, for tools/build_branches.py: a function that gives a way of the map as it was (None: not there), and the tracks of the
     time as ways like the map's own (ids from -9600001; service=yard for a yard's; one that carries on a way of the map starts at that way's own point)"""

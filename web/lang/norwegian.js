@@ -99,8 +99,6 @@ window.ElWords = {
   "train.cta_about": "Rushtidstog med vogner i 4000-serien: fra Wilmette gjennom Evanston, deretter som ekspress til The Loop og hele veien rundt.",
   "train.ravenswood_about": "Vogner i 4000-serien fra Kimball til The Loop: seks planoverganger og en bukkebro av tre, så opp på stålkonstruksjonen.",
   "train.camera_about": "Uten eget tog: gå eller fly hvor du vil langs linjen, når som helst på døgnet, mens togene i rutetabellen går.",
-  "map.starting": "Starter simulatoren på {route} …",
-  "map.follow": "stasjoner, kart og rutetabell følger om et øyeblikk",
   "map.start": "{station} – start",
   "map.destination": "{station} – mål",
   "map.train": "tog",
