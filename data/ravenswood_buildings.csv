@@ -14914,7 +14914,7 @@ osm_way,lat,lon,year_built,assessor_class,type,levels,area_m2,confidence,status,
 209904347,41.943676,-87.666079,1880,205,house,2,119,4,kept,record+outline-today+record-type
 209904348,41.943575,-87.670963,1914,212,flat,2,131,4,kept,record+air-photo+outline-today+record-type
 209904349,41.943691,-87.667809,1880,203,house,1,95,4,kept,record+air-photo+outline-today+record-type
-209904350,41.943704,-87.666614,1898,211,flat,3,107,4,kept,record+air-photo+outline-today+record-type
+209904350,41.943704,-87.666614,1898,211,flat,3,122,0,dropped: too little of it clear of the 'L' and its stations,
 209904351,41.943731,-87.665432,1893,211,flat,2,106,4,kept,record+outline-today+record-type
 209904354,41.943662,-87.667240,2023,211,flat,3,233,0,dropped: built 2023,
 209904355,41.943625,-87.670928,1909,212,flat,2,90,4,kept,record+outline-today+record-type
@@ -14928,7 +14928,7 @@ osm_way,lat,lon,year_built,assessor_class,type,levels,area_m2,confidence,status,
 209904365,41.943723,-87.679907,1889,211,flat,3,129,4,kept,record+air-photo+outline-today+record-type
 209904366,41.943891,-87.667827,1916,211,flat,3,271,4,kept,record+air-photo+outline-today+record-type
 209904367,41.944066,-87.668452,2022,391,apartment,4,1099,0,dropped: built 2022,
-209904368,41.943849,-87.667277,2022,211,flat,2,137,0,dropped: too little of it clear of the 'L' and its stations,
+209904368,41.943849,-87.667277,2022,211,flat,2,136,0,dropped: built 2022,
 209904369,41.943729,-87.678167,1890,206,house,2,136,4,kept,record+air-photo+outline-today+record-type
 209904370,41.943877,-87.666036,1898,211,flat,2,188,4,kept,record+outline-today+record-type
 209904371,41.943713,-87.681850,2008,278,house,2,91,0,dropped: built 2008,
