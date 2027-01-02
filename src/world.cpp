@@ -2170,10 +2170,11 @@ template <class At, class Deep, class Tri, class Low> static bool dug_lay(MeshBu
 template <class In, class Out> static void rim_split(MeshBuilder& mb, V3 anchor, const u32* ix, const V3* Q, const double* across, const double* r, In in, Out out);
 bool world_stream_cell(MeshBuilder& mb, V3 anchor, const Vertex corner[4], double x0, double z0, double size, const V3* land, const int* side, int n, int skirt, double deep) {
     const int N = 10; if (!stream_in(x0, z0, x0 + size, z0 + size)) return false;
+    static int NEAR[96]; double top = -1e9; for (int k = 0; k < n; k++) top = m_max(top, land[k].y); const int near = stream_near(x0 + size / 2, z0 + size / 2, size * 0.71 + 4, top + 1, NEAR, 96); if (!near) return false;
     const StreamLand L = {land, n};
     int edge = 0; for (int k = 0; k < n; k++) edge += side[k] > 3;      // (where the lake cuts the cell)
     static V3 P[N + 1 + 2 * DUG_M][N + 1 + 2 * DUG_M]; static double D[N + 1 + 2 * DUG_M][N + 1 + 2 * DUG_M];
-    for (int q = -DUG_M; q <= N + DUG_M; q++) for (int p = -DUG_M; p <= N + DUG_M; p++) { V3& o = P[q + DUG_M][p + DUG_M]; o = V3{x0 + size * p / N, 0, z0 + size * q / N}; o.y = L.height(o.x, o.z); D[q + DUG_M][p + DUG_M] = stream_cut(o.x, o.z, o.y) - o.y; }
+    for (int q = -DUG_M; q <= N + DUG_M; q++) for (int p = -DUG_M; p <= N + DUG_M; p++) { V3& o = P[q + DUG_M][p + DUG_M]; o = V3{x0 + size * p / N, 0, z0 + size * q / N}; o.y = L.height(o.x, o.z); D[q + DUG_M][p + DUG_M] = stream_cut(o.x, o.z, o.y, nullptr, NEAR, near) - o.y; }
     const u32 v0 = (u32)mb.v.n; auto all = [&](const u32* ix, const V3*, const double*) { mb.tri(ix[0], ix[1], ix[2]); }; auto none = [](const u32*, const V3*, const double*) {};
     const bool laid = dug_lay(mb, anchor, corner, N, N, [&](int p, int q) { return P[q + DUG_M][p + DUG_M]; }, [&](int p, int q) { return D[q + DUG_M][p + DUG_M]; },
         [&](const u32* ix, const V3* Q, bool, const double* u, const int (*)[2]) {

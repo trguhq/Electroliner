@@ -195,7 +195,7 @@ def trace():
         p = np.vstack([down(q.replace(' ', '_')) if isinstance(q, str) else np.array(q, float) if isinstance(q, list) else down('all_' + q[0], q[1], q[2]) for q in parts])
         for old in THEN.get(name, []): old = np.array(old, float); i, j = (int(np.hypot(*(p - q).T).argmin()) for q in (old[0], old[-1])); p = np.vstack([p[:i], old, p[j + 1:]])
         mouth, at = None, lambda x, z: int(np.hypot(p[:, 0] - x, p[:, 1] - z).argmin())
-        if name in LAST: p = p[:at(*LAST[name]) + 1]
+        if name in LAST: p = np.vstack([p[:at(*LAST[name])], np.array(LAST[name], float)])
         if (m := np.array(MOUTHS.get(name, np.zeros((0, 3))), float)).size and np.hypot(*(p[at(*m[0, :2])] - m[0, :2])) < 60: p = np.vstack([p[:at(*m[0, :2])], m[:, :2]]); mouth = m
         p, s = even(p); ends = p[[0, -1]].copy(); p = gaussian_filter1d(p, 1.8, axis=0, mode='nearest'); p[[0, -1]] = ends; ok = np.nonzero(G.on_land(p))[0]
         if not len(ok): print('%s: none of it on the land' % name); continue

@@ -19,7 +19,9 @@ inline double stream_foot(const StreamSeg& g, double x, double z, double& y, dou
     y = g.ay + (g.by - g.ay) * u; half = g.ah + (g.bh - g.ah) * u; return m_sqrt(ex * ex + ez * ez);
 }
 inline double stream_allows(double d, double y, double half) { return m_max(y - STREAM_UNDER, LAKE_SURFACE + 0.04) + m_max(0.0, d - half - STREAM_SHELF) * STREAM_BANK; }      // how high the ground may stand so far from its middle (by the lake never under that one's surface, which lies beneath the land)
-double stream_cut(double x, double z, double y, double* most = nullptr);      // the ground there: y, the land's, or the channel's where that lies lower (most: how high the channel's slope lets it stand there, whatever the land; 1e9 out of its reach)
+// (only: those of these pieces alone, as stream_near gives them for a square of the ground with its middle there, r from there to its corners, whose ground stands no higher than top: none, and nothing of it is cut)
+int stream_near(double x, double z, double r, double top, int* list, int room);
+double stream_cut(double x, double z, double y, double* most = nullptr, const int* only = nullptr, int n = 0);      // the ground there: y, the land's, or the channel's where that lies lower (most: how high the channel's slope lets it stand there, whatever the land; 1e9 out of its reach)
 // The banks of other railroads' tracks across or beside them, which stand in the channel: 1 in 1.5 from the ballast's foot down (given by src/world.cpp, which knows the tracks; asked for with the channel in stream_cut)
 struct StreamBank { float ax, az, ay, bx, bz, by; }; const double STREAM_BANK_RUN = 1.5, STREAM_BANK_REACH = 20.0; void stream_banks_are(const StreamBank* b, int n); int stream_banks_got(const StreamBank** b);
 inline double stream_bank(const StreamBank& g, double x, double z) {

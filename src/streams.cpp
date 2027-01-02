@@ -56,10 +56,21 @@ void stream_banks_are(const StreamBank* b, int n) {
     BFIRST.push(BLIST.n);
 }
 int stream_banks_got(const StreamBank** b) { *b = BANK.d; return BANK.n; }
-double stream_cut(double x, double z, double y, double* most) {
+int stream_near(double x, double z, double r, double top, int* list, int room) {
+    int n = 0; const int i0 = (int)m_floor((x - r) / CELL), i1 = (int)m_floor((x + r) / CELL), j0 = (int)m_floor((z - r) / CELL), j1 = (int)m_floor((z + r) / CELL);
+    for (int j = j0; j <= j1; j++) for (int i = i0; i <= i1; i++) {
+        const int* l; const int m = stream_cell((i + 0.5) * CELL, (j + 0.5) * CELL, &l);
+        for (int k = 0; k < m && n < room; k++) {
+            double w, h; const double d = stream_foot(SEG[l[k]], x, z, w, h) - r; if (d >= STREAM_REACH || stream_allows(m_max(d, 0), w, h) >= top) continue;
+            bool had = false; for (int e = 0; e < n && !had; e++) had = list[e] == l[k]; if (!had) list[n++] = l[k];
+        }
+    }
+    return n;
+}
+double stream_cut(double x, double z, double y, double* most, const int* only, int n) {
     if (most) *most = 1e9;
     lay(); const int c = cell_of(key_of((int)m_floor(x / CELL), (int)m_floor(z / CELL))); if (c < 0) return y; double to = 1e9;
-    for (int i = FIRST[c]; i < FIRST[c + 1]; i++) { double w, h; const double d = stream_foot(SEG[LIST[i]], x, z, w, h); if (d < STREAM_REACH) to = m_min(to, stream_allows(d, w, h)); }
+    for (int i = only ? 0 : FIRST[c]; i < (only ? n : FIRST[c + 1]); i++) { double w, h; const double d = stream_foot(SEG[only ? only[i] : LIST[i]], x, z, w, h); if (d < STREAM_REACH) to = m_min(to, stream_allows(d, w, h)); }
     if (most) *most = to;
     to = m_min(to, y); if (to < y && BFIRST.n) for (int i = BFIRST[c]; i < BFIRST[c + 1]; i++) to = m_max(to, m_min(y, stream_bank(BANK[BLIST[i]], x, z)));
     return to;

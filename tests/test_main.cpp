@@ -592,6 +592,7 @@ static void test_streams() {
     for (int i = 0; i < n; i++) if (i + 1 == n || g[i + 1].line != g[i].line) {
         const double x = g[i].bx, z = g[i].bz; bool in = false; for (int dz = -2; dz <= 2 && !in; dz++) for (int dx = -2; dx <= 2 && !in; dx++) { double y; const double px = x + dx * 15, pz = z + dz * 15; in = world_mapped_water(rd, px, pz) || shore_land_at(px, pz, y) != SHORE_LAND; const int m = stream_cell(px, pz, &l); double w0, h0; for (int k = 0; k < m && !in; k++) in = g[l[k]].line != g[i].line && stream_foot(g[l[k]], px, pz, w0, h0) < h0 + 2; }
         if (double s0, l0; !in) { route_locate(rd, x, z, s0, l0); in = fabs(l0) < 6; }      // (into a pipe under our own track: PIPED, tools/build_streams.py)
+        in = in || near_way(x, z);                               // (or under a street: the last one we have there)
         if (!in && g[i].by > LAKE_SURFACE + 1.0) { double s, lat; route_locate(rd, x, z, s, lat); if (fabs(lat) < 3000) { loose++; at[0] = x; at[1] = z; } else open++; }
     }
     for (int b = 0; b < sc.bldSec[sc.nsec]; b++) { const SceneBuilding& B = sc.blds[b]; const float* q = sc.bpts + B.first * 2; double x = 0, z = 0; for (int k = 0; k < B.n; k++) { x += q[k * 2] / B.n; z += q[k * 2 + 1] / B.n; } if (stream_wet(x, z)) { built++; at[0] = x; at[1] = z; } }
