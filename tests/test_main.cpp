@@ -526,7 +526,7 @@ static void test_by_pieces() {
     sim_other_trains(false); sim_quality(3); printf("set up by pieces as at once: %d sections\n", sections);
 }
 // The ground as it is laid at a few places: the highest of its triangles over each (test_culverts)
-static struct { double x, z, y; } LAID[400]; static int nlaid = 0;
+static struct { double x, z, y, want; int what; } LAID[1000]; static int nlaid = 0;      // (what: 0 in a culvert's notch, whose floor lies at `want`; 1 behind its wall, where the bank stood so high; 2 over a stream's water, whose level that is)
 static void laid_tri(V3 a, V3 b, V3 c, Col, Col, Col, int kind) {
     if (kind) return;
     const double den = (b.z - c.z) * (a.x - c.x) + (c.x - b.x) * (a.z - c.z), x0 = fmin(a.x, fmin(b.x, c.x)), x1 = fmax(a.x, fmax(b.x, c.x)), z0 = fmin(a.z, fmin(b.z, c.z)), z1 = fmax(a.z, fmax(b.z, c.z)); if (fabs(den) < 1e-9) return;
@@ -538,25 +538,42 @@ static void laid_tri(V3 a, V3 b, V3 c, Col, Col, Col, int kind) {
 }
 // The deep ravines that pass under the line (data/culverts_1950.json), and the streams: each has a mouth on both sides of the tracks. Since 0.3.58 (the owner, 2 January 2027: they "extrude the land/embankment out instead of cut into it") its
 // concrete stands in a notch cut into the bank: the wall as far in as the bank is as high as it is, clear of the rails and no higher than the way over it; its floor at the foot of the bank on the ground as it is drawn (or under the water there);
-// in the notch the ground is gone down to the floor, behind the wall it lies as it did; and no wing stands out over the ground at its end. Until 0.3.3 a ditch ended at the bank (Wilson Park Creek, 88.38 mi); from 0.3.4 to 0.3.6 every shallow one
+// in the notch the ground is gone down to the floor, behind the wall it lies as it did; and no wing stands out over the ground at its end. Where a stream passes under us the mouth stands on its middle line, its opening is at least as wide as the
+// water, and no earth lies over that from the wall to a few metres beyond the bank's foot (the owner, 2 January 2027: "the water does not run to the hole in the culvert"); a stream that runs on in a pipe has a mouth on its one side. Until 0.3.3 a ditch ended at the bank (Wilson Park Creek, 88.38 mi); from 0.3.4 to 0.3.6 every shallow one
 // had a culvert too, and a street that came to such a ravine went down into it: it crosses level now, with a culvert of its own. And no crop stands in one.
 static void test_culverts() {
-    sim_init(); World& w = sim_get().world; const RouteData& rd = *w.route; const SceneData& sc = *w.scene; const int N = CULVERT_NUMBERS; static double o[CULVERT_NUMBERS * 200]; int mouths = 0, less = 0, off = 0, high = 0, near = 0, shallow = 0, streets = 0, sag = 0, bare = 0, crops = 0, proud = 0, filled = 0, dug = 0; double where = 0;
+    sim_init(); World& w = sim_get().world; const RouteData& rd = *w.route; const SceneData& sc = *w.scene; const int N = CULVERT_NUMBERS; static double o[CULVERT_NUMBERS * 200]; int mouths = 0, less = 0, lifted = 0, high = 0, near = 0, shallow = 0, streets = 0, sag = 0, bare = 0, crops = 0, proud = 0, filled = 0, dug = 0, covered = 0, narrow = 0, water = 0; double where = 0;
     for (int c = 0; c < NCULVERTS; c++) {
         const CulvertAt& C = CULVERTS[c]; if (C.kind == CULVERT_NONE) continue; double s, lat; route_locate(rd, C.x, C.z, s, lat); CHECK(fabs(lat) < 3, "culvert %d lies %.1f m from our track", c, lat);
-        const double s0 = floor(s / 200) * 200; const int n = world_culverts(w, s0, s0 + 200, o, 200); int side[2] = {0, 0}; bool stream = false; nlaid = 0; static double level[400];
+        const double s0 = floor(s / 200) * 200; const int n = world_culverts(w, s0, s0 + 200, o, 200); int side[2] = {0, 0}; double off, level, half; const Frame mid = route_frame(rd, s); bool stream = false; for (double a = -30; a <= 30 && !stream; a += 1) stream = stream_at(mid.p.x + mid.t.x * a, mid.p.z + mid.t.z * a, 4, off, level, half);
+        nlaid = 0;
+        auto lay = [&](double x, double z, double want, int what) { if (nlaid < 1000) LAID[nlaid++] = {x, z, -1e9, want, what}; };
         for (int i = 0; i < n; i++) {
-            const double* q = o + i * N; if (fabs(q[0] - s) > 27 && q[6] == 0) continue; const Frame f = route_frame(rd, q[0]); const V3 p = f.p + f.r * q[1], out = {q[12], 0, q[13]}; const double g = world_stand(rd, p.x, p.z); const bool wet = q[11] > -1e8; mouths++; stream = stream || (wet && q[6] == 0);
-            if (wet ? q[2] > q[11] - 0.1 : fabs(q[2] - g) > 0.06) { off++; where = q[0]; printf("a culvert's floor at %.3f mi: %.2f, the ground %.2f, the water %.2f\n", q[0] / 1609.344, q[2], g, q[11]); }
+            const double* q = o + i * N; if (fabs(q[0] - s) > 27 && q[6] == 0) continue; const Frame f = route_frame(rd, q[0]); const V3 p = f.p + f.r * q[1], out = {q[12], 0, q[13]}; const double g = world_stand(rd, p.x, p.z); const bool wet = q[11] > -1e8; mouths++;
+            if (wet ? q[2] > q[11] - 0.1 : fabs(q[2] - g) > 0.06) { lifted++; where = q[0]; printf("a culvert's floor at %.3f mi: %.2f, the ground %.2f, the water %.2f\n", q[0] / 1609.344, q[2], g, q[11]); }
             if (q[9] > q[5] + 0.15) { high++; where = q[0]; printf("a culvert's wall at %.3f mi: %.2f over the way\n", q[0] / 1609.344, q[9] - q[5]); }
             if (q[9] < q[10] - 0.05 || q[9] > q[10] + 0.75 || q[14] > (wet ? 1.0 : 0.5) || q[7] > q[8] - 0.3) { proud++; where = q[0]; printf("a culvert at %.3f mi: its wall %.2f over the bank, its wings' ends %.2f over the ground, %.1f m in from the bank's foot\n", q[0] / 1609.344, q[9] - q[10], q[14], q[8] - q[7]); }
-            for (int k = 0; k < 3 && nlaid < 398; k++) { const V3 at = p - out * (k == 2 ? q[8] - q[7] + 1.2 : (q[8] - q[7]) * (k ? 0.75 : 0.35)); level[nlaid] = k == 2 ? (q[6] > 0 ? 1e9 : -world_stand(rd, at.x, at.z)) : q[2]; LAID[nlaid++] = {at.x, at.z, -1e9}; }      // (two places in the notch; and one behind its wall, in our own bank)
+            for (int k = 0; k < 2; k++) { const V3 at = p - out * ((q[8] - q[7]) * (k ? 0.75 : 0.35)); lay(at.x, at.z, q[2], 0); }
+            if (const V3 at = p - out * (q[8] - q[7] + 1.2); q[6] == 0) lay(at.x, at.z, world_stand(rd, at.x, at.z), 1);      // (in our own bank)
+            if (double o1, l1, h1; stream_at(p.x, p.z, 12, o1, l1, h1)) {
+                const V3 along = {-out.z, 0, out.x}; double a = 0, wide = 6; if (q[4] < 2 * h1) { narrow++; where = q[0]; }
+                for (double d = q[7] + 0.15; d < q[8] + 3.5; d += 0.4, wide = 0.6) {
+                    const V3 m = p - out * (q[8] - d); double most = 1e9, l = 0, h = 0; for (double b = a - wide, to = a + wide; b <= to; b += 0.1) if (stream_at(m.x + along.x * b, m.z + along.z * b, 12, o1, l1, h1) && o1 < most) { most = o1; a = b; l = l1; h = h1; }
+                    for (int e = -1; e <= 1 && most < 0; e++) { const V3 at = m + along * (a + e * (h - 0.1)); lay(at.x, at.z, l, 2); }
+                }
+            }
             if (q[6] > 0) continue;
             side[q[1] > 0]++; if (q[7] < q[15] + 0.3 || (q[1] > 0 ? q[1] < 3.8 : q[1] > route_left(rd, q[0]) - 3.8)) { near++; where = q[0]; }
         }
         WORLD_AUDIT_TRI = laid_tri; world_audit(w, s0, s0 + 199); WORLD_AUDIT_TRI = nullptr;
-        for (int k = 0; k < nlaid; k++) { const auto& q = LAID[k]; if (q.y < -1e8 || level[k] > 1e8) continue; if (k % 3 == 2 ? fabs(q.y + level[k]) > 0.05 : q.y > level[k] + 0.35) { filled++; where = s; printf("the ground about a culvert at %.3f mi: %s %.2f\n", s / 1609.344, k % 3 == 2 ? "behind its wall it is out by" : "in its notch it stands over the floor by", k % 3 == 2 ? q.y + level[k] : q.y - level[k]); } else dug++; }
-        if (!side[0] || !side[1]) { less++; where = s; }
+        for (int k = 0; k < nlaid; k++) {
+            const auto& q = LAID[k]; if (q.y < -1e8) continue; const double over = q.y - q.want; if (q.what == 2) { water++; if (over > -0.02) { covered++; where = s; } continue; }
+            if (q.what ? fabs(over) > (stream ? 0.35 : 0.05) : over > 0.35) { filled++; where = s; printf("the ground about a culvert at %.3f mi: %s %.2f\n", s / 1609.344, q.what ? "behind its wall it is out by" : "in its notch it stands over the floor by", over); } else dug++;      // (a stream's channel is laid in pieces up to 2.5 m wide)
+        }
+        for (int k = 0; k < 2; k++) {                            // (a stream that runs on in a pipe on one side: no mouth there)
+            bool runs = !stream; for (double out = 12; out <= 20 && !runs; out += 2) for (double a = -20; a <= 20 && !runs; a += 1) { const V3 at = mid.p + mid.r * (k ? out : -out) + mid.t * a; runs = stream_at(at.x, at.z, 0, off, level, half); }
+            if (runs && !side[k]) { less++; where = s; printf("the culvert at %.3f mi has no mouth on the %s side\n", s / 1609.344, k ? "right" : "left"); }
+        }
         for (int sd = 0; sd < 2; sd++) {
             // how deep it lies 12 to 45 m out, below the lower of the two shoulders 8 to 44 m to its sides
             const float* e = RAVINE + C.from[sd] * 2; double deep = 0; int at = 0;
@@ -585,8 +602,8 @@ static void test_culverts() {
             if (at && deep / at < 2.0 && !stream) { shallow++; where = s; }      // (a stream passes under us however low its banks are)
         }
     }
-    CHECK(NCULVERTS > 0 && !less && !off && !high && !near && !shallow && !sag && !bare && !crops && !proud && !filled && dug > mouths, "%d culverts: %d without a mouth on each side, %d mouths off the ground, %d walls higher than the way, %d standing out of their bank, %d places with earth in a notch or none behind it, %d by the rails, %d at a shallow ditch; streets over a ravine: %d sink into it, %d without a culvert; %d places with a crop in one (the last at %.2f mi)", NCULVERTS, less, off, high, proud, filled, near, shallow, sag, bare, crops, where / 1609.344);
-    printf("culverts: %d, with %d mouths; streets over a deep ravine: %d\n", NCULVERTS, mouths, streets);
+    CHECK(NCULVERTS > 0 && !less && !lifted && !high && !near && !shallow && !sag && !bare && !crops && !proud && !filled && dug > mouths && !covered && !narrow && water > 500, "%d culverts: %d without a mouth on a side, %d mouths off the ground, %d walls higher than the way, %d standing out of their bank, %d places with earth in a notch or none behind it, %d by the rails, %d at a shallow ditch; %d places of %d with earth over a stream's water, %d openings narrower than it; streets over a ravine: %d sink into it, %d without a culvert; %d places with a crop in one (the last at %.2f mi)", NCULVERTS, less, lifted, high, proud, filled, near, shallow, covered, water, narrow, sag, bare, crops, where / 1609.344);
+    printf("culverts: %d, with %d mouths; the water looked at in %d places; streets over a deep ravine: %d\n", NCULVERTS, mouths, water, streets);
 }
 // The streams that lie in channels of their own (src/streams.h, data/streams_1950.json; 2 January 2027): none runs uphill; the ground as it is drawn lies under the water everywhere but at the banks laid across it, our track's,
 // another railroad's or a street's; each ends in another water, in the lake or where the land ends, and not in the open; no building stands in one. And none of the lakes that were dug since 1950 is drawn.

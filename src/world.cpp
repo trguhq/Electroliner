@@ -3281,7 +3281,7 @@ static void landings(const World& w) {
 // ---- A street across a ravine ----
 // (0.3.7; the owner, 28 December 2026, at 88.38 mi: "that ravine has a culvert but [...] the road the other way" is not fixed, "everything should get one on that") A street takes its level
 // from the ground under it, and where one came to a ravine (RAVINE: the course of each that has a culvert) it went down into it and up the other side. It goes over from rim to rim as a
-// string drawn tight would, on a bank of its own, and the ravine passes under it in a culvert (culverts_find).
+// string drawn tight would, on a bank of its own, and the ravine passes under it in a culvert (mouth_make).
 struct GullyWay { int road, big; double x, z, ux, uz, a0, a1, y0, y1, half; };      // the street; where the floor's course crosses its middle line; the way it goes there; its rims, so far along that way, and their levels; half its width
 const int GULLY_MAX = 256, GULLY_N = 20; const double GULLY_REACH = 2.0 * GULLY_N, GULLY_LEAST = 0.8;      // m: how far to each side a rim is looked for, every two metres; how deep the ravine must be under the street
 static GullyWay GULLY[GULLY_MAX]; static int NGULLY = 0, GULLY_GEN = -1; static const SceneData* GULLY_FOR = nullptr;
@@ -3295,9 +3295,12 @@ static void gullies(const World& w) {
         for (int k = 0; k < NGULLY; k++) if (GULLY[k].road == r && m_abs(GULLY[k].x - q[0] - dx * t) + m_abs(GULLY[k].z - q[1] - dz * t) < apart) return;      // (the ravine's own course and its stream's)
         GullyWay G{r, big, q[0] + dx * t, q[1] + dz * t, dx / L, dz / L, 0, 0, 0, 0, sc.roads[r].width / 2}; const int N = GULLY_N; double g[2 * GULLY_N + 1];
         for (int b = -N; b <= N; b++) g[b + N] = world_ground(rd, G.x + G.ux * b * 2, G.z + G.uz * b * 2);
+        // (a stream's own line may cross beside the ravine that the survey has for it: the street is held over that, wherever it lies deepest)
+        int m = 0; for (int b = -12; b <= 12 && apart < 20; b++) if (g[b + N] < g[m + N] - 1e-6) m = b;
+        if (g[N] - g[m + N] < 0.5) m = 0;
         double best = -1e9;                                     // the string over the ravine: the highest line at its middle between a point of the ground on each side
-        for (int a = -N; a < 0; a++) for (int b = 1; b <= N; b++) { const double y = g[a + N] + (g[b + N] - g[a + N]) * -a / (b - a); if (y > best + 1e-6) { best = y; G.a0 = a * 2; G.a1 = b * 2; G.y0 = g[a + N]; G.y1 = g[b + N]; } }
-        if (best - g[N] < GULLY_LEAST) G.y0 = G.y1 = -1e9, G.a0 = -20, G.a1 = 20;      // (the street's own bank stands in the survey: nothing to hold, but the ravine passes under it all the same)
+        for (int a = -N; a < m; a++) for (int b = m + 1; b <= N; b++) { const double y = g[a + N] + (g[b + N] - g[a + N]) * (m - a) / (b - a); if (y > best + 1e-6) { best = y; G.a0 = a * 2; G.a1 = b * 2; G.y0 = g[a + N]; G.y1 = g[b + N]; } }
+        if (best - g[m + N] < GULLY_LEAST) G.y0 = G.y1 = -1e9, G.a0 = -20, G.a1 = 20;      // (the street's own bank stands in the survey: nothing to hold, but the ravine passes under it all the same)
         GULLY[NGULLY++] = G;
     };
     auto passes = [&](int r) { const SceneRoad& road = sc.roads[r]; return road.kind <= 3 && !(road.flags & (ROAD_BRIDGE | ROAD_TUNNEL | ROAD_WITH_TRACK)) && road.n >= 2; };
@@ -3905,7 +3908,7 @@ static void side_bank(MeshBuilder& mb, const RouteData& rd, const V3* E, const V
         if (rise) rise[i] = t;
         V3 f = E[i] + R[i] * (1.5 * h); f.y = E[i].y - h - (pv ? 0.0 : 0.22 * t);
         if (t > 0 && !pv) {                                      // the ground at its foot may lie lower than at the edge: down to it
-            double g = world_ground(rd, f.x, f.z) - water_drop(rd, f.x, f.z), h2 = m_min((E[i].y - g) * t, h + 1.5);
+            const int* l; double g = world_ground(rd, f.x, f.z) - water_drop(rd, f.x, f.z), h2 = m_min((E[i].y - g) * t, h + (stream_cell(f.x, f.z, &l) ? 6.0 : 1.5));      // (in a stream's channel, narrow and deep, all the way)
             if (h2 > h) { f = E[i] + R[i] * (1.5 * h2); f.y = E[i].y - h2 - 0.22 * t; }
         }
         const double fall = E[i].y - f.y; FALL.push(fall);
@@ -5016,7 +5019,7 @@ static bool road_points_make(const World& w, const SceneRoad& road, Vec<V3>& pts
         Undug cut(false); double low = g, hw = road.width / 2 + (overTrack ? 1.8 : 0);      // (the ground as it is drawn: a cutting's sides under the street's edges too)
         // (beside a water body the ground as drawn lies lower than world_ground has it, a bank brought down to the water: the street keeps its
         // level, and stands that much higher above the ground for its banks)
-        const bool byWater = water_close(pts[i].x, pts[i].z, hw + 62);
+        const int* l; const bool byWater = water_close(pts[i].x, pts[i].z, hw + 62) || stream_cell(pts[i].x, pts[i].z, &l);      // (a stream's channel too: its banks go down into that)
         for (int k = -2; k <= 2; k++) { V3 e = pts[i] + across * (hw * k / 2 + (k == 2 ? 1.5 : k == -2 ? -1.5 : 0)); low = m_min(low, (overTrack && road.kind <= 3 ? over_ground(w, e.x, e.z) : world_ground(rd, e.x, e.z)) - (byWater ? water_drop(rd, e.x, e.z) : 0)); }
         double above = pts[i].y - low;
         // over the track the deck is open from one end of the bridge to the other (the points set at its ends are the fill's, or the ground's)
@@ -6100,9 +6103,9 @@ static void tree(MeshBuilder& mb, V3 base, double H, int seed, bool plain = fals
 // 4 m is left out.
 const double TREE_REACH = 0.38, TREE_LEAST = 4.0;      // how far a crown goes to either side, as a share of the tree's height; the least of them, m
 void (*WORLD_TREE)(double x, double z, double H, double reach, bool far) = nullptr; bool WORLD_TREES_ANYWHERE = false;
-static bool notch_holds(double x, double z, double more);      // (does a culvert's notch, or its concrete, lie within so much of a place: of those about the section or the tile in hand)
+static bool notch_holds(double x, double z, double more), fill_holds(const RouteData& rd, double x, double z);      // (does a culvert's notch, or its concrete, lie within so much of a place; does a street's fill over one: of those about the section or the tile in hand)
 static bool tree_fits(const RouteData& rd, double x, double z, double& H, double& wide) {
-    if (tree_wet(rd, x, z) || notch_holds(x, z, 0.8)) return false;
+    if (tree_wet(rd, x, z) || notch_holds(x, z, 0.8) || fill_holds(rd, x, z)) return false;
     const double reach = TREE_REACH * H * wide, room = WORLD_TREES_ANYWHERE ? reach : skyline_room(x, z, reach); if (room >= reach) return true;
     wide = m_clamp(room / (TREE_REACH * H), m_min(1.0, wide), wide); H = m_min(H, room / (TREE_REACH * wide)); return H >= TREE_LEAST;
 }
@@ -6852,15 +6855,16 @@ static void tbox(MeshBuilder& mb, V3 c, V3 t, V3 r, double ht, double hr, double
 // drawn is as high as the wall, its two wings from there out to the bank's foot with their tops along the slope, and between them a level floor. The ground is cut along the middle of
 // the concrete (notches_cut): outside it the bank is as it was, inside it lies at the floor. Each mouth is found once (MOUTHS), so that whatever has ground there, a section, the one
 // next to it or a tile of the wide ground, is cut to the same.
+const int RUN_STEPS = 4;
 struct CulvertMouth {
     V3 o, out, along; double h, w, top, d, edge; bool road, big;      // o: the middle of the opening's floor where the ground is cut, d out from the way's middle; out: away from the way; top: the way's own level; edge: where its bank begins
     V3 mid, A[4], way, wout; double y[2], foot, wet, stream; int home; const CulvertAt* arch;      // mid: where its d is counted from (the way's middle there, but for a mouth turned to face its bank); A: the notch's outline, from one wing's end along the wall to the other's; way, wout: the way's middle and the way out from it; y: the wall's top at its two ends, under the coping; foot: how far out the bank's foot is; wet: the water's level in it (-1e9: none); stream: how wide the stream that runs through it wants it (0: none does); home: the section it is drawn with
     int nt[2]; double ut[2][9], yt[2][9];                        // the wings' tops: so far along each, so high
-    V3 run[3]; double half, level; int pair;                     // a stream's middle where it passes the wall, where it comes into the notch and where the bank's foot, as the ground's pieces have it, is surely behind it; half its width and its water's level; an arch's other mouth
-    double x0, z0, x1, z1, fs, lat;      // the box that holds it; the foot's place along our track and out from it
+    V3 run[2], out_by[RUN_STEPS + 1]; double half, level; int pair;      // a stream's middle where it passes the wall and where it comes into the notch, and on from there over the bank's foot, step by step; half its width and its water's level; an arch's other mouth
+    double x0, z0, x1, z1, fs, lat, bank, tip;      // the box that holds it; the foot's place along our track and out from it; the bank's height where the wall stands, and how far its wings' ends stand over the ground there
 };
 const double STREAM_BED = 0.2, RUN_OVER = 0.12, RUN_SIDE = 0.5;      // m: how far a mouth's floor lies under the water of the stream that runs through it; how much wider than the water its bed is on each side, and how wide the slope from there up to the floor beside it
-const double RUN_IN = 1.2, RUN_OUT = 3.2, RUN_EASE = 0.6;        // m: the bank's foot is opened for a stream from so far inside the notch to so far beyond the foot (a piece of the ground is up to 2.5 m wide, and lies higher there than the bank it is laid for), and how wide that goes over into the ground beside it
+const double RUN_IN = 1.6, RUN_OUT = 3.2, RUN_EASE = 0.6;        // m: the bank's foot is opened for a stream from so far inside the notch to so far beyond the foot (a piece of the ground is up to 2.5 m wide, and lies higher there than the bank it is laid for), and how wide that goes over into the ground beside it
 const double NOTCH_LONG = 6.0, NOTCH_OUT = 0.25, NOTCH_LIP = 0.6;      // m: how long a notch may be; how far beyond the bank's foot it opens; and how far in from there the ground has come down to its floor
 // how deep the water, as it is drawn, lies over the ground at a place, in a section's strip or beyond it
 static double mouth_wet(const RouteData& rd, int idx, double x, double z) {
@@ -6939,7 +6943,10 @@ static void mouth_wall(const RouteData& rd, CulvertMouth& M) {      // the wall,
     };
     for (int pass = 0; pass < 8; pass++) {
         const double yt = floor + M.h + mouth_head(M), ht = mouth_half(M); auto low = [&](double d) { const double g = m_min(mouth_bank(rd, M, -ht, d), mouth_bank(rd, M, ht, d)); return M.arch ? g : m_min(mouth_bank(rd, M, 0, d), g); };
-        q = M.foot; double g = low(q); while (g < yt - 0.03 && room(q - 0.1)) { q -= 0.1; g = low(q); }
+        q = M.foot; double g = low(q), up = -1e9; for (double step = 0.4; step > 0.09; step -= 0.3) {      // (in long steps, then back from where it was high enough and on in short ones)
+            while (g < yt - 0.03 && room(q - step)) { q -= step; g = low(q); up = q; }
+            if (step > 0.3 && g >= yt - 0.03 && up > -1e8) { q += 0.3; g = low(q); }
+        }
         if (M.arch || g >= yt - 0.1 || M.h <= least + 1e-6) break;
         const double h = m_max(least, (g + 0.08 - floor - 0.2) / 1.1); if (h > M.h - 0.01) break;
         M.h = h; mouth_width(M);
@@ -6986,14 +6993,13 @@ static void mouth_notch(const RouteData& rd, CulvertMouth& M) {
         M.nt[k] = n;
     }
     auto hold = [&](const V3& a, double r) { M.x0 = m_min(M.x0, a.x - r); M.x1 = m_max(M.x1, a.x + r); M.z0 = m_min(M.z0, a.z - r); M.z1 = m_max(M.z1, a.z + r); }; for (const V3& a : M.A) hold(a, 0);
-    const V3 f = M.mid + M.out * M.foot; route_locate(rd, f.x, f.z, M.fs, M.lat);
-    if (M.stream > 0) {                                          // (where the stream runs in it: over the line between the wings' ends, and on past the bank's foot)
-        double from, a = 0; const V3 way = notch_way(M, from); V3 p = M.mid; double was = 0; bool out = false;
-        for (double d = q; d < M.foot + NOTCH_OUT + 0.01 + RUN_OUT; d += 0.25) {
-            line(d, a, 1); const V3 o = p; p = M.mid + M.along * a + M.out * d; const double in = dot(way, p) + from; if (d == q) M.run[0] = p;
-            if (in < 0 && !out) { M.run[1] = d == q ? p : o + (p - o) * m_clamp(was / m_max(was - in, 1e-6), 0, 1); out = true; } was = in;
-        }
-        M.run[2] = p; if (!out) M.run[1] = M.run[0] + (p - M.run[0]) * 0.5; hold(p, M.half + 2 * RUN_EASE);
+    const V3 f = M.mid + M.out * M.foot; route_locate(rd, f.x, f.z, M.fs, M.lat); M.bank = m_max(mouth_bank(rd, M, 0, q), m_max(mouth_bank(rd, M, -ht, q), mouth_bank(rd, M, ht, q))); M.tip = -1e9;
+    for (int k = 0; k < 2; k++) { const V3 e = M.A[k ? 3 : 0] - M.mid; M.tip = m_max(M.tip, M.yt[k][M.nt[k] - 1] - mouth_bank(rd, M, dot(e, M.along), dot(e, M.out))); }
+    if (M.stream > 0) {                                          // (where the stream runs in it, and over the line between the wings' ends; and from a little within that to where the bank's foot, as the ground's pieces have it, is surely behind it)
+        double from, a = 0, was = 0, front = M.foot + NOTCH_OUT; const V3 way = notch_way(M, from); const double end = front + RUN_OUT; V3 p; bool out = false;
+        auto at = [&](double d) { line(d, a, 1); return M.mid + M.along * a + M.out * d; };
+        for (double d = q; d < front + 0.26 && !out; d += 0.25) { p = at(d); const double in = dot(way, p) + from; if (d == q) M.run[0] = p; if (in < 0) { front = d == q ? q : d - 0.25 * in / (in - was); out = true; } was = in; }
+        M.run[1] = at(front); const double first = m_max(q + 0.05, front - RUN_IN); for (int i = 0; i <= RUN_STEPS; i++) { M.out_by[i] = at(first + (end - first) * i / RUN_STEPS); hold(M.out_by[i], 2 * (M.half + RUN_OVER + RUN_EASE)); }
     }
 }
 static Col notch_floor(const CulvertMouth& M) { const V3 f = M.mid + M.out * M.foot; return scale(ground_colour(f.x, f.z, M.fs, 0.5, 0.5, 0.0), SE.snow ? 0.97 : 0.86); }
@@ -7025,7 +7031,7 @@ static void mouth_make(const World& w, int item) {
         auto level = [&](double px, double pz) { double best = 1e18, y = 0; for (int i = 0; i < P.n; i++) { const double d = (P[i].x - px) * (P[i].x - px) + (P[i].z - pz) * (P[i].z - pz); if (d < best) { best = d; y = P[i].y; } } return y; };
         auto way = [&](double a, V3& o, V3& t, double& top) { o = V3{G.x + G.ux * a, 0, G.z + G.uz * a}; t = V3{G.ux, 0, G.uz}; top = level(o.x, o.z); };
         const double e = G.half + street_edge(road.flags).out;
-        for (int k = 0; k < 2 && ok; k++) has[k] = culvert_mouth(rd, home, way, k ? 1 : -1, e, e + 10, m_max(G.a0, -20.0), m_min(G.a1, 20.0), G.big, true, m[k]);
+        double off, l, h; const bool brook = stream_at(G.x, G.z, 4, off, l, h); for (int k = 0; k < 2 && ok; k++) has[k] = culvert_mouth(rd, home, way, k ? 1 : -1, e, e + 10, brook ? -20.0 : m_max(G.a0, -20.0), brook ? 20.0 : m_min(G.a1, 20.0), G.big, true, m[k]);
     }
     const bool pipe = has[0] && has[1] && !m[0].arch;            // (one pipe: the same at both ends)
     for (int pass = 0; pass < (pipe ? 2 : 1); pass++) { if (pipe) { m[0].h = m[1].h = m_min(m[0].h, m[1].h); m[0].w = m[1].w = m_min(m[0].w, m[1].w); } for (int k = 0; k < 2; k++) if (has[k]) mouth_notch(rd, m[k]); }
@@ -7054,7 +7060,10 @@ static void mouths_about(const World& w, double x0, double z0, double x1, double
     }
 }
 static Vec<int> NOTCHES;                                         // those about the section or the tile that is being built
-static void notches_about(const World& w, int idx) { const V3 mid = route_frame(*w.route, m_clamp((idx + 0.5) * SECTION_LEN, 0, route_length(*w.route))).p; const double far = 1300; mouths_about(w, mid.x - far, mid.z - far, mid.x + far, mid.z + far, NOTCHES); }
+static void notches_about(const World& w, int idx) {              // (of a section and its neighbours, however far from the line)
+    NOTCHES.n = 0; if (!mouths_ready(w)) return;
+    for (int i = 0; i < NCULVERTS + NGULLY; i++) { if (m_abs(MOUTH_AT[i * 3] - idx) > 1) continue; if (MOUTH_AT[i * 3 + 2] < 0) mouth_make(w, i); for (int k = 0; k < MOUTH_AT[i * 3 + 2]; k++) NOTCHES.push(MOUTH_AT[i * 3 + 1] + k); }
+}
 static void notches_about(const World& w, const MeshBuilder& mb, int from, V3 anchor) {      // ... about the triangles of a builder from `from` on
     double x0 = 1e30, z0 = 1e30, x1 = -1e30, z1 = -1e30; NOTCHES.n = 0; if (from >= mb.io.n) return;
     for (int i = from; i < mb.io.n; i++) { const float* p = mb.v[(int)mb.io[i]].p; x0 = m_min(x0, (double)p[0]); x1 = m_max(x1, (double)p[0]); z0 = m_min(z0, (double)p[2]); z1 = m_max(z1, (double)p[2]); }
@@ -7066,6 +7075,14 @@ static bool notch_holds(double x, double z, double more) {
         const V3 in = (M.A[0] + M.A[1] + M.A[2] + M.A[3]) * 0.25; bool out = false;
         for (int k = 0; k < 4 && !out; k++) { const V3 &a = M.A[k], &b = M.A[(k + 1) & 3]; V3 n = normalize(V3{-(b.z - a.z), 0, b.x - a.x}); if (dot(n, in - a) < 0) n = n * -1.0; out = n.x * (x - a.x) + n.z * (z - a.z) < -more; }
         if (!out) return true;
+    }
+    return false;
+}
+// Does the fill of a street that goes over a stream or a ravine, 1 in 1.5 down to its mouth's foot, stand over the ground at a place? (A tree's trunk was in it, and its crown lay on the slope.)
+static bool fill_holds(const RouteData& rd, double x, double z) {
+    for (int i = 0; i < NOTCHES.n; i++) {
+        const CulvertMouth& M = MOUTHS[NOTCHES[i]]; const double dx = x - M.way.x, dz = z - M.way.z, d = dx * M.wout.x + dz * M.wout.z; if (!M.road || d < M.edge || d > M.foot + 1 || m_abs(dx * M.wout.z - dz * M.wout.x) > 45) continue;
+        if (M.top - (d - M.edge) / 1.5 > world_stand(rd, x, z) + 0.4) return true;
     }
     return false;
 }
@@ -7121,18 +7138,21 @@ static double notch_rim(const CulvertMouth& M, double x, double z) {
     }
     return 1e9;
 }
-// Where a stream runs out from a notch over the foot of the bank: a strip along its middle, the ground in it down to its bed and beside that, RUN_EASE wide, over into the ground as it is. In nine pieces, three along it and three across, each
+// Where a stream runs out from a notch over the foot of the bank: a strip along its middle line, the ground in it down to its bed and beside that, RUN_EASE wide, over into the ground as it is. In pieces, RUN_STEPS along it and three across, each
 // cut out by itself, so that whatever lies beside one has its corners
-struct NotchRun { bool any; V3 o, on, by; double at, mid, x0, z0, x1, z1, s[4], b[4]; };      // from o along `on`; by: across it; s, b: the lines between the pieces
-const int RUN_PIECES = 9, NOTCH_TURNS = RUN_PIECES + 2;
+struct NotchRun { bool any; double x0, z0, x1, z1; V3 c[RUN_STEPS + 1][4]; };      // the corners of the pieces
+const int RUN_PIECES = RUN_STEPS * 3, NOTCH_TURNS = RUN_PIECES + 2;
 static NotchRun notch_run(const CulvertMouth& M) {
     NotchRun N = {}; if (!(M.stream > 0)) return N;
-    const V3 d = M.run[2] - M.run[1], back = M.run[0] - M.run[1]; const double l = m_sqrt(d.x * d.x + d.z * d.z), in = m_min(RUN_IN, 0.9 * m_sqrt(back.x * back.x + back.z * back.z)), wide = M.half + RUN_OVER; if (l < RUN_EASE + 0.1 || in < 0.1) return N;
-    N.any = true; N.on = V3{d.x / l, 0, d.z / l}; N.by = V3{-N.on.z, 0, N.on.x}; N.o = M.run[1] - N.on * in; N.at = dot(N.on, N.o); N.mid = dot(N.by, N.o);
-    N.s[0] = 0; N.s[1] = m_min(RUN_EASE, in * 0.5); N.s[2] = l + in - RUN_EASE; N.s[3] = l + in; N.b[0] = -wide - RUN_EASE; N.b[1] = -wide; N.b[2] = wide; N.b[3] = wide + RUN_EASE;
-    N.x0 = N.z0 = 1e30; N.x1 = N.z1 = -1e30; for (int k = 0; k < 4; k++) { const V3 p = N.o + N.on * N.s[k & 1 ? 3 : 0] + N.by * N.b[k & 2 ? 3 : 0]; N.x0 = m_min(N.x0, p.x); N.x1 = m_max(N.x1, p.x); N.z0 = m_min(N.z0, p.z); N.z1 = m_max(N.z1, p.z); }
+    const double b[4] = {-M.half - RUN_OVER - RUN_EASE, -M.half - RUN_OVER, M.half + RUN_OVER, M.half + RUN_OVER + RUN_EASE}; N.any = true; N.x0 = N.z0 = 1e30; N.x1 = N.z1 = -1e30;
+    auto way = [&](int i) { V3 d = M.out_by[i + 1] - M.out_by[i]; d.y = 0; return normalize(d); };
+    for (int i = 0; i <= RUN_STEPS; i++) {
+        const V3 u = normalize(way(i ? i - 1 : 0) + way(i < RUN_STEPS ? i : i - 1)); const double more = 1 / m_max(dot(u, M.out), 0.5);      // (their cross lines run as the notch's open side does, whatever the slant the stream comes on)
+        for (int j = 0; j < 4; j++) { const V3 p = N.c[i][j] = M.out_by[i] + M.along * (b[j] * more); N.x0 = m_min(N.x0, p.x); N.x1 = m_max(N.x1, p.x); N.z0 = m_min(N.z0, p.z); N.z1 = m_max(N.z1, p.z); }
+    }
     return N;
 }
+static double line_off(const V3& a, const V3& b, double x, double z) { const double dx = b.x - a.x, dz = b.z - a.z; return m_abs((x - a.x) * dz - (z - a.z) * dx) / m_max(m_sqrt(dx * dx + dz * dz), 1e-9); }      // how far a place lies from the line through two
 // The triangles of a builder from `from` on, cut along the notches of a list. earth: the ground, which goes down to the floor inside one, and what of it lies lower than the pipe's roof goes down under the pipe as far as one sees in; else a street's
 // own bank, of which nothing is left in a notch (what lies level, a roadway or a walk, or stands upright is left alone)
 static void notches_cut(MeshBuilder& mb, int from, V3 anchor, const Vec<int>& list, bool earth) {
@@ -7158,11 +7178,12 @@ static void notches_cut(MeshBuilder& mb, int from, V3 anchor, const Vec<int>& li
                 if (turn < RUN_PIECES) {
                     const NotchRun& N = RUNS[k / NOTCH_TURNS];
                     if (!N.any || m_max(t[0].x, m_max(t[1].x, t[2].x)) <= N.x0 || m_min(t[0].x, m_min(t[1].x, t[2].x)) >= N.x1 || m_max(t[0].z, m_max(t[1].z, t[2].z)) <= N.z0 || m_min(t[0].z, m_min(t[1].z, t[2].z)) >= N.z1) { k += RUN_PIECES - 1 - turn; continue; }
-                    V3 R[4]; for (int c = 0; c < 4; c++) R[c] = N.o + N.on * N.s[turn / 3 + (c == 1 || c == 2)] + N.by * N.b[turn % 3 + (c > 1)];
+                    const int i = turn / 3, j = turn % 3; const V3 R[4] = {N.c[i][j], N.c[i][j + 1], N.c[i + 1][j + 1], N.c[i + 1][j]};
                     if (notch_split(t, R, rest, [&](const CutV* I, int n) {
-                        CutV P[12]; for (int c = 0; c < n; c++) {
-                            CutV& q = P[c]; q = I[c]; const double s = N.on.x * q.x + N.on.z * q.z - N.at, b = m_abs(N.by.x * q.x + N.by.z * q.z - N.mid), f = m_clamp(s / N.s[1], 0, 1) * m_clamp((N.s[3] - s) / RUN_EASE, 0, 1) * m_clamp((N.b[3] - b) / RUN_EASE, 0, 1), lo = M.level - STREAM_BED;
-                            if (f > 1e-6 && q.y > lo) { q.y += (lo - q.y) * f; q.i = -1; }
+                        CutV P[12]; const double lo = M.level - STREAM_BED;
+                        for (int c = 0; c < n; c++) {            // (on the strip's own outline the ground is left as it is)
+                            CutV& q = P[c]; q = I[c]; const double u0 = line_off(R[0], R[1], q.x, q.z), u1 = line_off(R[3], R[2], q.x, q.z), v0 = line_off(R[0], R[3], q.x, q.z), v1 = line_off(R[1], R[2], q.x, q.z), u = u0 / m_max(u0 + u1, 1e-9), v = v0 / m_max(v0 + v1, 1e-9);
+                            const double f = (!i ? u : i == RUN_STEPS - 1 ? 1 - u : 1) * (!j ? v : j == 2 ? 1 - v : 1); if (f > 1e-6 && q.y > lo) { q.y += (lo - q.y) * f; q.i = -1; }
                         }
                         for (int c = 1; c + 1 < n; c++) if (cut_area(P[0], P[c], P[c + 1]) > 1e-9) rest(P[0], P[c], P[c + 1]);
                     })) return;
@@ -7188,7 +7209,7 @@ static void notches_cut(MeshBuilder& mb, int from, V3 anchor, const Vec<int>& li
                     double from; const V3 way = notch_way(M, from); const Col fc = notch_floor(M); const double lip = M.wet > -1e8 ? 0.05 : NOTCH_LIP;
                     // (with a stream in it: its bed, and the floor on both sides of it a hand over the water. Its strips: between the lines so far to the side of its middle)
                     const V3 r = M.run[0] - M.run[1], side = M.stream > 0 ? normalize(V3{-r.z, 0, r.x}) : V3{0, 0, 0}; const double mid = side.x * M.run[1].x + side.z * M.run[1].z, bed = M.half + RUN_OVER, line[6] = {-1e9, -bed - RUN_SIDE, -bed, bed, bed + RUN_SIDE, 1e9};
-                    auto floor = [&](const CutV& q) { return M.stream > 0 ? M.level - STREAM_BED + (STREAM_BED + 0.1) * m_clamp((m_abs(side.x * q.x + side.z * q.z - mid) - bed) / RUN_SIDE, 0, 1) : M.o.y; };
+                    auto floor = [&](const CutV& q) { double off, l, h; return M.stream > 0 ? M.level - STREAM_BED + (STREAM_BED + 0.1) * (stream_at(q.x, q.z, 12, off, l, h) ? m_clamp((off - RUN_OVER) / RUN_SIDE, 0, 1) : 1) : M.o.y; };
                     for (int half = 0; half < 2; half++) {
                         CutV H[14]; const double sg = half ? 1 : -1; const int nh = cut_keep(I, n, H, way.x * sg, way.z * sg, (lip - from) * sg); if (nh < 3) continue;
                         for (int strip = 0; strip < (M.stream > 0 ? 5 : 1); strip++) {
@@ -7262,17 +7283,20 @@ static void build_arch_end(MeshBuilder& mb, const CulvertMouth& M, const Culvert
     u32 v[ROW][SEG + 1]; for (int j = 0; j < ROW; j++) for (int i = 0; i <= SEG; i++) v[j][i] = mb.vert(in_it(x[i], d[j], y[i] + lie(j)), normalize(M.along * -x[i] + up * (mid - y[i])), scale(conc, dim[j]));
     auto tri = [&](u32 a, u32 b, u32 c, V3 to) { auto p = [&](u32 q) { const Vertex& z = mb.v[(int)q]; return V3{z.p[0], z.p[1], z.p[2]}; }; if (dot(cross(p(b) - p(a), p(c) - p(a)), to) > 0) mb.tri(a, b, c); else mb.tri(a, c, b); };
     for (int j = 0; j + 1 < ROW; j++) for (int i = 0; i < SEG; i++) { const V3 to = M.along * -(x[i] + x[i + 1]) + up * (2 * mid - y[i] - y[i + 1]); tri(v[j][i], v[j][i + 1], v[j + 1][i + 1], to); tri(v[j][i], v[j + 1][i + 1], v[j + 1][i], to); }
+    auto slant = [](const CulvertMouth& Q) { const V3 r = Q.run[1] - Q.run[0]; const double l = m_sqrt(r.x * r.x + r.z * r.z); return Q.stream > 0 && l > 0.01 ? 1 / m_max(m_abs(r.x * Q.out.x + r.z * Q.out.z) / l, 0.7) : 1.0; }; const double wider[2] = {slant(M), slant(N)};      // (how much wider it is along a wall that it meets on the slant)
     for (int sd = -1; sd <= 1; sd += 2) {                        // its side walls under the arch, and the ground before them
-        const double a = sd * S, in = sd * m_min(M.half > 0 ? M.half + RUN_OVER : S * 0.45, S - 0.6), to = sd * (m_abs(in) + RUN_SIDE); u32 w0[ROW][2], g[ROW][3];
+        const double a = sd * S; u32 w0[ROW][2], g[ROW][3], low_g[3]; auto in_at = [&](int j) { return m_min(M.half > 0 ? (M.half + RUN_OVER) * (wider[0] + (wider[1] - wider[0]) * j / (ROW - 1)) : S * 0.45, S - 0.6); };
         for (int j = 0; j < ROW; j++) {
+            const double in = sd * in_at(j), to = sd * (in_at(j) + RUN_SIDE);
             w0[j][0] = mb.vert(in_it(a, d[j], low), M.along * -sd, scale(conc, dim[j])); w0[j][1] = mb.vert(in_it(a, d[j], y[0] + lie(j)), M.along * -sd, scale(conc, dim[j]));
             const double e = m_clamp(d[j], F - L - 0.3, 0.3), l = level + lie(j) - 0.01, side = M.stream > 0 ? l + 0.1 : l - STREAM_BED; g[j][0] = mb.vert(in_it(in, e, l - STREAM_BED), up, scale(bed, dim[j])); g[j][1] = mb.vert(in_it(to, e, side), up, scale(bed, dim[j])); g[j][2] = mb.vert(in_it(a, e, side), up, scale(bed, dim[j]));
         }
         for (int j = 0; j + 1 < ROW; j++) {
             tri(w0[j][0], w0[j][1], w0[j + 1][1], M.along * -sd); tri(w0[j][0], w0[j + 1][1], w0[j + 1][0], M.along * -sd);
             for (int i = 0; i < 2; i++) { tri(g[j][i], g[j][i + 1], g[j + 1][i + 1], up); tri(g[j][i], g[j + 1][i + 1], g[j + 1][i], up); }
-            if (sd < 0) { const double in2 = -in; auto floor = [&](int r) { return mb.vert(in_it(in2, m_clamp(d[r], F - L - 0.3, 0.3), level + lie(r) - 0.01 - STREAM_BED), up, scale(bed, dim[r])); }; const u32 p = floor(j), q = floor(j + 1); tri(g[j][0], p, q, up); tri(g[j][0], q, g[j + 1][0], up); }      // (its bed)
+            if (sd < 0) { auto floor = [&](int r) { return mb.vert(in_it(in_at(r), m_clamp(d[r], F - L - 0.3, 0.3), level + lie(r) - 0.01 - STREAM_BED), up, scale(bed, dim[r])); }; const u32 p = floor(j), q = floor(j + 1); tri(g[j][0], p, q, up); tri(g[j][0], q, g[j + 1][0], up); }      // (its bed)
         }
+        for (int j = 0; j < ROW; j += ROW - 1) { for (int i = 0; i < 3; i++) { const Vertex v = mb.v[(int)g[j][i]]; low_g[i] = mb.vert(V3{v.p[0], v.p[1] - 0.4, v.p[2]}, M.out * (j ? -1.0 : 1.0), Col{v.c[0], v.c[1], v.c[2], 255}); } for (int i = 0; i < 2; i++) { tri(g[j][i], g[j][i + 1], low_g[i + 1], M.out * (j ? -1.0 : 1.0)); tri(g[j][i], low_g[i + 1], low_g[i], M.out * (j ? -1.0 : 1.0)); } }      // (its ends turned down: the notch's own floor does not lie quite as it does)
     }
 }
 static void build_culverts(MeshBuilder& mb, const World& w, int idx, V3 anchor) {
@@ -7314,13 +7338,12 @@ static void build_culverts(MeshBuilder& mb, const World& w, int idx, V3 anchor) 
     }
 }
 int world_culverts(const World& w, double s0, double s1, double* out, int cap) {
-    int n = 0; const RouteData& rd = *w.route; world_stand_ready(w, s0, s1); static Vec<int> list;
+    int n = 0; world_stand_ready(w, s0, s1); static Vec<int> list;
     for (int idx = (int)(s0 / SECTION_LEN); idx * SECTION_LEN < s1 && idx < w.nsections; idx++) {
         mouths_of(w, idx, list);
         for (int i = 0; i < list.n && n < cap; i++, n++) {
-            const CulvertMouth& M = MOUTHS[list[i]]; double* q = out + n * CULVERT_NUMBERS; const V3 f = M.mid + M.out * M.foot; route_locate(rd, f.x, f.z, q[0], q[1]); q[2] = M.o.y; q[3] = M.h; q[4] = M.w; q[5] = M.top; q[6] = M.road; q[7] = M.d;
-            q[8] = M.foot; q[9] = m_max(M.y[0], M.y[1]) + COPING_HIGH; q[10] = m_max(mouth_bank(rd, M, 0, M.d), m_max(mouth_bank(rd, M, -mouth_half(M), M.d), mouth_bank(rd, M, mouth_half(M), M.d))); q[11] = M.stream > 0 ? M.level : M.wet; q[12] = M.out.x; q[13] = M.out.z;
-            q[14] = m_max(M.yt[0][M.nt[0] - 1] - mouth_bank(rd, M, dot(M.A[0] - M.mid, M.along), M.foot + NOTCH_OUT), M.yt[1][M.nt[1] - 1] - mouth_bank(rd, M, dot(M.A[3] - M.mid, M.along), M.foot + NOTCH_OUT)); q[15] = M.edge;
+            const CulvertMouth& M = MOUTHS[list[i]]; double* q = out + n * CULVERT_NUMBERS; q[0] = M.fs; q[1] = M.lat; q[2] = M.o.y; q[3] = M.h; q[4] = M.w; q[5] = M.top; q[6] = M.road; q[7] = M.d;
+            q[8] = M.foot; q[9] = m_max(M.y[0], M.y[1]) + COPING_HIGH; q[10] = M.bank; q[11] = M.stream > 0 ? M.level : M.wet; q[12] = M.out.x; q[13] = M.out.z; q[14] = M.tip; q[15] = M.edge;
         }
     }
     return n;
