@@ -633,6 +633,23 @@ static void test_streams() {
     CHECK(n > 5000 && !up && !dry && !loose && !built, "streams: %d pieces; %d run uphill, %d places of %d under the ground, %d ends in the open, %d buildings in one (the last at %.0f, %.0f)", n, up, dry, places, loose, built, at[0], at[1]);
     printf("streams: %.0f miles, %d places looked at\n", miles, places);
 }
+// The docks of Milwaukee's rivers and canals (DOCKS, src/world.cpp; 2 January 2027; the project owner: "major jaggies under bridge in milwaukee"): between their walls the water lies without a hole and no ground stands over it; the land beside
+// them stands clear of it, as high as what is set on it takes it to be; and no track goes over that water but on a bridge. The strip beside our own track and the wide ground alike, about the viaduct.
+static void test_docks() {
+    sim_init(); Sim& s = sim_get(); const RouteData& rd = *s.world.route; int over = 0, bare = 0, hole = 0, dry = 0, low = 0, off = 0, wet = 0, land = 0; double at[2] = {0, 0}, most = 0;
+    for (int i = 0; i < NBRANCH_RAILS; i++) { const SceneRail& r = BRANCH_RAILS[i]; if (stream_dock(r.x, r.z) >= -0.5) continue; over++; if (!(r.kind & 1)) { bare++; at[0] = r.x; at[1] = r.z; } }
+    const double s0 = 149300, s1 = 150300; nspots = 0; for (double q = s0 + 2; q < s1 && nspots < 24000; q += 7.1) for (double l = -650; l <= 450; l += 7.1) { const Frame f = route_frame(rd, q); const V3 p = f.p + f.r * l; SPOTS[nspots++] = {p.x, p.z, -1e9, -1e9}; }
+    qsort(SPOTS, nspots, sizeof SPOTS[0], spot_order); for (int h = 0, k = 0; h <= 4096; h++) { while (k < nspots && spot_bin(SPOTS[k].x, SPOTS[k].z) < h) k++; spot_at[h] = k; }
+    WORLD_AUDIT_TRI = spot_tri; world_audit(s.world, s0 - 700, s1 + 700); WORLD_AUDIT_TRI = nullptr; world_stand_ready(s.world, s0, s1);
+    for (int k = 0; k < nspots; k++) {
+        const auto& q = SPOTS[k]; const double d = stream_dock(q.x, q.z);
+        if (d < -1.5) { wet++; if (q.water < LAKE_SURFACE) { hole++; at[0] = q.x; at[1] = q.z; } if (q.land > q.water) { dry++; at[0] = q.x; at[1] = q.z; } }
+        else if (d > 1 && d < 20) { land++; if (q.land < LAKE_SURFACE + 0.7 || q.water > q.land) { low++; at[0] = q.x; at[1] = q.z; } const double e = fabs(world_stand(rd, q.x, q.z) - q.land); most = fmax(most, e); if (e > 0.2) { off++; at[0] = q.x; at[1] = q.z; } }
+    }
+    CHECK(over > 30 && !bare, "tracks over the water between docks: %d points, %d without a bridge (the last at %.0f, %.0f)", over, bare, at[0], at[1]);
+    CHECK(wet > 1500 && land > 1500 && !hole && !dry && !low && off * 100 < land, "the docks: %d places in the water, %d without any, %d with ground over it; %d beside it, %d as low as the water, %d where things stand otherwise (%.2f m at most; the last at %.0f, %.0f)", wet, hole, dry, land, low, off, most, at[0], at[1]);
+    printf("the docks of Milwaukee: %d places in the water, %d on the land beside it, %d points of track over it\n", wet, land, over);
+}
 // Road vehicles that cross under the 6th Street viaduct in Milwaukee (93.0 to 93.6 mi) stay on the ground. Until 0.3.3 a street there took the viaduct's deck for its own level, and its
 // traffic climbed 9 m into the air and drove across our bridge.
 static void test_under_the_viaduct() {
@@ -2073,7 +2090,7 @@ int main(int argc, char** argv) {
     }
     const int half = argc > 2 && argv[1][0] == 'h' ? atoi(argv[2]) : 0;      // `test half 1` and `test half 2`: the full run in two, to be run side by side
     if (argc > 1 && !half) {
-        test_route(); test_fences(); test_standing(); test_by_pieces(); test_views(); test_culverts(); test_streams(); test_under_the_viaduct(); test_only_what_is_seen(); test_flying(); for (int line = LINE_COUNT - 1; line >= LINE_MAIN; line--) test_traffic_beyond(line); test_shore(); test_one_ground(); test_one_country(); test_restrictions_shown(); test_dynamics(); test_articulation(); test_crossing_signals(); test_signals_behind_train(); test_roosevelt_turn(); test_change_ends(); test_controls(); test_handles_in_hand(); test_field_shunts(); test_far_landmarks(); test_snow(); test_smoke(); test_kit(); test_moving_parts(); test_camera_from_afar(); test_clear_of_tracks(); test_last_signal(); test_gauge_hud(); test_reservoir(); test_sound(); test_lit_seen(); test_branches(); test_short_run(); test_cta_loop(); test_light(); test_out_of_the_way();
+        test_route(); test_fences(); test_standing(); test_by_pieces(); test_views(); test_culverts(); test_streams(); test_docks(); test_under_the_viaduct(); test_only_what_is_seen(); test_flying(); for (int line = LINE_COUNT - 1; line >= LINE_MAIN; line--) test_traffic_beyond(line); test_shore(); test_one_ground(); test_one_country(); test_restrictions_shown(); test_dynamics(); test_articulation(); test_crossing_signals(); test_signals_behind_train(); test_roosevelt_turn(); test_change_ends(); test_controls(); test_handles_in_hand(); test_field_shunts(); test_far_landmarks(); test_snow(); test_smoke(); test_kit(); test_moving_parts(); test_camera_from_afar(); test_clear_of_tracks(); test_last_signal(); test_gauge_hud(); test_reservoir(); test_sound(); test_lit_seen(); test_branches(); test_short_run(); test_cta_loop(); test_light(); test_out_of_the_way();
         printf("%d checks, %d failed (quick)\n", checks, fails);
         return fails ? 1 : 0;
     }

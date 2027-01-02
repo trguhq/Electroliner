@@ -45,6 +45,11 @@ static void index() {
         }
         by.release();
     }
+    for (int p = 0; p < POOL.n; p++) for (int k = 0; k < POOL[p].n && POOL[p].wall; k++) {
+        StreamSeg& g = SEG[POOL[p].first + k]; const int* o = POOL[p].open; if (k == o[0] || k == o[1] || k == o[2]) { g.anx = DOCK_OPEN; continue; }
+        const double dx = g.bx - g.ax, dz = g.bz - g.az, l = m_max(m_sqrt(dx * dx + dz * dz), 1e-6), x = (g.ax + g.bx) / 2, z = (g.az + g.bz) / 2, nx = dz / l * 0.7, nz = -dx / l * 0.7;
+        for (int q = 0; q < POOL.n; q++) if (q != p && POOL[q].wall && (HOLDS(q, x + nx, z + nz) || HOLDS(q, x - nx, z - nz))) { g.anx = DOCK_SHARED; break; }
+    }
     for (int i = 0; i < SEG.n; i++) cells(SEG[i], [&](u32 k) { KEY.push(k); });
     for (int i = 0; i < ink.n; i++) KEY.push(ink[i]);
     for (int gap = KEY.n / 2; gap > 0; gap /= 2) for (int i = gap; i < KEY.n; i++) { const u32 v = KEY[i]; int j = i; for (; j >= gap && KEY[j - gap] > v; j -= gap) KEY[j] = KEY[j - gap]; KEY[j] = v; }
@@ -95,15 +100,20 @@ int stream_near(double x, double z, double r, double top, int* list, int room) {
     }
     return n;
 }
-double stream_cut(double x, double z, double y, double* most, const int* only, int n) {
+double stream_cut(double x, double z, double y, double* most, const int* only, int n, bool docks) {
     if (most) *most = 1e9;
     lay(); const int c = cell_of(key_of((int)m_floor(x / CELL), (int)m_floor(z / CELL))); if (c < 0) return y; double to = 1e9;
     PoolNear near[6]; int np = 0;
     for (int i = only ? 0 : FIRST[c]; i < (only ? n : FIRST[c + 1]); i++) { const StreamSeg& g = SEG[only ? only[i] : LIST[i]]; double w, h; const double d = stream_foot(g, x, z, w, h); if (g.line < 0) pool_note(near, np, g.line, d, w); else if (d < STREAM_REACH) to = m_min(to, stream_allows(d, w, h)); }
-    pools_near(near, np, x, z, [&](int p, double d, double w, bool in) { if (in) to = m_min(to, ISLE(p, x, z) ? stream_isle(w, y) : stream_bed(d, w)); else if (d < STREAM_REACH) to = m_min(to, stream_allows(d, w, 0)); });
+    pools_near(near, np, x, z, [&](int p, double d, double w, bool in) { if (POOL[p].wall) { if (in && docks) to = m_min(to, w - DOCK_DEEP); } else if (in) to = m_min(to, ISLE(p, x, z) ? stream_isle(w, y) : stream_bed(d, w)); else if (d < STREAM_REACH) to = m_min(to, stream_allows(d, w, 0)); });
     if (most) *most = to;
     to = m_min(to, y); if (to < y && BFIRST.n) for (int i = BFIRST[c]; i < BFIRST[c + 1]; i++) to = m_max(to, m_min(y, stream_bank(BANK[BLIST[i]], x, z)));
     return to;
+}
+double stream_dock(double x, double z, bool* open) {
+    if (open) *open = false; lay(); const int c = cell_of(key_of((int)m_floor(x / CELL), (int)m_floor(z / CELL))); if (c < 0) return 1e9; PoolNear near[6]; int np = 0; double off = 1e9;
+    for (int i = FIRST[c]; i < FIRST[c + 1]; i++) { const int k = LIST[i]; const StreamSeg& g = SEG[k]; if (g.line >= 0 || !POOL[-1 - g.line].wall) continue; double w, h; const double d = g.anx == DOCK_SHARED ? 1e6 : stream_foot(g, x, z, w, h); pool_note(near, np, g.line, d, k); }      // (w: which side it is)
+    pools_near(near, np, x, z, [&](int, double d, double k, bool in) { d = in ? -d : d; if (d >= off) return; off = d; if (open) *open = SEG[(int)k].anx == DOCK_OPEN; }); return off;
 }
 bool stream_at(double x, double z, double reach, double& off, double& level, double& half) {
     const int* l; const int n = stream_cell(x, z, &l); off = 1e9; PoolNear near[6]; int np = 0;

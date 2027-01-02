@@ -83,7 +83,7 @@ static void join_grid(const RouteData& M, const RouteData& E, RouteData& J) {
                 double h = E.gbase + E.grid[E.growoff[j + j0 - dj] + (c - e.a)] / conv;
                 double q = (h - J.gbase) * conv; v = (short)(q < -32000 ? -32000 : q > 32000 ? 32000 : q + (q >= 0 ? 0.5 : -0.5)); got = true;
             }
-            if (double y; !got && (have[0] || have[1]) && shore_corner(J.gx0 + c * st, J.gz0 + j * st, y) == SHORE_LAND) { v = (short)m_floor((y - J.gbase) * conv + 0.5); got = true; }
+            if (double y; !got && (have[0] || have[1]) && shore_table(J.gx0 + c * st, J.gz0 + j * st, y) == SHORE_LAND) { v = (short)m_floor((y - J.gbase) * conv + 0.5); got = true; }
             row[k] = got ? v : (short)-32768;
         }
         // across a gap between the two: straight from the last value either side

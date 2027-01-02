@@ -444,6 +444,7 @@ def _join_bridges(bw):
 # each piece's shade of grey: the simulator sets them from a piece's number in the list, as after any change to the roads.)
 _MAIN_ROADS = ('primary', 'trunk', 'secondary', 'tertiary')
 if not LINE: far_city.streets_on_the_ground(ways, ROADS, in_wedge, lambda q_: locate(q_)[1], ROAD_REACH)      # (beyond the two bends of the 'L': what is a bridge there today and not over water crosses the expressway of 1960)
+far_city.over_freeways(ways, ROADS, lambda w_: (w_['tags'].get('name') not in NOT_IN_1950 or id(w_) in _found_streets) and w_.get('id') not in WAYS_NOT_IN_1950, line)      # (and everywhere else what is a bridge over such a freeway alone: 2 January 2027)
 _BRIDGE_RULES = os.environ.get('BRIDGES_AS_MAPPED') != '1'      # (for checking, tools/check_road_bridges.py: BRIDGES_AS_MAPPED=1 leaves every bridge as today's map draws it, as before these rules)
 # (the bridges joined as today's map has them, before anything here is changed: what was drawn of a way that is left out)
 _bw0 = [w for w in ways.values() if w['tags'].get('highway') in ROADS and w['tags'].get('bridge') not in (None, 'no') and len(w['xz']) >= 2 and w['tags'].get('name') not in NOT_IN_1950]
@@ -761,6 +762,9 @@ if _dual_was and _p50_streets:                                  # a restored str
             if d_ < 0.05: w['xz'] = np.array(w['xz']); w['xz'][e_] = _dual_was[k_][1]
 for w in ways.values():
     if id(w) in _dual_mid: w['xz'] = _dual_mid[id(w)]; w['tags'] = dict(w['tags'], oneway='no')
+_bwd = [w for w in _bw if id(w) in _dual_mid]                        # a bridge of several ways on such a road goes with it (until 0.3.58 it stayed on its own carriageway's line, 5 to 10 m beside the street)
+for w in _bwd: _bridge_pts.pop(id(w), None); _absorbed.discard(id(w))
+for _a, _b in [_join_bridges(_bwd)]: _bridge_pts.update(_a); _absorbed |= _b
 # A traffic circle of today's (a small ring in the middle of a side street's crossing, laid since the 1980s; a roundabout at the crossing
 # of two main roads, since the 2000s) was a plain crossing in 1950. The ring is left out below; every street that stops at it goes on to
 # its middle, where they all meet. (Until 0.2.98 each such crossing had a hole of 11 to 47 m in it.)

@@ -23,6 +23,7 @@ enum { SHORE_NOT_KNOWN, SHORE_LAND, SHORE_LAKE };
 // shore runs through: its corners in the order north-west, south-west, south-east, north-east (dry: land), and where the water's edge cuts the side from each to the next, from 0 to 1 (less than 0: nowhere).
 // (Nothing is said of the lakefront from North Avenue to the river's mouth, x from FAR_EAST[0] on: its tiles are laid by the shore that is in its own net: tools/lakefront.py.)
 int shore_corner(double x, double z, double& y);
+int shore_table(double x, double z, double& y);             // the same by the table alone, by Milwaukee's docks too (streams.h, stream_quay): for line_use, which asks while the waters of the line before are gone and its own are not there yet
 struct ShoreCut { bool dry[4], open[4]; double cut[4]; };      // (open: on the open lake, where a beach lies, and not a harbour's or a river's bank)
 bool shore_square(double x, double z, ShoreCut& c);
 bool shore_near(double x, double z);                        // may the edge of its water pass there: the quick question before those above

@@ -46,6 +46,6 @@ out = {'note': 'Made by tools/build_yards_1950.py from the 1938 air photograph; 
                 [{'name': n, 'poly': mrect(*r), 'tracks': t} for n, r, t in MKE_YARDS],
        'sheds': [{'poly': rect(*r), 'levels': 1} for r in SHEDS],
        'sheds_px_x': [[r[0], r[2]] for r in SHEDS],
-       'streets_kept': ['Roosevelt', 'Clark', 'State Street', 'Polk', '6th Street', 'Sixth Street', 'St. Paul', 'Canal Street']}
+       'streets_kept': ['Roosevelt', 'Clark', 'State Street', 'Polk', '6th Street', 'Sixth Street', 'St. Paul', 'Canal Street', 'Saint Paul', 'Chase Avenue', '18th Street']}
 json.dump(out, open(os.path.join(ROOT, 'data/yards_1950.json'), 'w'), indent=1)
 print('%d yards, %d freight houses' % (len(YARDS) + len(MKE_YARDS), len(SHEDS)))

@@ -729,6 +729,8 @@ static double shear_at(const RouteData& rd, double sp, double& lo, double& hi) {
     }
     return T;
 }
+// the foot of a column or a pier that stands at a place whose ground is y: in the water between docks (DOCKS) on its bed
+static double dock_foot(double x, double z, double y) { return stream_dock(x, z) < 0 ? m_min(y, LAKE_SURFACE + 0.08 - DOCK_DEEP) : y; }
 static double strip_height(const RouteData& rd, double s, double lat) {
     if (AWAY) { const Frame f = route_frame(rd, s); return world_ground(rd, f.p.x + f.r.x * lat, f.p.z + f.r.z * lat); }
     double l[32]; int src[32];
@@ -1444,7 +1446,7 @@ Col world_water_colour(double h) { return SE.snow ? rgb(0.68 + 0.03 * h, 0.76 + 
 const double WATER_MARGIN = 0.10, WATER_DEEP = 2.0, WATER_DMAX = 30.0, WATER_SHELF = 3.0, WATER_SHELF_FAR = 6.5, WATER_BAND = 12.0, WATER_CELL = 256.0;
 // a body: its outline's points, bounds, level; and its outline's sides sorted into bands across its narrower way (by z,
 // axis 0, or by x, axis 1), so that whether a place lies inside is asked of the few sides in the place's own band
-struct WBody { const float* q; int n; float x0, z0, x1, z1; float surface, low, ref; bool lake, falls, islands, out, told; int axis, nb, b0, isle, nisle; double o; int pool; };      // ref: the data's own water level in it, or its surface if that is higher; told: a harbour or a river's mouth that the shore of 1950 has (shore_land.h): where that says land there is none of it
+struct WBody { const float* q; int n; float x0, z0, x1, z1; float surface, low, ref; bool lake, falls, islands, out, told, wall; int axis, nb, b0, isle, nisle; double o; int pool; };      // ref: the data's own water level in it, or its surface if that is higher; told: a harbour or a river's mouth that the shore of 1950 has (shore_land.h): where that says land there is none of it
 struct WLink { int body, next; };
 static Vec<WBody> WB; static Vec<int> WBAND, WENT, WISLE, LOST; static Vec<WLink> WLINK;      // WISLE: the wide grid's nodes that stand on islands (row * gnx + column)
 const int WATER_HASH = 8192;
@@ -1544,6 +1546,12 @@ static bool water_sides_in(double x0, double z0, double x1, double z1) {
     }
     return false;
 }
+// Where the harbor's waters stand between dock walls, as bounds (x0, z0, x1, z1) that hold the whole of an outline: Milwaukee's Menomonee River, its two canals and their slips, and the Milwaukee River to Juneau Avenue, on the county's photograph of 1951 (data/valley_1951.json). They are at the lake's
+// level, whatever the data has in them: its corners there are the land's own height, carried over from bank to bank (tools/dock_ground.py), so that the land runs level up to the wall (2 January 2027; the project owner: "major jaggies under bridge in
+// milwaukee"). The ground's mesh is cut at the outline (build_tile, net_lay), and the wall stands there (dock_walls).
+static const float DOCKS[][4] = {{-21500, -114100, -18800, -111500}}, DOCK_ENDS[][2] = {{-18976, -111637}, {-18873, -111658}, {-19866, -113978}};      // (DOCK_ENDS: the middles of the sides where the Milwaukee River goes on without them: to the Kinnickinnic, into the harbor, north of Juneau Avenue)
+static bool docked(const SceneArea& A) { for (const auto& d : DOCKS) if (A.x0 > d[0] && A.z0 > d[1] && A.x1 < d[2] && A.z1 < d[3]) return true; return false; }
+static const double RIVER_HEAD[2] = {-19705, -109800};      // the Kinnickinnic, Milwaukee, by South 1st Street: south-west of a line through there, from the south-east to the north-west, it is a river, and beyond the lake's shore of 1950 has it (shore_land.h)
 static void water_setup() {
     if (WBUSY) return;
     WBUSY = true; WFOR = AREAS; WGEN = LINE_GEN;
@@ -1551,11 +1559,9 @@ static void water_setup() {
     WB.n = 0; WBAND.n = 0; WENT.n = 0; WLINK.n = 0; WISLE.n = 0;
     for (int i = 0; i < WATER_HASH; i++) WHUSED[i] = false;
     Vec<float> hs;
-    for (int a = 0; a < sc.nareas + SHORE_NWATERS; a++) {      // (the scene's, and after them those that only the land out there has: shore_land.h)
-        const ShoreWater* own = a < sc.nareas ? nullptr : SHORE_WATERS + a - sc.nareas; SceneArea A = own ? SceneArea{own->first, own->n, 2, 1e9f, 1e9f, -1e9f, -1e9f} : sc.areas[a];
-        const float* q = (own ? SHORE_WATER_PTS : sc.apts) + A.first * 2;
-        for (int k = 0; k < A.n && own; k++) { A.x0 = m_min(A.x0, q[k * 2]); A.x1 = m_max(A.x1, q[k * 2]); A.z0 = m_min(A.z0, q[k * 2 + 1]); A.z1 = m_max(A.z1, q[k * 2 + 1]); }
-        if (A.kind != 2 || A.n < 3 || (!own && (A.x1 < rd.gx0 || A.z1 < rd.gz0))) continue;      // (nor one that lies wholly outside the grid: no tile is there to have it, and the outermost one showed a corner of it)
+    auto take = [&](SceneArea A, const float* q, const ShoreWater* own) {
+        if (A.x0 > A.x1) for (int k = 0; k < A.n; k++) { A.x0 = m_min(A.x0, q[k * 2]); A.x1 = m_max(A.x1, q[k * 2]); A.z0 = m_min(A.z0, q[k * 2 + 1]); A.z1 = m_max(A.z1, q[k * 2 + 1]); }
+        if (A.kind != 2 || A.n < 3 || (!own && (A.x1 < rd.gx0 || A.z1 < rd.gz0))) return;      // (nor one that lies wholly outside the grid: no tile is there to have it, and the outermost one showed a corner of it)
         WBody B = {}; B.q = q; B.n = A.n; B.x0 = A.x0; B.z0 = A.z0; B.x1 = A.x1; B.z1 = A.z1;
         // the bands: across whichever way takes fewer entries
         long cnt[2] = {0, 0};
@@ -1572,13 +1578,13 @@ static void water_setup() {
                 const int h = water_slot(cx, cz, true); if (h < 0) continue;
                 WLINK.push(WLink{WB.n, WHEAD[h]}); WHEAD[h] = WLINK.n - 1;
             }
-        if (own) { B.lake = own->level <= 0; B.out = true; B.surface = B.low = B.ref = B.lake ? (float)(LAKE_SURFACE + 0.08) : own->level; WB.push(B); continue; }
+        if (own) { B.lake = own->level <= 0; B.out = true; B.surface = B.low = B.ref = B.lake ? (float)(LAKE_SURFACE + 0.08) : own->level; WB.push(B); return; }
         // its level: from the wide grid's nodes inside it; with none inside (a narrow channel), the ground at its outline's points
         hs.n = 0; int told[2] = {0, 0};
         for (int j = (int)m_floor((A.z0 - rd.gz0) / rd.gstep); j <= (int)m_floor((A.z1 - rd.gz0) / rd.gstep) + 1; j++)
             for (int i = (int)m_floor((A.x0 - rd.gx0) / rd.gstep); i <= (int)m_floor((A.x1 - rd.gx0) / rd.gstep) + 1; i++)
                 if (ground_held(rd, i, j) && water_holds(B, rd.gx0 + i * rd.gstep, rd.gz0 + j * rd.gstep)) { hs.push((float)(grid_at(rd, i, j) * 0.1 + rd.gbase)); double e; const int k = shore_corner(rd.gx0 + i * rd.gstep, rd.gz0 + j * rd.gstep, e); told[0] += k == SHORE_LAKE; told[1] += k == SHORE_LAND; }
-        B.told = told[0] >= 3 && told[0] * 2 > told[1];
+        B.told = told[0] >= 3 && told[0] * 2 > told[1] && !docked(A);
         bool lost = !hs.n; for (int k = 0; k < A.n && lost; k++) lost = !ground_held(rd, (int)m_floor((q[k * 2] - rd.gx0) / rd.gstep), (int)m_floor((q[k * 2 + 1] - rd.gz0) / rd.gstep));
         bool out = !hs.n; for (int k = 0; k < A.n && out; k++) { double y; out = !ground_held(rd, (int)m_floor((q[k * 2] - rd.gx0) / rd.gstep), (int)m_floor((q[k * 2 + 1] - rd.gz0) / rd.gstep)) && far_ground_at(q[k * 2], q[k * 2 + 1], y); }
         if (!hs.n) for (int k = 0; k < A.n; k++) hs.push((float)grid_height(rd, q[k * 2], q[k * 2 + 1]));
@@ -1594,14 +1600,14 @@ static void water_setup() {
                     if (ground_held(rd, i, j) && grid_at(rd, i, j) * 0.1 + rd.gbase < LAKE_LEVEL) open++;
         // (out: all of it lies on the ground of the city beyond the line's reach (far_city.h), whose net is far too wide to have a river in it: the North Branch, one water with the lake. Its banks, four metres and
         // more high, go down to the water in a slope as wide as the mesh, as a low bank's do elsewhere, and its edge is the outline's own)
-        B.lake = level < LAKE_LEVEL + 2.5 || open >= 3 || out; B.out = out;
+        B.wall = docked(A); B.lake = B.wall || level < LAKE_LEVEL + 2.5 || open >= 3 || out; B.out = out;
         B.surface = B.lake ? (float)(LAKE_SURFACE + 0.08) : level;
         B.falls = !B.lake && B.low < level - 1.0;
         B.ref = m_max(B.surface, level);
         // its islands (above): among the grid's nodes of its bounds, those inside it that stand high, gathered where they touch
         const int ia = (int)m_floor((A.x0 - rd.gx0) / rd.gstep) - 1, ja = (int)m_floor((A.z0 - rd.gz0) / rd.gstep) - 1, nw = (int)m_floor((A.x1 - rd.gx0) / rd.gstep) + 3 - ia, nh = (int)m_floor((A.z1 - rd.gz0) / rd.gstep) + 3 - ja;
         B.isle = WISLE.n;
-        if (hs.n >= 6 && nw * (long)nh < 150000) {
+        if (hs.n >= 6 && nw * (long)nh < 150000 && !B.wall) {
             unsigned char* st = (unsigned char*)el_alloc((usize)(nw * nh)); int* stack = (int*)el_alloc(sizeof(int) * (usize)(nw * nh)); int* comp = (int*)el_alloc(sizeof(int) * (usize)(nw * nh));
             for (int j = 0; j < nh; j++) for (int i = 0; i < nw; i++) {            // 0 outside, 1 in the water, 2 inside and high
                 const bool in = ground_held(rd, ia + i, ja + j) && water_holds(B, rd.gx0 + (ia + i) * rd.gstep, rd.gz0 + (ja + j) * rd.gstep);
@@ -1625,6 +1631,24 @@ static void water_setup() {
         B.nisle = WISLE.n - B.isle;
         if (lost && !out) LOST.push(WB.n);
         WB.push(B);
+    };
+    static Vec<float> PART; PART.n = 0; PART.reserve(4096);      // (never grown once one of its outlines is in use)
+    for (int a = 0; a < sc.nareas + SHORE_NWATERS; a++) {      // (the scene's, and after them those that only the land out there has: shore_land.h)
+        if (a >= sc.nareas) { const ShoreWater& W = SHORE_WATERS[a - sc.nareas]; take(SceneArea{W.first, W.n, 2, 1e9f, 1e9f, -1e9f, -1e9f}, SHORE_WATER_PTS + W.first * 2, &W); continue; }
+        const SceneArea& A = sc.areas[a]; const float* const q = sc.apts + A.first * 2;
+        // (a river that comes down to the lake's own shore is two waters: as far as that reaches it is told there, and above it its banks are cut like an inland one's)
+        if (A.kind == 2 && A.x0 < RIVER_HEAD[0] && A.x1 > RIVER_HEAD[0] && A.z0 < RIVER_HEAD[1] - 1500 && A.z1 > RIVER_HEAD[1] + 1000 && PART.n + A.n * 4 + 16 < 4096) {
+            for (int up = 0; up < 2; up++) {
+                const int from = PART.n; auto past = [&](int k) { return (q[k * 2] - RIVER_HEAD[0]) - (q[k * 2 + 1] - RIVER_HEAD[1]); }; auto in = [&](int k) { return (past(k) < 0) == (up == 1); };
+                for (int k = 0; k < A.n; k++) {
+                    const int j = (k + 1) % A.n; if (in(k)) { PART.push(q[k * 2]); PART.push(q[k * 2 + 1]); }
+                    if (in(k) != in(j)) { const double t = past(k) / (past(k) - past(j)); for (int e = 0; e < 2; e++) PART.push((float)(q[k * 2 + e] + (q[j * 2 + e] - q[k * 2 + e]) * t)); }
+                }
+                take(SceneArea{0, (PART.n - from) / 2, 2, 1e9f, 1e9f, -1e9f, -1e9f}, PART.d + from, nullptr);
+            }
+            continue;
+        }
+        take(A, q, nullptr);
     }
     hs.release();
     // (one that lies wholly beyond every line's ground, as the North Shore Channel's pieces between Howard and Foster Avenues do, has nothing there to read a level from: it takes that of the water it joins, piece by piece. Until
@@ -1646,11 +1670,15 @@ static void water_setup() {
     memset((void*)WDROP, 0, sizeof WDROP);
     WPOOL.n = WPY.n = 0; Vec<StreamPool> pools; Vec<int> from;
     for (int b = 0; b < WB.n; b++) {
-        WBody& B = WB[b]; B.pool = -1; if (B.lake || B.out || B.told || B.z1 > -200 || WORLD_POOLS_OFF) continue;
+        WBody& B = WB[b]; B.pool = -1; if (B.out || B.told || B.z1 > -200 || WORLD_POOLS_OFF) continue;
         B.pool = WPOOL.n; WPOOL.push(b); from.push(WPY.n); const int f = WPY.n; for (int k = 0; k < B.n; k++) WPY.push(B.falls ? (float)water_level(rd, b, B.q[k * 2], B.q[k * 2 + 1]) : B.surface);
         for (int pass = 0; pass < 4 && B.falls && B.n > 4; pass++) { float was = WPY[f + B.n - 1]; const float first = WPY[f]; for (int k = 0; k < B.n; k++) { const float y = WPY[f + k], next = k + 1 < B.n ? WPY[f + k + 1] : first; WPY[f + k] = (was + 2 * y + next) / 4; was = y; } }      // (where it falls: evenly along it)
     }
-    for (int p = 0; p < WPOOL.n; p++) { const WBody& B = WB[WPOOL[p]]; pools.push(StreamPool{B.q, WPY.d + from[p], B.n, B.x0, B.z0, B.x1, B.z1, B.falls, 0}); }
+    for (int p = 0; p < WPOOL.n; p++) {
+        const WBody& B = WB[WPOOL[p]]; StreamPool P = {B.q, WPY.d + from[p], B.n, B.x0, B.z0, B.x1, B.z1, B.falls, 0, B.wall, {-1, -1, -1}}; int no = 0;
+        for (int k = 0; k < B.n && B.wall; k++) { const int j = (k + 1) % B.n; const double x = (B.q[k * 2] + B.q[j * 2]) / 2, z = (B.q[k * 2 + 1] + B.q[j * 2 + 1]) / 2; for (const auto& e : DOCK_ENDS) if (m_abs(x - e[0]) < 4 && m_abs(z - e[1]) < 4 && no < 3) P.open[no++] = k; }
+        pools.push(P);
+    }
     stream_pools_are(pools.d, pools.n, pool_holds, pool_isle); pools.release(); from.release();
     WBUSY = false;
 }
@@ -1893,6 +1921,7 @@ static double wide_dip_over(const RouteData& rd, double x, double z) {
 // Along the lake's shore the wide ground goes down to that bed, by its own triangles (grid_height's): its height at a place there, and `y` where no corner of the square lies under the lake
 static double lake_bed(const RouteData& rd, double x, double z, double y, bool* lake = nullptr) {
     if (lake) *lake = false; const double fx = (x - rd.gx0) / rd.gstep, fz = (z - rd.gz0) / rd.gstep; const int i = (int)m_floor(fx), j = (int)m_floor(fz); if (i < 0 || j < 0 || i >= rd.gnx - 1 || j >= rd.gnz - 1) return y;
+    if (bool open; stream_dock(x, z, &open) < 0 || stream_quay(x, z)) return y;      // (between docks, and by them: water_drop has the bed there)
     const bool near = shore_near(x, z) && (shore_says(rd, i, j) & 1); if (!near && grid_height(rd, x, z) > LAKE_SURFACE + 3) return y;      // (the bed is drawn at most 2.6 m below the data's ground; but where the shore of 1950 is the lake's, whatever has been filled since)
     ShoreCut cut; double land; const bool edge = near && shore_square(rd.gx0 + i * rd.gstep, rd.gz0 + j * rd.gstep, cut); if (edge && shore_ground(rd, x, z, land)) return land;      // (a square that the water's edge cuts: on its land, or beyond in the water)
     bool any = false, l; double h[4]; for (int k = 0; k < 4; k++) { h[k] = wide_node(rd, i + (k & 1), j + (k >> 1), &l).y; any = any || l; }
@@ -2178,9 +2207,10 @@ static void stand_keep(int idx, const StripNet& net); static void stand_paint(in
 // as they lie (the corners' own is taken over 50 m of the land as it was, and a bank by the river that the yard's floor ends in was striped dark and pale by it), and a turntable's pit is a hole in it (pit_hole), of which the light does not know; low(p, q): how far under that it is drawn.
 const int DUG_M = 3;
 // (k: a piece is k of the net's wide, which at, deep and low are asked by and tri is told its corners' places in; the light is taken from the net as it is)
-template <class At, class Deep, class Tri, class Low> static bool dug_lay(MeshBuilder& mb, V3 anchor, const Vertex corner[4], int nu, int nv, At&& at, Deep&& deep, Tri&& tri, bool floor, Low&& low, int k = 1) {
+// (all: in pieces though nothing is cut, as along a dock's wall)
+template <class At, class Deep, class Tri, class Low> static bool dug_lay(MeshBuilder& mb, V3 anchor, const Vertex corner[4], int nu, int nv, At&& at, Deep&& deep, Tri&& tri, bool floor, Low&& low, int k = 1, bool all = false) {
     const int N = 12, M = floor ? DUG_M : 0, W = N + 1 + 2 * DUG_M; if (nu > N || nv > N) return false;
-    bool any = false; for (int q = -M; q <= nv * k + M && !any; q++) for (int p = -M; p <= nu * k + M && !any; p++) any = m_abs(deep(p, q)) > 0.02 || (floor && low(p, q) > 0.2);      // (floor: so far about the cell too, as far as the light of what is done to the ground reaches)
+    bool any = all; for (int q = -M; q <= nv * k + M && !any; q++) for (int p = -M; p <= nu * k + M && !any; p++) any = m_abs(deep(p, q)) > 0.02 || (floor && low(p, q) > 0.2);      // (floor: so far about the cell too, as far as the light of what is done to the ground reaches)
     if (!any) return false;
     V3 Y[N + 1][N + 1]; bool in[N + 1][N + 1]; const u32 v0 = (u32)mb.v.n;
     // (floor: the net with what lies about it, as the light takes it. The water's bed may lie deep close behind its bank: it counts as a shelf a little under the surface, and what a yard fills up below that, out of sight, is nothing)
@@ -2256,7 +2286,7 @@ template <class In, class Out> static void rim_split(MeshBuilder& mb, V3 anchor,
 // them from the column at 25 m to the edge, four each side, are laid as the wide ground's squares are where a cutting runs through them. The depth is worked out once for a section, on the net of all those pieces.
 // (A stream's channel is cut in the same way, and as far in as our own formation: streams.h)
 struct StripDug {
-    static const int NV = 4, CELLS = 7, WIDE = 37, INNER = 9; const V3* P; int NC, R, H; bool on[2], bed[2], stream[2]; Vec<float> D[2], RIM[2];      // (CELLS: on each side, the three within 25 m of the track for a stream alone, in INNER pieces; bed: a level yard's ground comes into it on that side)
+    static const int NV = 4, CELLS = 7, WIDE = 37, INNER = 9; const V3* P; int NC, R, H; bool on[2], bed[2], stream[2], dock[2]; Vec<float> D[2], RIM[2], DOCK[2];      // (DOCK: how far from a dock's wall, less than 0 in the water between them, where the ground ends; CELLS: on each side, the three within 25 m of the track for a stream alone, in INNER pieces; bed: a level yard's ground comes into it on that side)
     static const int* pieces(int side) { static const int L[CELLS] = {7, 7, 8, 6, 4, 3, 2}, T[CELLS] = {2, 3, 4, 6, 8, 7, 7}; return side ? T : L; }      // (to a cell, from the column of the least number on)
     int col(int side, int k) const { return side ? NC - 1 - CELLS + k : k; }
     static bool outer(int side, int p) { return side ? p >= INNER : p <= WIDE - INNER; }
@@ -2269,8 +2299,11 @@ struct StripDug {
     }
     double deep(int side, int p, int q) const { return D[side][(q < 0 ? 0 : q > H - 1 ? H - 1 : q) * (WIDE + 1) + (p < 0 ? 0 : p > WIDE ? WIDE : p)]; }
     double rim(int side, int p, int q) const { return RIM[side][q * (WIDE + 1) + p]; }      // how high the slope of a cutting or a channel stands over the land there (rim_split)
+    double off_dock(int side, int p, int q) const { return DOCK[side][q * (WIDE + 1) + p]; }
+    // how much of a cell lies in the water between docks: 0 none of it, 1 a part, 2 all
+    int docked(int side, int first, int nu, int q0) const { if (!dock[side]) return 0; int wet = 0; for (int q = 0; q <= NV; q++) for (int p = 0; p <= nu; p++) wet += off_dock(side, first + p, q0 + q) < 0; return !wet ? 0 : wet == (NV + 1) * (nu + 1) ? 2 : 1; }
     void make(const StripNet& net, const RouteData& rd) {
-        P = net.P; NC = net.NC; R = net.R; H = (R - 1) * NV + 1; on[0] = on[1] = bed[0] = bed[1] = stream[0] = stream[1] = false; cut_index(); if (DUG_OFF || WORLD_BED_OLD || NC < 2 * CELLS + 2) return;
+        P = net.P; NC = net.NC; R = net.R; H = (R - 1) * NV + 1; on[0] = on[1] = bed[0] = bed[1] = stream[0] = stream[1] = dock[0] = dock[1] = false; cut_index(); if (DUG_OFF || WORLD_BED_OLD || NC < 2 * CELLS + 2) return;
         double x0 = 1e30, z0 = 1e30, x1 = -1e30, z1 = -1e30, LA[72][32]; bool any = false;
         for (int side = 0; side < 2; side++) {
             const int from = side ? 3 : 0; x0 = z0 = 1e30; x1 = z1 = -1e30; auto take = [&](int k) { for (int r = 0; r < R; r++) { const V3& v = P[r * NC + col(side, k)]; x0 = m_min(x0, v.x); x1 = m_max(x1, v.x); z0 = m_min(z0, v.z); z1 = m_max(z1, v.z); } };
@@ -2285,11 +2318,11 @@ struct StripDug {
                 if (double d, h; y < a.y && !bed[side] && dug_rails(a.x, a.z, DUG_OUT, 1e9, d, h)) rim = dug_bed(h, d) - a.y; else if (y != a.y) rim = -1;
                 else if (rails && outer(side, p) && !bed[side] && dug_rails(a.x, a.z, DUG_OUT, 1e9, d, h)) rim = m_max(0.0, dug_bed(h, d) - a.y);
                 if (stream[side]) {                              // (our own bank stands across it: from the formation's edge, as the net has that, 1 in 1.5)
-                    int pp = p, qq = q; double u, v, most; const int c = place(side, pp, qq, u, v), r = c / NC, i = c % NC, f = side ? NC / 2 : NC / 2 - 1; const double to = stream_cut(a.x, a.z, y, &most); rim = m_min(rim, most - a.y);
+                    int pp = p, qq = q; double u, v, most; const int c = place(side, pp, qq, u, v), r = c / NC, i = c % NC, f = side ? NC / 2 : NC / 2 - 1; const double to = stream_cut(a.x, a.z, y, &most, nullptr, 0, false); rim = m_min(rim, most - a.y);
                     if (to < y && (net.U[r * NC + f] || net.U[(r + 1) * NC + f])) y = to;      // (under a bridge of ours there is none)
                     else if (to < y) { const double la = (LA[r][i] * (1 - u) + LA[r][i + 1] * u) * (1 - v) + (LA[r + 1][i] * (1 - u) + LA[r + 1][i + 1] * u) * v, lf = LA[r][f] * (1 - v) + LA[r + 1][f] * v, yf = P[r * NC + f].y * (1 - v) + P[(r + 1) * NC + f].y * v; y = m_max(to, m_min(y, yf - m_max(0.0, side ? la - lf : lf - la) / STREAM_BANK_RUN)); }
                 }
-                D[side].push((float)(y - a.y)); RIM[side].push((float)rim);
+                D[side].push((float)(y - a.y)); RIM[side].push((float)rim); const float off = stream[side] ? (float)stream_dock(a.x, a.z) : 1e9f; DOCK[side].push(off); dock[side] = dock[side] || off < 0;
             }
             // (at an abutment's row the ground stays as it is where that row has a step in it, the wall: it stands on that ground)
             if (stream[side] && !bed[side]) for (int r = 0; r < R; r++) if (net.rowAb[r] >= 0) {
@@ -2304,7 +2337,7 @@ struct StripDug {
         side = i < CELLS && on[0] ? 0 : i >= NC - 1 - CELLS && on[1] ? 1 : -1; if (side < 0) return false; const int k = i - col(side, 0), *n = pieces(side); if (!stream[side] && (side ? k < 3 : k > 3)) return false;
         first = 0; for (int q = 0; q < k; q++) first += n[q]; nu = n[k]; return true;
     }
-    void release() { for (int k = 0; k < 2; k++) { D[k].release(); RIM[k].release(); } }
+    void release() { for (int k = 0; k < 2; k++) { D[k].release(); RIM[k].release(); DOCK[k].release(); } }
 };
 // A section of another line's strip (strand_get) where a line before it has the ground, or a share of it (strand_share): the strip's land goes over into that ground, and where it has no share lies a little under it. Of the strip only the
 // bank stands there as it is: from the formation's edge out to where it first comes down to that ground, or to another track, and no farther than BANK_COLS of the surveyed columns (over: 1 at the net's points that are on it). The feet
@@ -2397,19 +2430,24 @@ static void net_lay(MeshBuilder& mb, const RouteData& rd, V3 anchor, const Strip
                 return m_abs(P[r * NC + i].y - P[o * NC + i].y) < 0.01 && m_abs(P[r * NC + i + 1].y - P[o * NC + i + 1].y) < 0.01;
             };
             if (dug.cell(i, side, first, nu) && even(j + 1) && even(j + 2) && !(watery && (wet[0] < 1e29f || wet[1] < 1e29f || wet[NC] < 1e29f || wet[NC + 1] < 1e29f))) {
-                const int q0 = (j + 1) * StripDug::NV; const Vertex corner[4] = {mb.v[(int)a], mb.v[(int)b], mb.v[(int)d], mb.v[(int)e]}; auto out = [&](double u) { return la0[i] + (la0[i + 1] - la0[i]) * u; };
+                const int q0 = (j + 1) * StripDug::NV, quay = dug.docked(side, first, nu, q0); if (quay == 2) continue;      // (all of it water between docks: no ground)
+                const Vertex corner[4] = {mb.v[(int)a], mb.v[(int)b], mb.v[(int)d], mb.v[(int)e]}; auto out = [&](double u) { return la0[i] + (la0[i + 1] - la0[i]) * u; };
                 if (dug_lay(mb, anchor, corner, nu, StripDug::NV, [&](int p, int q) { return dug.at(side, first + p, q0 + q); }, [&](int p, int q) { return dug.deep(side, first + p, q0 + q); },
                             [&](const u32* ix, const V3* Q, bool cut, const double* u, const int (*c)[2]) {
+                                if (quay) { double r[3]; for (int k = 0; k < 3; k++) r[k] = dug.off_dock(side, first + c[k][0], q0 + c[k][1]) + DOCK_LAP; rim_split(mb, anchor, ix, Q, u, r, [](const u32*, const V3*, const double*) {}, [&](const u32* i, const V3*, const double*) { mb.tri(i[0], i[1], i[2]); }); return; }
                                 auto plain = [&](const u32* i, const V3*, const double*) { mb.tri(i[0], i[1], i[2]); }; auto field = [&](const u32* i, const V3* q, const double* w) { crop(i, q, out(w[0]), out(w[1]), out(w[2]), 0); };
                                 if (!farm) { plain(ix, Q, u); return; } if (!cut) { field(ix, Q, u); return; }
-                                const double r[3] = {dug.rim(side, first + c[0][0], q0 + c[0][1]), dug.rim(side, first + c[1][0], q0 + c[1][1]), dug.rim(side, first + c[2][0], q0 + c[2][1])}; rim_split(mb, anchor, ix, Q, u, r, plain, field); }, dug.bed[side], [](int, int) { return 0.0; })) continue;
+                                const double r[3] = {dug.rim(side, first + c[0][0], q0 + c[0][1]), dug.rim(side, first + c[1][0], q0 + c[1][1]), dug.rim(side, first + c[2][0], q0 + c[2][1])}; rim_split(mb, anchor, ix, Q, u, r, plain, field); }, dug.bed[side], [](int, int) { return 0.0; }, 1, quay > 0)) continue;
             }
             // (under a bridge of ours a stream's channel runs on between the two sides: there is no bank between them)
             if (const int fl = NC / 2 - 1; i >= StripDug::CELLS && i < NC - 1 - StripDug::CELLS && (dug.stream[0] || dug.stream[1]) && (U[(j + 1) * NC + fl] || U[(j + 2) * NC + fl])) {
                 auto wall = [&](int r) { if (rowAb[r] < 0) return false; const int o = rowAb[r - 1] == rowAb[r] ? r - 1 : r + 1; return m_abs(P[r * NC + i].y - P[o * NC + i].y) >= 0.01 || m_abs(P[r * NC + i + 1].y - P[o * NC + i + 1].y) >= 0.01; }; const bool w0 = wall(j + 1), w1 = wall(j + 2); const int N = 6;
                 auto at = [&](int p, int q) { const double u = (double)p / N, v = (double)q / StripDug::NV; return u >= v ? pa + (pb - pa) * u + (pe - pb) * v : pa + (pd - pa) * v + (pe - pd) * u; };
-                auto deep = [&](int p, int q) { if ((w0 && q <= 0) || (w1 && q >= StripDug::NV)) return 0.0; const V3 o = at(p, q); return stream_cut(o.x, o.z, o.y) - o.y; }; const Vertex corner[4] = {mb.v[(int)a], mb.v[(int)b], mb.v[(int)d], mb.v[(int)e]};
-                if (dug_lay(mb, anchor, corner, N, StripDug::NV, at, deep, [&](const u32* ix, const V3*, bool, const double*, const int (*)[2]) { mb.tri(ix[0], ix[1], ix[2]); }, false, [](int, int) { return 0.0; })) continue;
+                auto deep = [&](int p, int q) { if ((w0 && q <= 0) || (w1 && q >= StripDug::NV)) return 0.0; const V3 o = at(p, q); return stream_cut(o.x, o.z, o.y, nullptr, nullptr, 0, false) - o.y; }; const Vertex corner[4] = {mb.v[(int)a], mb.v[(int)b], mb.v[(int)d], mb.v[(int)e]};
+                double off[StripDug::NV + 1][N + 1]; int wet = 0; if (dug.dock[0] || dug.dock[1]) for (int q = 0; q <= StripDug::NV; q++) for (int p = 0; p <= N; p++) { const V3 o = at(p, q); off[q][p] = stream_dock(o.x, o.z); wet += off[q][p] < 0; } if (wet == (StripDug::NV + 1) * (N + 1)) continue;
+                if (dug_lay(mb, anchor, corner, N, StripDug::NV, at, deep, [&](const u32* ix, const V3* Q, bool, const double* u, const int (*c)[2]) {
+                        auto plain = [&](const u32* i, const V3*, const double*) { mb.tri(i[0], i[1], i[2]); }; if (!wet) { plain(ix, Q, u); return; }
+                        double r[3]; for (int k = 0; k < 3; k++) r[k] = off[c[k][1]][c[k][0]] + DOCK_LAP; rim_split(mb, anchor, ix, Q, u, r, [](const u32*, const V3*, const double*) {}, plain); }, false, [](int, int) { return 0.0; }, 1, wet > 0)) continue;
             }
             if (farm) { lay(ka, ka + 1, ka + NC + 1, la0[i], la0[i + 1], la1[i + 1], broke); lay(ka, ka + NC + 1, ka + NC, la0[i], la1[i + 1], la1[i], breaks); }
             else { mb.tri(a, b, e); mb.tri(a, e, d); }
@@ -2523,6 +2561,55 @@ static double stand_from(const RouteData& rd, double x, double z, int only) {
     y = lake_bed(rd, x, z, world_ground(rd, x, z)) - water_drop(rd, x, z); return DUG_OFF ? y : m_max(y, bed_cut(x, z, y));      // (a level yard's bank stands as it is by the water)
 }
 double world_stand(const RouteData& rd, double x, double z) { return stand_from(rd, x, z, -1); }
+// The walls of the docks (DOCKS): along the outline of each of those waters, but for the sides it shares with another of them, from under the water up to the ground behind, with a timber coping along the top; in pieces of 6 m, each by the height of
+// the ground there. The ground's mesh ends DOCK_LAP out from the outline, under the coping; where it cuts a corner short a piece of decking a little under it closes the gap.
+static void dock_walls(MeshBuilder& mb, const RouteData& rd, double x0, double z0, double x1, double z1, V3 anchor) {
+    const StreamPool* P; const int np = stream_pools_got(&P); const StreamSeg* g; stream_segs(&g); const double FACE = -0.2, LIP = -0.35, BACK = 0.45;
+    for (int n = 0; n < np; n++) {
+        const StreamPool& B = P[n]; if (!B.wall || B.x1 < x0 || B.x0 > x1 || B.z1 < z0 || B.z0 > z1) continue;
+        double area = 0; for (int k = 0; k < B.n; k++) { const int j = (k + 1) % B.n; area += (double)B.q[k * 2] * B.q[j * 2 + 1] - (double)B.q[j * 2] * B.q[k * 2 + 1]; } const double turn = area > 0 ? 1 : -1;
+        auto out = [&](int k, V3& o) { const int a = ((k % B.n) + B.n) % B.n, b = (a + 1) % B.n; const double dx = B.q[b * 2] - B.q[a * 2], dz = B.q[b * 2 + 1] - B.q[a * 2 + 1], l = m_sqrt(dx * dx + dz * dz); if (l < 0.05) return false; o = V3{dz / l * turn, 0, -dx / l * turn}; return true; };      // (from the water to the land, across a side)
+        auto at_ = [&](int k) { const int a = ((k % B.n) + B.n) % B.n; return V3{B.q[a * 2], 0, B.q[a * 2 + 1]}; };
+        auto none = [&](int k) { const int a = ((k % B.n) + B.n) % B.n; V3 o; return g[B.first + a].anx != DOCK_WALL || !out(a, o); };      // (a side without a wall)
+        auto next = [&](int k, int way) { V3 o; int j = k + way; for (int left = B.n; left && !out(j, o); left--) j += way; return j; };
+        // (the bank may go on along the next of these waters: that one's side from the same corner, and its way out)
+        auto beyond = [&](V3 v, V3& p, V3& way) {
+            for (int q = 0; q < np; q++) {
+                const StreamPool& O = P[q]; if (q == n || !O.wall || v.x < O.x0 - 1 || v.x > O.x1 + 1 || v.z < O.z0 - 1 || v.z > O.z1 + 1) continue;
+                double a2 = 0; for (int i = 0; i < O.n; i++) { const int j = (i + 1) % O.n; a2 += (double)O.q[i * 2] * O.q[j * 2 + 1] - (double)O.q[j * 2] * O.q[i * 2 + 1]; }
+                for (int i = 0; i < O.n; i++) {
+                    const int j = (i + 1) % O.n; const V3 a = {O.q[i * 2], 0, O.q[i * 2 + 1]}, b = {O.q[j * 2], 0, O.q[j * 2 + 1]}; const bool first = length(a - v) < 0.6, last = length(b - v) < 0.6; if (first == last) continue;
+                    V3 t = b - a; const double l = length(t); if (l < 0.3 || g[O.first + i].anx != DOCK_WALL) continue; t = t * (1 / l); p = V3{t.z, 0, -t.x} * (a2 > 0 ? 1.0 : -1.0); way = (first ? t : t * -1.0) * m_min(l, 6); return true;
+                }
+            }
+            return false;
+        };
+        auto corner = [&](int k, int way, V3 o) { const int j = next(k, way); V3 p, w; if (none(j) || !out(j, p)) { if (!beyond(at_(way < 0 ? k : k + 1), p, w)) return o; } const double c = m_max(dot(o, p), -0.75); return (o + p) * (1 / (1 + c)); };      // (and at its end, where the next one turns off)
+        for (int k = 0; k < B.n; k++) {
+            V3 o; if (none(k) || !out(k, o)) continue; const int j = (k + 1) % B.n; const V3 a = {B.q[k * 2], 0, B.q[k * 2 + 1]}, b = {B.q[j * 2], 0, B.q[j * 2 + 1]};
+            if (m_max(a.x, b.x) < x0 || m_min(a.x, b.x) > x1 || m_max(a.z, b.z) < z0 || m_min(a.z, b.z) > z1) continue;
+            const V3 oa = corner(k, -1, o), ob = corner(k, 1, o); const double l = length(b - a); const int m = (int)(l / 6) + 1; const double level = B.y[k];
+            auto top = [&](V3 p, V3 w) { const V3 q = p + w * 0.6; return m_max(world_stand(rd, q.x, q.z), level + 0.9); }; double h1 = 0; bool had = false;
+            for (int i = 0; i < m; i++) {
+                const double u0 = (double)i / m, u1 = (double)(i + 1) / m; const V3 p0 = a + (b - a) * u0, p1 = a + (b - a) * u1, mid = (p0 + p1) * 0.5; const V3 w0 = i ? o : oa, w1 = i + 1 < m ? o : ob;
+                if (mid.x < x0 || mid.x >= x1 || mid.z < z0 || mid.z >= z1) { had = false; continue; }
+                const double h0 = had ? h1 : top(p0, w0); h1 = top(p1, w1); had = true; const double r = hash2((int)m_floor(mid.x), (int)m_floor(mid.z));
+                const Col timber = rgb(0.31 + 0.05 * r, 0.27 + 0.045 * r, 0.22 + 0.04 * r), cap = snowed(rgb(0.50 + 0.05 * r, 0.47 + 0.05 * r, 0.41 + 0.04 * r), 0.7, r), side = rgb(0.43 + 0.04 * r, 0.40 + 0.04 * r, 0.34 + 0.03 * r);
+                auto at = [&](V3 p, V3 w, double off, double y) { const V3 q = p + w * off; return V3{q.x, y, q.z} - anchor; };
+                mb.quad(at(p0, w0, FACE, level - 1.2), at(p1, w1, FACE, level - 1.2), at(p1, w1, FACE, h1 - 0.28), at(p0, w0, FACE, h0 - 0.28), timber, false, true);
+                mb.quad(at(p0, w0, LIP, h0 - 0.28), at(p1, w1, LIP, h1 - 0.28), at(p1, w1, LIP, h1 + 0.06), at(p0, w0, LIP, h0 + 0.06), side, false, true);
+                mb.quad(at(p0, w0, LIP, h0 + 0.06), at(p0, w0, BACK, h0 + 0.06), at(p1, w1, BACK, h1 + 0.06), at(p1, w1, LIP, h1 + 0.06), cap, false, true);
+               
+                for (int end = 0; end < 2; end++) {      // (the land's own corner at an end of a side: its mesh cuts that short. One between two sides of this water is laid once, at the first one's end)
+                    if (end ? i + 1 < m : i > 0) continue; const int f = next(k, end ? 1 : -1); const V3 c = end ? b : a, t = (b - a) * ((end ? -1 : 1) * m_min(l, 6) / l); V3 d, p;
+                    if (!none(f)) { if (!end) continue; d = at_(f + 1) - at_(f); d = d * (m_min(length(d), 6) / length(d)); } else if (!beyond(c, p, d)) continue;
+                    if (dot(d, o) <= 0.1 * length(d)) continue; const double y = (end ? h1 : h0) - 0.12;
+                    const u32 v = mb.vert(at(c, V3{}, 0, y), V3{0, 1, 0}, cap); mb.vert(at(c + t, V3{}, 0, y), V3{0, 1, 0}, cap); mb.vert(at(c + d, V3{}, 0, y), V3{0, 1, 0}, cap); mb.tri(v, v + 1, v + 2);
+                }
+            }
+        }
+    }
+}
 // Lake Michigan has no mapped outline: the elevation data gives its surface, and it is drawn as a sheet over every square of the wide net with a corner under it, but for those a mapped
 // body's own surface lies on (build_tile). Is it over a place, whose ground is drawn at height *at (nullptr: the wide ground's own)?
 static bool lake_over(const RouteData& rd, double x, double z, const double* at = nullptr) {
@@ -7890,7 +7977,7 @@ static void build_fixtures(MeshBuilder& mb, MeshBuilder& nb, MeshBuilder& fb, co
                 const bool housed = SCENE_OF[LX] && ev_no_column(rd, *SCENE_OF[LX], s);          // (a station house stands under this bent: no column through its rooms, src/ev_stations.cpp)
                 for (int c = 0; c < nc && !housed; c++) {
                     double lat = br - 0.7 + (bl - br + 1.4) * c / (nc - 1);
-                    V3 b = f.p + f.r * lat; b.y = strip_height(rd, s, lat) - (split ? 3.4 : 0.6);
+                    V3 b = f.p + f.r * lat; b.y = dock_foot(b.x, b.z, strip_height(rd, s, lat)) - (split ? 3.4 : 0.6);
                     if (split && track_within(V3{b.x, f.p.y - 6.0, b.z}, 1.75, -1, true, 9.0)) continue;      // (none in the incline's own track as it curves away beneath)
                     // (no column where the ground comes up to the girder, as at a viaduct's end: one of less than no height was
                     // drawn all the same, its foot standing up through the roadway of the 6th Street viaduct at 92.95 mi)
@@ -9253,7 +9340,7 @@ static void build_branches(MeshBuilder& mb, MeshBuilder& nb, MeshBuilder& fb, co
             }
         }
         // (another line's railway, seen from this one, may cross a river that lies on no section here: the bents' feet stand under its water)
-        auto footing = [&](double x, double z) { const double g = world_ground(rd, x, z), wl = RAILS_AWAY ? world_water_near(rd, x, z, 6.0) : 1e30; return wl < 1e29 ? m_min(g, wl - 1.2) : g; };
+        auto footing = [&](double x, double z) { const double g = dock_foot(x, z, world_ground(rd, x, z)), wl = RAILS_AWAY ? world_water_near(rd, x, z, 6.0) : 1e30; return wl < 1e29 ? m_min(g, wl - 1.2) : g; };
         if (!railsOnly && onSteel && (p.kind & 2) && !(p.kind & 512) && subw > 9.0 && A.y - footing(p.x, p.z) > 2.6 && !(prev >= 0 && end_walls(prev).abutB)) {      // (none where a bank's abutment carries the span's end)
             // a bent, of the members of the route's own: a cross girder on two columns with curved knee
             // braces. No column stands where another track runs, nor in our own track bed, nor in the roadway of a
@@ -11548,7 +11635,7 @@ static void build_tile(World& w, int ti, int tj) {
             // and the beach on from there: the lake there is all that lies below the surface as it is drawn, and the beach is sand
             // (beyond its ends, where it goes over into today's shore, the lake there is what lies below a level going over to LAKE_LEVEL)
             double sw; const int sz = shore1950_zone(x, z, &sw);
-            const bool lake = lakeNode[(j + 2) * M + i + 2];
+            const bool lake = lakeNode[(j + 2) * M + i + 2] && !(stream_dock(x, z) < 0);      // (between docks the river's own surface lies, and the land beside it has the city's colour)
             wetNode[j * N + i] = lake;
             double steep = m_clamp((1 - n.y) * 6, 0, 1);
             // (under a mapped water body the ground is the land's own colour, as beside it: the water's surface alone is blue; and so is the lake's bed at the lakefront: far_city.h, cover)
@@ -11632,6 +11719,7 @@ static void build_tile(World& w, int ti, int tj) {
         for (int q = q0; q <= q1; q++) for (int p = p0; p <= p1; p++) f(q * DUG_W + p, tx0 + (p - DUG_M) * st, tz0 + (q - DUG_M) * st);
     };
     double top = -1e9; for (int k = 0; k < M * M; k++) top = m_max(top, LP[k].y); auto wide = [&](double y, double half) { return m_min(STREAM_REACH, half + STREAM_SHELF + m_max(0.0, top - y) / STREAM_BANK + 3); };      // (how far from its middle or its outline one is cut into this land at the most)
+    static float DOCK[DUG_W * DUG_W]; bool dock = false;      // (how far a place of the net lies from the nearest dock's wall, less than 0 in the water between them: the ground ends there)
     const StreamSeg* g; const int nstream = stream_segs(&g); static u8 POND[DUG_W * DUG_W], FINE[DUG_W * DUG_W]; bool pond = false;      // (POND: is a place of the net in one of the waters with an outline: 1, and 2 where its bed lies level, 5 m and more from the bank; FINE: does a cutting, a stream or a track's bank shape the ground there, so that its square is laid in the net's own pieces: by such a water alone it is laid in pieces twice as wide)
     if (stream_in(tx0 - far, tz0 - far, tx0 + size + far, tz0 + size + far)) {
         begin(); for (int k = 0; k < nstream; k++) reach(g[k].ax, g[k].az, g[k].bx, g[k].bz, wide(m_min(g[k].ay, g[k].by), m_max(g[k].ah, g[k].bh)), [&](int i, double x, double z) { double w, h; const double d = stream_foot(g[k], x, z, w, h); if (d < STREAM_REACH) CH[i] = m_min(CH[i], (float)stream_allows(d, w, h)); });
@@ -11640,35 +11728,47 @@ static void build_tile(World& w, int ti, int tj) {
         for (int n = 0; n < np; n++) {
             if (P[n].x1 < tx0 - far || P[n].x0 > tx0 + size + far || P[n].z1 < tz0 - far || P[n].z0 > tz0 + size + far) continue;
             if (!pond) { pond = true; for (int q = 0; q < DUG_W; q++) for (int p = 0; p < DUG_W; p++) { const int i = q * DUG_W + p; POND[i] = 0; FINE[i] = floor || RIM[i] < 1e8f || (CH[i] < 1e8f && CH[i] < land(p, q) + 1); } }      // (what is cut so far is theirs)
+            const bool wall = P[n].wall; if (wall && !dock) { dock = true; for (int q = 0; q < DUG_W * DUG_W; q++) DOCK[q] = 1e9f; }
             for (int q = 0; q < DUG_W * DUG_W; q++) PD[q] = 1e9f;
-            for (int k = P[n].first; k < P[n].first + P[n].n; k++) reach(g[k].ax, g[k].az, g[k].bx, g[k].bz, m_max(8.0, wide(m_min(g[k].ay, g[k].by), 0)), [&](int i, double x, double z) { double w, h; const double d = stream_foot(g[k], x, z, w, h); if (d < PD[i]) { PD[i] = (float)d; PY[i] = (float)w; } });
+            for (int k = P[n].first; k < P[n].first + P[n].n; k++) if (!wall || g[k].anx != DOCK_SHARED) reach(g[k].ax, g[k].az, g[k].bx, g[k].bz, wall ? 8.0 : m_max(8.0, wide(m_min(g[k].ay, g[k].by), 0)), [&](int i, double x, double z) { double w, h; const double d = stream_foot(g[k], x, z, w, h); if (d < PD[i]) { PD[i] = (float)d; PY[i] = (float)w; } });
+            for (int k = P[n].first; k < P[n].first + P[n].n && wall; k++) {      // (the net's own pieces where a wall turns)
+                const StreamSeg &a = g[k], &b = g[k + 1 < P[n].first + P[n].n ? k + 1 : P[n].first]; const double ax = a.bx - a.ax, az = a.bz - a.az, bx = b.bx - b.ax, bz = b.bz - b.az;
+                if (m_abs(ax * bz - az * bx) > 0.3 * m_sqrt((ax * ax + az * az) * (bx * bx + bz * bz))) reach(b.ax, b.az, b.ax, b.az, 3.6, [&](int i, double, double) { FINE[i] = 1; });
+            }
             const WBody& B = WB[WPOOL[n]];
             for (int q = 0; q < DUG_W; q++) {
                 const double z = tz0 + (q - DUG_M) * st; cross.n = 0; for (int k = P[n].first; k < P[n].first + P[n].n; k++) if ((g[k].az > z) != (g[k].bz > z)) cross.push(g[k].ax + (z - g[k].az) * (g[k].bx - g[k].ax) / (g[k].bz - g[k].az));
                 for (int a = 1; a < cross.n; a++) { const double v = cross[a]; int b = a; for (; b > 0 && cross[b - 1] > v; b--) cross[b] = cross[b - 1]; cross[b] = v; }
                 int e = 0; for (int p = 0; p < DUG_W; p++) {
                     const int i = q * DUG_W + p; const double x = tx0 + (p - DUG_M) * st; while (e < cross.n && cross[e] <= x) e++;
+                    if (wall) { if (e & 1) { PD[i] = -PD[i]; POND[i] = 2; } DOCK[i] = m_min(DOCK[i], PD[i]); continue; }
                     if (!(e & 1)) { if (PD[i] < STREAM_REACH) { const float c = (float)stream_allows(PD[i], PY[i], 0); CH[i] = m_min(CH[i], c); if (const double h = land(p, q); h > PY[i] + 1.5 && m_abs(c - h) < 1) FINE[i] = 1; } continue; }      // (along the top of a high bank the net's own pieces: in wider ones it ran in scallops)
                     const double y = PD[i] < 1e8f ? PY[i] : pool_level(n, x, z), d = PD[i]; PD[i] = (float)-d; if (B.islands && land(p, q) > B.ref + 0.25 && water_on_island(B, x, z)) { CH[i] = m_min(CH[i], (float)stream_isle(y, land(p, q))); continue; }
                     CH[i] = m_min(CH[i], (float)stream_bed(d, y)); POND[i] = d >= 5 ? 2 : m_max(POND[i], 1);
                 }
             }
             // (its surface, square by square)
-            if (P[n].x1 >= tx0 && P[n].x0 <= tx0 + size && P[n].z1 >= tz0 && P[n].z0 <= tz0 + size) for (int j = 0; j < TILE_CELLS; j++) for (int i = 0; i < TILE_CELLS; i++) {
+            if (!wall && P[n].x1 >= tx0 && P[n].x0 <= tx0 + size && P[n].z1 >= tz0 && P[n].z0 <= tz0 + size) for (int j = 0; j < TILE_CELLS; j++) for (int i = 0; i < TILE_CELLS; i++) {
                 const double x0 = tx0 + i * rd.gstep, z0 = tz0 + j * rd.gstep; if (x0 > P[n].x1 || x0 + rd.gstep < P[n].x0 || z0 > P[n].z1 || z0 + rd.gstep < P[n].z0) continue;
                 double L[4]; for (int e = 0; e < 4; e++) { const int k = ((j + (e >> 1)) * DUG_N + DUG_M) * DUG_W + (i + (e & 1)) * DUG_N + DUG_M; L[e] = !B.falls ? B.surface : m_abs(PD[k]) < 1e8 ? PY[k] : pool_level(n, x0 + (e & 1) * rd.gstep, z0 + (e >> 1) * rd.gstep); }
                 pool_water(PD + (j * DUG_N + DUG_M) * DUG_W + i * DUG_N + DUG_M, DUG_W, DUG_N, x0, z0, rd.gstep, L, fill);
             }
         }
         cross.release();
+        // (and of those between docks one surface for all: it reaches a little way in under the land, behind the walls)
+        if (dock) {
+            static float TOP[DUG_W * DUG_W]; for (int q = 0; q < DUG_W * DUG_W; q++) TOP[q] = DOCK[q] - 1.2f; const double y = LAKE_SURFACE + 0.08, L[4] = {y, y, y, y};
+            for (int j = 0; j < TILE_CELLS; j++) for (int i = 0; i < TILE_CELLS; i++) pool_water(TOP + (j * DUG_N + DUG_M) * DUG_W + i * DUG_N + DUG_M, DUG_W, DUG_N, tx0 + i * rd.gstep, tz0 + j * rd.gstep, rd.gstep, L, fill);
+        }
         const StreamBank* b; const int m = stream_banks_got(&b); for (int k = 0; k < m; k++) reach(b[k].ax, b[k].az, b[k].bx, b[k].bz, STREAM_BANK_REACH, [&](int i, double x, double z) { if (const float y = (float)stream_bank(b[k], x, z); CH[i] < 1e8f && y > CH[i]) { CH[i] = y; if (pond) FINE[i] = 1; } });
         for (int q = 0; q < DUG_W; q++) for (int p = 0; p < DUG_W; p++) if (const float c = CH[q * DUG_W + p]; c < 1e8f) { const int k = q * DUG_W + p; const float v = (float)(c - land(p, q)); DUG_D[k] = m_min(DUG_D[k], v); RIM[k] = m_min(RIM[k], v); }
         // (a square deep in such a water lies whole at its bed: its corners there)
-        if (pond) for (int j = 0; j < N; j++) for (int i = 0; i < N; i++) { const int k = (j * DUG_N + DUG_M) * DUG_W + i * DUG_N + DUG_M; if (POND[k]) { Vertex& v = mb.v[j * N + i]; v.p[1] = m_min(v.p[1], (float)(CH[k] - rd.gbase)); } }
+        if (pond) for (int j = 0; j < N; j++) for (int i = 0; i < N; i++) { const int k = (j * DUG_N + DUG_M) * DUG_W + i * DUG_N + DUG_M; if (POND[k] && CH[k] < 1e8f) { Vertex& v = mb.v[j * N + i]; v.p[1] = m_min(v.p[1], (float)(CH[k] - rd.gbase)); } }
     }
     auto fine = [&](int p0, int p1, int q0, int q1) { if (!pond) return true; for (int q = q0; q <= q1; q++) for (int p = p0; p <= p1; p++) if (FINE[q * DUG_W + p]) return true; return false; };
     auto drowned = [&](int i, int j) { for (int q = 0; q <= DUG_N; q++) for (int p = 0; p <= DUG_N; p++) if (POND[(j * DUG_N + DUG_M + q) * DUG_W + i * DUG_N + DUG_M + p] != 2) return false; return true; };
-    auto cut_in = [&](int i, int j) { for (int q = 0; q <= DUG_N; q++) for (int p = 0; p <= DUG_N; p++) if (m_abs(DUG_D[(j * DUG_N + DUG_M + q) * DUG_W + i * DUG_N + DUG_M + p]) > 0.02f) return true; return false; };
+    auto docked_in = [&](int i, int j) { if (!dock) return false; for (int q = 0; q <= DUG_N; q++) for (int p = 0; p <= DUG_N; p++) if (DOCK[(j * DUG_N + DUG_M + q) * DUG_W + i * DUG_N + DUG_M + p] < 0) return true; return false; };
+    auto cut_in = [&](int i, int j) { if (docked_in(i, j)) return true; for (int q = 0; q <= DUG_N; q++) for (int p = 0; p <= DUG_N; p++) if (m_abs(DUG_D[(j * DUG_N + DUG_M + q) * DUG_W + i * DUG_N + DUG_M + p]) > 0.02f) return true; return false; };
     // (about a yard's tracks the strip along our line lies over this ground, and the two nets cut up its banks differently: how near to one each corner lies under the strip, 1 within 45 m, 0 from 75 m on)
     float NIGH[N * N]; for (int k = 0; k < N * N; k++) {
         NIGH[k] = 0; if (!floor || OFF[k] > STRIP_HALF + 40) continue; const V3& v = LP[(k / N + 2) * M + k % N + 2]; double d2 = 1e18;
@@ -11688,15 +11788,22 @@ static void build_tile(World& w, int ti, int tj) {
         auto deep = [&](int p, int q) { return (p & 1) && ((q == 0 && side[0]) || (q == DUG_N && side[1])) ? (raw(p - 1, q) + raw(p + 1, q)) / 2 : (q & 1) && ((p == 0 && side[2]) || (p == DUG_N && side[3])) ? (raw(p, q - 1) + raw(p, q + 1)) / 2 : raw(p, q); };
         auto under = [&](int p, int q) { const double u = (double)p / DUG_N, v = (double)q / DUG_N; return m_clamp((STRIP_HALF - (off[0] * (1 - u) * (1 - v) + off[1] * u * (1 - v) + off[N] * (1 - u) * v + off[N + 1] * u * v)) / 2.5, 0, 1); }; const float* const nigh = NIGH + j * N + i;
         auto low = [&](int p, int q) { if (!strip) return 0.0; const double u = (double)p / DUG_N, v = (double)q / DUG_N, by = nigh[0] * (1 - u) * (1 - v) + nigh[1] * u * (1 - v) + nigh[N] * (1 - u) * v + nigh[N + 1] * u * v; return under(p, q) * m_max(by > 0 || m_abs(deep(p, q)) > 0.02 ? 0.15 : 0.0, wet ? 0.0 : 1.6 * by); };
-        const Vertex corner[4] = {mb.v[j * N + i], mb.v[j * N + i + 1], mb.v[(j + 1) * N + i], mb.v[(j + 1) * N + i + 1]};
+        const Vertex corner[4] = {mb.v[j * N + i], mb.v[j * N + i + 1], mb.v[(j + 1) * N + i], mb.v[(j + 1) * N + i + 1]}; const bool quay = docked_in(i, j);
+        // (a corner in the water by a dock: the land's height there, that the ground may run level up to the wall)
+        double hq[4]; for (int e = 0; e < 4 && quay; e++) {
+            const int a = i + (e & 1), b = j + (e >> 1); const V3& o = LP[(b + 2) * M + a + 2]; bool open; hq[e] = o.y; if (DOCK[(b * DUG_N + DUG_M) * DUG_W + a * DUG_N + DUG_M] >= 0) continue; stream_dock(o.x, o.z, &open);
+            if (!open) hq[e] = wide_dip(o.x, o.z, yard_cap(o.x, o.z, grid_at(rd, i0 + a, j0 + b) * 0.1 + rd.gbase));
+        }
+        auto height = [&](int p, int q) { if (!quay || p < 0 || q < 0 || p > DUG_N || q > DUG_N) return land(P0 + p, Q0 + q); const double u = (double)p / DUG_N, v = (double)q / DUG_N; return u >= v ? hq[0] + (hq[1] - hq[0]) * u + (hq[3] - hq[1]) * v : hq[0] + (hq[2] - hq[0]) * v + (hq[3] - hq[2]) * u; };
         auto under_water = [&](const int (*c)[2]) { if (!pond) return false; for (int e = 0; e < 3; e++) if (POND[(Q0 + c[e][1]) * DUG_W + P0 + c[e][0]] != 2) return false; return true; };      // (a piece of the bed that the water hides)
         return dug_lay(mb, V3{t.anchor.x, rd.gbase, t.anchor.z}, corner, DUG_N / k, DUG_N / k,
-                       [&](int p, int q) { const bool in = strip && !floor && p >= 0 && q >= 0 && p <= DUG_N && q <= DUG_N && m_abs(deep(p, q)) > 0.02; return V3{x0 + p * st, land(P0 + p, Q0 + q) - (in ? 0.15 * under(p, q) : 0), z0 + q * st}; }, deep,
+                       [&](int p, int q) { const bool in = strip && !floor && p >= 0 && q >= 0 && p <= DUG_N && q <= DUG_N && m_abs(deep(p, q)) > 0.02; return V3{x0 + p * st, height(p, q) - (in ? 0.15 * under(p, q) : 0), z0 + q * st}; }, deep,
                        [&](const u32* ix, const V3* Q, bool cut, const double* u, const int (*c)[2]) {
                            if (under_water(c)) return;
+                           if (quay) { double r[3]; for (int k = 0; k < 3; k++) r[k] = DOCK[(Q0 + c[k][1]) * DUG_W + P0 + c[k][0]] + DOCK_LAP; rim_split(mb, V3{t.anchor.x, rd.gbase, t.anchor.z}, ix, Q, u, r, [](const u32*, const V3*, const double*) {}, [&](const u32* i, const V3*, const double*) { mb.tri(i[0], i[1], i[2]); }); return; }
                            auto plain = [&](const u32* i, const V3*, const double*) { mb.tri(i[0], i[1], i[2]); }; auto field = [&](const u32* i, const V3* q, const double*) { field_tri(fm, i, q); };
                            if (!farm || (cut && floor)) { plain(ix, Q, u); return; } if (!cut) { field(ix, Q, u); return; }
-                           double r[3]; for (int k = 0; k < 3; k++) r[k] = RIM[(Q0 + c[k][1]) * DUG_W + P0 + c[k][0]]; rim_split(mb, V3{t.anchor.x, rd.gbase, t.anchor.z}, ix, Q, u, r, plain, field); }, floor, low, k);
+                           double r[3]; for (int k = 0; k < 3; k++) r[k] = RIM[(Q0 + c[k][1]) * DUG_W + P0 + c[k][0]]; rim_split(mb, V3{t.anchor.x, rd.gbase, t.anchor.z}, ix, Q, u, r, plain, field); }, floor, low, k, quay);
     };
     for (int j = 0; j < TILE_CELLS; j++)
         for (int i = 0; i < TILE_CELLS; i++) {
@@ -11744,7 +11851,7 @@ static void build_tile(World& w, int ti, int tj) {
     notches_water(fill, NOTCHES, [&](const CulvertMouth& M) { return m_abs(M.lat) >= STRIP_HALF && M.o.x >= t.anchor.x && M.o.x < t.anchor.x + TILE_CELLS * rd.gstep && M.o.z >= t.anchor.z && M.o.z < t.anchor.z + TILE_CELLS * rd.gstep; });
     const int auditGround = mb.io.n;
     // the mapped water bodies' surface: over what of each triangle of the ground lies under it (water_fill)
-    water_emit(mb, fill, t.anchor); fill.release(); stream_ribbon(mb, tx0, tz0, tx0 + size, tz0 + size, t.anchor);
+    water_emit(mb, fill, t.anchor); fill.release(); stream_ribbon(mb, tx0, tz0, tx0 + size, tz0 + size, t.anchor); if (dock) dock_walls(mb, rd, tx0, tz0, tx0 + size, tz0 + size, t.anchor);
     // the lake's surface, and that of every river and harbour at its level: one flat sheet over each cell
     // of ground that has a corner under water; where the bank rises through it is the water's edge
     for (int j = 0; j < TILE_CELLS; j++)
