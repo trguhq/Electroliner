@@ -193,6 +193,9 @@ def is_l(w):       # 2 on the 'L' structure, 0 a steam railroad (it crosses the 
     if t.get('name') == 'Ravenswood Branch' and t.get('service') == 'siding': return 2      # the Ravenswood's old northbound track at Clark junction: running track until the flyover of 2021, a siding on today's map
     if t.get('service') in ('yard', 'siding', 'spur'): return 3      # a yard track, siding or spur lies on the ground as the ground is (Howard yard stood on fill)
     if t.get('railway') == 'subway' and t.get('bridge') not in (None, 'no'): return 2
+    # The Chicago & North Western's New Line beside ours had two tracks until the 1960s. The map has the one that was taken up as abandoned, under that line's own name: it is a steam railroad's as the other is, however near to ours it lies, and not our own
+    # roadbed drawn a little off. (Until 2 January 2027 the rule for that, further down, left out what of it lies within 22 m of our track: the 2 km from Tower KO north past South Upton, where the air photograph of 1946 has both tracks.)
+    if t.get('railway') == 'abandoned' and 'Milwaukee Subdivision' in (t.get('name') or ''): return 0
     return 0 if t.get('railway') == 'rail' else 1
 for wid in sorted(ways):
     if wid in used: continue
