@@ -2,6 +2,7 @@
 Frohes neues Jahr!
 
 * spielbarer Betrieb auf der Ravenswood-Linie; die Linien Evanston und Ravenswood sind noch nicht ausgefeilt; wir loten die Grenzen der Spiel-Engine aus
+* genaue Uferlinie, und das Land zwischen Strecke und See ist modelliert (keine neuen Gebäude)
 
 # 31. Dezember 2026
 
