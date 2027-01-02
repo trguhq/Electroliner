@@ -366,6 +366,7 @@ extern const Placard PLACARDS[] = {
   {"Burnham Canal", -20439.4f, -112062.8f, 10.0f, 8, 900},
   {"Chicago River", 3190.8f, 14677.7f, 10.0f, 8, 900},
   {"Kellogg Creek", -14298.3f, -50006.2f, 10.0f, 8, 900},
+  {"Kinnickinnic River", -20170.4f, -108354.3f, 10.0f, 8, 900},
   {"Menomonee River", -20338.3f, -112569.8f, 10.0f, 8, 900},
   {"Middle Fork, North Branch", -8032.5f, -8314.7f, 10.0f, 8, 900},
   {"Middle Fork, North Branch", -9399.8f, -11240.0f, 10.0f, 8, 900},
@@ -383,7 +384,9 @@ extern const Placard PLACARDS[] = {
   {"Root River", -12105.1f, -79636.3f, 10.0f, 8, 900},
   {"Root River", -12913.3f, -81972.2f, 10.0f, 8, 900},
   {"Skokie River", -15678.2f, -27668.2f, 10.0f, 8, 900},
+  {"Skokie River", -7672.8f, -7429.6f, 10.0f, 8, 900},
   {"Skokie River", -12182.2f, -18250.3f, 10.0f, 8, 900},
+  {"Skokie River", -8281.3f, -10202.0f, 10.0f, 8, 900},
   {"South Branch Chicago River", 2946.0f, 15002.6f, 10.0f, 8, 900},
   {"South Menomonee Canal", -20645.0f, -112040.5f, 10.0f, 8, 900},
   {"Waukegan River", -14208.5f, -38473.3f, 10.0f, 8, 900},
@@ -427,4 +430,4 @@ extern const Placard PLACARDS[] = {
   {"Tower 18", 3277.7f, 14878.2f, 196.5f, 16, 600},
   {"", 0, 0, 0, 0, 0}
 };
-extern const int NPLACARDS = 423;
+extern const int NPLACARDS = 426;

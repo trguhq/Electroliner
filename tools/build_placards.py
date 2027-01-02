@@ -223,7 +223,8 @@ for o in STREAMS:
     for up in (True, False):
         k = (q[:, 1] < -7547.0) == up
         if o['name'] and k.sum() > 1: _own_course.setdefault('Middle Fork, North Branch' if o['name'] == 'North Branch Chicago River' and up else o['name'], []).append(dense(q[k]))
-for n, q in _own_course.items(): _rivers[n] = ([] if n != 'North Branch Chicago River' else _rivers.get(n, [])) + q
+# (beyond the ends of such a course the map's line stands for the river again: the Kinnickinnic, whose own begins 1.3 km west of our viaduct, had lost its board there)
+for n, q in _own_course.items(): own = cKDTree(np.vstack(q)); _rivers[n] = [r for r in _rivers.get(n, []) if n == 'North Branch Chicago River'] + [b for r in _rivers.get(n, []) if n != 'North Branch Chicago River' for b in [r[own.query(r)[0] > 500]] if len(b) > 1] + q
 for n in sorted(_rivers):
     pts = np.vstack(_rivers[n]); d = off_line(pts)
     score = np.where(d >= 80, d, 160 - d); order = np.argsort(score, kind='stable')
