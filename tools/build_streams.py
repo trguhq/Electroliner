@@ -44,6 +44,13 @@ STREAMS = [
 THEN = {'Skokie River': [[(-9961, -14741), (-9620, -14350), (-9622, -13560), (-9500, -13460), (-9380, -13350), (-9265, -13250), (-9205, -13180), (-9200, -13090)]]}      # its ditch where the Botanic Garden's lakes are since about 1970 (photograph of 1938, map of 1953)
 # and where one lies in a pipe from the middle of one bank to the middle of another, under all that is between them
 PIPED = {'Pettibone Creek': [((-14388, -29554), (-14299, -29616))]}      # from under our track to under Sheridan Road, beneath four tracks of the Chicago & North Western's (photograph of 1946: nothing open between them)
+# the last of a course, by the maps of 1953 to 1960, where the survey's line stops short of the lake or runs on along its edge: from the first of these places on it goes this way (and is so wide), into the lake
+MOUTHS = {'Pike River': [(-12349, -66412, 22), (-12322, -66350, 26), (-12311, -66290, 24), (-12281, -66210, 26), (-12247, -66150, 27), (-12235, -66090, 25), (-12238, -66030, 24), (-12275, -65968, 28), (-12343, -65910, 34), (-12380, -65850, 36), (-12386, -65790, 36), (-12372, -65735, 36), (-12308, -65690, 36),
+                         (-12270, -65640, 36), (-12262, -65590, 36), (-12273, -65530, 36), (-12288, -65470, 36), (-12279, -65430, 34), (-12248, -65388, 28), (-12205, -65355, 34), (-12172, -65310, 30), (-12143, -65280, 26), (-12112, -65262, 18), (-12052, -65277, 12)],
+          'Kellogg Creek': [(-10440, -49389, 4), (-10320, -49384, 4), (-10260, -49382, 4)], 'Bull Creek': [(-10815, -43180, 14), (-10740, -43183, 14), (-10704, -43184, 12)], 'Barnes Creek': [(-11475, -55924, 4), (-11410, -55910, 4)],
+          'Oak Creek': [(-14160, -98606, 9), (-14110, -98580, 16), (-14050, -98540, 24), (-14003, -98510, 26)], 'Pettibone Creek': [(-13446, -32174, 8), (-13395, -32160, 14), (-13326, -32129, 18)], 'Waukegan River': [(-12640, -37358, 6), (-12618, -37330, 7)]}
+# wider than its length says, from one place to another; and the last place of one that leaves the land we have (under a street there)
+WIDER, LAST = {'Pike River': [((-12440, -66990), (-12349, -66412), 22)]}, {'Wilson Park Creek': (-21176, -105245)}
 
 
 def frame():
@@ -187,13 +194,21 @@ def trace():
     for name, parts, wide in STREAMS:
         p = np.vstack([down(q.replace(' ', '_')) if isinstance(q, str) else np.array(q, float) if isinstance(q, list) else down('all_' + q[0], q[1], q[2]) for q in parts])
         for old in THEN.get(name, []): old = np.array(old, float); i, j = (int(np.hypot(*(p - q).T).argmin()) for q in (old[0], old[-1])); p = np.vstack([p[:i], old, p[j + 1:]])
+        mouth, at = None, lambda x, z: int(np.hypot(p[:, 0] - x, p[:, 1] - z).argmin())
+        if name in LAST: p = p[:at(*LAST[name]) + 1]
+        if (m := np.array(MOUTHS.get(name, np.zeros((0, 3))), float)).size and np.hypot(*(p[at(*m[0, :2])] - m[0, :2])) < 60: p = np.vstack([p[:at(*m[0, :2])], m[:, :2]]); mouth = m
         p, s = even(p); ends = p[[0, -1]].copy(); p = gaussian_filter1d(p, 1.8, axis=0, mode='nearest'); p[[0, -1]] = ends; ok = np.nonzero(G.on_land(p))[0]
         if not len(ok): print('%s: none of it on the land' % name); continue
-        p, s = p[ok[0]:ok[-1] + 1], s[ok[0]:ok[-1] + 1]; w = np.interp(s, *np.array(wide, float).T); dug = fill(whole(np.nanmin([G.survey(a) for a in across(p, 5.0)], axis=0) if not np.isnan(G.survey(p)).all() else np.nanmin([G.drawn(a) for a in across(p, 2.0)], axis=0))); land = whole(np.nanmin([G.drawn(a) for a in across(p, 2.0)], axis=0))
+        e = len(p) if mouth is not None else ok[-1] + 1; p, s = p[ok[0]:e], s[ok[0]:e]; w = np.interp(s, *np.array(wide, float).T)
+        for a, b, v in WIDER.get(name, []): a, b = at(*a), at(*b); d = np.arange(len(p)); w = np.maximum(w, v - (v - w) * np.clip(np.maximum(a - d, d - b) / 20, 0, 1))
+        if mouth is not None: k = [at(*q[:2]) for q in mouth]; d = np.arange(k[0], len(p)); w[k[0]:] = np.interp(d, k, mouth[:, 2]); w[:k[0]] = np.maximum(w[:k[0]], mouth[0, 2] - (k[0] - np.arange(k[0])) * 0.1)
+        dug = fill(whole(np.nanmin([G.survey(a) for a in across(p, 5.0)], axis=0) if not np.isnan(G.survey(p)).all() else np.nanmin([G.drawn(a) for a in across(p, 2.0)], axis=0))); land = whole(np.nanmin([G.drawn(a) for a in across(p, 2.0)], axis=0))
         y = falling(minimum_filter1d(dug, 5)) - 0.15; y = np.maximum(np.minimum.accumulate(np.where(np.isnan(land), y, np.minimum(y, land - 0.25))), LAKE); y = np.minimum.accumulate(gaussian_filter1d(y, 3)); held = np.full(len(p), -1)
+        if mouth is not None: k = max(0, at(*mouth[0, :2]) - 40); y[k:] = np.minimum.accumulate(np.minimum(y[k:], np.linspace(y[k], LAKE, len(p) - k)))      # (down to the lake: in a ravine the survey's heights there are of the banks)
         for k, (r, _) in enumerate(W):
             near = (p >= r.min(0) - 1).all(1) & (p <= r.max(0) + 1).all(1) & (held < 0)
             if near.any(): i = np.nonzero(near)[0]; held[i[inside(r, p[i])]] = k
+        if mouth is not None: held[at(*mouth[0, :2]):] = -1      # (the scene's outlines of the Pike River there are pieces of it)
         for old in PIPED.get(name, []): i, j = (int(np.hypot(*(p - np.array(q, float)).T).argmin()) for q in old); held[i + 1:j] = -2
         a = 0
         while a < len(p):                                       # the parts that no such outline holds, each some way into the water it comes from or runs into, and at that one's level there

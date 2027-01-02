@@ -70,9 +70,16 @@ bool stream_at(double x, double z, double reach, double& off, double& level, dou
     return off <= reach;
 }
 bool stream_wet(double x, double z) { double off, level, half; return stream_at(x, z, 0, off, level, half); }
-void stream_ribbon(MeshBuilder& mb, double x0, double z0, double x1, double z1, V3 anchor) {
+double StreamLand::height(double x, double z) const {
+    double best = -1e18, y = p[0].y; for (int k = 1; k + 1 < n; k++) {
+        const V3 &a = p[0], &b = p[k], &c = p[k + 1]; const double d = (b.x - a.x) * (c.z - a.z) - (c.x - a.x) * (b.z - a.z); if (m_abs(d) < 1e-6) continue;
+        const double v = ((x - a.x) * (c.z - a.z) - (c.x - a.x) * (z - a.z)) / d, w = ((b.x - a.x) * (z - a.z) - (x - a.x) * (b.z - a.z)) / d, in = m_min(1 - v - w, m_min(v, w)); if (in > best) { best = in; y = a.y + (b.y - a.y) * v + (c.y - a.y) * w; }
+    }
+    return y;
+}
+void stream_ribbon(MeshBuilder& mb, double x0, double z0, double x1, double z1, V3 anchor, const StreamLand* over) {
     if (!stream_in(x0, z0, x1, z1)) return;
-    const V3 up = {0, 1, 0}; const Col c = world_water_colour(0.5); auto at = [&](double x, double y, double z) { return mb.vert(V3{x, y, z} - anchor, up, c); };
+    const V3 up = {0, 1, 0}; const Col c = world_water_colour(0.5); auto at = [&](double x, double y, double z) { return mb.vert(V3{x, over ? m_max(y, over->height(x, z) + 0.6) : y, z} - anchor, up, c); };
     for (int i = 0; i < SEG.n; i++) {
         const StreamSeg& g = SEG[i]; const double mx = (g.ax + g.bx) / 2, mz = (g.az + g.bz) / 2; if (mx < x0 || mx >= x1 || mz < z0 || mz >= z1) continue;
         const u32 a = at(g.ax - g.anx, g.ay, g.az - g.anz), b = at(g.ax + g.anx, g.ay, g.az + g.anz), d = at(g.bx - g.bnx, g.by, g.bz - g.bnz), e = at(g.bx + g.bnx, g.by, g.bz + g.bnz);

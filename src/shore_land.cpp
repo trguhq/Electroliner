@@ -1,5 +1,6 @@
 // The land out to the lake: see shore_land.h.
 #include "shore_land.h"
+#include "streams.h"
 
 static const RouteData& MAIN = route_howard_dempster;
 const double CELL = 25.0, SHORE_Y = LAKE_SURFACE + 0.05;
@@ -171,6 +172,15 @@ static void build_part(World& w, int grade, Part& P) {
                 bool open; const double t = cut_side(i0 + (a0 - 1) * s, j0 + (b0 - 1) * s, down, s, K[b0 * M + a0] == DRY, Y[d], open); V3 o = at(a0, b0); if (down) o.z += t * s * CELL; else o.x += t * s * CELL;
                 const Col c = w.season.snow || grade == 2 || !open ? C[d] : world_wet_sand(C[d], Y[d] - SHORE_Y);
                 ix[n] = mb.vert(V3{o.x, 0.12, o.z}, normalize(N[d] + V3{0, 1, 0}), c); side[n++] = K[p] == DRY ? 4 : e;      // (the side that runs along the water has no skirt: the land's own edge is there)
+            }
+        }
+        // (a stream: its channel cut into the cell and its water in it, near the camera; from farther off the water alone, on top of the land)
+        if (const double x0 = P.anchor.x + (a - 1) * s * CELL, z0 = P.anchor.z + (b - 1) * s * CELL, e = s * CELL; grade < 2 && stream_in(x0, z0, x0 + e, z0 + e)) {
+            V3 land[8]; int shore = -1; for (int k = 0; k < n; k++) { const Vertex& v = mb.v[(int)ix[k]]; land[k] = V3{v.p[0], v.p[1], v.p[2]} + P.anchor; if (side[k] > 3) shore = k; }
+            if (grade) { const StreamLand over = {land, n}; stream_ribbon(mb, x0, z0, x0 + e, z0 + e, P.anchor, &over); }
+            else {
+                auto as = [&](int a, int b) { return K[b * M + a] == DRY ? mb.v[vert(a, b)] : mb.v[(int)ix[shore]]; }; const Vertex corner[4] = {as(a, b), as(a + 1, b), as(a, b + 1), as(a + 1, b + 1)};
+                if (world_stream_cell(mb, P.anchor, corner, x0, z0, e, land, side, n, skirt, deep)) { stream_ribbon(mb, x0, z0, x0 + e, z0 + e, P.anchor); return; }
             }
         }
         if (dry == 4) {      // (the same diagonal as the wide ground's)
